@@ -1,6 +1,6 @@
 h1. Mojolicious API リファレンス 日本語訳
 
-* [[Mojo]] - The Box! 
+* [[Mojo]] - ザ・ボックス
 * [[Mojo::Asset]] - Asset Base Class 
 * [[Mojo::Asset::File]] - File Asset 
 * [[Mojo::Asset::Memory]] - In-Memory Asset 
