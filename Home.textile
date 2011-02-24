@@ -1,4 +1,4 @@
-h1. Mojolicious API 日本語訳
+h1. Mojolicious ガイド 日本語訳
 
 * [[Mojo]] - The Box! 
 * [[Mojo::Asset]] - Asset Base Class 
