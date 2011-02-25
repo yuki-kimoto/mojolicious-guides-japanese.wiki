@@ -63,7 +63,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Commands]] - Commands 
 * [[Mojolicious::Controller]] - Controller Base Class 
 * [[Mojolicious::Lite]] - Micro Web Framework 
-* [[Mojolicious::Plugin]] - Plugin Base Class 
+* [[Mojolicious::Plugin]] - プラグイン基本クラス
 * [[Mojolicious::Plugin::AgentCondition]] - Agent Condition Plugin 
 * [[Mojolicious::Plugin::Charset]] - Charset Plugin 
 * [[Mojolicious::Plugin::DefaultHelpers]] - Default Helpers Plugin 
