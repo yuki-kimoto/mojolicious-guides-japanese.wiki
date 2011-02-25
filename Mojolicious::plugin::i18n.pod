@@ -2,7 +2,7 @@
 
 =encoding utf8
 
-=head1 NAME
+=head1 名前
 
 Mojolicious::Plugin::I18n - 国際化プラグイン
 
@@ -74,7 +74,7 @@ Register plugin hooks and helpers in L<Mojolicious> application.
 
 プラグインのフックとヘルパーをL<Mojolicious>アプリケーションに登録します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
