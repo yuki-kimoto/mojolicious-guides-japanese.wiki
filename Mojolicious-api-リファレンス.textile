@@ -70,7 +70,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Plugin::EpRenderer]] - EP Renderer Plugin 
 * [[Mojolicious::Plugin::EplRenderer]] - EPL Renderer Plugin 
 * [[Mojolicious::Plugin::HeaderCondition]] - Header Condition Plugin 
-* [[Mojolicious::Plugin::I18n]] - Intenationalization Plugin 
+* [[Mojolicious::Plugin::I18n]] - 国際化プラグイン
 * [[Mojolicious::Plugin::JsonConfig]] - JSON Configuration Plugin 
 * [[Mojolicious::Plugin::PodRenderer]] - POD Renderer Plugin 
 * [[Mojolicious::Plugin::PoweredBy]] - Powered By Plugin 
