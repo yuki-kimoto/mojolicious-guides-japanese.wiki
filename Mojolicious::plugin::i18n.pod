@@ -70,8 +70,6 @@ L<Mojolicious::Plugin::I18n>は、L<Mojolicious::Plugin>のすべてのメソッ
 
   $plugin->register;
 
-Register plugin hooks and helpers in L<Mojolicious> application.
-
 プラグインのフックとヘルパーをL<Mojolicious>アプリケーションに登録します。
 
 =head1 参考
