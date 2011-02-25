@@ -1,0 +1,79 @@
+=encoding utf8
+
+=head1 NAME
+
+Mojolicious::Plugin::I18n - 国際化プラグイン
+
+=head1 使い方
+
+  # Mojolicious
+  $self->plugin('i18n');
+  % languages 'de';
+  <%=l 'hello' %>
+
+  # Mojolicious::Lite
+  plugin 'i18n' => {namespace => 'MyApp::I18N'};
+  <%=l 'hello' %>
+
+  # Lexicon
+  package MyApp::I18N::de;
+  use Mojo::Base 'MyApp::I18N';
+
+  our %Lexicon = (hello => 'hallo');
+
+  1;
+
+=head1 説明
+
+L<Mojolicous::Plugin::I18n> はL<Locale::Maketext>のサポートをL<Mojolicious>に追加します。
+
+このプラグインを有効にした上で行うことは、必要な分の辞書クラスを追加することだけです。
+通常、言語はC<Accept-Languages>リクエストヘッダから自動的に検出されます。
+
+=head1 オプション
+
+=head2 C<default>
+
+  # Mojolicious::Lite
+  plugin i18n => {default => 'en'};
+
+デフォルトの言語。
+
+=head2 C<namespace>
+
+  # Mojolicious::Lite
+  plugin i18n => {namespace => 'MyApp::I18N'};
+
+辞書の名前空間。
+
+=head1 ヘルパー
+
+=head2 C<l>
+
+  <%=l 'hello' %>
+
+文の翻訳。
+
+=head2 C<languages>
+
+  <% languages 'de'; %>
+
+言語を切り替える。
+
+=head1 メソッド
+
+L<Mojolicious::Plugin::I18n>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+
+=head2 C<register>
+
+  $plugin->register;
+
+Register plugin hooks and helpers in L<Mojolicious> application.
+
+プラグインのフックとヘルパーをL<Mojolicious>アプリケーションに登録します。
+
+=head1 SEE ALSO
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
