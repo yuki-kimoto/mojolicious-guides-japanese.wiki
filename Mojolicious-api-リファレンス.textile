@@ -1,11 +1,11 @@
 h1. Mojolicious API リファレンス 日本語訳
 
 * [[Mojo]] - ザ・ボックス
-* [[Mojo::Asset]] - Asset Base Class 
-* [[Mojo::Asset::File]] - File Asset 
-* [[Mojo::Asset::Memory]] - In-Memory Asset 
-* [[Mojo::Base]] - Minimal Base Class For Mojo Projects 
-* [[Mojo::ByteStream]] - ByteStream 
+* [[Mojo::Asset]] - 資源ベースクラス
+* [[Mojo::Asset::File]] - ファイル資源 
+* [[Mojo::Asset::Memory]] - インメモリー資源 
+* [[Mojo::Base]] - Mojoプロジェクトのための小さなベースクラス 
+* [[Mojo::ByteStream]] - バイトストリーム
 * [[Mojo::Cache]] - Naive In-Memory Cache 
 * [[Mojo::Client]] - Async IO HTTP 1.1 And WebSocket Client 
 * [[Mojo::Command]] - Command Base Class 
