@@ -76,7 +76,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Plugin::PoweredBy]] - Powered By Plugin 
 * [[Mojolicious::Plugin::RequestTimer]] - Request Timer Plugin 
 * [[Mojolicious::Plugin::TagHelpers]] - Tag Helpers Plugin 
-* [[Mojolicious::Plugins]] - Plugins 
+* [[Mojolicious::Plugins]] - プラグイン
 * [[Mojolicious::Renderer]] - MIME Type Based Renderer 
 * [[Mojolicious::Routes]] - Always Find Your Destination With Routes 
 * [[Mojolicious::Routes::Match]] - Routes Visitor 
