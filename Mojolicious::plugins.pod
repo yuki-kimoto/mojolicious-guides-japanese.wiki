@@ -37,7 +37,7 @@ L<Mojolicious::Plugins>は、以下の属性を実装しています。
 
 =head1 METHODS
 
-L<Mojolicious::Plugins>は、L<Mojo::Base>のすべてのメソッドと、以下の新しいメソッドを実装しています。
+L<Mojolicious::Plugins>は、L<Mojo::Base>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<add_hook>
 
