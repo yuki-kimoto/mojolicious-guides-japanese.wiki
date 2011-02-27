@@ -2,7 +2,7 @@
 
 =head1 Mojo::Asset::Memory
 
-=head1 NAME
+=head1 名前
 
 Mojo::Asset::Memory - インメモリー資源
 
