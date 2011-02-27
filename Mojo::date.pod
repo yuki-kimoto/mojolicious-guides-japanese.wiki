@@ -1,0 +1,70 @@
+=encoding utf8
+
+=head1 Mojo::Date
+
+=head1 名前
+
+Mojo::Date - HTTP 1.1 日付コンテナ
+
+=head1 使い方
+
+  use Mojo::Date;
+
+  my $date = Mojo::Date->new(784111777);
+  my $http_date = $date->to_string;
+  $date->parse('Sun, 06 Nov 1994 08:49:37 GMT');
+  my $epoch = $date->epoch;
+
+=head1 説明
+
+L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装しています。
+
+  Sun, 06 Nov 1994 08:49:37 GMT  ; RFC 822, updated by RFC 1123
+  Sunday, 06-Nov-94 08:49:37 GMT ; RFC 850, obsoleted by RFC 1036
+  Sun Nov  6 08:49:37 1994       ; ANSI C's asctime() format
+
+=head1 属性
+
+[[Mojo::Date]]は次の属性を実装しています。
+
+=head2 C<epoch>
+
+  my $epoch = $date->epoch;
+  $date     = $date->epoch(784111777);
+
+エポック秒。
+
+=head1 メソッド
+
+[[Mojo::Date]]は[[Mojo::Base]]のすべてのメソッドを継承していて、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $date = Mojo::Date->new;
+  my $date = Mojo::Date->new($string);
+
+新しい[[Mojo::Date]]オブジェクトを構築します。
+
+=head2 C<parse>
+
+  $date = $date->parse('Sun Nov  6 08:49:37 1994');
+
+パース可能なフォーマットは以下のもの含みます。
+
+  - Epoch format (784111777)
+  - RFC 822/1123 (Sun, 06 Nov 1994 08:49:37 GMT)
+  - RFC 850/1036 (Sunday, 06-Nov-94 08:49:37 GMT)
+  - ANSI C asctime() (Sun Nov  6 08:49:37 1994)
+
+=head2 C<to_string>
+
+  my $string = $date->to_string;
+
+HTTP 1.1 メッセージのために適切に日付を描画します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
