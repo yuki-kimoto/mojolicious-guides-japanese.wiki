@@ -4,7 +4,7 @@
 
 =head1 NAME
 
-Mojolicious::Plugin - プラグイン基本クラス
+Mojolicious::Plugin - プラグイン基底クラス
 
 =head1 SYNOPSIS
 
@@ -12,7 +12,7 @@ Mojolicious::Plugin - プラグイン基本クラス
 
 =head1 DESCRIPTION
 
-L<Mojolicious::Plugin>は、L<Mojolicious>プラグインの抽象基本クラスです。
+L<Mojolicious::Plugin>は、L<Mojolicious>プラグインの抽象基底クラスです。
 
 詳細な情報はL<Mojolicious::Plugins>を見てください。
 
