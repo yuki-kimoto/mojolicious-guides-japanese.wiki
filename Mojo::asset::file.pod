@@ -19,11 +19,11 @@ Mojo::Asset::File - ファイル資源
 
 =head1 説明
 
-L<Mojo::Asset::File>はファイル資源のコンテナです。
+[[Mojo::Asset::File]]はファイル資源のコンテナです。
 
 =head1 属性
 
-L<Mojo::Asset::File>は次の属性を実装しています。
+[[Mojo::Asset::File]]は次の属性を実装しています。
 
 =head2 C<cleanup>
 
