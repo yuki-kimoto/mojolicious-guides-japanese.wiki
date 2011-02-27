@@ -4,7 +4,7 @@
 
 =head1 NAME
 
-Mojolicious::Plugins - Plugins
+Mojolicious::Plugins - プラグイン
 
 =head1 SYNOPSIS
 
@@ -12,50 +12,46 @@ Mojolicious::Plugins - Plugins
 
 =head1 DESCRIPTION
 
-L<Mojolicous::Plugins> is the plugin manager of L<Mojolicious>.
-In your application you will usually use it to load plugins.
-To implement your own plugins see L<Mojolicious::Plugin> and the C<add_hook>
-method below.
+L<Mojolicious::Plugins>は、L<Mojolicious>のプラグインマネージャです。
+あなたのアプリケーションで、プラグインをロードするためにこのモジュールを使います。
+独自のプラグインを実装するときは、L<Mojolicious::Plugin>と下記のC<add_hook>メソッドを見てください。
 
 =head1 ATTRIBUTES
 
-L<Mojolicious::Plugins> implements the following attributes.
+L<Mojolicious::Plugins>は、以下の属性を実装しています。
 
 =head2 C<hooks>
 
   my $hooks = $plugins->hooks;
   $plugins  = $plugins->hooks({foo => [sub {...}]});
 
-Hash reference containing all hooks that have been registered by loaded
-plugins.
+ロードされたプラグインが登録したフックを、すべて保持しているハッシュリファレンス。
 
 =head2 C<namespaces>
 
   my $namespaces = $plugins->namespaces;
   $plugins       = $plugins->namespaces(['Mojolicious::Plugin']);
 
-Namespaces to load plugins from.
-You can add more namespaces to load application specific plugins.
+プラグインをロードするときに見る名前空間。
+特定のアプリケーションプラグインをロードするために、名前空間を追加することができます。
 
 =head1 METHODS
 
-L<Mojolicious::Plugins> inherits all methods from L<Mojo::Base> and
-implements the following new ones.
+L<Mojolicious::Plugins>は、L<Mojo::Base>のすべてのメソッドと、以下の新しいメソッドを実装しています。
 
 =head2 C<add_hook>
 
   $plugins = $plugins->add_hook(event => sub {...});
 
-Hook into an event.
-You can also add custom events by calling C<run_hook> and C<run_hook_reverse>
-from your application.
+イベントにフックする。
+あなたのアプリケーションからC<run_hook>とC<run_hook_reverse>を呼び出すことによって、独自のイベントを追加することもできます。
 
 =head2 C<load_plugin>
 
   my $plugin = $plugins->load_plugin('something');
   my $plugin = $plugins->load_plugin('Foo::Bar');
 
-Load a plugin from the configured namespaces or by full module name.
+設定された名前空間かモジュールのフルネームから、プラグインをロードします。
 
 =head2 C<register_plugin>
 
@@ -66,23 +62,22 @@ Load a plugin from the configured namespaces or by full module name.
   $plugins->register_plugin('Foo::Bar', $app, foo => 23);
   $plugins->register_plugin('Foo::Bar', $app, {foo => 23});
 
-Load a plugin from the configured namespaces or by full module name and run
-C<register>.
-Optional arguments are passed to register.
+設定された名前空間かモジュールのフルネームからプラグインをロードし、C<register>を実行します。
+オプションの引数は、C<register>に渡されます。
 
 =head2 C<run_hook>
 
   $plugins = $plugins->run_hook('foo');
   $plugins = $plugins->run_hook(foo => 123);
 
-Runs a hook.
+フックを実行します。
 
 =head2 C<run_hook_reverse>
 
   $plugins = $plugins->run_hook_reverse('foo');
   $plugins = $plugins->run_hook_reverse(foo => 123);
 
-Runs a hook in reverse order.
+逆順にフックを実行します。
 
 =head1 SEE ALSO
 
