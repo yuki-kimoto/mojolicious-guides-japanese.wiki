@@ -1,0 +1,259 @@
+=encoding utf8
+
+=head1 Mojo::ByteStream
+
+=head1 NAME
+
+Mojo::ByteStream - バイトストリーム
+
+=head1 使い方
+
+  use Mojo::ByteStream;
+
+  my $stream = Mojo::ByteStream->new('foobarbaz');
+
+  $stream->camelize;
+  $stream->decamelize;
+  $stream->b64_encode;
+  $stream->b64_decode;
+  $stream->encode('UTF-8');
+  $stream->decode('UTF-8');
+  $stream->hmac_md5_sum('secret');
+  $stream->hmac_sha1_sum('secret');
+  $stream->html_escape;
+  $stream->html_unescape;
+  $stream->md5_bytes;
+  $stream->md5_sum;
+  $stream->qp_encode;
+  $stream->qp_decode;
+  $stream->quote;
+  $stream->sha1_bytes;
+  $stream->sha1_sum;
+  $stream->trim;
+  $stream->unquote;
+  $stream->url_escape;
+  $stream->url_unescape;
+  $stream->xml_escape;
+  $stream->punycode_encode;
+  $stream->punycode_decode;
+
+  my $size = $stream->size;
+
+  my $stream2 = $stream->clone;
+  print $stream2->to_string;
+  $stream2->say;
+
+  # チェーン
+  my $stream = Mojo::ByteStream->new('foo bar baz')->quote;
+  $stream = $stream->unquote->encode('UTF-8)->b64_encode;
+  print "$stream";
+
+  # もうひとつのコンストラクタ
+  use Mojo::ByteStream 'b';
+  my $stream = b('foobarbaz')->html_escape;
+
+=head1 説明
+
+[[Mojo::ByteStream]]は[[Mojo::Util]]のバイトストリーム操作の関数のためのよりフレンドリーなAPIを提供します。
+
+=head1 メソッド
+
+L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承していて、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $stream = Mojo::ByteStream->new($string);
+
+新しい[[Mojo::ByteStream]]オブジェクトを生成します。
+
+=head2 C<b64_decode>
+
+  $stream = $stream->b64_decode;
+
+バイトストリームをBase64デコードします。
+
+=head2 C<b64_encode>
+
+  $stream = $stream->b64_encode;
+  $stream = $stream->b64_encode('');
+
+バイトストリームをBase64エンコードします。
+
+=head2 C<camelize>
+
+  $stream = $stream->camelize;
+
+バイトストリームをキャメライズします。
+
+  foo_bar -> FooBar
+
+=head2 C<clone>
+
+  my $stream2 = $stream->clone;
+
+バイトストリームを複製します。
+
+=head2 C<decamelize>
+
+  $stream = $stream->decamelize;
+
+バイトストリームをデキャメライズします。
+
+  FooBar -> foo_bar
+
+=head2 C<decode>
+
+  $stream = $stream->decode;
+  $stream = $stream->decode($encoding);
+
+バイトストリームをデコードします。デフォルトはC<UTF-8>です。
+
+  $stream->decode('UTF-8')->to_string;
+
+=head2 C<encode>
+
+  $stream = $stream->encode;
+  $stream = $stream->encode($encoding);
+
+バイトストリームをエンコードします。デフォルトはC<UTF-8>です。
+
+  $stream->encode('UTF-8')->to_string;
+
+=head2 C<hmac_md5_sum>
+
+  $stream = $stream->hmac_md5_sum($secret);
+
+バイトストリームを古い内容のHMAC-MD5チェックサムに変換します。
+
+=head2 C<hmac_sha1_sum>
+
+  $stream = $stream->hmac_sha1_sum($secret);
+
+バイトｽﾄﾘｰﾑを古い内容のHMAC-SHA1チェックサムに変換します。
+C<SHA1>のサポートにはPerl 5.10かL<Digest::SHA>が必要なことに注意してください。
+
+=head2 C<html_escape>
+
+  $stream = $stream->html_escape;
+
+バイトストリームをHTMLエスケープします。
+
+=head2 C<html_unescape>
+
+  $stream = $stream->html_unescape;
+
+バイトストームをHTMLアンエスケープします。
+
+=head2 C<md5_bytes>
+
+  $stream = $stream->md5_bytes;
+
+バイトストリームを古い内容のバイナリのMD5チェックサムに変換します。
+
+=head2 C<md5_sum>
+
+  $stream = $stream->md5_sum;
+
+バイトストリームを古い内容のMD5チェックサムに変換します。
+
+=head2 C<punycode_decode>
+
+  $stream = $stream->punycode_decode;
+
+バイトストリームをPunycodeデコードします。これはRFC 3492で定義されたものです。
+
+=head2 C<punycode_encode>
+
+  $stream = $stream->punycode_encode;
+
+バイトストリームをPunycodeエンコードします。これはRFC 3492で定義されたものです。
+
+=head2 C<qp_decode>
+
+  $stream = $stream->qp_decode;
+
+バイトストリームをQuoted Printableデコードします。
+
+=head2 C<qp_encode>
+
+  $stream = $stream->qp_encode;
+
+バイトストリームをQuoted Printableエンコードします。
+
+=head2 C<quote>
+
+  $stream = $stream->quote;
+
+バイトストリームをクォートします。
+
+=head2 C<say>
+
+  $stream->say;
+  $stream->say(*STDERR);
+
+バイトストリームをハンドルかSTDOUTに出力し、新しい改行を追加します。
+
+=head2 C<sha1_bytes>
+
+  $stream = $stream->sha1_bytes;
+
+バイトストリームを古い内容のバイナリのSHA1チェックサムに変換します。
+C<SHA1>のサポートにはPerl 5.10かL<Digest::SHA>が必要なことに注意してください。
+
+=head2 C<sha1_sum>
+
+  $stream = $stream->sha1_sum;
+
+バイトストリームを古い内容のSHA1チェックサムに変換します。
+C<SHA1>のサポートにはPerl 5.10かL<Digest::SHA>が必要なことに注意してください。
+
+=head2 C<size>
+
+  my $size = $stream->size;
+
+バイトストリームのサイズです。
+
+=head2 C<to_string>
+
+  my $string = $stream->to_string;
+
+バイトストリームを文字列化します。
+
+=head2 C<trim>
+
+  $stream = $stream->trim;
+
+バイトストリームの両端からホワイトスペースを削除します。
+
+=head2 C<unquote>
+
+  $stream = $stream->unquote;
+
+バイトストリームをアンクォートします。
+
+=head2 C<url_escape>
+
+  $stream = $stream->url_escape;
+  $stream = $stream->url_escape('A-Za-z0-9\-\.\_\~');
+
+バイトストリームをURLエスケープします。
+
+=head2 C<url_unescape>
+
+  $stream = $stream->url_unescape;
+
+バイトストリームをURLアンエスケープします。
+
+=head2 C<xml_escape>
+
+  $stream = $stream->xml_escape;
+
+バイトストリームをXMLエスケープします。これはC<html_escape>のより速いバージョンです。
+C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'>という文字だけをエスケープします。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
