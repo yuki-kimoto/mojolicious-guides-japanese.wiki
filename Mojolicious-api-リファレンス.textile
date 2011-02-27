@@ -63,7 +63,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Commands]] - Commands 
 * [[Mojolicious::Controller]] - Controller Base Class 
 * [[Mojolicious::Lite]] - Micro Web Framework 
-* [[Mojolicious::Plugin]] - プラグイン基本クラス
+* [[Mojolicious::Plugin]] - プラグイン基底クラス
 * [[Mojolicious::Plugin::AgentCondition]] - Agent Condition Plugin 
 * [[Mojolicious::Plugin::Charset]] - Charset Plugin 
 * [[Mojolicious::Plugin::DefaultHelpers]] - Default Helpers Plugin 
@@ -75,7 +75,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Plugin::PodRenderer]] - POD Renderer Plugin 
 * [[Mojolicious::Plugin::PoweredBy]] - Powered By Plugin 
 * [[Mojolicious::Plugin::RequestTimer]] - Request Timer Plugin 
-* [[Mojolicious::Plugin::TagHelpers]] - Tag Helpers Plugin 
+* [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
 * [[Mojolicious::Plugins]] - プラグイン
 * [[Mojolicious::Renderer]] - MIME Type Based Renderer 
 * [[Mojolicious::Routes]] - Always Find Your Destination With Routes 
