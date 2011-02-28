@@ -1,6 +1,8 @@
-=head1 Mojo
-
 =encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo
 
 =head1 名前
 
