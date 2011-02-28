@@ -2,32 +2,32 @@
 
 =encoding utf8
 
-=head1 NAME
+=head1 名前
 
 Mojolicious::Plugin - プラグイン基底クラス
 
-=head1 SYNOPSIS
+=head1 使い方
 
   use Mojo::Base 'Mojolicious::Plugin';
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojolicious::Plugin>は、L<Mojolicious>プラグインの抽象基底クラスです。
+[[Mojolicious::Plugin]]は、[[Mojolicious]]プラグインの抽象基底クラスです。
 
-詳細な情報はL<Mojolicious::Plugins>を見てください。
+詳細な情報は[[Mojolicious::Plugins]]を見てください。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojolicious::Plugin>は、L<Mojo::Base>のすべてのメソッドと以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugin]]は、[[Mojo::Base]]のすべてのメソッドと以下の新しいメソッドを実装しています。
 
 =head2 C<register>
 
   $plugin->register;
 
-このメソッドはスタートアップ時にL<Mojolicious::Plugins>から呼び出されます。アプリケーションにフックするために、あなたのプラグインはこのメソッドを使用する必要があります。
-例えば、ハンドラとヘルパーをレンダラーに追加するか、L<Mojolicious::Plugins>のC<add_hooks>メソッドを使用するかによって、リクエストフローにフックします。
+このメソッドはスタートアップ時に[[Mojolicious::Plugins]]から呼び出されます。アプリケーションにフックするために、あなたのプラグインはこのメソッドを使用する必要があります。
+例えば、ハンドラとヘルパーをレンダラーに追加するか、[[Mojolicious::Plugins]]のC<add_hooks>メソッドを使用するかによって、リクエストフローにフックします。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
