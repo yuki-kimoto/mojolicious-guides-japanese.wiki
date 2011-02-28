@@ -1,6 +1,8 @@
-=head1 Mojolicious::Plugin::I18n
-
 =encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojolicious::Plugin::I18n
 
 =head1 名前
 
