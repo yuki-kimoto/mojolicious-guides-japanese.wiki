@@ -1,6 +1,8 @@
-=head1 Mojolicious::Plugins
-
 =encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojolicious::Plugins
 
 =head1 名前
 
