@@ -1,0 +1,38 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojolicious::Plugin::RequestTimer
+
+=head1 NAME
+
+Mojolicious::Plugin::RequestTimer - リクエストタイマープラグイン
+
+=head1 SYNOPSIS
+
+  # Mojolicious
+  $self->plugin('request_timer');
+
+  # Mojolicious::Lite
+  plugin 'request_timer';
+
+=head1 DESCRIPTION
+
+L<Mojolicious::Plugin::RequestTimer>は、リクエスト時の情報を収集して記録するためのプラグインです。
+これはコアプラグインなので、いつでも使用可能であり、新しいプラグインを作成する方法を学ぶための良いコード例になります。
+
+=head1 METHODS
+
+L<Mojolicious::Plugin::RequestTimer>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+
+=head2 C<register>
+
+  $plugin->register;
+
+L<Mojolicious>アプリケーションにプラグインのフックを登録します。
+
+=head1 SEE ALSO
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
