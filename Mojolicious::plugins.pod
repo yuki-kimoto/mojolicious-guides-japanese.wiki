@@ -2,23 +2,23 @@
 
 =encoding utf8
 
-=head1 NAME
+=head1 名前
 
 Mojolicious::Plugins - プラグイン
 
-=head1 SYNOPSIS
+=head1 使い方
 
   use Mojolicious::Plugins;
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojolicious::Plugins>は、L<Mojolicious>のプラグインマネージャです。
+[[Mojolicious::Plugins]]は、[[Mojolicious]]のプラグインマネージャです。
 あなたのアプリケーションで、プラグインをロードするためにこのモジュールを使います。
-独自のプラグインを実装するときは、L<Mojolicious::Plugin>と下記のC<add_hook>メソッドを見てください。
+独自のプラグインを実装するときは、[[Mojolicious::Plugin]]と下記のC<add_hook>メソッドを見てください。
 
-=head1 ATTRIBUTES
+=head1 属性
 
-L<Mojolicious::Plugins>は、以下の属性を実装しています。
+[[Mojolicious::Plugins]]は、以下の属性を実装しています。
 
 =head2 C<hooks>
 
@@ -35,9 +35,9 @@ L<Mojolicious::Plugins>は、以下の属性を実装しています。
 プラグインをロードするときに見る名前空間。
 特定のアプリケーションプラグインをロードするために、名前空間を追加することができます。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojolicious::Plugins>は、L<Mojo::Base>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugins]]は、[[Mojo::Base]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<add_hook>
 
@@ -79,7 +79,7 @@ L<Mojolicious::Plugins>は、L<Mojo::Base>のすべてのメソッドを継承�
 
 逆順にフックを実行します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
