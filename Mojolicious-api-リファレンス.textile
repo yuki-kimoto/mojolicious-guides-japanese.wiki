@@ -74,7 +74,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Plugin::JsonConfig]] - JSON Configuration Plugin 
 * [[Mojolicious::Plugin::PodRenderer]] - POD Renderer Plugin 
 * [[Mojolicious::Plugin::PoweredBy]] - Powered By Plugin 
-* [[Mojolicious::Plugin::RequestTimer]] - Request Timer Plugin 
+* [[Mojolicious::Plugin::RequestTimer]] - リクエストタイマープラグイン
 * [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
 * [[Mojolicious::Plugins]] - プラグイン
 * [[Mojolicious::Renderer]] - MIME Type Based Renderer 
