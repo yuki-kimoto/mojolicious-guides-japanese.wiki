@@ -73,7 +73,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Plugin::I18n]] - 国際化プラグイン
 * [[Mojolicious::Plugin::JsonConfig]] - JSON Configuration Plugin 
 * [[Mojolicious::Plugin::PodRenderer]] - POD Renderer Plugin 
-* [[Mojolicious::Plugin::PoweredBy]] - Powered By Plugin 
+* [[Mojolicious::Plugin::PoweredBy]] - Powered Byプラグイン
 * [[Mojolicious::Plugin::RequestTimer]] - リクエストタイマープラグイン
 * [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
 * [[Mojolicious::Plugins]] - プラグイン
