@@ -1,0 +1,78 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojolicious::Plugin::PodRenderer
+
+=head1 NAME
+
+Mojolicious::Plugin::PodRenderer - PODレンダラープラグイン
+
+=head1 SYNOPSIS
+
+  # Mojolicious
+  $self->plugin('pod_renderer');
+  $self->plugin(pod_renderer => {name => 'foo'});
+  $self->plugin(pod_renderer => {preprocess => 'epl'});
+  $self->render('some_template', handler => 'pod');
+  <%= pod_to_html "=head1 TEST\n\nC<123>" %>
+
+  # Mojolicious::Lite
+  plugin 'pod_renderer';
+  plugin pod_renderer => {name => 'foo'};
+  plugin pod_renderer => {preprocess => 'epl'};
+  $self->render('some_template', handler => 'pod');
+  <%= pod_to_html "=head1 TEST\n\nC<123>" %>
+
+=head1 DESCRIPTION
+
+L<Mojolicious::Plugin::PodRenderer>は、真のPerlハッカーのためのレンダラーです。がおーっ！
+
+=head1 OPTIONS
+
+=head2 C<name>
+
+  # Mojolicious::Lite
+  plugin pod_renderer => {name => 'foo'};
+
+ハンドラの名前。
+
+=head2 C<no_perldoc>
+
+  # Mojolicious::Lite
+  plugin pod_renderer => {no_perldoc => 1};
+
+perldocブラウザを無効にします。
+このオプションは実験的なものであり、警告なしに変更される場合があることに注意してください！
+
+=head2 C<preprocess>
+
+  # Mojolicious::Lite
+  plugin pod_renderer => {preprocess => 'epl'};
+
+プリプロセッサのハンドラの名前。
+
+=head1 HELPERS
+
+=head2 C<pod_to_html>
+
+  <%= pod_to_html '=head2 lalala' %>
+  <%= pod_to_html begin %>=head2 lalala<% end %>
+
+PODをHTMLに変換する。
+
+=head1 METHODS
+
+L<Mojolicious::Plugin::PodRenderer>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+
+=head2 C<register>
+
+  $plugin->register;
+
+L<Mojolicious>アプリケーションにレンダラーを登録します。
+
+=head1 SEE ALSO
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
