@@ -1,7 +1,8 @@
 =encoding utf8
 
-=head1 Mojolicious::Guides::Cookbook
+[[Mojoliciosuガイド|Home]]
 
+=head1 Mojolicious::Guides::Cookbook
 
 =head1 名前
 
