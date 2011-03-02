@@ -1,5 +1,7 @@
 =encoding utf8
 
+=head1 Mojolicious::Guides::Routing
+
 =head1 名前
 
 Mojolicious::Guides::Routing - ルーティング
