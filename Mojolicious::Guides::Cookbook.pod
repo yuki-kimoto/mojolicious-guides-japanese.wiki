@@ -1,0 +1,175 @@
+=encoding utf8
+
+=head1 Mojolicious::Guides::Cookbook
+
+
+=head1 名前
+
+Mojolicious::Guides::Cookbook - クックブック
+
+=head1 概観
+
+Mojoliciousで料理するためのレシピ
+
+=head1 デプロイメント
+
+MojolciousとMojolicious::Liteアプリケーションをさまざまなプラットフォームで実行させます。
+
+=head2 組み込みサーバ
+
+Mojoliciousは、とてもポータブルなHTTP1.1に準拠したWebサーバを含んでいます。通常は開発時に利用されますが。小さなサイズのアプリケーションから中くらいのサイズのアプリケーションであれば、堅固で十分速いです。
+
+    % ./script/myapp daemon
+    Server available at http://127.0.0.1:3000.
+
+多くの設定オプションがあり、Perlが実行できるすべてのプラットフォームで実行できることが知られています。
+
+    % ./script/myapp help daemon
+    ...List of available options...
+
+もうひとつの大きな利点はTLSとウェブソケットのサポートを備えていることです。
+
+    % ./script/myapp daemon --listen https://*:3000
+    Server available at https://*:3000.
+
+テスト目的のために開発認証(development certificate)が適切に組み込まれています。そのためにうまく動きます。
+
+=head2 組み込みのプリフォークサーバ
+
+複数のCPUでスケーリングさせ、(遅い)ブロッキングAPIからのパフォーマンスロスを低下させるために、組み込みのWebサーバはマルチプロセスモードも持っています。Unixに最適化のためにWindowsでは動きませんが、大きなアプリケーションで十分に速く、スケールするでしょう。
+
+    % ./script/myapp daemon_prefork
+    Server available at http://127.0.0.1:3000.
+
+デフォルトでApacheのように、ワーカープロセスあたりひとつのクライアントの接続を受け入れますが、大量の並列したクライアントの接続を許容できるように、この値を増やすことができます。(利用可能であれば、epollかkqueueが自動的に利用されます。)
+
+    % ./script/myapp daemon_prefork --clients 100
+    Server available at http://127.0.0.1:3000.
+
+=head2 Nginx
+
+今日のもっともポピュラーな設定のひとつは、Nginxのリバースプロキシの後ろに組み込みプリフォークサーバを置くことです。
+
+    upstream myapp {
+        server 127.0.0.1:3000;
+    }
+    server {
+        listen 80;
+        server_name localhost;
+        location / {
+            proxy_read_timeout 300;
+            proxy_pass http://myapp;
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+    }
+
+UNIXドメインソケットを使うことも可能です。
+
+    upstream myapp {
+        server unix:/tmp/myapp.sock;
+    }
+    server {
+        listen 80;
+        server_name localhost;
+        location / {
+            proxy_read_timeout 300;
+            proxy_pass http://myapp;
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+    }
+
+組み込みのWebサーバはもちろんこれらをサポートしています。
+
+    % ./script/myapp daemon_prefork --listen file:///tmp/myapp.sock
+    Server available at file:///tmp/myapp.sock.
+
+これのひとつの面白い副作用は、同じUNIXドメインソケットとロックファイルを共有して、複数のプリフォークサーバを並列して実行できることです。これによってホットデプロイメントと呼ばれるものが可能になり、ダウンタイムが0のソフトウェアアップデートを行うことができます。
+
+    % ./script/myapp daemon_prefork --listen file:///tmp/myapp.sock\
+      --pid /tmp/myapp1.pid --lock /tmp/myapp.lock --daemonize
+    Server available at file:///tmp/myapp.sock.
+
+しなければならないことは、アプリケーションコードをアップデートし、ふたつ目のWebサーバのインスタンスを開始し、その後にUSR1シグナルを古いインスタンスに送ることだけです。これは古いWebサーバにしとやかな(gracefully)ダウンをもたらします。アクティブな接続が妨げられることはありませんし、ユーザはそのことに気づかないでしょう。
+
+    % ./script/myapp daemon_prefork --listen file:///tmp/myapp.sock\
+      --pid /tmp/myapp2.pid --lock /tmp/myapp.lock --daemonize
+
+    % kill -s USR1 `cat /tmp/myapp1.pid`
+
+=head2 Apache/CGI
+
+CGIのサポートは同梱されていて、Mojoliciousアプリケーションは自身がCGIスクリプトとして実行されることを自動的に検知します。
+
+    <VirtualHost *:80>
+        ServerName localhost
+        DocumentRoot /home/sri/myapp/public
+
+        ScriptAlias /myapp "/home/sri/myapp/script/myapp"
+    </VirtualHost>
+
+=head2 Apache/FastCGI
+
+FastCGIのサポートは同梱されていて、Mojoliciousアプリケーションは自身がFastCGIスクリプトとして実行されることを自動的に検知します。
+
+    <VirtualHost *:80>
+        ServerName localhost
+        DocumentRoot /home/sri/myapp/public
+
+        FastCgiServer /home/sri/myapp/script/myapp -processes 10
+        Alias /myapp /home/sri/myapp/script/myapp
+    </VirtualHost>
+
+=head2 PSGI/Plack
+
+PSGIはPerlのWebフレームワークとサーバの間のインターフェースです。PlackはPSGIミドルウェア、ヘルパ、Webサーバへのアダプタを含むPerlモジュールとツールキットです。
+PSGIとPlackはPythonのWSGIとRubyのRackに触発されています。PlackでMojoliciousアプリケーションをデプロイするのは本当に簡単です。
+
+    % plackup ./script/myapp
+    HTTP::Server::PSGI: Accepting connections at http://0:5000/
+
+Plackは多くのサーバとFCGI、SCGIやmod_perlなどから選択できるプロトコルアダプタを持っています。必ずアプリケーションのホームディレクトリからplackupを実行してください。そうでなければライブラリは見つからないでしょう。
+
+    % plackup ./script/myapp -s FCGI -l /tmp/myapp.sock
+
+plackupはスクリプトをロードするのに奇妙なトリックを使っているため、Mojoliciousはアプリケーションのホームディレクトリをいつでも検知できるとは限りません。そのような場合は、単にMOJO_HOME環境変数を使いましょう。同じ理由でapp->startはアプリケーションのスクリプトの中の最後のステートメントである必要があります。
+
+    % MOJO_HOME=/home/sri/myapp plackup ./script/myapp
+    HTTP::Server::PSGI: Accepting connections at http://0:5000/
+
+いくつかのサーバのアダプタは「.psgi」を要求するかもしれません。そのような場合は、それらにアプリケーションのスクリプトを指定すればよいだけです。なぜならPLACK_ENV環境変数の存在を検知すれば、自動的にそのように振舞うからです。
+
+=head2 Apache/mod_perl (PSGI/Plack)
+
+mod_perlはplackupなしで利用できるPSGIアダプタの良い例です。MojoliciousのPSGIの検知のために、PALCK_ENV環境変数の設定が必要なことに注意してください。
+
+    <VirtualHost *:80>
+        ServerName localhost
+        DocumentRoot /home/sri/myapp/public
+
+        <Perl>
+            $ENV{PLACK_ENV} = 'production';
+            $ENV{MOJO_HOME} = '/home/sri/myapp';
+        </Perl>
+
+        <Location /myapp>
+            SetHandler perl-script
+            PerlHandler Plack::Handler::Apache2
+            PerlSetVar psgi_app /home/sri/myapp/script/myapp
+        </Location>
+    </VirtualHost>
+
+=head1 楽しみ
+
+ハックはそれほど使いやすくはないですが、面白い!
+
+=head2 Hello World
+
+Mojolicious::Liteで書いた最も小さなHello Worldアプリケーションです。
+
+    use Mojolicious::Lite;
+    get '/' => {text => 'Hello World!'};
+    app->start;
+
+たとえ実際のコードがルータによって実行されなくても、レンダラがスタッシュのtextの値を取得し、レスポンスを生成し、自動的に描画が行われるのでうまくいきます。
