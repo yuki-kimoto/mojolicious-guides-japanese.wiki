@@ -36,7 +36,7 @@ h2. Mojoliciousガイド
 # Mojoliciousの成長([[Mojolicious::Guides::Growing]]) - スクラッチからのプロトタイピング、またそれをよく構成されたMojoliciousアプリケーションに成長させる
 # クックブック([[Mojolicious::Guides::Cookbook]]) - Mojoliciousで料理するためのレシピ
 # 簡易リファレンス([[Mojolicious::Guides::Cheatsheet]]) - 簡易な多目的リファレンス
-# FAQ([[Mojolicious::Guides::FAQ]]) - 頻繁に尋ねられる質問と答え
+# FAQ ([[Mojolicious::Guides::FAQ]]) - 頻繁に尋ねられる質問と答え
 # コーディングガイドライン([[Mojolicious::Guides::CodingGuidelines]]) - コーディングガイドラインと目標。開発者と貢献者の方は読んでください。
 
 h2. Mojolicious API リファレンス
