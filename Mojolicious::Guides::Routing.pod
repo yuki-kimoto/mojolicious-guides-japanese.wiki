@@ -1,0 +1,605 @@
+=encoding utf8
+
+=head1 名前
+
+Mojolicious::Guides::Routing - ルーティング
+
+=head1 概観
+
+このドキュメントはMojoliciousのルータ(router)のシンプルで楽しい入門と基本的なコンセプトを含んでいます。
+
+=head1 コンセプト
+
+すべてのMojolicious開発者が知っておくべき必需品
+
+=head2 ディスパッチャ
+
+すべてのWebフレームワークの基盤は、到着したリクエストと適切なレスポンスを生成するコードを結びつける小さなブラックボックスです。
+
+    GET /user/show/1 -> $self->render(text => 'Sebastian!');
+
+このブラックボックスは普通ディスパッチャと呼ばれます。これらの接続を確立するため、いろいろな戦略を使う多くの実装がありますが、そのかなり多くはリクエストのパスと、いくつかの種類のレスポンスジェネレータを対応させることに基づいています。
+
+    /user/show/1 -> $self->render(text => 'Sebastian!');
+    /user/show/2 -> $self->render(text => 'Sara!');
+    /user/show/3 -> $self->render(text => 'Baerbel!');
+    /user/show/4 -> $self->render(text => 'Wolfgang!');
+
+これらすべてのコネクションを静的なものにすることは可能ですが、少し非効率です。それでディスパッチ処理をより動的にするために、通常は正規表現が利用されます。
+
+    qr|/user/show/(\d+)| -> $self->render(text => $users{$1});
+
+現代的なディスパッチャは、ほとんどすべてのHTTPを自由に扱うために、リクエストメソッド、ヘッダ(Host、User-Agent、Acceptなど)の、リクエストのパスよりもさらに多くの情報を利用することがあります。
+
+    GET /user/show/23 HTTP/1.1
+    Host: mojolicious.org
+    User-Agent: Mozilla/5.0 (compatible; Mojolicious; Perl)
+    Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+
+=head2 ルート(routes)
+
+正規表現はとても強力である一方、見た目はあまりよくないですし、一般的に言って普通のパスのマッチングには行きすぎな面があります。
+
+    qr|/user/show/(\d+)| -> $self->render(text => $users{$1});
+
+ここにルート(routes)があります。プレースホルダによってパスを表すために徹底的にデザインされています。
+
+    /user/show/:id -> $self->render(text => $users{$id});
+
+上記の例において、静的なパスとルートのたったひとつの違いは「:id」プレースホルダです。一つ以上のプレースホルダをルートの中のどこにでも置くことができます。
+
+    /user/:action/:id
+
+Mojoliciousのルータの基本的なコンセプトは、抽出されたプレースホルダの値はハッシュに変換されるということです。
+
+    /user/show/23 -> /user/:action/:id -> {action => 'show', id => 23}
+
+このハッシュは基本的にすべてのMojoliciousアプリケーションの中心です。これについては後で学びます。内部的にはルートは正規表現にコンパイルされます。少しの経験でふたつの世界を乗り越えることができるでしょう。
+
+    /user/show/:id -> qr/(?-xism:^\/user\/show/([^\/\.]+))/
+
+=head2 可逆性
+
+正規表現に対するひとつのより大きなルートの利点は、簡単に元に戻すことができることです。抽出されたプレースホルダはいつでもパスに戻すことができます。
+
+    /sebastian -> /:name -> {name => 'sebastian'}
+    {name => 'sebastian'} -> /:name -> /sebastian
+
+=head2 ジェネリックプレースホルダ(generic placeholders)
+
+ジェネリックプレースホルダはプレースホルダのもっとも簡単な形式で「/」と「.」を除くすべての文字にマッチします。
+
+    /hello              -> /:name/hello -> undef
+    /sebastian/23/hello -> /:name/hello -> undef
+    /sebastian.23/hello -> /:name/hello -> undef
+    /sebastian/hello    -> /:name/hello -> {name => 'sebastian'}
+    /sebastian23/hello  -> /:name/hello -> {name => 'sebastian23'}
+    /sebastian 23/hello -> /:name/hello -> {name => 'sebastian 23'}
+
+ジェネリックプレースホルダは、周囲のテキストから区別するために、括弧「()」で囲むことができます。
+
+    /hello             -> /(:name)hello -> undef
+    /sebastian/23hello -> /(:name)hello -> undef
+    /sebastian.23hello -> /(:name)hello -> undef
+    /sebastianhello    -> /(:name)hello -> {name => 'sebastian'}
+    /sebastian23hello  -> /(:name)hello -> {name => 'sebastian23'}
+    /sebastian 23hello -> /(:name)hello -> {name => 'sebastian 23'}
+
+=head2 リラックスドプレースホルダ(Relaxed placeholders)
+
+リラックスドプレースホルダは、ジェネリックプレースホルダに似ていますが、常に括弧「()」が必要で、「/」を除いたすべての文字にマッチする点が異なります。
+
+    /hello              -> /(.name)/hello -> undef
+    /sebastian/23/hello -> /(.name)/hello -> undef
+    /sebastian.23/hello -> /(.name)/hello -> {name => 'sebastian.23'}
+    /sebastian/hello    -> /(.name)/hello -> {name => 'sebastian'}
+    /sebastian23/hello  -> /(.name)/hello -> {name => 'sebastian23'}
+    /sebastian 23/hello -> /(.name)/hello -> {name => 'sebastian 23'}
+
+=head2 ワイルドカードプレースホルダ
+
+ワイルドカードプレースホルダはリラックスドプレースホルダに似ていますが、完全にすべての文字にマッチする点が異なります。
+
+    /hello              -> /(*name)/hello -> undef
+    /sebastian/23/hello -> /(*name)/hello -> {name => 'sebastian/23'}
+    /sebastian.23/hello -> /(*name)/hello -> {name => 'sebastian.23'}
+    /sebastian/hello    -> /(*name)/hello -> {name => 'sebastian'}
+    /sebastian23/hello  -> /(*name)/hello -> {name => 'sebastian23'}
+    /sebastian 23/hello -> /(*name)/hello -> {name => 'sebastian 23'}
+
+=head1 基礎
+
+すべてのMojolicious開発者が知っておくべきもっとも一般的に利用される機能
+
+=head2 最小のルート
+
+すべてのMojolciousアプリケーションはルート構造を生成するのに利用されるルートオブジェクトを持ちます。
+
+    # アプリケーション
+    package MyApp;
+    use base 'Mojolicious';
+
+    sub startup {
+        my $self = shift;
+
+        # ルーター
+        my $r = $self->routes;
+
+        # ルート
+        $r->route('/welcome')->to(controller => 'foo', action => 'welcome');
+    }
+
+    1;
+
+上記の例の最小のルートは、MyApp::Fooというクラスをロードし、そのインスタンスを生成してwelcomeメソッドを呼び出します。
+
+    # コントローラー
+    package MyApp::Foo;
+    use base 'Mojolicious::Controller';
+
+    # アクション
+    sub welcome {
+        my $self = shift;
+
+        # Render response
+        $self->render(text => 'Hello there!');
+    }
+
+    1;
+
+ルートは普通はアプリケーションクラスのstartupメソッドの中で設定されますが、すべての場所(たとえ実行中であっても)からアクセスすることができます。
+
+=head2 ルーティングの行き先
+
+routeメソッドで新しいルートを開始した後、toメソッドをチェーンして、行き先をハッシュ形式で与えることができます。
+
+    # /welcome -> {controller => 'foo', action => 'welcome'}
+    $r->route('/welcome')->to(controller => 'foo', action => 'welcome');
+
+やってきたリクエストにルートがマッチすれば、このハッシュの内容を使ってレスポンスを生成するために適切なコードを見つけようとするでしょう。
+
+=head2 スタッシュ(stash)
+
+ルートにマッチして生成されたハッシュは、実際のMojoliciousのリクエストサイクル全体の中心です。私たちはそれをスタッシュと呼び、基本的にはレスポンスが生成されるまで存続するグローバルな名前空間です。
+
+    # /bye -> {controller => 'foo', action => 'bye', mymessage => 'Bye!'}
+    $r->route('/bye')
+      ->to(controller => 'foo', action => 'bye', mymessage => 'Bye!');
+
+controllerやactionなどのスタッシュの値のいくつかは特別な意味を持ちますが、一般的にはレスポンスを生成するために必要などんなデータでも入れることができます。いったんディスパッチされれば、スタッシュのすべての内容をいつでも変更することができます。
+
+    sub bye {
+        my $self = shift;
+
+        # Get message from stash
+        my $message = $self->stash('mymessage');
+
+        # Change message in stash
+        $self->stash(mymessage => 'Welcome!');
+    }
+
+=head2 特別なスタッシュの値(contollerとaction)
+
+ディスパチャはスタッシュの中のcontrollerとactionの値を見るとき、ディスパッチするためにいつでもそれらをクラスとメソッドに変換しようとします。controllerの値はキャメライズされ名前空間(デフォルトではアプリケーションクラス)が先頭に追加されます。actionの値はまったく変更されません。このため両方の値は大文字と小文字が区別されます。
+
+    # アプリケーション
+    package MyApp;
+    use base 'Mojolicious';
+
+    sub startup {
+        my $self = shift;
+
+        # ルーター
+        my $r = $self->routes;
+
+        # /bye -> {controller => 'foo', action => 'bye'} -> MyApp::Foo->bye
+        $r->route('/bye')->to(controller => 'foo', action => 'bye');
+    }
+
+    1;
+
+    # コントローラー
+    package MyApp::Foo;
+    use base 'Mojolicious::Controller';
+
+    # アクション
+    sub bye {
+        my $self = shift;
+
+        # Render response
+        $self->render(text => 'Good bye!');
+    }
+
+    1;
+
+コントローラクラスは大きなプロジェクトでコードを体系化するのにぴったりです。より多くのディスパッチの戦略がありますが、コントローラはもっとも一般的に使用されるものなので、「controller#action」という形式の特別なショートカットが用意されています。
+
+    # /bye -> {controller => 'foo', action => 'bye', mymessage => 'Bye!'}
+    $r->route('/bye')->to('foo#bye', mymessage => 'Bye!');
+
+キャメライゼーション(camelization)によって「-」は「::」に置換されます。これによって複数レベルのcontrollerの階層が可能になります。
+
+    # / -> {controller => 'foo-bar', action => 'hi'} -> MyApp::Foo::Bar->hi
+    $r->route('/')->to('foo-bar#hi');
+
+=head2 クラス(名前空間)へのルート
+
+ときどきまったく異なる名前空間へとディスパッチしたいかもしれません。
+
+    # /bye -> MyApp::Controller::Foo->bye
+    $r->route('/bye')
+      ->to(namespace => 'MyApp::Controller::Foo', action => 'bye');
+
+コントローラは可能であれば、いつでも名前空間を追加することができます。
+
+    # /bye -> MyApp::Controller::Foo->bye
+    $r->route('/bye')->to('foo#bye', namespace => 'MyApp::Controller');
+
+すべてのルートのためのデフォルトの名前空間を変更することもできます。
+
+    $r->namespace('MyApp::Controller');
+
+=head2 コールバックへのルート
+
+コントローラをバイパスして、代わりにコールバックを実行するためにスタッシュのcbを使うことができます。
+
+    $r->route('/bye')->to(cb => sub {
+        my $self = shift;
+        $self->render(text => 'Good bye!');
+    });
+
+このテクニックは[[Mojolicious::Lite]]の基盤です。埋め込みのチュートリアルからそれについてもっと学ぶことができるでしょう。
+
+=head2 フォーマット(formats)
+
+　ルートの末尾にある「.html」や「.txt」などのファイルの拡張子は自動的に検知されスタッシュのformatに保存されます。
+
+    # /foo      -> {controller => 'foo', action => 'bar'}
+    # /foo.html -> {controller => 'foo', action => 'bar', format => 'html'}
+    # /foo.txt  -> {controller => 'foo', action => 'bar', format => 'txt'}
+    $r->route('/foo')->to(controller => 'foo', action => 'bar');
+
+たとえばこれによって異なるフォーマットの複数のテンプレートで、同じコードを共有することができます。
+
+=head2 プレースホルダと行き先
+
+抽出されたプレースホルダの値は古いスタッシュの値が存在していれば単に再定義されます。
+
+    # /bye -> {controller => 'foo', action => 'bar', mymessage => 'bye'}
+    # /hey -> {controller => 'foo', action => 'bar', mymessage => 'hey'}
+    $r->route('/:mymessage')
+      ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
+
+さらにもうひとつの興味深い効果として、プレースホルダがルートの最後にあって、同じ名前のスタッシュの値がすでに存在していれば、自動的に補助的なものになります。
+
+    # / -> {controller => 'foo', action => 'bar', mymessage => 'hi'}
+    $r->route('/:mymessage')
+      ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
+
+これは複数のプレースホルダが、その中のひとつのもののすぐ後ろにきて、「/」以外の文字によって分割されていない場合にも当てはまります。
+
+    # /           -> {controller => 'foo',   action => 'bar'}
+    # /users      -> {controller => 'users', action => 'bar'}
+    # /users/list -> {controller => 'users', action => 'list'}
+    $r->route('/:controller/:action')
+      ->to(controller => 'foo', action => 'bar');
+
+controllerやactionなどの特別なスタッシュの値もまたプレースホルダとなりえます。これによってきわめて柔軟なルートの構築が可能になります。
+
+=head2 名前付けられたルート(Named Routes)
+
+ルートに名前をつければフレームワーク全体をとおして、多くの種類のヘルパ関数によって逆参照することができます。
+
+    # /foo/abc -> {controller => 'foo', action => 'bar', name => 'abc'}
+    $r->route('/foo/:name')->name('test')
+      ->to(controller => 'foo', action => 'bar');
+
+    # Generate URL "/foo/abc" for route "test"
+    $self->url_for('test');
+
+    # Generate URL "/foo/sebastian" for route "test"
+    $self->url_for('test', name => 'sebastian');
+
+名前のないルートは自動的に生成された名前を割り当てられます。その名前は単純にルート名からワード文字(a-zA-Z0-9_)以外を取り除いたものになります。
+
+    # /foo/bar ("foobar")
+    $r->route('/foo/bar')->to('test#stuff');
+
+    # Generate URL "/foo/bar"
+    $self->url_for('foobar');
+
+=head2 HTTPメソッド
+
+ルートオブジェクトのviaメソッドを使えば、特別なHTTPメソッドのみを通すことができます。
+
+    # GET /bye    -> {controller => 'foo', action => 'bye'}
+    # POST /bye   -> undef
+    # DELETE /bye -> undef
+    $r->route('/bye')->via('get')->to(controller => 'foo', action => 'bye');
+
+    # GET /bye    -> {controller => 'foo', action => 'bye'}
+    # POST /bye   -> {controller => 'foo', action => 'bye'}
+    # DELETE /bye -> undef
+    $r->route('/bye')->via(qw/get post/)
+      ->to(controller => 'foo', action => 'bye');
+
+=head2 ネストされたルート
+
+重複するコードを取り除くために、ルートから木構造を構築することも可能です。実際にマッチさせるためのエンドポイントは必要です。
+
+    # /foo     -> undef
+    # /foo/bar -> {controller => 'foo', action => 'bar'}
+    my $foo = $r->route('/foo')->to(controller => 'foo');
+    $foo->route('/bar')->to(action => 'bar');
+
+スタッシュは単にルートからルートに移動して、新しい値が振る値をオーバーライドします。
+
+    # /foo     -> undef
+    # /foo/abc -> undef
+    # /foo/bar -> {controller => 'foo', action => 'bar'}
+    # /foo/baz -> {controller => 'foo', action => 'baz'}
+    # /foo/cde -> {controller => 'foo', action => 'abc'}
+    my $foo = $r->route('/foo')->to(controller => 'foo', action => 'abc');
+    $foo->route('/bar')->to(action => 'bar');
+    $foo->route('/baz')->to(action => 'baz');
+    $foo->route('/cde');
+
+=head1 高度な機能
+
+利用頻度は低いけれども強力な機能.
+
+=head2 ウェイポイント(Waypoints)
+
+ウェイポイントは通常のネストさせたルートととても似ていますが、たとえエンドポイントでなくてもマッチします。
+
+    # /foo     -> {controller => 'foo', action => 'baz'}
+    # /foo/bar -> {controller => 'foo', action => 'bar'}
+    my $foo = $r->waypoint('/foo')->to(controller => 'foo', action => 'baz');
+    $foo->route('/bar')->to(action => 'bar');
+
+=head2 ブリッジ(Bridges)
+
+ブリッジはルートやウェイポイントと異なっていつでもマッチし、追加的なディスパッチサイクルをもたらします。
+
+    # /foo     -> undef
+    # /foo/bar -> {controller => 'foo', action => 'baz'}
+    #             {controller => 'foo', action => 'bar'}
+    my $foo = $r->bridge('/foo')->to(controller => 'foo', action => 'baz');
+    $foo->route('/bar')->to(action => 'bar');
+
+実際のブリッジのコードは真の値を返す必要があります。そうでなければ、ディスパッチのチェーンは壊れます。このためにブリッジは認証のためのとても強力なツールになっています。
+
+    # /foo     -> undef
+    # /foo/bar -> {cb => sub {...}}
+    #             {controller => 'foo', action => 'bar'}
+    my $foo = $r->bridge('/foo')->to(cb => sub {
+        my $self = shift;
+
+        # Authenticated
+        return 1 if $self->req->headers->header('X-Bender');
+
+        # Not authenticated
+        return;
+    });
+    $foo->route('/bar')->to(controller => 'foo', action => 'bar');
+
+=head2 より制約的なプレースホルダ
+
+必要があればプレースホルダの正規表現を調節することができます。「^」「$」「()」を使わないでください。プレースホルダは内部的には大きな正規表現の一部となっているからです。
+
+    # /23   -> {controller => 'foo', action => 'bar', number => 23}
+    # /test -> undef
+    $r->route('/:number', number => qr/\d+/)
+      ->to(controller => 'foo', action => 'bar');
+
+    # /23   -> undef
+    # /test -> {controller => 'foo', action => 'bar', name => 'test'}
+    $r->route('/:name', name => qr/\[a-zA-Z]+/)
+      ->to(controller => 'foo', action => 'bar');
+
+このようにして読みやすいルートと生の正規表現の力を簡単に得ることができます。
+
+=head2 コンディション(Conditions)
+
+時々もう少しの力が必要になるかもしれません。たとえば複数のルートでUser-Agentヘッダをチェックしたりする場合です。こういうときはコンディションの出番です。これは基本的にルータのプラグインです。
+
+    # 簡単な"User-Agent"の条件
+    $r->add_condition(
+        agent => sub {
+            my ($r, $c, $captures, $pattern) = @_;
+
+            # User supplied regular expression
+            return unless $pattern && ref $pattern eq 'Regexp';
+
+            # Match "User-Agent" header and return true on success
+            my $agent = $c->req->headers->user_agent;
+            return 1 if $agent && $agent =~ $pattern;
+
+            # No success
+            return;
+        }
+    );
+
+    # /firefox_only (Firefox) -> {controller => 'foo', action => 'bar'}
+    $r->route('/firefox_only')->over(agent => qr/Firefox/)
+      ->to(controller => 'foo', action => 'bar');
+
+add_conditionメソッドはルータに新しいコンディションを登録します。一方overは実際にそれをルートに適用します。
+
+=head2 コンディションプラグイン
+
+再利用可能なプラグインとしてコンディションをパッケージ化できます。
+
+    # プラグイン
+    package Mojolicious::Plugin::WerewolfCondition;
+    use base 'Mojolicious::Plugin';
+
+    use Astro::MoonPhase;
+
+    sub register {
+        my ($self, $app) = @_;
+
+        # Add "werewolf" condition
+        $app->routes->add_condition(
+            werewolf => sub {
+                my ($r, $tx, $captures, $days) = @_;
+
+                # Keep the werewolfs out!
+                return if abs(14 - (phase(time))[2]) > ($days / 2);
+
+                # It's ok, no werewolf
+                return $captures;
+            }
+        );
+    }
+
+    1;
+
+プラグインをロードして、すべてのアプリケーションでコンディションを使うことができます。
+
+    # Application
+    package MyApp;
+    use base 'Mojolicious';
+
+    sub startup {
+        my $self = shift;
+
+        # Plugin
+        $self->plugin('werewolf_condition');
+
+        # Routes
+        my $r = $self->routes;
+
+        # /hideout (keep them out for 4 days after full moon)
+        $r->route('/hideout')->over(werewolf => 4)
+          ->to(controller => 'foo', action => 'bar');
+    }
+
+    1;
+
+=head2 アプリケーションの埋め込み
+
+コントローラの代わりに、アプリケーション全体を簡単に埋め込むことができます。これによって、たとえばMojoliciousのコントローラの中に、Mojolicious::Liteのドメイン固有言語を使用することができます。
+
+    # Controller
+    package MyApp::Bar;
+    use Mojolicious::Lite;
+
+    # GET /hello
+    get '/hello' => sub {
+        my $self = shift;
+        my $name = $self->param('name');
+        $self->render(text => "Hello $name!");
+    };
+
+    1;
+
+to()ととてもよくにているdetour()を使えば、埋め込みのアプリケーションの中で、部分的にマッチするルートと残りのパスを使用する記述を行うことができます。
+
+    # /foo/*
+    $r->route('/foo')->detour('bar#', name => 'Mojo');
+
+最小の埋め込み可能なアプリケーションは、MojoのサブクラスでMojolicious::Controllerオブジェトを受け入れるためのhandlerメソッドだけを持つクラスです。
+
+    package MyApp::Bar;
+    use base 'Mojo';
+
+    sub handler {
+        my ($self, $c) = @_;
+        $c->res->code(200);
+        my $name = $c->param('name');
+        $c->res->body("Hello $name!");
+    }
+
+    1;
+
+残りのパスはいつもスタッシュのpathの値に保存されるので、detour()の代わりに直接それを使用することも可能です。
+
+    # /foo/*
+    $r->route('/foo/(*path)')->to('bar#', name => 'Mojo');
+
+=head2 アプリケーションプラグイン
+
+Mojolciousアプリケーションを埋め込むの簡単ですが、自身を含めた再利用可能なプラグインとしてすべてをパッケージ化すればより簡単です。
+
+    # プラグイン
+    package Mojolicious::Plugin::MyEmbeddedApp;
+    use base 'Mojolicious::Plugin';
+
+    sub register {
+        my ($self, $app) = @_;
+
+        # Automatically add route
+        $app->routes->route('/foo')->detour(app => EmbeddedApp::app());
+    }
+
+    package EmbeddedApp;
+    use Mojolicious::Lite;
+
+    get '/bar' => 'bar';
+
+    1;
+    __DATA__
+    @@ bar.html.ep
+    Hello World!
+
+スタッシュのappの値はすでにインスタンス化されたアプリケーションのために利用されます。単にプラグインをロードするだけです。
+
+    # アプリケーション
+    package MyApp;
+    use base 'Mojolicious';
+    
+    sub startup {
+        my $self = shift;
+
+        # プラグイン
+        $self->plugin('my_embedded_app');
+    }
+    
+    1;
+
+=head2 ウェブソケット(WebSockets)
+
+websocketメソッドを使ってWebSocketハンドシェイクへアクセスを制限することができます。
+
+    # /ws (WebSocket handshake)
+    $r->route('/echo')->websocket->to(controller => 'foo', action => 'echo');
+    # /ws (WebSocket handshake)
+    $r->route('/echo')->websocket->to(controller => 'foo', action => 'echo');
+
+    # コントローラー
+    package MyApp::Foo;
+    use base 'Mojolicious::Controller';
+
+    # アクション
+    sub echo {
+        my $self = shift;
+        $self->on_message(
+            sub {
+                my ($self, $message) = @_;
+                $self->send_message("echo: $message");
+            }
+        );
+    }
+
+    1;
+
+=head2 IRIs
+
+IRIsを透過的に扱うことができます。これはパスがアンエスケープされ、Perlの文字にデコードされることが保証されるということです。
+
+    use utf8;
+
+    # /&#9731; (unicode snowman) -> {controller => 'foo', action => 'snowman'}
+    $r->route('/&#9731;')->to(controller => 'foo', action => 'snowman');
+
+utf8プラグマをuseすることを忘れないようにしてください。さもなれけば、Unicodeのスノーマン(snowman)がとても悲しみます。
+
+=head2 内観(introspection)
+
+すべての利用可能なルートとその実体である正規表現を列挙するために、コマンドラインからroutesコマンドが利用できます。
+
+    % script/myapp routes
+    /foo/:name           (?-xism:^/foo/([^\/\.]+))
+    /bar/(.test)         (?-xism:^/bar/([^\/]+))
+    /baz/(*everything)   (?-xism:^/baz/(.+))
