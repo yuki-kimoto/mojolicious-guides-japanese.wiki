@@ -1,3 +1,5 @@
+[[Mojoliciosuガイド|Home]]
+
 h2. 名前
 
 　Mojolicious::Guides::CodingGuidelines - コーディングガイドライン
