@@ -1,5 +1,7 @@
 =encoding utf8
 
+[[Mojoliciosuガイド|Home]]
+
 =head1 Mojolicious::Guides::Cheatsheet
 
 =head1 名前
