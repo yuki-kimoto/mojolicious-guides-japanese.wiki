@@ -17,6 +17,14 @@ h2. Mojoliciousの特徴
 
 ([[READMEより|README]])
 
+h2. Mojoliciousのインストール
+
+必要なのはワンライナーだけです。
+
+<pre>
+   sudo -s 'curl -L cpanmin.us | perl - Mojolicious'
+</pre>
+
 h2. Mojolicious入門
 
 　MojoliciousでWebアプリケーションの開発を始める本当に早く楽しい方法は[[Mojolicious::Lite]]のドキュメントに掲載されています。
