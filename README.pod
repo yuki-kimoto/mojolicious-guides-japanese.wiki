@@ -1,0 +1,71 @@
+=encoding utf8
+
+(README前半の内容は[[トップページ|Home]]に記載されています。)
+
+=head2 HTML5 Webのためのダクトテープ
+
+人のためのWeb開発、難しいことを可能に、すべてのことを楽しく。
+
+    use Mojolicious::Lite;
+
+    # Simple route with plain text response
+    get '/hello' => sub { shift->render(text => 'Hello World!') };
+
+    # Route to template in DATA section
+    get '/time' => 'clock';
+
+    # RESTful web service sending JSON responses
+    get '/:offset' => sub {
+      my $self   = shift;
+      my $offset = $self->param('offset') || 23;
+      $self->render(json => {list => [0 .. $offset]});
+    };
+
+    # Scrape information from remote sites
+    post '/title' => sub {
+      my $self = shift;
+      my $url  = $self->param('url') || 'http://mojolicio.us';
+      $self->render(text =>
+        $self->client->get($url)->res->dom->at('head > title')->text);
+    };
+
+    # WebSocket echo service
+    websocket '/echo' => sub {
+      my $self = shift;
+      $self->on_message(sub {
+        my ($self, $message) = @_;
+        $self->send_message("echo: $message");
+      });
+    };
+
+    app->start;
+    __DATA__
+
+    @@ clock.html.ep
+    % my ($second, $minute, $hour) = (localtime(time))[0, 1, 2];
+    <%= link_to clock => begin %>
+      The time is <%= $hour %>:<%= $minute %>:<%= $second %>.
+    <% end %>
+
+よりフレンドリーなドキュメントは「perldoc Mojolicious::Guides」や「perldoc Mojolicious::Lite」で。
+
+=head2 ケーキ
+
+    .---------------------------------------------------------------.
+    |                             Fun!                              |
+    '---------------------------------------------------------------'
+    .---------------------------------------------------------------.
+    |                                                               |
+    |                .----------------------------------------------'
+    |                | .--------------------------------------------.
+    |   Application  | |              Mojolicious::Lite             |
+    |                | '--------------------------------------------'
+    |                | .--------------------------------------------.
+    |                | |                 Mojolicious                |
+    '----------------' '--------------------------------------------'
+    .---------------------------------------------------------------.
+    |                             Mojo                              |
+    '---------------------------------------------------------------'
+    .-------. .-----------. .--------. .------------. .-------------.
+    |  CGI  | |  FastCGI  | |  PSGI  | |  HTTP 1.1  | |  WebSocket  |
+    '-------' '-----------' '--------' '------------' '-------------'
