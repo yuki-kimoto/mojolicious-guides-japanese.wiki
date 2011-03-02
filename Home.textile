@@ -1,4 +1,4 @@
-h1. Mojoliciousガイド 日本語訳
+h1. Mojoliciousドキュメント 日本語訳
 
 　Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。
 
