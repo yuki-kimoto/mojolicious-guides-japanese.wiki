@@ -1,0 +1,280 @@
+=encoding utf8
+
+=head1 Mojolicious::Guides::Cheatsheet
+
+=head1 名前
+
+Mojolicious::Guides::Cheatsheet - リファレンス
+
+=head1 概観
+
+このドキュメントは簡潔で雑多なリファレンスを含んでいます。
+
+=head1 予約されているスタッシュの値
+
+「mojo.」で始まるすべてに加えて、ルートとレンダラのために予約されているスタッシュの値が少しあります。
+
+=head2 action
+
+    $r->route('/welcome')->to(action => 'hello');
+
+ディスパッチ先のアクション
+
+=head2 app
+
+    $r->route('/welcome')->to(app => MyApp->new);
+
+ディスパッチ先の埋め込まれたアプリケーション
+
+=head2 cb
+
+    $r->route('/welcome')->to(cb => sub {...});
+
+ディスパッチ先のコールバック
+
+=head2 class
+
+    $r->route('/welcome')->to(class => 'Greeting');
+
+controllerのキャメライズされた別名
+
+=head2 controller
+
+    $r->route('/welcome')->to(controller => 'greetings');
+
+ディスパッチ先のコントローラ
+
+=head2 data
+
+    $self->render(data => 'raw bytes');
+
+生のバイト列をレスポンスに返還
+
+=head2 exception
+
+    <%= $exception %>
+
+例外テンプレートのための[[Mojo::Exception]]オブジェクト
+
+=head2 extends
+
+    $self->render(extends => 'template');
+
+拡張のためのテンプレート
+
+=head2 format
+
+    $self->render(format => 'rss');
+
+描画のためのフォーマット
+
+=head2 handler
+
+    $self->render(handler => 'ep');
+
+描画に使われるハンドラ
+
+=head2 inline
+
+=|PERL|
+    $self->render(inline => '<%= 1 + 1%>');
+
+描画のためのインラインテンプレート
+
+=head2 json
+
+    $self->render(json => {foo => 23});
+
+Perlデータ構造をJSONレスポンスに変換
+
+=head2 layout
+
+    $self->render(layout => 'green');
+
+描画のためのレイアウト
+
+=head2 method
+
+    $r->route('/welcome')->to(method => 'hello');
+
+actionの別名
+
+=head2 namespace
+
+    $r->route('/welcome')->to(namespace => 'TestApp', method => 'lulz');
+
+ディスパッチ先の名前空間
+
+=head2 partial
+
+    my $result = $self->render(partial => 1);
+
+レスポンスに変換する代わりに、描画の結果を返却
+
+=head2 path
+
+    $r->route('/welcome')->to(path => '/test', app => MyApp->new);
+
+埋め込まれたアプリケーションへのディスパッチで利用されるベースパス
+
+=head2 status
+
+    $self->render(status => 404);
+
+描画されるレスポンスのためのステータスコード
+
+=head2 template
+
+    $self->render(template => 'bye');
+
+描画のためのテンプレート
+
+=head2 text
+
+    $self->render(text => 'Hello World!');
+
+文字をレスポンスに変換
+
+=head1 環境変数
+
+Mojoliciousの多くの部分を環境変数で変更することができます。デバッグ環境変数は開発者だけが利用するので除外しています。
+
+=head2 MOJO_APP
+
+どのMojoliciousあるいはMojoアプリケーションが使われるかを決定する。MyAppのようなクラス名をいつも含んでいるべきです。デフォルトで[[Mojo::HelloWorld]]になっています。
+
+    MOJO_APP=MyApp
+
+=head2 MOJO_CA_FILE
+
+TLSのCAオーソリティファイルへのパス。いつでも「/etc/tls/cacerts.pem」のようなパスを含んでいるべきです。TLSサポートのためにはIO::Socket::SSLがインストールされている必要があります。
+
+    MOJO_CA_FILE=/etc/tls/cacerts.pem
+
+=head2 MOJO_CHUNK_SIZE
+
+IO処理のためのチャンクのバイトサイズ。大きなチャンクサイズを指定すれば、IO処理は多くのメモリを消費します。デフォルトは262144です。
+
+    MOJO_CHUNK_SIZE=1024
+
+=head2 MOJO_EPOLL
+
+IO処理のためにepollメインループを強制します。epollのサポートのためにはIO::Epollがインストールされている必要があることに注意してください。
+
+    MOJO_EPOLL=1
+
+=head2 MOJO_HOME
+
+Mojoliciousアプリケーションのためのホームディレクトリ。いつでも「/home/sri/myapp」のようなパスを含んでいるべきです。
+
+    MOJO_HOME=/home/sri/myapp
+
+=head2 MOJO_KQUEUE
+
+IO処理のためにkqueueメインループを強制します。kqueueサポートのためにはIO::KQueueがインストールされていなければならないことに注意してください。
+
+    MOJO_KQUEUE=1
+
+=head2 MOJO_LOG_LEVEL
+
+Mojoliciousアプリケーションのためのログレベル。debugやerrorのような適切なログレベルを含んでいるべきです。
+
+    MOJO_LOG_LEVEL=debug
+    MOJO_LOG_LEVEL=error
+
+=head2 MOJO_MAX_LINE_SIZE
+
+HTTPメッセージのスタートラインとヘッダの最大のバイトサイズ。デフォルト10240です。
+
+    MOJO_MAX_LINE_SIZE=2048
+
+=head2 MOJO_MAX_MEMORY_SIZE
+
+メモリに維持できるHTTPコンテントの最大バイトサイズ。この値より大きなコンテントは一時ファイルに書き込まれます。デフォルトで262144です。
+
+    MOJO_MAX_MEMORY_SIZE=2048
+
+=head2 MOJO_MAX_MESSAGE_SIZE
+
+HTTPメッセージの最大バイトサイズ。デフォルトで5242880です。
+
+    MOJO_MAX_MESSAGE_SIZE=1024
+
+=head2 MOJO_MAX_REDIRECTS
+
+Mojo::Clientが続けるリダイレクトの最大数。デフォルトは0。
+
+    MOJO_MAX_REDIRECTS=3
+
+=head2 MOJO_MODE
+
+Mojoliciousアプリケーションのランモード。developmentやproductionのような適切なモードを含んでいるべきです。
+
+    MOJO_MODE=development
+    MOJO_MODE=production
+
+=head2 MOJO_NO_BONJOUR
+
+Bonjourサポートを無効にします。BonjourサポートのためにはNet::Rendezvous::Publishがインストールされていなければなりません。
+
+    MOJO_NO_BONJOUR=1
+
+=head2 MOJO_NO_IPV6
+
+IPv6のサポートを無効にします。これにより、わずかに良いパフォーマンスと省メモリをもたらすかもしれません。IPv6のサポートにはIO::Socket::IPがインストールされていなければならないことに注意してください。
+
+    MOJO_NO_IPV6=1
+
+=head2 MOJO_NO_TLS
+
+TLSのサポートを無効にします。これにより、わずかに良いパフォーマンスと省メモリをもたらすかもしれません。TLSのサポートにはIO::Socket::SSLがインストールされていなければならないことに注意してください。
+
+    MOJO_NO_TLS=1
+
+=head2 MOJO_POLL
+
+IO処理のためにpollメインループを強制します。他のメインループのほうが一般的に速く、スケーラビリティがあるので、これはテストのためだけに利用するべきです。
+
+    MOJO_POLL=1
+
+=head2 MOJO_PROXY
+
+[[Mojo::Client]]における自動的なHTTPとHTTPSのプロキシ検知を有効にします。セキュリティの理由のためにデフォルトでは無効になっています。
+
+    MOJO_PROXY=1
+
+=head2 MOJO_RELOAD
+
+Mojoliciousアプリケーションのリロードを有効にします。アプリケーションを変更すれば自動的に検知され、手動でサーバを再起動する必要はありません。
+
+    MOJO_RELOAD=1
+
+=head2 MOJO_REVERSE_PROXY
+
+Mojoliciousアプリケーションのためにリバースプロキシのサポートを有効にします。
+
+    MOJO_REVERSE_PROXY=1
+
+=head2 MOJO_STATIC_CLASS
+
+MojoliciousのスタティックファイルディスパッチャがDATAテンプレートを見つけるのに使用するクラス。デフォルトはmain。
+
+    MOJO_STATIC_CLASS=MyApp
+
+=head2 MOJO_TEMPLATE_CACHE
+
+メモリにキャッシュするコンパイルされたテンプレートの数。デフォルトは100。
+
+    MOJO_TEMPLATE_CACHE=20
+
+=head2 MOJO_TEMPLATE_CLASS
+
+MojoliciousのレンダラがDATAテンプレートを発見して利用するべきクラス。デフォルトではmainです。
+
+    MOJO_TEMPLATE_CLASS=MyApp
+
+=head2 MOJO_TMPDIR
+
+大きなアップロードのための一時ファイルのためのディレクトリ。デフォルトではランダムなプラットフォーム固有の一時ディレクトリが使用されます。
+
+    MOJO_TMPDIR=/tmp/mojo
