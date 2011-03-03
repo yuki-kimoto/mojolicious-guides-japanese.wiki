@@ -23,7 +23,7 @@ h1. Mojolicious API リファレンス
 * [[Mojo::Exception]] - Exceptions With Context 
 * [[Mojo::Headers]] - Headers 
 * [[Mojo::HelloWorld]] - Hello World! 
-* [[Mojo::Home]] - Detect And Access The Project Root Directory In Mojo 
+* [[Mojo::Home]] - Mojoにおけるプロジェクトのルートディレクトリの検知とアクセス
 * [[Mojo::IOLoop]] - Minimalistic Reactor For Async TCP Clients And Servers 
 * [[Mojo::JSON]] - Minimalistic JSON 
 * [[Mojo::Loader]] - Loader 
