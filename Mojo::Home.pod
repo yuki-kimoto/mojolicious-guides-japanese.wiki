@@ -1,0 +1,87 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Home
+
+=head1 名前
+
+Mojo::Home - Mojoプロジェクトのルートディレクトリの検知とアクセス
+
+=head1 使い方
+
+  use Mojo::Home;
+
+  my $home = Mojo::Home->new;
+  $home->detect;
+
+=head1 説明
+
+[[Mojo::Home]]はホームディレクトリのコンテナです。
+
+=head1 属性
+
+[[Mojo::Home]]は次の属性を実装しています。
+
+=head2 C<app_class>
+
+  my $class = $home->app_class;
+  $home     = $home->app_class('Foo::Bar');
+
+アプリケーションクラス。
+
+=head1 メソッド
+
+[[Mojo::Home]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<detect>
+
+  $home = $home->detect;
+  $home = $home->detect('My::App');
+
+アプリケーションクラスからホームディレクトリを検知します。
+
+=head2 C<lib_dir>
+
+  my $path = $home->lib_dir;
+
+C<lib>ディレクトリのパス。
+
+=head2 C<list_files>
+
+  my $files = $home->list_files;
+  my $files = $home->list_files('foo/bar');
+
+ディレクトリとサブディレクトリを再帰的にたどって、すべてのファイルをリストします。
+
+=head2 C<parse>
+
+  $home = $home->parse('/foo/bar');
+
+パスを解析します。
+
+=head2 C<rel_dir>
+
+  my $path = $home->rel_dir('foo/bar');
+
+相対ディレクトリのために絶対パスを生成します。
+
+=head2 C<rel_file>
+
+  my $path = $home->rel_file('foo/bar.html');
+
+相対ファイルのために絶対パスを生成します。
+
+=head2 C<to_string>
+
+  my $string = $home->to_string;
+  my $string = "$home";
+
+ホームディレクトリ。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
