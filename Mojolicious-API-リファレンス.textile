@@ -27,7 +27,7 @@ h1. Mojolicious API リファレンス
 * [[Mojo::IOLoop]] - Minimalistic Reactor For Async TCP Clients And Servers 
 * [[Mojo::JSON]] - Minimalistic JSON 
 * [[Mojo::Loader]] - Loader 
-* [[Mojo::Log]] - Simple Logger For Mojo 
+* [[Mojo::Log]] - Mojoのためのシンプルなロガー
 * [[Mojo::Message]] - HTTP 1.1 Message Base Class 
 * [[Mojo::Message::Request]] - HTTP 1.1 Request Container 
 * [[Mojo::Message::Response]] - HTTP 1.1 Response Container 
