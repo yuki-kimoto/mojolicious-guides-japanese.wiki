@@ -20,58 +20,58 @@ h1. Mojolicious API リファレンス
 * [[Mojo::CookieJar]] - HTTP 1.1ユーザーエージェントのためのクッキージャー 
 * [[Mojo::DOM]] - CSS3セレクタを利用できる小さなXML/HTML5のDOMパーサー 
 * [[Mojo::Date]] - HTTP 1.1の日付のコンテナ 
-* [[Mojo::Exception]] - Exceptions With Context 
-* [[Mojo::Headers]] - Headers 
+* [[Mojo::Exception]] - 状況つきの例外
+* [[Mojo::Headers]] - ヘッダー 
 * [[Mojo::HelloWorld]] - Hello World! 
 * [[Mojo::Home]] - Mojoにおけるプロジェクトのルートディレクトリの検知とアクセス
-* [[Mojo::IOLoop]] - Minimalistic Reactor For Async TCP Clients And Servers 
-* [[Mojo::JSON]] - Minimalistic JSON 
-* [[Mojo::Loader]] - Loader 
+* [[Mojo::IOLoop]] - 非同期TCPクライアントとサーバのための小さなリアクター(Reactor)
+* [[Mojo::JSON]] - 小さなJSON 
+* [[Mojo::Loader]] - ローダー 
 * [[Mojo::Log]] - Mojoのためのシンプルなロガー
-* [[Mojo::Message]] - HTTP 1.1 Message Base Class 
-* [[Mojo::Message::Request]] - HTTP 1.1 Request Container 
-* [[Mojo::Message::Response]] - HTTP 1.1 Response Container 
-* [[Mojo::Parameters]] - Parameter Container 
-* [[Mojo::Path]] - Path 
-* [[Mojo::Server]] - HTTP Server Base Class 
-* [[Mojo::Server::CGI]] - CGI Server 
-* [[Mojo::Server::Daemon]] - Async IO HTTP 1.1 And WebSocket Server 
-* [[Mojo::Server::FastCGI]] - FastCGI Server 
-* [[Mojo::Server::Hypnotoad]] - ALL GLORY TO THE HYPNOTOAD! 
-* [[Mojo::Server::PSGI]] - PSGI Server 
-* [[Mojo::Template]] - Perlish Templates! 
-* [[Mojo::Transaction]] - Transaction Base Class 
-* [[Mojo::Transaction::HTTP]] - HTTP 1.1 Transaction Container 
-* [[Mojo::Transaction::WebSocket]] - WebSocket Transaction Container 
-* [[Mojo::URL]] - Uniform Resource Locator 
-* [[Mojo::Upload]] - Upload Container 
-* [[Mojo::Util]] - Portable Utility Functions 
-* [[Mojolicious]] - The Web In A Box! 1.11
-* [[Mojolicious::Command::Cgi]] - CGI Command 
-* [[Mojolicious::Command::Daemon]] - Daemon Command 
-* [[Mojolicious::Command::Fastcgi]] - FastCGI Command 
-* [[Mojolicious::Command::Generate]] - Generator Command 
-* [[Mojolicious::Command::Generate::App]] - App Generator Command 
-* [[Mojolicious::Command::Generate::Gitignore]] - Gitignore Generator Command 
-* [[Mojolicious::Command::Generate::Hypnotoad]] - Hypnotoad Generator Command 
-* [[Mojolicious::Command::Generate::LiteApp]] - Lite App Generator Command 
-* [[Mojolicious::Command::Generate::Makefile]] - Makefile Generator Command 
-* [[Mojolicious::Command::Get]] - Get Command 
-* [[Mojolicious::Command::Inflate]] - Inflate Command 
-* [[Mojolicious::Command::Psgi]] - PSGI Command 
-* [[Mojolicious::Command::Routes]] - Routes Command 
-* [[Mojolicious::Command::Test]] - Test Command 
-* [[Mojolicious::Command::Version]] - Version Command 
-* [[Mojolicious::Commands]] - Commands 
-* [[Mojolicious::Controller]] - Controller Base Class 
-* [[Mojolicious::Lite]] - Micro Web Framework 
+* [[Mojo::Message]] - HTTP 1.1 メッセージの基底クラス
+* [[Mojo::Message::Request]] - HTTP 1.1リクエストのコンテナ
+* [[Mojo::Message::Response]] - HTTP 1.1レスポンスのコンテナ
+* [[Mojo::Parameters]] - パラメーターのコンテナ
+* [[Mojo::Path]] - パス
+* [[Mojo::Server]] - HTTPサーバーの基底クラス
+* [[Mojo::Server::CGI]] - CGIサーバー
+* [[Mojo::Server::Daemon]] - 非同期IOのHTTP 1.1とWebSocketのサーバー
+* [[Mojo::Server::FastCGI]] - FastCGIサーバー
+* [[Mojo::Server::Hypnotoad]] - ALL GLORY TO THE HYPNOTOAD!(眠ったヒキガエルの栄光)
+* [[Mojo::Server::PSGI]] - PSGIサーバー
+* [[Mojo::Template]] - Perl的なテンプレート
+* [[Mojo::Transaction]] - トランザクションの基底クラス
+* [[Mojo::Transaction::HTTP]] - HTTP 1.1トランザクションのコンテナ
+* [[Mojo::Transaction::WebSocket]] - WebSocketトランザクションのコンテナ
+* [[Mojo::URL]] - URL
+* [[Mojo::Upload]] - アップロードのコンテナ
+* [[Mojo::Util]] - ポータブルなユーティリティ関数
+* [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス 1.11
+* [[Mojolicious::Command::Cgi]] - CGIコマンド
+* [[Mojolicious::Command::Daemon]] - デーモンコマンド
+* [[Mojolicious::Command::Fastcgi]] - FastCGIコマンド
+* [[Mojolicious::Command::Generate]] - 生成コマンド
+* [[Mojolicious::Command::Generate::App]] - アプリケーション生成コマンド
+* [[Mojolicious::Command::Generate::Gitignore]] - Gitignore生成コマンド
+* [[Mojolicious::Command::Generate::Hypnotoad]] - Hypnotoad生成コマンド
+* [[Mojolicious::Command::Generate::LiteApp]] - Lite App生成コマンド
+* [[Mojolicious::Command::Generate::Makefile]] - Makefile生成コマンド
+* [[Mojolicious::Command::Get]] - Getコマンド
+* [[Mojolicious::Command::Inflate]] - Inflateコマンド
+* [[Mojolicious::Command::Psgi]] - PSGIコマンド
+* [[Mojolicious::Command::Routes]] - ルート(Routes)コマンド
+* [[Mojolicious::Command::Test]] - 試験コマンド
+* [[Mojolicious::Command::Version]] - バージョンコマンド
+* [[Mojolicious::Commands]] - コマンド
+* [[Mojolicious::Controller]] - コントローラーの基底クラス
+* [[Mojolicious::Lite]] - マイクロウェブフレームワーク
 * [[Mojolicious::Plugin]] - プラグイン基底クラス
-* [[Mojolicious::Plugin::AgentCondition]] - Agent Condition Plugin 
-* [[Mojolicious::Plugin::Charset]] - Charset Plugin 
-* [[Mojolicious::Plugin::DefaultHelpers]] - Default Helpers Plugin 
-* [[Mojolicious::Plugin::EpRenderer]] - EP Renderer Plugin 
-* [[Mojolicious::Plugin::EplRenderer]] - EPL Renderer Plugin 
-* [[Mojolicious::Plugin::HeaderCondition]] - Header Condition Plugin 
+* [[Mojolicious::Plugin::AgentCondition]] - エージェント条件プラグイン
+* [[Mojolicious::Plugin::Charset]] - 文字セットプラグイン
+* [[Mojolicious::Plugin::DefaultHelpers]] - デフォルトヘルパープラグイン
+* [[Mojolicious::Plugin::EpRenderer]] - EP描画プラグイン
+* [[Mojolicious::Plugin::EplRenderer]] - EPL描画プラグイン
+* [[Mojolicious::Plugin::HeaderCondition]] - ヘッダー条件プラグイン
 * [[Mojolicious::Plugin::I18n]] - 国際化プラグイン
 * [[Mojolicious::Plugin::JsonConfig]] - JSON設定プラグイン
 * [[Mojolicious::Plugin::PodRenderer]] - PODレンダラープラグイン
@@ -79,12 +79,12 @@ h1. Mojolicious API リファレンス
 * [[Mojolicious::Plugin::RequestTimer]] - リクエストタイマープラグイン
 * [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
 * [[Mojolicious::Plugins]] - プラグイン
-* [[Mojolicious::Renderer]] - MIME Type Based Renderer 
-* [[Mojolicious::Routes]] - Always Find Your Destination With Routes 
-* [[Mojolicious::Routes::Match]] - Routes Visitor 
-* [[Mojolicious::Routes::Pattern]] - Routes Pattern 
-* [[Mojolicious::Sessions]] - Signed Cookie Based Sessions 
-* [[Mojolicious::Static]] - Serve Static Files 
-* [[Mojolicious::Types]] - MIME Types 
-* [[Test::Mojo]] - Testing Mojo! 
-* [[ojo]] - Fun Oneliners With Mojo!
+* [[Mojolicious::Renderer]] - MIMEタイプに基づく描画
+* [[Mojolicious::Routes]] - いつもルート(Routes)によって行き先を発見する
+* [[Mojolicious::Routes::Match]] - ルート(Routes)の訪問
+* [[Mojolicious::Routes::Pattern]] - ルート(Routes)のパターン
+* [[Mojolicious::Sessions]] - 暗号化クッキーに基づくセッション
+* [[Mojolicious::Static]] - スタティックファイルのサーバー
+* [[Mojolicious::Types]] - MIMEタイプ
+* [[Test::Mojo]] - Mojoの試験
+* [[ojo]] - Mojoを使った楽しいワンライナー
