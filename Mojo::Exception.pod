@@ -1,0 +1,109 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Exception
+
+=head1 名前
+
+Mojo::Exception - 状況つきの例外
+
+=head1 使い方
+
+  use Mojo::Exception;
+  my $e = Mojo::Exception->new;
+
+=head1 説明
+
+[[Mojo::Exception]]は状況の情報のついた例外のためのコンテナです。
+
+=head1 属性
+
+[[Mojo::Exception]]は次の属性を実装しています。
+
+=head2 C<frames>
+
+  my $frames = $e->frames;
+  $e         = $e->frames($frames);
+
+スタックトレース
+
+=head2 C<line>
+
+  my $line = $e->line;
+  $e       = $e->line([3, 'foo']);
+
+例外が発生した行。
+
+=head2 C<lines_after>
+
+  my $lines = $e->lines_after;
+  $e        = $e->lines_after([[1, 'bar'], [2, 'baz']]);
+
+例外が発生したラインの後の数行。
+
+=head2 C<lines_before>
+
+  my $lines = $e->lines_before;
+  $e        = $e->lines_before([[4, 'bar'], [5, 'baz']]);
+
+例外が発生した行の前の数行。
+
+=head2 C<message>
+
+  my $message = $e->message;
+  $e          = $e->message('Oops!');
+
+例外メッセージ。
+
+=head2 C<raw_message>
+
+  my $message = $e->raw_message;
+  $e          = $e->raw_message('Oops!');
+
+生の処理されていない例外メッセージ
+
+=head2 C<verbose>
+
+  my $verbose = $e->verbose;
+  $e          = $e->verbose(1);
+
+アクティブで詳細な描画。
+
+=head1 メソッド
+
+[[Mojo::Exception]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $e = Mojo::Exception->new('Oops!');
+  my $e = Mojo::Exception->new('Oops!', $file);
+
+新しい[[Mojo::Exception]]オブジェクトを生成します。
+
+=head2 C<throw>
+
+  Mojo::Exception->throw('Oops!');
+  Mojo::Exception->throw('Oops!', $file);
+
+スタックトレースつきの例外を発生させます。
+
+=head2 C<trace>
+
+  $e = $e->trace;
+
+スタックトレースを実行します。
+
+=head2 C<to_string>
+
+  my $string = $e->to_string;
+  my $string = "$e";
+
+状況つきの例外を描画します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
