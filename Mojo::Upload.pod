@@ -1,0 +1,80 @@
+=encoding utf8
+
+=head1 Mojo::Upload
+
+=head1 名前
+
+Mojo::Upload - アップロードのコンテナ
+
+=head1 使い方
+
+  use Mojo::Upload;
+
+  my $upload = Mojo::Upload->new;
+  print $upload->filename;
+  $upload->move_to('/foo/bar/baz.txt');
+
+=head1 説明
+
+[[Mojo::Upload]]はアップロードのためのコンテナです。
+
+=head1 属性
+
+[[Mojo::Upload]]は次の属性を実装しています。
+
+=head2 C<asset>
+
+  my $asset = $upload->asset;
+  $upload   = $upload->asset(Mojo::Asset::File->new);
+
+アップロードされたデータを含む資源(Asset)
+
+=head2 C<filename>
+
+  my $filename = $upload->filename;
+  $upload      = $upload->filename('foo.txt');
+
+アップロードされたファイルの名前
+
+=head2 C<headers>
+
+  my $headers = $upload->headers;
+  $upload     = $upload->headers(Mojo::Headers->new);
+
+アップロードのためのヘッダ
+
+=head2 C<name>
+
+  my $name = $upload->name;
+  $upload  = $upload->name('foo');
+
+アップロードの名前
+
+=head1 メソッド
+
+[[Mojo::Upload]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<move_to>
+
+  $upload->move_to('/foo/bar/baz.txt');
+
+アップロードされたデータを指定したファイルに移動します。
+
+=head2 C<size>
+
+  my $size = $upload->size;
+
+アップロードのバイトでのサイズ。
+
+=head2 C<slurp>
+
+  my $string = $upload->slurp;
+
+一度にアップロードされたすべてのデータを読み込む。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
