@@ -1,0 +1,56 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::HelloWorld
+
+=head1 名前
+
+Mojo::HelloWorld - Hello World!
+
+=head1 使い方
+
+  use Mojo::Transaction::HTTP;
+  use Mojo::HelloWorld;
+
+  my $hello = Mojo::HelloWorld->new;
+  my $tx = $hello->handler(Mojo::Transaction::HTTP->new);
+
+=head1 説明
+
+[[Mojo::HelloWorld]]はデフォルトの[[Mojo]]アプリケーションで、
+ほとんどの場合試験のために利用されます。
+
+=head1 属性
+
+[[Mojo::HelloWorld]]は次の属性を実装しています。
+
+=head2 C<unmanaged>
+
+  my $unmanaged = $hello->unmanaged;
+  $hello        = $hello->unmanaged($unmanaged);
+
+グローバルに共有された[[Mojo::IOLoop]]のシングルトンを利用する[[Mojo::Client]]インスタンス。
+
+=head1 メソッド
+
+[[Mojo::HelloWorld]]は[[Mojo]]のすべてのメソッドを共有しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $hello = Mojo::HelloWorld->new;
+
+新しい[[Mojo::HelloWorld]]アプリケーションを構築します。
+
+=head2 C<handler>
+
+  $tx = $hello->handler($tx);
+
+リクエストを処理します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
