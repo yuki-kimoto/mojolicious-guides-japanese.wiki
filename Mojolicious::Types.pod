@@ -1,0 +1,46 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojolicious::Types
+
+=head1 名前
+
+Mojolicious::Types - MIMEタイプ
+
+=head1 使い方
+
+  use Mojolicious::Types;
+
+=head1 説明
+
+[[Mojolicious::Types]]はMIMタイプのコンテナです。
+
+=head1 属性
+
+[[Mojolicious::Types]]は次の属性を実装しています。
+
+=head2 C<types>
+
+  my $map = $types->types;
+  $types  = $types->types({png => 'image/png'});
+
+MIMEタイプのリスト
+
+=head1 メソッド
+
+[[Mojolicious::Types]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<type>
+
+  my $type = $types->type('png');
+  $types   = $types->type(png => 'image/png');
+
+ファイル拡張子のためのMIMEタイプの設定と取得。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
