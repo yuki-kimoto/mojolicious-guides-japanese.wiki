@@ -4,7 +4,7 @@
 
 =head1 NAME
 
-Mojolicious::Plugin::TagHelpers - Tag Helpers Plugin
+Mojolicious::Plugin::TagHelpers - タグヘルパープラグイン
 
 =head1 SYNOPSIS
 
@@ -16,11 +16,9 @@ Mojolicious::Plugin::TagHelpers - Tag Helpers Plugin
 
 =head1 DESCRIPTION
 
-L<Mojolicous::Plugin::TagHelpers> is a collection of HTML5 tag helpers for
-L<Mojolicious>.
-This is a core plugin, that means it is always enabled and its code a good
-example for learning to build new plugins.
-Note that this module is EXPERIMENTAL and might change without warning!
+L<Mojolicious::Plugin::TagHelpers>は、L<Mojolicious>用のHTML5タグヘルパーの集合です。
+これはコアプラグインなので、いつでも使用可能であり、新しくプラグインを作成する方法を学ぶための良いコード例となります。
+このモジュールは実験的なものであり、警告なしに変更される場合があることに注意してください！
 
 =head1 HELPERS
 
@@ -28,7 +26,7 @@ Note that this module is EXPERIMENTAL and might change without warning!
 
   <%= base_tag %>
 
-Generate C<base> tag refering to the current base URL.
+現在のベースURLを参照するC<base>タグを生成します。
 
   <base href="http://localhost/cgi-bin/myapp.pl" />
 
@@ -37,7 +35,7 @@ Generate C<base> tag refering to the current base URL.
   <%= check_box employed => 1 %>
   <%= check_box employed => 1, id => 'foo' %>
 
-Generate checkbox input element.
+checkboxタイプのinputエレメントを生成します。
 
   <input name="employed" type="checkbox" value="1" />
   <input id="foo" name="employed" type="checkbox" value="1" />
@@ -47,7 +45,7 @@ Generate checkbox input element.
   <%= file_field 'avatar' %>
   <%= file_field 'avatar', id => 'foo' %>
 
-Generate file input element.
+fileタイプのinputエレメントを生成します。
 
   <input name="avatar" type="file" />
   <input id="foo" name="avatar" type="file" />
@@ -71,7 +69,7 @@ Generate file input element.
     <%= submit_button %>
   <% end %>
 
-Generate form for route, path or URL.
+ルートかパスかURLに対するformを生成します。
 
   <form action="/path/to/login" method="post">
     <input name="first_name" />
@@ -95,7 +93,7 @@ Generate form for route, path or URL.
   <%= hidden_field foo => 'bar' %>
   <%= hidden_field foo => 'bar', id => 'bar' %>
 
-Generate hidden input element.
+hiddenタイプのinputエレメントを生成します。
 
   <input name="foo" type="hidden" value="bar" />
   <input id="bar" name="foo" type="hidden" value="bar" />
@@ -105,7 +103,7 @@ Generate hidden input element.
   <%= image '/images/foo.png' %>
   <%= image '/images/foo.png', alt => 'Foo' %>
 
-Generate image tag.
+imageタグを生成します。
 
   <img src="/images/foo.png" />
   <img alt="Foo" src="/images/foo.png" />
@@ -117,7 +115,7 @@ Generate image tag.
   <%= input_tag 'employed', type => 'checkbox' %>
   <%= input_tag 'country', type => 'radio', value => 'germany' %>
 
-Generate form input element.
+formのinputエレメントを生成します。
 
   <input name="first_name" />
   <input name="first_name" value="Default name" />
@@ -131,7 +129,7 @@ Generate form input element.
     var a = 'b';
   <% end %>
 
-Generate script tag for C<Javascript> asset.
+C<Javascript>資源のためのscriptタグを生成します。
 
   <script src="/script.js" type="text/javascript" />
   <script type="text/javascript"><![CDATA[
@@ -149,8 +147,7 @@ Generate script tag for C<Javascript> asset.
   <%= link_to 'http://mojolicio.us' => begin %>Mojolicious<% end %>
   <%= link_to url_for->query(foo => $foo) => begin %>Retry<% end %>
 
-Generate link to route, path or URL, by default the capitalized link target
-will be used as content.
+ルートかパスかURLへのリンクを生成し、デフォルトでは大文字にしたリンクターゲットが、コンテンツとして使用されます。
 
   <a href="/path/to/index">Home</a>
   <a href="/path/to/index">Home</a>
@@ -164,7 +161,7 @@ will be used as content.
   <%= password_field 'pass' %>
   <%= password_field 'pass', id => 'foo' %>
 
-Generate password input element.
+passwordタイプのinputエレメントを生成します。
 
   <input name="pass" type="password" />
   <input id="foo" name="pass" type="password" />
@@ -174,7 +171,7 @@ Generate password input element.
   <%= radio_button country => 'germany' %>
   <%= radio_button country => 'germany', id => 'foo' %>
 
-Generate radio input element.
+radioタイプのinputエレメントを生成します。
 
   <input name="country" type="radio" value="germany" />
   <input id="foo" name="country" type="radio" value="germany" />
@@ -183,10 +180,10 @@ Generate radio input element.
 
   <%= select_field language => [qw/de en/] %>
   <%= select_field language => [qw/de en/], id => 'lang' %>
-  <%= select_field country => [[Germany => 'de'], 'en'] %>
+  <%= select_field country => '[[Germany => 'de'], 'en'] %>
   <%= select_field country => [{Europe => [[Germany => 'de'], 'en']}] %>
 
-Generate select, option and optgroup elements.
+select、option及びoptgroupエレメントを生成します。
 
   <select name="language">
     <option name="de">de</option>
@@ -214,7 +211,7 @@ Generate select, option and optgroup elements.
     body {color: #000}
   <% end %>
 
-Generate style or link tag for C<CSS> asset.
+C<CSS>資源のためのstyleタグかlinkタグを生成します。
 
   <link href="/foo.css" media="screen" rel="stylesheet" type="text/css" />
   <style type="text/css"><![CDATA[
@@ -226,7 +223,7 @@ Generate style or link tag for C<CSS> asset.
   <%= submit_button %>
   <%= submit_button 'Ok!', id => 'foo' %>
 
-Generate submit input element.
+submitタイプのinputエレメントを生成します。
 
   <input type="submit" value="Ok" />
   <input id="foo" type="submit" value="Ok!" />
@@ -237,7 +234,7 @@ Generate submit input element.
   <%= tag 'div', id => 'foo' %>
   <%= tag div => begin %>Content<% end %>
 
-HTML5 tag generator.
+HTML5タグジェネレータ。
 
   <div />
   <div id="foo" />
@@ -248,7 +245,7 @@ HTML5 tag generator.
   <%= text_field 'first_name' %>
   <%= text_field 'first_name', value => 'Default name' %>
 
-Generate text input element.
+textタイプのinputエレメントを生成します。
 
   <input name="first_name" />
   <input name="first_name" value="Default name" />
@@ -260,7 +257,7 @@ Generate text input element.
     Default!
   <% end %>
 
-Generate textarea element.
+textareaエレメントを生成します。
 
   <textarea name="foo"></textarea>
   <textarea name="foo">
@@ -269,14 +266,13 @@ Generate textarea element.
 
 =head1 METHODS
 
-L<Mojolicious::Plugin::TagHelpers> inherits all methods from
-L<Mojolicious::Plugin> and implements the following new ones.
+L<Mojolicious::Plugin::TagHelpers>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<register>
 
   $plugin->register;
 
-Register helpers in L<Mojolicious> application.
+L<Mojolicious>アプリケーションにヘルパーを登録します。
 
 =head1 SEE ALSO
 
