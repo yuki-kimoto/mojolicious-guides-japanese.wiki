@@ -1,0 +1,54 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Loader
+
+=head1 名前
+
+Mojo::Loader - ローダー
+
+=head1 使い方
+
+  use Mojo::Loader;
+
+  my $loader = Mojo::Loader->new;
+  my $modules = $loader->search('Some::Namespace');
+  $loader->load($modules->[0]);
+
+  # Reload
+  Mojo::Loader->reload;
+
+=head1 説明
+
+[[Mojo::Loader]]はクラスのローダーとプラグインのフレームワークです。
+
+=head1 METHODS
+
+[[Mojo::Loader]]は[[Mojo::Base]]のすべてのメソッドを実装しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<load>
+
+  my $e = $loader->load('Foo::Bar');
+
+クラスをロードします。
+すでにロードされているかを見るためにC<new>によってチェックされることに注意してください。
+
+=head2 C<reload>
+
+  my $e = Mojo::Loader->reload;
+
+変更のあるすべてのPerlファイルをリロードします。
+
+=head2 C<search>
+
+  my $modules = $loader->search('MyApp::Namespace');
+
+名前空間の中でモジュールを検索します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
