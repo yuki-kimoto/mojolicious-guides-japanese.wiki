@@ -1,0 +1,165 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Static - 静的ファイルのサーブ
+
+=head1 使い方
+
+  use Mojolicious::Static;
+
+=head1 説明
+
+[[Mojolicious::Static>]]は静的ファイルのためのディスパチャーです。
+C<Range>とC<If-Modified-Since>をサポートします。
+
+=head1 ファイル
+
+[[Mojolicious::Static]]はいくつかのポピュラーな静的ファイルをバンドルしています。
+
+=head2 C<amelia.png>
+
+アメリア(Amelia)Perlロゴ
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています。
+L<http://creativecommons.org/licenses/by-sa/3.0>
+
+=head2 C<favicon.ico>
+
+Mojoliciousファビコン
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています。
+L<http://creativecommons.org/licenses/by-sa/3.0>
+
+=head2 C<mojolicious-arrow.png>
+
+C<not_found>テンプレートのためのMojoliciousの矢。
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています。
+L<http://creativecommons.org/licenses/by-sa/3.0>
+
+=head2 C<mojolicious-black.png>
+
+ブラックMojoliciousロゴ。
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています。
+L<http://creativecommons.org/licenses/by-sa/3.0>
+
+=head2 C<mojolicious-box.png>
+
+C<not_found>テンプレートのためのMojoliciousの箱
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています。
+L<http://creativecommons.org/licenses/by-sa/3.0>
+
+=head2 C<mojolicious-clouds.png>
+
+C<not_found>テンプレートのためのMojoliciousの雲。
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています。
+L<http://creativecommons.org/licenses/by-sa/3.0>.
+
+=head2 C<mojolicious-pinstripe.gif>
+
+複数のテンプレートのためのMojoliciousのピンストライプエフェクト。
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています
+L<http://creativecommons.org/licenses/by-sa/3.0>.
+
+=head2 C<mojolicious-white.png>
+
+白いMojoliciousのロゴ。
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています
+L<http://creativecommons.org/licenses/by-sa/3.0>.
+
+=head2 C<css/prettify-mojo.css>
+
+C<prettify.js>のためのMojoliciousのテーマ
+
+  Copyright (C) 2010-2011, Sebastian Riedel.
+
+CC-SAライセンス(Version 3.0)の元でライセンス化されています
+L<http://creativecommons.org/licenses/by-sa/3.0>.
+
+=head2 C</js/jquery.js>
+
+  Version 1.5.1
+
+jQueryは、すばやいWeb開発のために、HTMLドキュメントをトラバース、イベント処理、
+アニメーション、Ajaxとの相互作用を簡潔化するための早くて正確なJavaScriptのライブラリです。
+jQueryはJavaScriptを書く方法を変化させるようにデザインされています。
+
+  Copyright 2011, John Resig.
+
+MIT Licenseの元でライセンス化されています。 L<http://creativecommons.org/licenses/MIT>.
+
+=head2 C</js/prettify.js>
+
+  Version 21-Jul-2010
+
+HTMLページのソースコードの断片をシンタックスハイライトJするためのavascriptのモジュールととCSSファイルです。
+
+  Copyright (C) 2006, Google Inc.
+
+the Apache License(Version 2.0)の元でライセンス化されています。
+L<http://www.apache.org/licenses/LICENSE-2.0>.
+
+=head1 属性
+
+[[Mojolicious::Static]]は次の属性を実装しています。
+
+=head2 C<default_static_class>
+
+  my $class = $static->default_static_class;
+  $static   = $static->default_static_class('main');
+
+C<DATA>の中のファイルを探すために、ディスパッチャーが利用するクラスです。
+
+=head2 C<root>
+
+  my $root = $static->root;
+  $static  = $static->root('/foo/bar/files');
+
+静的ファイルがサーブされるディレクトリです。
+
+=head1 メソッド
+
+[[Mojolicious::Static]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<dispatch>
+
+  my $success = $static->dispatch($c);
+
+[[Mojolicious::Controller]]オブジェクトをディスパッチします。
+
+=head2 C<serve>
+
+  my $success = $static->serve($c, 'foo/bar.html');
+
+静的ファイルをサーブします。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
