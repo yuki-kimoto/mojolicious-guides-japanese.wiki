@@ -1,0 +1,99 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Path
+
+=head1 名前
+
+Mojo::Path - パス
+
+=head1 使い方
+
+  use Mojo::Path;
+
+  my $path = Mojo::Path->new('/foo/bar%3B/baz.html');
+
+=head1 説明
+
+[[Mojo::Path]]はURLのパスのコンテナです。
+
+=head1 属性
+
+[[Mojo::Path]]は次の属性を実装しています。
+
+=head2 C<leading_slash>
+
+  my $leading_slash = $path->leading_slash;
+  $path             = $path->leading_slash(1);
+
+パスは先頭にスラッシュを持ちます。
+
+=head2 C<parts>
+
+  my $parts = $path->parts;
+  $path     = $path->parts(qw/foo bar baz/);
+
+パスのパーツ。
+
+=head2 C<trailing_slash>
+
+  my $trailing_slash = $path->trailing_slash;
+  $path              = $path->trailing_slash(1);
+
+パスは終わりにスラッシュを持ちます。
+
+=head1　メソッド
+
+[[Mojo::Path]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次のすべてのメソッドを実装しています。
+
+=head2 C<new>
+
+  my $path = Mojo::Path->new;
+  my $path = Mojo::Path->new('/foo/bar%3B/baz.html');
+
+新しい[[Mojo::Path]]オブジェクトを構築します。
+
+=head2 C<append>
+
+  $path = $path->append(qw/foo bar/);
+
+パーツをパスに追加します。
+
+=head2 C<canonicalize>
+
+  $path = $path->canonicalize;
+
+パスを正規化します。
+
+=head2 C<clone>
+
+  my $clone = $path->clone;
+
+パスを複製します。
+
+=head2 C<parse>
+
+  $path = $path->parse('/foo/bar%3B/baz.html');
+
+パスを解析します。
+
+=head2 C<to_abs_string>
+
+  my $string = $path->to_abs_string;
+
+パスを絶対的な文字列に変換します。
+このメソッドは実験的なので警告なしに変更されるかもしれません。
+
+=head2 C<to_string>
+
+  my $string = $path->to_string;
+
+パスを文字列に変換します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
