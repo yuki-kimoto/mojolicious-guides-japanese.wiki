@@ -1,0 +1,191 @@
+=encoding utf8
+
+=head1 Mojo::URL
+
+=head1 名前
+
+Mojo::URL - URL(Uniform Resource Locator)
+
+=head1 使い方
+
+  use Mojo::URL;
+
+  # 解析
+  my $url = Mojo::URL->new(
+    'http://sri:foobar@kraih.com:3000/foo/bar?foo=bar#23'
+  );
+  print $url->scheme;
+  print $url->userinfo;
+  print $url->host;
+  print $url->port;
+  print $url->path;
+  print $url->query;
+  print $url->fragment;
+
+  # 構築
+  my $url = Mojo::URL->new;
+  $url->scheme('http');
+  $url->userinfo('sri:foobar');
+  $url->host('kraih.com');
+  $url->port(3000);
+  $url->path('/foo/bar');
+  $url->path('baz');
+  $url->query->param(foo => 'bar');
+  $url->fragment(23);
+  print "$url";
+
+=head1 説明
+
+[[Mojo::URL]]はURL(Uniform Resource Locators)のためのRFC 3986とRFC 3987のサブセットです。
+IDNAとIRIsもサポートしています。
+
+=head1 属性
+
+[[Mojo::URL]]は次の属性を実装しています。
+
+=head2 C<authority>
+
+  my $authority = $url->authority;
+  $url          = $url->authority('root:pass%3Bw0rd@localhost:8080');
+
+このURLのオーソリティの部分。
+
+=head2 C<base>
+
+  my $base = $url->base;
+  $url     = $url->base(Mojo::URL->new);
+
+このURLのベース。
+
+=head2 C<fragment>
+
+  my $fragment = $url->fragment;
+  $url         = $url->fragment('foo');
+
+このURLのフラグメントの部分。
+
+=head2 C<host>
+
+  my $host = $url->host;
+  $url     = $url->host('127.0.0.1');
+
+このURLのホストの部分。
+
+=head2 C<port>
+
+  my $port = $url->port;
+  $url     = $url->port(8080);
+
+このURLのポートの部分。
+
+=head2 C<scheme>
+
+  my $scheme = $url->scheme;
+  $url       = $url->scheme('http');
+
+このURLのスキーマの部分。
+
+=head2 C<userinfo>
+
+  my $userinfo = $url->userinfo;
+  $url         = $url->userinfo('root:pass%3Bw0rd');
+
+このURLのユーザー情報の部分。
+
+=head1 メソッド
+
+[[Mojo::URL]]は[[Mojo::Base]]のすべてのメソッドを継承し、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $url = Mojo::URL->new;
+  my $url = Mojo::URL->new('http://127.0.0.1:3000/foo?f=b&baz=2#foo');
+
+新しい[[Mojo::URL]]オブジェクトを構築します。
+
+=head2 C<clone>
+
+  my $url2 = $url->clone;
+
+URLを複製します。
+
+=head2 C<ihost>
+
+  my $ihost = $url->ihost;
+  $url      = $url->ihost('xn--bcher-kva.ch');
+
+punycode形式のこのURLのホストの部分。
+
+=head2 C<is_abs>
+
+  my $is_abs = $url->is_abs;
+
+URLが絶対的なものかどうかのチェック。
+
+=head2 C<is_ipv4>
+
+  my $is_ipv4 = $url->is_ipv4;
+
+C<host>がC<IPv4>アドレスかどうかのチェック。
+このメソッドは実験的なので、警告なしに変更されるかもしれません。
+
+=head2 C<is_ipv6>
+
+  my $is_ipv6 = $url->is_ipv6;
+
+C<host>がC<IPv6>アドレスかどうかのチェック。
+このメソッドは実験的なので、警告なしに変更されるかもしれません。
+
+=head2 C<parse>
+
+  $url = $url->parse('http://127.0.0.1:3000/foo/bar?fo=o&baz=23#foo');
+
+URLの解析。
+
+=head2 C<path>
+
+  my $path = $url->path;
+  $url     = $url->path('/foo/bar');
+  $url     = $url->path('foo/bar');
+  $url     = $url->path(Mojo::Path->new);
+
+このURLのパスの部分。相対パスが存在しているパスに追加されるでしょう。
+デフォルトは、[[Mojo::Path]]オブジェクトです。
+
+=head2 C<query>
+
+  my $query = $url->query;
+  $url      = $url->query(replace => 'with');
+  $url      = $url->query([merge => 'with']);
+  $url      = $url->query({append => 'to'});
+  $url      = $url->query(Mojo::Parameters->new);
+
+このURLのクエリの部分。
+デフォルトは[[Mojo::Parameters]]オブジェクトです。
+
+=head2 C<to_abs>
+
+  my $abs = $url->to_abs;
+  my $abs = $url->to_abs(Mojo::URL->new('http://kraih.com/foo'));
+
+相対URLを絶対URLに変換します。
+
+=head2 C<to_rel>
+
+  my $rel = $url->to_rel;
+  my $rel = $url->to_rel(Mojo::URL->new('http://kraih.com/foo'));
+
+絶対URLを絶対URLに変換します。
+
+=head2 C<to_string>
+
+  my $string = $url->to_string;
+
+URLを文字列に変換します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
