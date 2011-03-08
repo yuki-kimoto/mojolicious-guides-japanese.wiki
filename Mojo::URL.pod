@@ -1,5 +1,7 @@
 =encoding utf8
 
+[[Mojoliciosu API リファレンス]]
+
 =head1 Mojo::URL
 
 =head1 名前
