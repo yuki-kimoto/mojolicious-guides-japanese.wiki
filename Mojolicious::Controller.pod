@@ -6,7 +6,7 @@
 
 Mojolicious::Controller - コントローラーの基底クラス
 
-=head1 使い方
+=head1 X<SYNOPSYS> 使い方
 
   use Mojo::Base 'Mojolicious::Controller';
 
@@ -50,7 +50,7 @@ Mojolicious::Controller - コントローラーの基底クラス
 
   my $client = $c->client;
     
-現在の環境で準備された[[Mojo::Client]オブジェクト。
+現在の環境で準備された[[Mojo::Client]]オブジェクト。
 
   my $tx = $c->client->get('http://mojolicio.us');
 
@@ -140,27 +140,26 @@ C<302>リダイレクトレスポンスを準備します。
   $c->render('foo/bar');
   $c->render('foo/bar', format => 'html');
 
-This is a wrapper around L<Mojolicious::Renderer> exposing pretty much all
-functionality provided by it.
-It will set a default template to use based on the controller and action name
-or fall back to the route name.
-You can call it with a hash of options which can be preceded by an optional
-template name.
+これはほとんどすべての[[Mojolicious::Renderer]]によって提供される機能を提供するためのラッパーです。
+コントローラー名とアクション名に基づいて(あるいはルート名にフォールバックする)利用されるデフォルトのテンプレートが
+設定されるでしょう。
+オプションのオプショナルなテンプレート名によってハッシュと一緒に呼ぶことができます。
+オプショナルなテンプレート名を前におくことも可能です。
 
 =head2 C<render_data>
 
   $c->render_data($bits);
 
-Render the given content as raw bytes, similar to C<render_text> but data
-will not be encoded.
+生のバイトとして与えられたコンテンツを描画します。C<render_text>
+と似ていますが、データはデコードされません。
 
 =head2 C<render_exception>
 
   $c->render_exception('Oops!');
   $c->render_exception(Mojo::Exception->new('Oops!'));
 
-Render the exception template C<exception.html.$handler> and set the response
-status code to C<500>.
+例外テンプレートC<exception.html.$handler>を描画し、レスポンスのステータス
+コードをC<500>に設定します。
 
 =head2 C<render_inner>
 
@@ -169,21 +168,22 @@ status code to C<500>.
   my $output = $c->render_inner(content => 'Hello world!');
   my $output = $c->render_inner(content => sub { 'Hello world!' });
 
-Contains partial rendered templates, used for the renderers C<layout> and
-C<extends> features.
+部分的に描画されるテンプレートを含むことができます。これはレンダラーのC<layout>と
+C<extends>の機能で利用されます。
 
 =head2 C<render_json>
 
   $c->render_json({foo => 'bar'});
   $c->render_json([1, 2, -3]);
 
-Render a data structure as JSON.
+データ構造をJSONとして描画します。
 
 =head2 C<render_later>
 
   $c->render_later;
 
-Disable auto rendering, especially for long polling this can be quite useful.
+自動的なレンダリングを不可にします。特にロングポーリングためには、
+とても便利でしょう。。
 
   $c->render_later;
   Mojo::IOLoop->singleton->timer(2 => sub {
@@ -195,33 +195,32 @@ Disable auto rendering, especially for long polling this can be quite useful.
   $c->render_not_found;
   $c->render_not_found($resource);
     
-Render the not found template C<not_found.html.$handler> and set the response
-status code to C<404>.
+not foundテンプレートC<not_found.html.$handler>を描画し、
+レスポンスのステータスをC<404>に設定します。
 
 =head2 C<render_partial>
 
   my $output = $c->render_partial;
   my $output = $c->render_partial(action => 'foo');
     
-Same as C<render> but returns the rendered result.
+C<render>と同じですが、描画された結果を返却します。
 
 =head2 C<render_static>
 
   $c->render_static('images/logo.png');
   $c->render_static('../lib/MyApp.pm');
 
-Render a static file using L<Mojolicious::Static> relative to the
-C<public> directory of your application.
+[[Mojolicious::Static]]を使って静的ファイルを描画します。
+あなたのアプリケーションのC<public>ディレクトリからのからの相対パスです。
 
 =head2 C<render_text>
 
   $c->render_text('Hello World!');
   $c->render_text('Hello World', layout => 'green');
 
-Render the given content as Perl characters, which will be encoded to bytes.
-See C<render_data> for an alternative without encoding.
-Note that this does not change the content type of the response, which is
-C<text/html> by default.
+与えられたコンテンツをPerlの文字列として描画します。文字列はバイトにエンコードされるでしょう。
+エンコードしない手段についてはC<render_data>.
+これはレスポンスのコンテントタイプを変換しません。デフォルトでC<text/html>です。
 
   $c->render_text('Hello World!', format => 'txt');
 
@@ -229,29 +228,29 @@ C<text/html> by default.
 
   $c->rendered;
 
-Finalize response and run C<after_dispatch> plugin hook.
+レスポンスを終了させ、C<after_dispatch>プラグインフックを実行します。
 
 =head2 C<req>
 
   my $req = $c->req;
 
-Alias for C<$c-E<gt>tx-E<gt>req>.
-Usually refers to a L<Mojo::Message::Request> object.
+C<$c-E<gt>tx-E<gt>req>のエイリアスです。
+通常は[[Mojo::Message::Request]]>オブジェクトを指します。
 
 =head2 C<res>
 
   my $res = $c->res;
 
-Alias for C<$c-E<gt>tx-E<gt>res>.
-Usually refers to a L<Mojo::Message::Response> object.
+C<$c-E<gt>tx-E<gt>res>のエイリアスです。
+通常は[[Mojo::Message::Response]]オブジェクトを指します。
 
 =head2 C<send_message>
 
   $c = $c->send_message('Hi there!');
   $c = $c->send_message('Hi there!', sub {...});
 
-Send a message via WebSocket, only works if there is currently a WebSocket
-connection in progress.
+WebSocketを通してメッセージを送信します。現在のWebSocketのコネクションが進行中の場合だけ
+機能します。
 
 =head2 C<session>
 
@@ -260,8 +259,8 @@ connection in progress.
   $c          = $c->session({foo => 'bar'});
   $c          = $c->session(foo => 'bar');
 
-Persistent data storage, by default stored in a signed cookie.
-Note that cookies are generally limited to 4096 bytes of data.
+持続的なデータストレージ。デフォルトでは暗号化されたクッキーに保存されます。
+クッキーは一般的に4096バイトのデータに制限されることに注意してください。
 
   $c->session->{foo} = 'bar';
   my $foo = $c->session->{foo};
@@ -274,8 +273,9 @@ Note that cookies are generally limited to 4096 bytes of data.
   my $value  = $c->signed_cookie('foo');
   my @values = $c->signed_cookie('foo');
 
-Access signed request cookie values and create new signed response cookies.
-Cookies failing signature verification will be automatically discarded.
+暗号化されたリクエストのクッキーにアクセスし、
+新しい暗号化されたレスポンスのクッキーを作成します。
+署名による照合が失敗したクッキーは自動的に破棄されます。
 
 =head2 C<stash>
 
@@ -284,7 +284,7 @@ Cookies failing signature verification will be automatically discarded.
   $c        = $c->stash({foo => 'bar'});
   $c        = $c->stash(foo => 'bar');
 
-Non persistent data storage and exchange.
+持続的ではないデータのストレージと交換。
 
   $c->stash->{foo} = 'bar';
   my $foo = $c->stash->{foo};
@@ -298,7 +298,7 @@ Non persistent data storage and exchange.
   my $url = $c->url_for('/perldoc');
   my $url = $c->url_for('http://mojolicio.us/perldoc');
 
-Generate a portable L<Mojo::URL> object with base for a route, path or URL.
+ルートやパスやURLのためにベースを持ったポータブルな[[Mojo::URL]]オブジェクトを生成します。
 
 =head2 C<write>
 
@@ -307,9 +307,9 @@ Generate a portable L<Mojo::URL> object with base for a route, path or URL.
   $c->write(sub {...});
   $c->write('Hello!', sub {...});
 
-Write dynamic content matching the corresponding C<Content-Length> header
-chunk wise, the optional drain callback will be invoked once all data has
-been written to the kernel send buffer or equivalent.
+対応するC<Content-Length>のチャンクサイズにマッチする動的なコンテンツを書き込みます。
+オプションの廃水のためのコールバックは、すべてのデータがカーネル送信バッファか同様のものに書き込まれるとすぐに、
+呼び出されます。
 
   $c->res->headers->content_length(6);
   $c->write('Hel');
@@ -322,16 +322,16 @@ been written to the kernel send buffer or equivalent.
   $c->write_chunk(sub {...});
   $c->write_chunk('Hello!', sub {...});
 
-Write dynamic content chunk wise with the C<chunked> C<Transfer-Encoding>
-which doesn't require a C<Content-Length> header, the optional drain callback
-will be invoked once all data has been written to the kernel send buffer or
-equivalent.
+C<chunked> C<Transfer-Encoding>と共に、動的にコンテンツのチャンクサイズを書き込みます。
+C<Content-Length>ヘッダーは必要ではありません。
+オプションの廃水のためのコールバックは、すべてのデータがカーネル送信バッファか同様のものに書き込まれるとすぐに、
+呼び出されます。
 
   $c->write_chunk('Hel');
   $c->write_chunk('lo!');
   $c->write_chunk('');
 
-An empty chunk marks the end of the stream.
+空のチャンクはｽﾄﾘｰﾑの最後を示します。
 
   3
   Hel
@@ -339,7 +339,7 @@ An empty chunk marks the end of the stream.
   lo!
   0
 
-=head1 参考
+=head1 X<See also> 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
