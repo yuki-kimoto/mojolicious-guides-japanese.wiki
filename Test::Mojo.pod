@@ -1,5 +1,7 @@
 =encoding utf8
 
+[[Mojolicious API リファレンス]]
+
 =head1 Test::Mojo
 
 =head1 X<NAME> 名前
