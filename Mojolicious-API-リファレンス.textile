@@ -1,6 +1,6 @@
 [[Mojoliciousガイドへ|Home]]
 
-h1. Mojolicious API リファレンス
+h1. Mojolicious API リファレンス 日本語訳
 
 * [[Mojo]] - ザ・ボックス
 * [[Mojo::Asset]] - 資源ベースクラス
