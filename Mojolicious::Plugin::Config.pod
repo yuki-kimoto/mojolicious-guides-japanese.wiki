@@ -1,0 +1,111 @@
+=encoding utf8
+
+[[Mojolcious API リファレンス]]
+
+=head1 Mojolicious::Plugin::Config
+
+=head1 X<NAME> 名前
+
+Mojolicious::Plugin::Config - Perl的なコンフィグプラグイン
+
+=head1 X<SYNOPSIS> 使い方
+
+  # myapp.conf
+  {
+    foo       => "bar",
+    music_dir => app->home->rel_dir('music')
+  };
+
+  # Mojolicious
+  my $config = $self->plugin('config');
+
+  # Mojolicious::Lite
+  my $config = plugin 'config';
+
+  # Reads myapp.conf by default and puts the parsed version into the stash
+  my $config = $self->stash('config');
+
+  # Everything can be customized with options
+  my $config = plugin config => {
+    file      => '/etc/myapp.stuff',
+    stash_key => 'conf'
+  };
+
+=head1 X<DESCRIPTION> 説明
+
+L<Mojolicious::Plugin::Config>はPerl的なコンフィグプラグインです。
+C<app>ヘルパーを通して、アプリケーションオブジェクトにアクセスできます。
+通常のコンフィグファイルC<myapp.conf>をC<myapp.$mode.conf>のように
+C<mode>を指定して拡張することができます。
+
+=head1 X<OPTIONS> オプション
+
+=head2 C<default>
+
+  # Mojolicious::Lite
+  plugin config => {default => {foo => 'bar'}};
+
+デフォルトの設定。
+
+=head2 C<ext>
+
+  # Mojolicious::Lite
+  plugin config => {ext => 'stuff'};
+
+コンフィグファイルのファイル拡張子です。デフォルトはC<conf>。
+
+=head2 C<file>
+
+  # Mojolicious::Lite
+  plugin config => {file => 'myapp.conf'};
+  plugin config => {file => '/etc/foo.stuff'};
+
+コンフィグファイル。デフォルトはC<MOJO_CONFIG>の値かアプリケーションのホームディレクトリの中のC<myapp.conf>。
+
+=head2 C<stash_key>
+
+  # Mojolicious::Lite
+  plugin config => {stash_key => 'conf'};
+
+コンフィグのスタッシュのキー。
+
+=head1 X<METHODS> メソッド
+
+[[Mojolicious::Plugin::Config]]は[[Mojolicious::Plugin]]
+のすべてのメソッドを継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<load>
+
+  $plugin->load($file, $conf, $app);
+
+コンフィグファイルをロードし、コンテンツをC<parse>に渡します。
+
+  sub load {
+    my ($self, $file, $conf, $app) = @_;
+    ...
+    return $self->parse($content, $file, $conf, $app);
+  }
+
+=head2 C<parse>
+
+  $plugin->parse($content, $file, $conf, $app);
+
+コンフィグファイルを解析します。
+
+  sub parse {
+    my ($self, $content, $file, $conf, $app) = @_;
+    ...
+    return $hash;
+  }
+
+=head2 C<register>
+
+  $plugin->register;
+
+[[Mojolicious]]アプリケーションにプラグインを登録します。
+
+=head1 X<SEE ALSO> 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
