@@ -1,0 +1,239 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 X<NAME> 名前
+
+=begin original
+
+ojo - Fun Oneliners With Mojo!
+
+=end original
+
+ojo - Mojo と共にワンライナーをお楽しみ下さい!
+
+=head1 X<SYNOPSIS> 使い方
+
+  perl -Mojo -e 'b(g("mojolicio.us")->dom->at("title")->text)->say'
+
+=head1 X<DESCRIPTION> 説明
+
+=begin original
+
+A collection of automatically exported functions for fun Perl oneliners.
+
+=end original
+
+Perl ワンライナーを楽しむために自動的にエクスポートしている関数のコレクション。
+
+=head1 X<FUNCTIONS> 関数
+
+=begin original
+
+L<ojo> implements the following functions.
+
+=end original
+
+[[ojo]] は以下の機能を実装します。
+
+=head2 C<a>
+
+  my $app = a('/' => sub { shift->render(json => {hello => 'world'}) });
+
+=begin original
+
+Create a L<Mojolicious::Lite> route accepting all request methods and return
+the application.
+
+=end original
+
+すべての要求メソッドを受け付ける [[Mojolicious::Lite]] ルートを作成し、
+アプリケーションを返します。
+
+  perl -Mojo -e 'a("/" => {text => "Hello Mojo!"})->start' daemon
+
+=head2 C<b>
+
+  my $stream = b('lalala');
+
+=begin original
+
+Turn input into a L<Mojo::ByteStream> object.
+
+=end original
+
+入力を [[Mojo::ByteStream]] オブジェクトに変換します。
+
+  perl -Mojo -e 'b(g("mojolicio.us")->body)->html_unescape->say'
+
+=head2 C<d>
+
+  my $res = d('http://mojolicio.us');
+  my $res = d('http://mojolicio.us', {'X-Bender' => 'X_x'});
+  my $res = d(
+      'http://mojolicio.us',
+      {'Content-Type' => 'text/plain'},
+      'Hello!'
+  );
+
+=begin original
+
+Perform C<DELETE> request and turn response into a L<Mojo::Message::Response>
+object.
+
+=end original
+
+C<DELETE> 要求を実行し、そして、応答を [[Mojo::Message::Response]] 
+オブジェクトに変換します。
+
+=head2 C<f>
+
+  my $res = f('http://kraih.com/foo' => {test => 123});
+  my $res = f('http://kraih.com/foo', 'UTF-8', {test => 123});
+  my $res = f(
+    'http://kraih.com/foo',
+    {test => 123},
+    {'Content-Type' => 'multipart/form-data'}
+  );
+  my $res = f(
+    'http://kraih.com/foo',
+    'UTF-8',
+    {test => 123},
+    {'Content-Type' => 'multipart/form-data'}
+  );
+  my $res = f('http://kraih.com/foo', {file => {file => '/foo/bar.txt'}});
+  my $res = f('http://kraih.com/foo', {file => {content => 'lalala'}});
+  my $res = f(
+    'http://kraih.com/foo',
+    {myzip => {file => $asset, filename => 'foo.zip'}}
+  );
+
+=begin original
+
+Perform a C<POST> request for a form and turn response into a
+L<Mojo::Message::Response> object.
+
+=end original
+
+フォームの C<POST> 要求を実行し、そして応答を [[Mojo::Message::Response]]
+オブジェクトに変換します。
+
+=head2 C<g>
+
+  my $res = g('http://mojolicio.us');
+  my $res = g('http://mojolicio.us', {'X-Bender' => 'X_x'});
+  my $res = g(
+    'http://mojolicio.us',
+    {'Content-Type' => 'text/plain'},
+    'Hello!'
+  );
+
+=begin original
+
+Perform C<GET> request and turn response into a L<Mojo::Message::Response>
+object.
+One redirect will be followed by default, you can change this behavior with
+the C<MOJO_MAX_REDIRECTS> environment variable.
+
+=end original
+
+C<GET> 要求を実行し、そして応答を [[Mojo::Message::Response]] オブジェクトに
+変換します。
+デフォルトでは1回のリダイレクトが後に続くことができます。
+C<MOJO_MAX_REDIRECTS> 環境変数でこのふるまいを変えることができます。
+
+  MOJO_MAX_REDIRECTS=0 perl -Mojo -e 'b(g("mojolicio.us")->code)->say'
+
+=head2 C<h>
+
+  my $res = h('http://mojolicio.us');
+  my $res = h('http://mojolicio.us', {'X-Bender' => 'X_x'});
+  my $res = h(
+    'http://mojolicio.us',
+    {'Content-Type' => 'text/plain'},
+    'Hello!'
+  );
+
+=begin original
+
+Perform C<HEAD> request and turn response into a L<Mojo::Message::Response>
+object.
+
+=end original
+
+C<HEAD> 要求を実行し、そして応答を [[Mojo::Message::Response]] オブジェクトに
+変換します。
+
+=head2 C<p>
+
+  my $res = p('http://mojolicio.us');
+  my $res = p('http://mojolicio.us', {'X-Bender' => 'X_x'});
+  my $res = p(
+    'http://mojolicio.us',
+    {'Content-Type' => 'text/plain'},
+    'Hello!'
+  );
+
+=begin original
+
+Perform C<POST> request and turn response into a L<Mojo::Message::Response>
+object.
+
+=end original
+
+C<POST> 要求を実行し、そして応答を [[Mojo::Message::Response]]
+オブジェクトに変換します。
+
+=head2 C<u>
+
+  my $res = u('http://mojolicio.us');
+  my $res = u('http://mojolicio.us', {'X-Bender' => 'X_x'});
+  my $res = u(
+    'http://mojolicio.us',
+    {'Content-Type' => 'text/plain'},
+    'Hello!'
+  );
+
+=begin original
+
+Perform C<PUT> request and turn response into a L<Mojo::Message::Response>
+object.
+
+=end original
+
+C<PUT> 要求を実行し、そして応答を [[Mojo::Message::Response]] オブジェクトに
+変換します。
+
+=head2 C<w>
+
+  w('ws://mojolicio.us' => sub {...});
+
+=begin original
+
+Open a WebSocket connection.
+
+=end original
+
+WebSocket 接続を開始します。
+
+=head2 C<x>
+
+  my $dom = x('<div>Hello!</div>');
+
+=begin original
+
+Turn HTML5/XML input into L<Mojo::DOM> object.
+
+=end original
+
+HTML5/XML の入力を [[Mojo::DOM]] オブジェクトに変換します。
+
+  print x('<div>Hello!</div>')->at('div')->text;
+
+=head1 X<SEE ALSO> 参考
+
+[[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
+
+
+=cut
+
