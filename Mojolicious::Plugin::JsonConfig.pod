@@ -1,0 +1,94 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojolicious::Plugin::JsonConfig
+
+=head1 X<NAME> 名前
+
+Mojolicious::Plugin::JsonConfig - JSONコンフィグプラグイン
+
+=head1 X<SYNOPSIS> 使い方
+
+  # myapp.json
+  {
+    "foo"       : "bar",
+    "music_dir" : "<%= app->home->rel_dir('music') %>"
+  }
+
+  # Mojolicious
+  my $config = $self->plugin('json_config');
+
+  # Mojolicious::Lite
+  my $config = plugin 'json_config';
+
+  # Reads myapp.json by default and puts the parsed version into the stash
+  my $config = $self->stash('config');
+
+  # Everything can be customized with options
+  my $config = plugin json_config => {
+    file      => '/etc/myapp.conf',
+    stash_key => 'conf'
+  };
+
+=head1 X<DESCRIPTION> 説明
+
+[[Mojolicious::Plugin::JsonConfig]]は[[Mojo::Template]]でその入力を前処理するJSONコンフィグプラグインです。
+アプリケーションオブジェクトはC<$app>あるいはC<app>ヘルパーを通してアクセスされます。
+通常のコンフィグファイルであるC<myapp.json>は、C<myapp.$mode.json>のようにモードを指定することによって拡張することができます。
+
+=head1 X<OPTIONS> オプション
+
+[[Mojolicious::Plugin::JsonConfig]]は[[Mojolicious::Plugin::Config]]と同じオプションを
+受け取り、次の新しいオプションがあります。
+
+=head2 C<template>
+
+  # Mojolicious::Lite
+  plugin json_config => {template => {line_start => '.'}};
+
+テンプレートオプション
+
+=head1 メソッド
+
+[[Mojolicious::Plugin::JsonConfig]]>は
+[[Mojolicious::Plugin::Config]]のすべてのメソッドを実装しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<parse>
+
+  $plugin->parse($content, $file, $conf, $app);
+
+C<render>でコンテンツを処理し、[[Mojo::JSON]]で解析します。
+
+  sub parse {
+    my ($self, $content, $file, $conf, $app) = @_;
+    ...
+    $content = $self->render($content, $file, $conf, $app);
+    ...
+    return $hash;
+  }
+
+=head2 C<register>
+
+  $plugin->register;
+
+[[Mojolicious]]アプリケーションにプラグインを登録します。
+
+=head2 C<render>
+
+  $plugin->render($content, $file, $conf, $app);
+
+[[Mojo::Template]]でコンフィグファイルを処理します。
+
+  sub render {
+    my ($self, $content, $file, $conf, $app) = @_;
+    ...
+    return $content;
+  }
+
+=head1 X<SEE ALSO> 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
