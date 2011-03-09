@@ -1,0 +1,346 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 X<NAME> 名前
+
+Mojolicious::Controller - コントローラーの基底クラス
+
+=head1 使い方
+
+  use Mojo::Base 'Mojolicious::Controller';
+
+=head1 X<DESCRIPTION> 説明
+
+[[Mojolicious::Controller]]はあなたの[[Mojolicious]]のコントローラーの基底クラスです。
+アプリケーションでC<controller_class>を設定しない場合の、
+[[Mojolicious]]のデフォルトのコントローラークラスでもあります。
+
+=head1 属性
+
+[[Mojolicious::Controller]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<app>
+
+  my $app = $c->app;
+  $c      = $c->app(Mojolicious->new);
+
+このコントローラディスパッチさせた[[Mojolicious]]アプリケーションへの参照
+
+=head2 C<match>
+
+  my $m = $c->match;
+
+現在のリクエストのルートの結果を含んでいる[[Mojolicious::Routes::Match]]オブジェクト。
+
+=head2 C<tx>
+
+  my $tx = $c->tx;
+
+現在実行されているトランザクション。デフォルトは
+[[Mojo::Transaction::HTTP]]オブジェクトです。
+
+=head1 メソッド
+
+[[Mojolicious::Controller]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<client>
+
+  my $client = $c->client;
+    
+現在の環境で準備された[[Mojo::Client]オブジェクト。
+
+  my $tx = $c->client->get('http://mojolicio.us');
+
+  $c->client->post_form('http://kraih.com/login' => {user => 'mojo'});
+
+  $c->client->get('http://mojolicio.us' => sub {
+    my $client = shift;
+    $c->render_data($client->res->body);
+  })->start;
+
+=head2 C<cookie>
+
+  $c         = $c->cookie(foo => 'bar');
+  $c         = $c->cookie(foo => 'bar', {path => '/'});
+  my $value  = $c->cookie('foo');
+  my @values = $c->cookie('foo');
+
+リクエストのクッキーの値にアクセスし、新しいレスポンスのクッキーを生成します。
+
+=head2 C<finish>
+
+  $c->finish;
+
+WebSocketコネクションを緩やかに終了させます。
+
+=head2 C<flash>
+
+  my $flash = $c->flash;
+  my $foo   = $c->flash('foo');
+  $c        = $c->flash({foo => 'bar'});
+  $c        = $c->flash(foo => 'bar');
+
+次のリクエストまで存続するデータストレージ。これはセッションに保存されます。
+
+  $c->flash->{foo} = 'bar';
+  my $foo = $c->flash->{foo};
+  delete $c->flash->{foo};
+
+=head2 C<on_finish>
+
+  $c->on_finish(sub {...});
+
+トランザクションが終了した場合のシグナルをうけたときのコールバック。
+
+  $c->on_finish(sub {
+    my $self = shift;
+  });
+
+=head2 C<on_message>
+
+  $c = $c->on_message(sub {...});
+
+WebSocketを通じてメッセージを受け取る。現在のWebSocketコネクションが進行中の場合にのみ機能します。
+
+  $c->on_message(sub {
+    my ($self, $message) = @_;
+  });
+
+=head2 C<param>
+
+  my @names = $c->param;
+  my $foo   = $c->param('foo');
+  my @foo   = $c->param('foo');
+  $c        = $c->param(foo => 'ba;r');
+
+リクエストのパラメータとルートのキャプチャ。
+
+=head2 C<redirect_to>
+
+  $c = $c->redirect_to('named');
+  $c = $c->redirect_to('named', foo => 'bar');
+  $c = $c->redirect_to('/path');
+  $c = $c->redirect_to('http://127.0.0.1/foo/bar');
+
+C<302>リダイレクトレスポンスを準備します。
+
+=head2 C<render>
+
+  $c->render;
+  $c->render(controller => 'foo', action => 'bar');
+  $c->render({controller => 'foo', action => 'bar'});
+  $c->render(text => 'Hello!');
+  $c->render(template => 'index');
+  $c->render(template => 'foo/index');
+  $c->render(template => 'index', format => 'html', handler => 'epl');
+  $c->render(handler => 'something');
+  $c->render('foo/bar');
+  $c->render('foo/bar', format => 'html');
+
+This is a wrapper around L<Mojolicious::Renderer> exposing pretty much all
+functionality provided by it.
+It will set a default template to use based on the controller and action name
+or fall back to the route name.
+You can call it with a hash of options which can be preceded by an optional
+template name.
+
+=head2 C<render_data>
+
+  $c->render_data($bits);
+
+Render the given content as raw bytes, similar to C<render_text> but data
+will not be encoded.
+
+=head2 C<render_exception>
+
+  $c->render_exception('Oops!');
+  $c->render_exception(Mojo::Exception->new('Oops!'));
+
+Render the exception template C<exception.html.$handler> and set the response
+status code to C<500>.
+
+=head2 C<render_inner>
+
+  my $output = $c->render_inner;
+  my $output = $c->render_inner('content');
+  my $output = $c->render_inner(content => 'Hello world!');
+  my $output = $c->render_inner(content => sub { 'Hello world!' });
+
+Contains partial rendered templates, used for the renderers C<layout> and
+C<extends> features.
+
+=head2 C<render_json>
+
+  $c->render_json({foo => 'bar'});
+  $c->render_json([1, 2, -3]);
+
+Render a data structure as JSON.
+
+=head2 C<render_later>
+
+  $c->render_later;
+
+Disable auto rendering, especially for long polling this can be quite useful.
+
+  $c->render_later;
+  Mojo::IOLoop->singleton->timer(2 => sub {
+    $c->render(text => 'Delayed by 2 seconds!');
+  });
+
+=head2 C<render_not_found>
+
+  $c->render_not_found;
+  $c->render_not_found($resource);
+    
+Render the not found template C<not_found.html.$handler> and set the response
+status code to C<404>.
+
+=head2 C<render_partial>
+
+  my $output = $c->render_partial;
+  my $output = $c->render_partial(action => 'foo');
+    
+Same as C<render> but returns the rendered result.
+
+=head2 C<render_static>
+
+  $c->render_static('images/logo.png');
+  $c->render_static('../lib/MyApp.pm');
+
+Render a static file using L<Mojolicious::Static> relative to the
+C<public> directory of your application.
+
+=head2 C<render_text>
+
+  $c->render_text('Hello World!');
+  $c->render_text('Hello World', layout => 'green');
+
+Render the given content as Perl characters, which will be encoded to bytes.
+See C<render_data> for an alternative without encoding.
+Note that this does not change the content type of the response, which is
+C<text/html> by default.
+
+  $c->render_text('Hello World!', format => 'txt');
+
+=head2 C<rendered>
+
+  $c->rendered;
+
+Finalize response and run C<after_dispatch> plugin hook.
+
+=head2 C<req>
+
+  my $req = $c->req;
+
+Alias for C<$c-E<gt>tx-E<gt>req>.
+Usually refers to a L<Mojo::Message::Request> object.
+
+=head2 C<res>
+
+  my $res = $c->res;
+
+Alias for C<$c-E<gt>tx-E<gt>res>.
+Usually refers to a L<Mojo::Message::Response> object.
+
+=head2 C<send_message>
+
+  $c = $c->send_message('Hi there!');
+  $c = $c->send_message('Hi there!', sub {...});
+
+Send a message via WebSocket, only works if there is currently a WebSocket
+connection in progress.
+
+=head2 C<session>
+
+  my $session = $c->session;
+  my $foo     = $c->session('foo');
+  $c          = $c->session({foo => 'bar'});
+  $c          = $c->session(foo => 'bar');
+
+Persistent data storage, by default stored in a signed cookie.
+Note that cookies are generally limited to 4096 bytes of data.
+
+  $c->session->{foo} = 'bar';
+  my $foo = $c->session->{foo};
+  delete $c->session->{foo};
+
+=head2 C<signed_cookie>
+
+  $c         = $c->signed_cookie(foo => 'bar');
+  $c         = $c->signed_cookie(foo => 'bar', {path => '/'});
+  my $value  = $c->signed_cookie('foo');
+  my @values = $c->signed_cookie('foo');
+
+Access signed request cookie values and create new signed response cookies.
+Cookies failing signature verification will be automatically discarded.
+
+=head2 C<stash>
+
+  my $stash = $c->stash;
+  my $foo   = $c->stash('foo');
+  $c        = $c->stash({foo => 'bar'});
+  $c        = $c->stash(foo => 'bar');
+
+Non persistent data storage and exchange.
+
+  $c->stash->{foo} = 'bar';
+  my $foo = $c->stash->{foo};
+  delete $c->stash->{foo};
+
+=head2 C<url_for>
+
+  my $url = $c->url_for;
+  my $url = $c->url_for(controller => 'bar', action => 'baz');
+  my $url = $c->url_for('named', controller => 'bar', action => 'baz');
+  my $url = $c->url_for('/perldoc');
+  my $url = $c->url_for('http://mojolicio.us/perldoc');
+
+Generate a portable L<Mojo::URL> object with base for a route, path or URL.
+
+=head2 C<write>
+
+  $c->write;
+  $c->write('Hello!');
+  $c->write(sub {...});
+  $c->write('Hello!', sub {...});
+
+Write dynamic content matching the corresponding C<Content-Length> header
+chunk wise, the optional drain callback will be invoked once all data has
+been written to the kernel send buffer or equivalent.
+
+  $c->res->headers->content_length(6);
+  $c->write('Hel');
+  $c->write('lo!');
+
+=head2 C<write_chunk>
+
+  $c->write_chunk;
+  $c->write_chunk('Hello!');
+  $c->write_chunk(sub {...});
+  $c->write_chunk('Hello!', sub {...});
+
+Write dynamic content chunk wise with the C<chunked> C<Transfer-Encoding>
+which doesn't require a C<Content-Length> header, the optional drain callback
+will be invoked once all data has been written to the kernel send buffer or
+equivalent.
+
+  $c->write_chunk('Hel');
+  $c->write_chunk('lo!');
+  $c->write_chunk('');
+
+An empty chunk marks the end of the stream.
+
+  3
+  Hel
+  3
+  lo!
+  0
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
