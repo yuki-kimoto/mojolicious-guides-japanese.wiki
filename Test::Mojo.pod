@@ -1,0 +1,229 @@
+=encoding utf8
+
+=head1 Test::Mojo
+
+=head1 X<NAME> 名前
+
+Test::Mojo - Mojoの試験
+
+=head1 X<SYNOPSIS> 使い方
+
+  use Test::More tests => 10;
+  use Test::Mojo;
+
+  my $t = Test::Mojo->new(app => 'MyApp');
+
+  $t->get_ok('/welcome')
+    ->status_is(200)
+    ->content_like(qr/Hello!/, 'welcome message!');
+
+  $t->post_form_ok('/search', {title => 'Perl', author => 'taro'})
+    ->status_is(200)
+    ->content_like(qr/Perl.+taro/);
+
+  $t->delete_ok('/something')
+    ->status_is(200)
+    ->header_is('X-Powered-By' => 'Mojolicious (Perl)')
+    ->content_is('Hello world!');
+
+=head1 X<DESCRIPTION> 説明
+
+[[Test::Mojo]]は、すべての人が[[Mojo]]と[[Mojolicious]]アプリケーションを
+開発するためののテストのためのヘルパーの集まりです。
+
+=head1 X<ATTRIBUTES> 属性
+
+[[Test::Mojo]]は次の属性を実装しています。
+
+=head2 C<app>
+
+  my $app = $t->app;
+  $t      = $t->app(MyApp->new);
+
+テストされるアプリケーーション。
+
+=head2 C<client>
+
+  my $client = $t->client;
+  $t         = $t->client(Mojo::Client->new);
+
+テストのために利用されるクライアント。
+
+=head2 C<tx>
+
+  my $tx = $t->tx;
+  $t     = $t->tx(Mojo::Transaction::Simple->new);
+
+現在のトランザクション。
+
+=head2 C<max_redirects>
+
+  my $max_redirects = $t->max_redirects;
+  $t                = $t->max_redirects(3);
+
+れダイレクトの最大数。デフォルトはC<0>。
+
+=head1 X<METHODS> メソッド
+
+[[Test::Mojo]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<content_is>
+
+  $t = $t->content_is('working!');
+  $t = $t->content_is('working!', 'right content!');
+
+レスポンスのコンテンツが完全にマッチするかをチェックします。
+
+=head2 C<content_like>
+
+  $t = $t->content_like(qr/working!/);
+  $t = $t->content_like(qr/working!/, 'right content!');
+
+レスポンスが類似マッチするかどうかをチェックします。
+
+=head2 C<content_type_is>
+
+  $t = $t->content_type_is('text/html');
+
+レスポンスのコンテントタイプが完全にマッチするかをチェックします。
+
+=head2 C<content_type_like>
+
+  $t = $t->content_type_like(qr/text/);
+  $t = $t->content_type_like(qr/text/, 'right content type!');
+
+レスポンスのコンテントタイプが類似マッチするかどうかをチェックします。
+
+=head2 C<delete_ok>
+
+  $t = $t->delete_ok('/foo');
+  $t = $t->delete_ok('/foo', {Connection => 'close'});
+  $t = $t->delete_ok('/foo', 'Hi!');
+  $t = $t->delete_ok('/foo', {Connection => 'close'}, 'Hi!');
+
+C<DELETE>リクエストを実行します。
+
+=head2 C<element_exists>
+
+  $t = $t->element_exists('div.foo[x=y]');
+  $t = $t->element_exists('html head title', 'has a title');
+
+[[Mojo::DOM]]を使ってCSS3セレクタで指定されるXML/HTML要素が存在するかをチェックします。
+
+=head2 C<get_ok>
+
+  $t = $t->get_ok('/foo');
+  $t = $t->get_ok('/foo', {Connection => 'close'});
+  $t = $t->get_ok('/foo', 'Hi!');
+  $t = $t->get_ok('/foo', {Connection => 'close'}, 'Hi!');
+
+C<GET>リクエストを実行します。
+
+=head2 C<head_ok>
+
+  $t = $t->head_ok('/foo');
+  $t = $t->head_ok('/foo', {Connection => 'close'});
+  $t = $t->head_ok('/foo', 'Hi!');
+  $t = $t->head_ok('/foo', {Connection => 'close'}, 'Hi!');
+
+ C<HEAD>リクエストを実行します。
+
+=head2 C<header_is>
+
+  $t = $t->header_is(Expect => 'fun');
+
+レスポンスのヘッダが完全にマッチするかどうかをチェックします。
+
+=head2 C<header_like>
+
+  $t = $t->header_like(Expect => qr/fun/);
+  $t = $t->header_like(Expect => qr/fun/, 'right header!');
+
+レスポンスのヘッダが類似マッチするかどうかをチェックします。
+
+=head2 C<json_content_is>
+
+  $t = $t->json_content_is([1, 2, 3]);
+  $t = $t->json_content_is([1, 2, 3], 'right content!');
+
+レスポンスのコンテンツがJSONデータであることをチェックします。
+
+=head2 C<post_ok>
+
+  $t = $t->post_ok('/foo');
+  $t = $t->post_ok('/foo', {Connection => 'close'});
+  $t = $t->post_ok('/foo', 'Hi!');
+  $t = $t->post_ok('/foo', {Connection => 'close'}, 'Hi!');
+  $t = $t->post_ok('/foo', 'Hi!', 'request worked!');
+
+C<POST>リクエストを送信します。
+
+=head2 C<post_form_ok>
+
+  $t = $t->post_form_ok('/foo' => {test => 123});
+  $t = $t->post_form_ok('/foo' => 'UTF-8' => {test => 123});
+  $t = $t->post_form_ok('/foo', {test => 123}, {Connection => 'close'});
+  $t = $t->post_form_ok(
+    '/foo', 'UTF-8',
+    {test => 123},
+    {Connection => 'close'}
+  );
+  $t = $t->post_form_ok('/foo', {test => 123}, 'Hi!');
+  $t = $t->post_form_ok('/foo', 'UTF-8', {test => 123}, 'Hi!');
+  $t = $t->post_form_ok(
+    '/foo',
+    {test   => 123},
+    {Connection => 'close'},
+    'Hi!'
+  );
+  $t = $t->post_form_ok(
+    '/foo',
+    'UTF-8',
+    {test   => 123},
+    {Connection => 'close'},
+    'Hi!'
+  );
+
+C<POST>フォームを提出します。
+
+=head2 C<put_ok>
+
+  $t = $t->put_ok('/foo');
+  $t = $t->put_ok('/foo', {Connection => 'close'});
+  $t = $t->put_ok('/foo', 'Hi!');
+  $t = $t->put_ok('/foo', {Connection => 'close'}, 'Hi!');
+
+C<PUT>リクエストを実行します。
+
+=head2 C<reset_session>
+
+  $t = $t->reset_session;
+
+ユーザーエージェントのセッションをリセットします。
+
+=head2 C<status_is>
+
+  $t = $t->status_is(200);
+
+レスポンスのステータスが完全にマッチするかをチェックします。
+
+=head2 C<text_is>
+
+  $t = $t->text_is('div.foo[x=y]' => 'Hello!');
+  $t = $t->text_is('html head title' => 'Hello!', 'right title');
+
+[[Mojo::DOM]]を使ってCSS3セレクタで指定される要素のテキストコンテンツが完全にマッチするかどうかをチェックします。
+
+=head2 C<text_like>
+
+  $t = $t->text_like('div.foo[x=y]' => qr/Hello/);
+  $t = $t->text_like('html head title' => qr/Hello/, 'right title');
+
+[[Mojo::DOM]]を使ってCSS3セレクタで指定される要素のテキストコンテンツが類似マッチするかどうかをチェックします。
+
+=head1 X<SEE ALSO> 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
