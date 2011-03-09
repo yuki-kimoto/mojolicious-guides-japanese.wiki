@@ -1,6 +1,6 @@
 =encoding utf8
 
-[[Mojolcious API リファレンス]]
+[[Mojolicious API リファレンス]]
 
 =head1 Mojolicious::Plugin::Config
 
