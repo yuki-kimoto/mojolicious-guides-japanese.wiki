@@ -91,7 +91,7 @@ C<development>以外のモードであれば制限されたログの出力にな
 アプリケーションにおいてコンテンツを描画するために利用されます。
 デフォルトは[[Mojolicious::Renderer]]オブジェクトです。
 二つの主なレンダラのプラグインである[[Mojolicious::Plugin::EpRenderer]]
-と[[Mojolicious::Plugin::EplRenderer]]>はより特定の情報を含んでいます。
+と[[Mojolicious::Plugin::EplRenderer]]はより特定の情報を含んでいます。
 
 =head2 C<routes>
 
@@ -221,7 +221,7 @@ Mojoliciousアプリケーションの心臓部です。
 
 トランザクション構築された直後でHTTPリクエストが解析される前に実行されます。
 ひとつの使用例は、アップロードの進捗バーです。
-(トランザクションとアプリケーションのインスタンスが渡されます。)
+(トランザクションとアプリケーションのインスタンスが渡されます。)　
 
   $app->hook(after_build_tx => sub {
     my ($tx, $app) = @_;
@@ -230,7 +230,7 @@ Mojoliciousアプリケーションの心臓部です。
 =item before_dispatch
 
 静的なディスパッチャーとルートディスパッチャーが仕事を開始する直前に呼び出されます。
-(デフォルトのコントローラーのインスタンスを受け取ります。)
+(デフォルトのコントローラーのインスタンスを受け取ります。)　
 
   $app->hook(before_dispatch => sub {
     my $self = shift;
@@ -241,7 +241,7 @@ Mojoliciousアプリケーションの心臓部です。
 静的なファイルがサーブされるべき場合であれば静的なディスパッチャーが実行された後、
 またルートディスパッチャーが実行される前に実行されます。
 このフックのコールバックは、逆順で実行されます。
-(デフォルトのコントローラーのインスタンスが渡されます。)
+(デフォルトのコントローラーのインスタンスが渡されます。)　
 
 
   $app->hook(after_static_dispatch => sub {
@@ -252,8 +252,7 @@ Mojoliciousアプリケーションの心臓部です。
 
 静的ディスパッチャーとルートディスパッチャーが終了し、レスポンスが返される前に、
 実行されます。このフックのコールバックは逆順で実行されます。
-(現在のコントローラーのインスタンスが渡されます。)
-
+(現在のコントローラーのインスタンスが渡されます。)　
 
   $app->hook(after_dispatch => sub {
     my $self = shift;
@@ -272,59 +271,33 @@ Mojoliciousアプリケーションの心臓部です。
 
 プラグインをロードします。
 
-次のプラグインが[[Mojolicious]]のサンプルとしてディストリビューションに含まれています。
+次のプラグインが[[Mojolicious]]のサンプルとしてディストリビューションに含まれています
 
-[[Mojolicious::Plugin::AgentCondition]]
+[[Mojolicious::Plugin::AgentCondition]] - ユーザーエージェントのヘッダーのためのルート条件
 
-ユーザーエージェントのヘッダーのためのルート条件。
+[[Mojolicious::Plugin::Charset]] - アプリケーションのキャラクターセットの変更
 
-[[Mojolicious::Plugin::Charset]]
+[[Mojolicious::Plugin::Config]] - Perl的な設定ファイル
 
-アプリケーションのキャラクターセットの変更。
+[[Mojolicious::Plugin::DefaultHelpers]] - 一般的な目的を持つヘルパーの集まり
 
-[[Mojolicious::Plugin::Config]]
+[[Mojolicious::Plugin::EplRenderer]] - 簡単な埋め込みのPerlテンプレートのためのレンダラー
 
-Perl的な設定ファイル。
+[[Mojolicious::Plugin::EpRenderer]] - より洗練された埋め込みのPerlテンプレートのためのレンダラー
 
-[[Mojolicious::Plugin::DefaultHelpers]]
+[[Mojolicious::Plugin::HeaderCondition]] - すべての種類のヘッダーのためのルート条件
 
-一般的な目的を持つヘルパーの集まり。
+[[Mojolicious::Plugin::I18n]] - 国際化のヘルパー
 
-[[Mojolicious::Plugin::EplRenderer]]
+[[Mojolicious::Plugin::JsonConfig]] - JSON設定ファイル
 
-簡単な埋め込みのPerlテンプレートのためのレンダラー。
+[[Mojolicious::Plugin::PodRenderer]] - PODファイルとドキュメンテーションのブラウザーのためのレンダラ
 
-[[Mojolicious::Plugin::EpRenderer]]
+[[Mojolicious::Plugin::PoweredBy]] - 外に出てゆくレスポンスにC<X-Powered-By>ヘッダーを追加
 
-より洗練された埋め込みのPerlテンプレートのためのレンダラー。
+[[Mojolicious::Plugin::RequestTimer]] - 時刻情報をログに出力
 
-[[Mojolicious::Plugin::HeaderCondition]]
-
-すべての種類のヘッダーのためのルート条件。
-
-[[Mojolicious::Plugin::I18n]]
-
-国際化のヘルパー。
-
-[[Mojolicious::Plugin::JsonConfig]]
-
-JSON設定ファイル。
-
-[[Mojolicious::Plugin::PodRenderer]]
-
-PODファイルとドキュメンテーションのブラウザーのためのレンダラ。
-
-[[Mojolicious::Plugin::PoweredBy]]
-
-外に出てゆくレスポンスにC<X-Powered-By>ヘッダーを追加。
-
-[[Mojolicious::Plugin::RequestTimer]]
-
-時刻情報をログに出力。
-
-[[Mojolicious::Plugin::TagHelpers]]
-
-テンプレート用のヘルパーの集まり。
+[[Mojolicious::Plugin::TagHelpers]] - テンプレート用のヘルパーの集まり
 
 =head2 C<process>
 
@@ -393,7 +366,7 @@ PODファイルとドキュメンテーションのブラウザーのための�
 
 Sebastian Riedel, C<sri@cpan.org>.
 
-=head1 CORE DEVELOPERS EMERITUS
+=head1 コア開発者の名誉退職
 
 リタイアしたコア開発者。あなたの貢献に感謝します。
 
