@@ -243,6 +243,7 @@ Mojoliciousアプリケーションの心臓部です。
 このフックのコールバックは、逆順で実行されます。
 (デフォルトのコントローラーのインスタンスが渡されます。)
 
+
   $app->hook(after_static_dispatch => sub {
     my $self = shift;
   });
@@ -252,6 +253,7 @@ Mojoliciousアプリケーションの心臓部です。
 静的ディスパッチャーとルートディスパッチャーが終了し、レスポンスが返される前に、
 実行されます。このフックのコールバックは逆順で実行されます。
 (現在のコントローラーのインスタンスが渡されます。)
+
 
   $app->hook(after_dispatch => sub {
     my $self = shift;
@@ -272,96 +274,87 @@ Mojoliciousアプリケーションの心臓部です。
 
 次のプラグインが[[Mojolicious]]のサンプルとしてディストリビューションに含まれています。
 
-=over 2
-
-=item [[Mojolicious::Plugin::AgentCondition]]
+[[Mojolicious::Plugin::AgentCondition]]
 
 ユーザーエージェントのヘッダーのためのルート条件。
 
-=item [[Mojolicious::Plugin::Charset]]
+[[Mojolicious::Plugin::Charset]]
 
 アプリケーションのキャラクターセットの変更。
 
-=item [[Mojolicious::Plugin::Config]]
+[[Mojolicious::Plugin::Config]]
 
 Perl的な設定ファイル。
 
-=item [[Mojolicious::Plugin::DefaultHelpers]]
+[[Mojolicious::Plugin::DefaultHelpers]]
 
 一般的な目的を持つヘルパーの集まり。
 
-=item [[Mojolicious::Plugin::EplRenderer]]
+[[Mojolicious::Plugin::EplRenderer]]
 
 簡単な埋め込みのPerlテンプレートのためのレンダラー。
 
-=item [[Mojolicious::Plugin::EpRenderer]]
+[[Mojolicious::Plugin::EpRenderer]]
 
 より洗練された埋め込みのPerlテンプレートのためのレンダラー。
 
-=item [[Mojolicious::Plugin::HeaderCondition]]
+[[Mojolicious::Plugin::HeaderCondition]]
 
 すべての種類のヘッダーのためのルート条件。
 
-=item [[Mojolicious::Plugin::I18n]]
+[[Mojolicious::Plugin::I18n]]
 
 国際化のヘルパー。
 
-=item [[Mojolicious::Plugin::JsonConfig]]
+[[Mojolicious::Plugin::JsonConfig]]
 
 JSON設定ファイル。
 
-=item [[Mojolicious::Plugin::PodRenderer]]
+[[Mojolicious::Plugin::PodRenderer]]
 
 PODファイルとドキュメンテーションのブラウザーのためのレンダラ。
 
-=item [[Mojolicious::Plugin::PoweredBy]]
+[[Mojolicious::Plugin::PoweredBy]]
 
 外に出てゆくレスポンスにC<X-Powered-By>ヘッダーを追加。
 
-=item [[Mojolicious::Plugin::RequestTimer]]
+[[Mojolicious::Plugin::RequestTimer]]
 
 時刻情報をログに出力。
 
-=item L<Mojolicious::Plugin::TagHelpers>
+[[Mojolicious::Plugin::TagHelpers]]
 
 テンプレート用のヘルパーの集まり。
-
-=back
 
 =head2 C<process>
 
   $app->process($c);
 
-This method can be overloaded to do logic on a per request basis, by default
-just calls dispatch and passes it a L<Mojolicious::Controller> object.
-Generally you will use a plugin or controller instead of this, consider it
-the sledgehammer in your toolbox.
-
-  sub process {
-      my ($self, $c) = @_;
-      $self->dispatch($c);
-  }
+このメソッドはリクエストごとの基礎のロジックを行うためにオーバーロードされます。
+デフォルトでは、ディスパッチを呼び、それを[[Mojolicious::Controller]]
+オブジェクトに渡します。
+一般的にはこの代わりに、プラグインやコントローラーが利用されます。
+あなたのツールボックスの大きなハンマーだと考えてください。
 
 =head2 C<start>
 
   Mojolicious->start;
   Mojolicious->start('daemon');
 
-Start the L<Mojolicious::Commands> command line interface for your
-application.
+アプリケーションのためにコマンドラインインターフェースの[[Mojolicious::Commands]]開始します。
 
 =head2 C<startup>
 
   $app->startup;
 
-This is your main hook into the application, it will be called at application
-startup.
+これがアプリケーションのメインのフックです。アプリケーションが開始されたときに
+呼び出されます。
 
   sub startup {
     my $self = shift;
   }
 
-=head1 SUPPORT
+=head1 サポート
 
 =head2 Web
 
@@ -371,20 +364,20 @@ startup.
 
   #mojo on irc.perl.org
 
-=head2 Mailing-List
+=head2 メーリングリスト
 
   http://groups.google.com/group/mojolicious
 
-=head1 DEVELOPMENT
+=head1 開発
 
-=head2 Repository
+=head2 リポジトリ
 
   http://github.com/kraih/mojo
 
-=head1 CODE NAMES
+=head1 コード名
 
-Every major release of L<Mojolicious> has a code name, these are the ones
-that have been used in the past.
+すべての[[Mojolicious]]のメジャーリリースはひとつのコード名を持ちます。
+以下は過去に利用されたものです。
 
 1.1, C<Smiling Cat Face With Heart-Shaped Eyes> (u1F63B)
 
@@ -396,13 +389,13 @@ that have been used in the past.
 
 0.999920, C<Snowman> (u2603)
 
-=head1 AUTHOR
+=head1 著者
 
 Sebastian Riedel, C<sri@cpan.org>.
 
 =head1 CORE DEVELOPERS EMERITUS
 
-Retired members of the core team, we thank you dearly for your service.
+リタイアしたコア開発者。あなたの貢献に感謝します。
 
 =over 2
 
@@ -410,9 +403,9 @@ Viacheslav Tykhanovskyi, C<vti@cpan.org>.
 
 =back
 
-=head1 CREDITS
+=head1 クレジット
 
-In alphabetical order.
+アルファベットの昇順
 
 =over 2
 
@@ -572,7 +565,7 @@ Zak B. Elep
 
 =back
 
-=head1 COPYRIGHT AND LICENSE
+=head1 著作権とライセンス
 
 Copyright (C) 2008-2011, Sebastian Riedel.
 
