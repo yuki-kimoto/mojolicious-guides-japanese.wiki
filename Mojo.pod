@@ -2,7 +2,7 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 Mojo
+=head1 Mojo - Mojolicious API リファレンス
 
 =head1 名前
 
