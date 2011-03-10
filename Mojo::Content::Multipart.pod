@@ -1,0 +1,73 @@
+=encoding utf8
+
+=head1 Mojo::Content::MultiPart
+
+=head1 名前
+
+Mojo::Content::MultiPart - HTTP 1.1マルチパートコンテンツのコンテナ
+
+=head1 使い方
+
+  use Mojo::Content::MultiPart;
+
+  my $content = Mojo::Content::MultiPart->new;
+  $content->parse('Content-Type: multipart/mixed; boundary=---foobar');
+  my $part = $content->parts->[4];
+
+=head1 説明
+
+[[Mojo::Content::MultiPart]]はRFC 2616で説明されている
+HTTP 1.1マルチパートコンテンツのための
+コンテナです。
+
+=head1 属性
+
+[[Mojo::Content::MultiPart]]はL<Mojo::Content>からすべての属性を
+継承し、次の新しい属性を実装しています。
+
+=head2 C<parts>
+
+  my $parts = $content->parts;
+
+このマルチパートコンテンツの中に埋め込まれたコンテンツのパーツ。
+
+=head1 メソッド
+
+[[Mojo::Content::MultiPart]]は[[Mojo::Content]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<body_contains>
+
+  my $found = $content->body_contains('foobarbaz');
+
+コンテンツが指定した文字列を含んでいるかチェックします。
+
+=head2 C<body_size>
+
+  my $size = $content->body_size;
+
+バイトでのコンテンツのサイズ。
+
+=head2 C<build_boundary>
+
+  my $boundary = $content->build_boundary;
+
+適切なコンテンツの境界を生成します。
+
+=head2 C<get_body_chunk>
+
+  my $chunk = $content->get_body_chunk(0);
+
+特定の位置から始まるコンテンツの断片を取得します。
+
+=head2 C<parse>
+
+  $content = $content->parse('Content-Type: multipart/mixed');
+
+コンテンツを解析します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
