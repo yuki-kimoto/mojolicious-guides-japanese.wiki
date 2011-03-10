@@ -62,8 +62,8 @@ Mojolicious - ザ・ウェブ・イン・ザ・ボックス!
 Mojoは、現在のモードを利用してログファイルに名前をつけ、
 C<development>以外のモードであれば制限されたログの出力になるでしょう。
 
-If you want to add per mode logic to your application, you can add a sub
-to your application named C<$mode_mode>.
+アプリケーションにモードごとのロジックを追加したいのであれば、
+アプリケーションにC<$mode_mode>という名前のサブルーチンを加えることができます。
 
   sub development_mode {
     my $self = shift;
@@ -78,28 +78,29 @@ to your application named C<$mode_mode>.
   my $plugins = $app->plugins;
   $app        = $app->plugins(Mojolicious::Plugins->new);
 
-The plugin loader, by default a L<Mojolicious::Plugins> object.
-You can usually leave this alone, see L<Mojolicious::Plugin> if you want to
-write a plugin.
+プラグインローダー。デフォルトは[[Mojolicious::Plugins]]オブジェクトです。
+通常はこれについては忘れておいてください。
+もしプラグインを書きたいのであれば、[[Mojolicious::Plugin]]
+を見てください。
 
 =head2 C<renderer>
 
   my $renderer = $app->renderer;
   $app         = $app->renderer(Mojolicious::Renderer->new);
 
-Used in your application to render content, by default a
-L<Mojolicious::Renderer> object.
-The two main renderer plugins L<Mojolicious::Plugin::EpRenderer> and
-L<Mojolicious::Plugin::EplRenderer> contain more specific information.
+アプリケーションにおいてコンテンツを描画するために利用されます。
+デフォルトは[[Mojolicious::Renderer]]オブジェクトです。
+二つの主なレンダラのプラグインである[[Mojolicious::Plugin::EpRenderer]]
+と[[Mojolicious::Plugin::EplRenderer]]>はより特定の情報を含んでいます。
 
 =head2 C<routes>
 
   my $routes = $app->routes;
   $app       = $app->routes(Mojolicious::Routes->new);
 
-The routes dispatcher, by default a L<Mojolicious::Routes> object.
-You use this in your startup method to define the url endpoints for your
-application.
+ルートディスチャー。デフォルトは[[Mojolicious::Routes]]
+オブジェクトです。C<startup>メソッドの中で、
+あなたのアプリケーションのURLのエンドポイントを定義するために利用します。
 
   sub startup {
     my $self = shift;
@@ -113,39 +114,42 @@ application.
   my $secret = $app->secret;
   $app       = $app->secret('passw0rd');
 
-A secret passphrase used for signed cookies and the like, defaults to the
-application name which is not very secure, so you should change it!!!
-As long as you are using the unsecure default there will be debug messages in
-the log file reminding you to change your passphrase.
+暗号化クッキーなどに利用される秘密のパスフレーズ。
+デフォルトはアプリケーション名で、これは安全ではありません。
+ですので、変更すべきです!!!
+安全でないデフォルトを利用している限りは、
+パスフレーズの変更を覚えておいてもらうために、
+ログファイルにデバッグメッセージが出ます。
 
 =head2 C<sessions>
 
   my $sessions = $app->sessions;
   $app         = $app->sessions(Mojolicious::Sessions->new);
 
-Simple singed cookie based sessions, by default a L<Mojolicious::Sessions>
-object.
+簡単な暗号化クッキーをベースにしたセッション。
+デフォルトは[[Mojolicious::Sessions]]オブジェクトです。
 
 =head2 C<static>
 
   my $static = $app->static;
   $app       = $app->static(Mojolicious::Static->new);
 
-For serving static assets from your C<public> directory, by default a
-L<Mojolicious::Static> object.
+C<public>ディレクトリにある静的な資源をサーブするためのものです。
+デフォルトは[[Mojolicious::Static]]オブジェクトです。
 
 =head2 C<types>
 
   my $types = $app->types;
   $app      = $app->types(Mojolicious::Types->new);
 
-Responsible for tracking the types of content you want to serve in your
-application, by default a L<Mojolicious::Types> object.
-You can easily register new types.
+アプリケーションにおいて、サーブしたい
+コンテンツのタイプの監視するのに責任をもちます。
+デフォルトは[[Mojolicious::Types]]オブジェクトです。
+新しいタイプを登録するのは簡単です。
 
   $app->types->type(vti => 'help/vampire');
 
-=head1 METHODS
+=head1 メソッド
 
 L<Mojolicious> inherits all methods from L<Mojo> and implements the following
 new ones.
