@@ -1,0 +1,64 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Cookie - HTTP 1.1クッキーの基底クラス
+
+=head1 使い方
+
+  use Mojo::Base 'Mojo::Cookie';
+
+=head1 説明
+
+[[Mojo::Cookie]]はRFC 2965で説明されているHTTP 1.1クッキーの抽象基底クラスです。
+
+=head1 属性
+
+[[Mojo::Cookie]]は次の属性を実装しています。
+
+=head2 C<name>
+
+  my $name = $cookie->name;
+  $cookie  = $cookie->name('foo');
+
+クッキー名。
+
+=head2 C<path>
+
+  my $path = $cookie->path;
+  $cookie  = $cookie->path('/test');
+
+クッキーのパス。
+
+=head2 C<value>
+
+  my $value = $cookie->value;
+  $cookie   = $cookie->value('/test');
+
+クッキーの値。
+
+=head2 C<version>
+
+  my $version = $cookie->version;
+  $cookie     = $cookie->version(1);
+
+クッキーのバージョン
+
+=head1 メソッド
+
+[[Mojo::Cookie]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<to_string>
+
+  my $string = $cookie->to_string;
+
+クッキーを描画します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
