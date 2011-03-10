@@ -1,0 +1,62 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Cookie::Request
+
+=head1 名前
+
+Mojo::Cookie::Request - HTTP 1.1リクエストのクッキーのコンテナ
+
+=head1 使い方
+
+  use Mojo::Cookie::Request;
+
+  my $cookie = Mojo::Cookie::Request->new;
+  $cookie->name('foo');
+  $cookie->value('bar');
+
+  print "$cookie";
+
+=head1 説明
+
+[[Mojo::Cookie::Request]]はRFC 2965で説明されているHTTP 1.1リクエストのクッキーのコンテナです。
+
+=head1 属性
+
+[[Mojo::Cookie::Request]]は[[Mojo::Cookie]]からすべての属性を継承しています。
+
+=head1 メソッド
+
+[[Mojo::Cookie::Request]]は[[Mojo::Cookie]]からすべてのメソッドを継承しており、
+次のすべてのメソッドを実装しています。
+
+=head2 C<parse>
+
+  my $cookies = $cookie->parse('$Version=1; f=b; $Path=/');
+
+クッキーを解析します。
+
+=head2 C<prefix>
+
+  my $prefix = $cookie->prefix;
+
+クッキーのためのプレフィックス。
+
+=head2 C<to_string>
+
+  my $string = $cookie->to_string;
+
+クッキーを描画します。
+
+=head2 C<to_string_with_prefix>
+
+  my $string = $cookie->to_string_with_prefix;
+
+プレフィックスをつけてクッキーを描画します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
