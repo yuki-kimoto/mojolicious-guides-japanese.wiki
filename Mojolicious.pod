@@ -1,0 +1,579 @@
+=encoding utf8
+
+=head1 Mojolicious
+
+=head1 名前
+
+Mojolicious - ザ・ウェブ・イン・ザ・ボックス!
+
+=head1 使い方
+
+  # Mojoliciousアプリケーション
+  package MyApp;
+  use Mojo::Base 'Mojolicious';
+
+  sub startup {
+    my $self = shift;
+
+    # ルート
+    my $r = $self->routes;
+
+    # デフォルトのルート
+    $r->route('/:controller/:action/:id')->to('foo#welcome');
+  }
+
+  # Mojoliciousコントローラー
+  package MyApp::Foo;
+  use Mojo::Base 'Mojolicious::Controller';
+
+  # 挨拶を言う
+  sub welcome {
+    my $self = shift;
+    $self->render(text => 'Hi there!');
+  }
+
+  # テンプレート(foo/bye.html.ep)からさよならを言う
+  sub bye { shift->render }
+
+=head1 説明
+
+[[Home|トップページ]]と同じ
+
+=head1 属性
+
+[[Mojolicious]]は[[Mojo]]のすべての属性を継承しており、
+次の新しい属性を実装しています。
+
+=head2 C<controller_class>
+
+  my $class = $app->controller_class;
+  $app      = $app->controller_class('Mojolicious::Controller');
+
+デフォルトのコントローラーとして利用されるクラス。
+デフォルトは[[Mojolicious::Controller]]。
+
+=head2 C<mode>
+
+  my $mode = $app->mode;
+  $app     = $app->mode('production');
+
+あなたのアプリケーションの実行モード。
+環境変数C<MOJO_MODE>の値かC<development>がデフォルトです。
+Mojoは、現在のモードを利用してログファイルに名前をつけ、
+C<development>以外のモードであれば制限されたログの出力になるでしょう。
+
+If you want to add per mode logic to your application, you can add a sub
+to your application named C<$mode_mode>.
+
+  sub development_mode {
+    my $self = shift;
+  }
+
+  sub production_mode {
+    my $self = shift;
+  }
+
+=head2 C<plugins>
+
+  my $plugins = $app->plugins;
+  $app        = $app->plugins(Mojolicious::Plugins->new);
+
+The plugin loader, by default a L<Mojolicious::Plugins> object.
+You can usually leave this alone, see L<Mojolicious::Plugin> if you want to
+write a plugin.
+
+=head2 C<renderer>
+
+  my $renderer = $app->renderer;
+  $app         = $app->renderer(Mojolicious::Renderer->new);
+
+Used in your application to render content, by default a
+L<Mojolicious::Renderer> object.
+The two main renderer plugins L<Mojolicious::Plugin::EpRenderer> and
+L<Mojolicious::Plugin::EplRenderer> contain more specific information.
+
+=head2 C<routes>
+
+  my $routes = $app->routes;
+  $app       = $app->routes(Mojolicious::Routes->new);
+
+The routes dispatcher, by default a L<Mojolicious::Routes> object.
+You use this in your startup method to define the url endpoints for your
+application.
+
+  sub startup {
+    my $self = shift;
+
+    my $r = $self->routes;
+    $r->route('/:controller/:action')->to('test#welcome');
+  }
+
+=head2 C<secret>
+
+  my $secret = $app->secret;
+  $app       = $app->secret('passw0rd');
+
+A secret passphrase used for signed cookies and the like, defaults to the
+application name which is not very secure, so you should change it!!!
+As long as you are using the unsecure default there will be debug messages in
+the log file reminding you to change your passphrase.
+
+=head2 C<sessions>
+
+  my $sessions = $app->sessions;
+  $app         = $app->sessions(Mojolicious::Sessions->new);
+
+Simple singed cookie based sessions, by default a L<Mojolicious::Sessions>
+object.
+
+=head2 C<static>
+
+  my $static = $app->static;
+  $app       = $app->static(Mojolicious::Static->new);
+
+For serving static assets from your C<public> directory, by default a
+L<Mojolicious::Static> object.
+
+=head2 C<types>
+
+  my $types = $app->types;
+  $app      = $app->types(Mojolicious::Types->new);
+
+Responsible for tracking the types of content you want to serve in your
+application, by default a L<Mojolicious::Types> object.
+You can easily register new types.
+
+  $app->types->type(vti => 'help/vampire');
+
+=head1 METHODS
+
+L<Mojolicious> inherits all methods from L<Mojo> and implements the following
+new ones.
+
+=head2 C<new>
+
+  my $app = Mojolicious->new;
+
+Construct a new L<Mojolicious> application.
+Will automatically detect your home directory and set up logging based on
+your current operating mode.
+Also sets up the renderer, static dispatcher and a default set of plugins.
+
+=head2 C<defaults>
+
+  my $defaults = $app->defaults;
+  my $foo      = $app->defaults('foo');
+  $app         = $app->defaults({foo => 'bar'});
+  $app         = $app->defaults(foo => 'bar');
+
+Default values for the stash, assigned for every new request.
+
+  $app->defaults->{foo} = 'bar';
+  my $foo = $app->defaults->{foo};
+  delete $app->defaults->{foo};
+
+=head2 C<dispatch>
+
+  $app->dispatch($c);
+
+The heart of every Mojolicious application, calls the static and routes
+dispatchers for every request and passes them a L<Mojolicious::Controller>
+object.
+
+=head2 C<handler>
+
+  $tx = $app->handler($tx);
+
+Sets up the default controller and calls process for every request.
+
+=head2 C<helper>
+
+  $app->helper(foo => sub { ... });
+
+Add a new helper that will be available as a method of the controller object
+and the application object, as well as a function in C<ep> templates.
+
+  # Helper
+  $app->helper(add => sub { $_[1] + $_[2] });
+
+  # Controller/Application
+  my $result = $self->add(2, 3);
+
+  # Template
+  <%= add 2, 3 %>
+
+=head2 C<hook>
+
+  $app->hook(after_dispatch => sub { ... });
+
+Extend L<Mojolicious> by adding hooks to named events.
+
+The following events are available and run in the listed order.
+
+=over 2
+
+=item after_build_tx
+
+Triggered right after the transaction is built and before the HTTP request
+gets parsed.
+One use case would be upload progress bars.
+(Passed the transaction and application instances)
+
+  $app->hook(after_build_tx => sub {
+    my ($tx, $app) = @_;
+  });
+
+=item before_dispatch
+
+Triggered right before the static and routes dispatchers start their work.
+(Passed the default controller instance)
+
+  $app->hook(before_dispatch => sub {
+    my $self = shift;
+  });
+
+=item after_static_dispatch
+
+Triggered after the static dispatcher determined if a static file should be
+served and before the routes dispatcher starts its work, the callbacks of
+this hook run in reverse order.
+(Passed the default controller instance)
+
+  $app->hook(after_static_dispatch => sub {
+    my $self = shift;
+  });
+
+=item after_dispatch
+
+Triggered after the static and routes dispatchers are finished and a response
+has been rendered, the callbacks of this hook run in reverse order.
+(Passed the current controller instance)
+
+  $app->hook(after_dispatch => sub {
+    my $self = shift;
+  });
+
+=back
+
+=head2 C<plugin>
+
+  $app->plugin('something');
+  $app->plugin('something', foo => 23);
+  $app->plugin('something', {foo => 23});
+  $app->plugin('Foo::Bar');
+  $app->plugin('Foo::Bar', foo => 23);
+  $app->plugin('Foo::Bar', {foo => 23});
+
+Load a plugin.
+
+The following plugins are included in the L<Mojolicious> distribution as
+examples.
+
+=over 2
+
+=item L<Mojolicious::Plugin::AgentCondition>
+
+Route condition for C<User-Agent> headers.
+
+=item L<Mojolicious::Plugin::Charset>
+
+Change the application charset.
+
+=item L<Mojolicious::Plugin::Config>
+
+Perl-ish configuration files.
+
+=item L<Mojolicious::Plugin::DefaultHelpers>
+
+General purpose helper collection.
+
+=item L<Mojolicious::Plugin::EplRenderer>
+
+Renderer for plain embedded Perl templates.
+
+=item L<Mojolicious::Plugin::EpRenderer>
+
+Renderer for more sophisiticated embedded Perl templates.
+
+=item L<Mojolicious::Plugin::HeaderCondition>
+
+Route condition for all kinds of headers.
+
+=item L<Mojolicious::Plugin::I18n>
+
+Internationalization helpers.
+
+=item L<Mojolicious::Plugin::JsonConfig>
+
+JSON configuration files.
+
+=item L<Mojolicious::Plugin::PodRenderer>
+
+Renderer for POD files and documentation browser.
+
+=item L<Mojolicious::Plugin::PoweredBy>
+
+Add an C<X-Powered-By> header to outgoing responses.
+
+=item L<Mojolicious::Plugin::RequestTimer>
+
+Log timing information.
+
+=item L<Mojolicious::Plugin::TagHelpers>
+
+Template specific helper collection.
+
+=back
+
+=head2 C<process>
+
+  $app->process($c);
+
+This method can be overloaded to do logic on a per request basis, by default
+just calls dispatch and passes it a L<Mojolicious::Controller> object.
+Generally you will use a plugin or controller instead of this, consider it
+the sledgehammer in your toolbox.
+
+  sub process {
+      my ($self, $c) = @_;
+      $self->dispatch($c);
+  }
+
+=head2 C<start>
+
+  Mojolicious->start;
+  Mojolicious->start('daemon');
+
+Start the L<Mojolicious::Commands> command line interface for your
+application.
+
+=head2 C<startup>
+
+  $app->startup;
+
+This is your main hook into the application, it will be called at application
+startup.
+
+  sub startup {
+    my $self = shift;
+  }
+
+=head1 SUPPORT
+
+=head2 Web
+
+  http://mojolicio.us
+
+=head2 IRC
+
+  #mojo on irc.perl.org
+
+=head2 Mailing-List
+
+  http://groups.google.com/group/mojolicious
+
+=head1 DEVELOPMENT
+
+=head2 Repository
+
+  http://github.com/kraih/mojo
+
+=head1 CODE NAMES
+
+Every major release of L<Mojolicious> has a code name, these are the ones
+that have been used in the past.
+
+1.1, C<Smiling Cat Face With Heart-Shaped Eyes> (u1F63B)
+
+1.0, C<Snowflake> (u2744)
+
+0.999930, C<Hot Beverage> (u2615)
+
+0.999927, C<Comet> (u2604)
+
+0.999920, C<Snowman> (u2603)
+
+=head1 AUTHOR
+
+Sebastian Riedel, C<sri@cpan.org>.
+
+=head1 CORE DEVELOPERS EMERITUS
+
+Retired members of the core team, we thank you dearly for your service.
+
+=over 2
+
+Viacheslav Tykhanovskyi, C<vti@cpan.org>.
+
+=back
+
+=head1 CREDITS
+
+In alphabetical order.
+
+=over 2
+
+Abhijit Menon-Sen
+
+Adam Kennedy
+
+Adriano Ferreira
+
+Alex Salimon
+
+Alexey Likhatskiy
+
+Anatoly Sharifulin
+
+Andre Vieth
+
+Andrew Fresh
+
+Andreas Koenig
+
+Andy Grundman
+
+Aristotle Pagaltzis
+
+Ashley Dev
+
+Ask Bjoern Hansen
+
+Audrey Tang
+
+Breno G. de Oliveira
+
+Brian Duggan
+
+Burak Gursoy
+
+Ch Lamprecht
+
+Charlie Brady
+
+Chas. J. Owens IV
+
+Christian Hansen
+
+Curt Tilmes
+
+Daniel Kimsey
+
+Danijel Tasov
+
+David Davis
+
+Dmitriy Shalashov
+
+Dmitry Konstantinov
+
+Eugene Toropov
+
+Gisle Aas
+
+Glen Hinkle
+
+Graham Barr
+
+Hideki Yamamura
+
+James Duncan
+
+Jan Jona Javorsek
+
+Jaroslav Muhin
+
+Jesse Vincent
+
+John Kingsley
+
+Jonathan Yu
+
+Kazuhiro Shibuya
+
+Kevin Old
+
+KITAMURA Akatsuki
+
+Lars Balker Rasmussen
+
+Leon Brocard
+
+Maik Fischer
+
+Marcus Ramberg
+
+Mark Stosberg
+
+Matthew Lineen
+
+Maksym Komar
+
+Maxim Vuets
+
+Mirko Westermeier
+
+Mons Anderson
+
+Oleg Zhelo
+
+Pascal Gaudette
+
+Paul Tomlin
+
+Pedro Melo
+
+Peter Edwards
+
+Pierre-Yves Ritschard
+
+Quentin Carbonneaux
+
+Rafal Pocztarski
+
+Randal Schwartz
+
+Robert Hicks
+
+Ryan Jendoubi
+
+Sascha Kiefer
+
+Sergey Zasenko
+
+Simon Bertrang
+
+Shu Cho
+
+Stanis Trendelenburg
+
+Tatsuhiko Miyagawa
+
+The Perl Foundation
+
+Tomas Znamenacek
+
+Ulrich Habel
+
+Ulrich Kautz
+
+Uwe Voelker
+
+Victor Engmark
+
+Yaroslav Korshak
+
+Yuki Kimoto
+
+Zak B. Elep
+
+=back
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (C) 2008-2011, Sebastian Riedel.
+
+This program is free software, you can redistribute it and/or modify it under
+the terms of the Artistic License version 2.0.
+
+=cut
