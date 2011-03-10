@@ -151,17 +151,17 @@ C<public>ディレクトリにある静的な資源をサーブするための�
 
 =head1 メソッド
 
-L<Mojolicious> inherits all methods from L<Mojo> and implements the following
-new ones.
+[[Mojolicious]]は[[Mojo]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
 
 =head2 C<new>
 
   my $app = Mojolicious->new;
 
-Construct a new L<Mojolicious> application.
-Will automatically detect your home directory and set up logging based on
-your current operating mode.
-Also sets up the renderer, static dispatcher and a default set of plugins.
+[[Mojolicious]]アプリケーションを構築します。
+ホームディレクトリを自動的に検知し、
+現在の実行モードに基づいてロギングを準備します。
+レンダラや静的ディスパッチャー、デフォルトのプラグインも準備します。
 
 =head2 C<defaults>
 
@@ -170,7 +170,7 @@ Also sets up the renderer, static dispatcher and a default set of plugins.
   $app         = $app->defaults({foo => 'bar'});
   $app         = $app->defaults(foo => 'bar');
 
-Default values for the stash, assigned for every new request.
+スタッシュのデフォルトの値です。すべての新しいリクエストに代入されます。
 
   $app->defaults->{foo} = 'bar';
   my $foo = $app->defaults->{foo};
@@ -180,48 +180,48 @@ Default values for the stash, assigned for every new request.
 
   $app->dispatch($c);
 
-The heart of every Mojolicious application, calls the static and routes
-dispatchers for every request and passes them a L<Mojolicious::Controller>
-object.
+Mojoliciousアプリケーションの心臓部です。
+すべてのリクエストのために静的なディスパッチャーとルートディスパッチャーを呼び出し、
+[[Mojolicious::Controller]]にリクエストを渡します。
 
 =head2 C<handler>
 
   $tx = $app->handler($tx);
 
-Sets up the default controller and calls process for every request.
+デフォルトのコントローラーを準備し、
+すべてのリクエストのための処理を呼び出します。
 
 =head2 C<helper>
 
   $app->helper(foo => sub { ... });
 
-Add a new helper that will be available as a method of the controller object
-and the application object, as well as a function in C<ep> templates.
+コントローラーオブジェクトとアプリケーションオブジェクト
+のメソッドとして、またC<ep>テンプレートの関数として
+利用できる新しいヘルパーを追加します
 
-  # Helper
+  # ヘルパー
   $app->helper(add => sub { $_[1] + $_[2] });
 
-  # Controller/Application
+  # コントローラー/アプリケーション
   my $result = $self->add(2, 3);
 
-  # Template
+  # テンプレート
   <%= add 2, 3 %>
 
 =head2 C<hook>
 
   $app->hook(after_dispatch => sub { ... });
 
-Extend L<Mojolicious> by adding hooks to named events.
-
-The following events are available and run in the listed order.
+名前のついたイベントへのフックを追加することによって[[Mojolicious]]を拡張します。
+次のイベントが利用でき、並べられている順番で実行されます。
 
 =over 2
 
 =item after_build_tx
 
-Triggered right after the transaction is built and before the HTTP request
-gets parsed.
-One use case would be upload progress bars.
-(Passed the transaction and application instances)
+トランザクション構築された直後でHTTPリクエストが解析される前に実行されます。
+ひとつの使用例は、アップロードの進捗バーです。
+(トランザクションとアプリケーションのインスタンスが渡されます。)
 
   $app->hook(after_build_tx => sub {
     my ($tx, $app) = @_;
@@ -229,8 +229,8 @@ One use case would be upload progress bars.
 
 =item before_dispatch
 
-Triggered right before the static and routes dispatchers start their work.
-(Passed the default controller instance)
+静的なディスパッチャーとルートディスパッチャーが仕事を開始する直前に呼び出されます。
+(デフォルトのコントローラーのインスタンスを受け取ります。)
 
   $app->hook(before_dispatch => sub {
     my $self = shift;
@@ -238,10 +238,10 @@ Triggered right before the static and routes dispatchers start their work.
 
 =item after_static_dispatch
 
-Triggered after the static dispatcher determined if a static file should be
-served and before the routes dispatcher starts its work, the callbacks of
-this hook run in reverse order.
-(Passed the default controller instance)
+静的なファイルがサーブされるべき場合であれば静的なディスパッチャーが実行された後、
+またルートディスパッチャーが実行される前に実行されます。
+このフックのコールバックは、逆順で実行されます。
+(デフォルトのコントローラーのインスタンスが渡されます。)
 
   $app->hook(after_static_dispatch => sub {
     my $self = shift;
@@ -249,9 +249,9 @@ this hook run in reverse order.
 
 =item after_dispatch
 
-Triggered after the static and routes dispatchers are finished and a response
-has been rendered, the callbacks of this hook run in reverse order.
-(Passed the current controller instance)
+静的ディスパッチャーとルートディスパッチャーが終了し、レスポンスが返される前に、
+実行されます。このフックのコールバックは逆順で実行されます。
+(現在のコントローラーのインスタンスが渡されます。)
 
   $app->hook(after_dispatch => sub {
     my $self = shift;
@@ -268,64 +268,63 @@ has been rendered, the callbacks of this hook run in reverse order.
   $app->plugin('Foo::Bar', foo => 23);
   $app->plugin('Foo::Bar', {foo => 23});
 
-Load a plugin.
+プラグインをロードします。
 
-The following plugins are included in the L<Mojolicious> distribution as
-examples.
+次のプラグインが[[Mojolicious]]のサンプルとしてディストリビューションに含まれています。
 
 =over 2
 
-=item L<Mojolicious::Plugin::AgentCondition>
+=item [[Mojolicious::Plugin::AgentCondition]]
 
-Route condition for C<User-Agent> headers.
+ユーザーエージェントのヘッダーのためのルート条件。
 
-=item L<Mojolicious::Plugin::Charset>
+=item [[Mojolicious::Plugin::Charset]]
 
-Change the application charset.
+アプリケーションのキャラクターセットの変更。
 
-=item L<Mojolicious::Plugin::Config>
+=item [[Mojolicious::Plugin::Config]]
 
-Perl-ish configuration files.
+Perl的な設定ファイル。
 
-=item L<Mojolicious::Plugin::DefaultHelpers>
+=item [[Mojolicious::Plugin::DefaultHelpers]]
 
-General purpose helper collection.
+一般的な目的を持つヘルパーの集まり。
 
-=item L<Mojolicious::Plugin::EplRenderer>
+=item [[Mojolicious::Plugin::EplRenderer]]
 
-Renderer for plain embedded Perl templates.
+簡単な埋め込みのPerlテンプレートのためのレンダラー。
 
-=item L<Mojolicious::Plugin::EpRenderer>
+=item [[Mojolicious::Plugin::EpRenderer]]
 
-Renderer for more sophisiticated embedded Perl templates.
+より洗練された埋め込みのPerlテンプレートのためのレンダラー。
 
-=item L<Mojolicious::Plugin::HeaderCondition>
+=item [[Mojolicious::Plugin::HeaderCondition]]
 
-Route condition for all kinds of headers.
+すべての種類のヘッダーのためのルート条件。
 
-=item L<Mojolicious::Plugin::I18n>
+=item [[Mojolicious::Plugin::I18n]]
 
-Internationalization helpers.
+国際化のヘルパー。
 
-=item L<Mojolicious::Plugin::JsonConfig>
+=item [[Mojolicious::Plugin::JsonConfig]]
 
-JSON configuration files.
+JSON設定ファイル。
 
-=item L<Mojolicious::Plugin::PodRenderer>
+=item [[Mojolicious::Plugin::PodRenderer]]
 
-Renderer for POD files and documentation browser.
+PODファイルとドキュメンテーションのブラウザーのためのレンダラ。
 
-=item L<Mojolicious::Plugin::PoweredBy>
+=item [[Mojolicious::Plugin::PoweredBy]]
 
-Add an C<X-Powered-By> header to outgoing responses.
+外に出てゆくレスポンスにC<X-Powered-By>ヘッダーを追加。
 
-=item L<Mojolicious::Plugin::RequestTimer>
+=item [[Mojolicious::Plugin::RequestTimer]]
 
-Log timing information.
+時刻情報をログに出力。
 
 =item L<Mojolicious::Plugin::TagHelpers>
 
-Template specific helper collection.
+テンプレート用のヘルパーの集まり。
 
 =back
 
