@@ -1,0 +1,67 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Content::Single
+
+=head1 名前
+
+Mojo::Content::Single - HTTP 1.1コンテンツのコンテナ
+
+=head1 使い方
+
+  use Mojo::Content::Single;
+
+  my $content = Mojo::Content::Single->new;
+  $content->parse("Content-Length: 12\r\n\r\nHello World!");
+
+=head1 説明
+
+[[Mojo::Content::Single]]はRFC 2616で説明されているHTTP 1.1コンテンツのコンテナです。 
+
+=head1 属性
+
+[[Mojo::Content::Single]]は[[Mojo::Content]]からすべての属性を継承しており、
+次の新しい属性を実装しています。
+
+=head2 C<asset>
+
+  my $asset = $content->asset;
+  $content  = $content->asset(Mojo::Asset::Memory->new);
+
+実際のコンテンツ。
+
+=head1 メソッド
+
+[[Mojo::Content::Single]]は[[Mojo::Content]]からすべてのメソッドを
+継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<body_contains>
+
+  my $found = $content->body_contains('1234567');
+
+コンテンツが特定の文字列を含んでいるかどうかをチェックします。
+
+=head2 C<body_size>
+
+  my $size = $content->body_size;
+
+バイトでのコンテンツのサイズ。
+
+=head2 C<get_body_chunk>
+
+  my $chunk = $content->get_body_chunk(0);
+
+特定の位置から始まるコンテンツの断片を取得します。
+
+=head2 C<parse>
+
+  $content = $content->parse("Content-Length: 12\r\n\r\nHello World!");
+
+コンテンツを解析します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
