@@ -1,4 +1,3 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -75,7 +74,7 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
   my $string = $content->build_body;
 
-ボディすべてを行がします。
+ボディすべてを描画します。
 
 =head2 C<build_headers>
 
@@ -141,7 +140,7 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
   my $bytes = $content->leftovers;
 
-次のHTTPメッセージのためのレフとオーバー。
+次のHTTPメッセージのためのレフトオーバー。
 
 =head2 C<parse>
 
