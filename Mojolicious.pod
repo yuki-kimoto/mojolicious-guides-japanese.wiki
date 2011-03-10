@@ -1,5 +1,7 @@
 =encoding utf8
 
+[[Mojolcious API リファレンス]]
+
 =head1 Mojolicious
 
 =head1 名前
