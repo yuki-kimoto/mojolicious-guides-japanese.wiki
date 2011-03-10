@@ -1,0 +1,68 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキージャー
+
+=head1 使い方
+
+  use Mojo::CookieJar;
+  my $jar = Mojo::CookieJar->new;
+
+=head1 説明
+
+[[Mojo::CookieJar]]はHTTP 1.1 ユーザーエージェントのための最小限のクッキージャーです。
+
+=head1 属性
+
+[[Mojo::CookieJar]]は次の属性を実装しています。
+
+=head2 C<max_cookie_size>
+
+  my $max_cookie_size = $jar->max_cookie_size;
+  $jar                = $jar->max_cookie_size(4096);
+
+クッキージャーの最大のバイトサイズ。
+
+=head1 メソッド
+
+[[Mojo::CookieJar]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<add>
+
+  $jar = $jar->add(@cookies);
+
+複数のクッキーをジャーに追加します。
+
+=head2 C<empty>
+
+  $jar->empty;
+
+ジャーを空にします。
+
+=head2 C<extract>
+
+  $jar = $jar->extract($tx);
+
+トランザクションからクッキーを抽出します。
+
+=head2 C<find>
+
+  my @cookies = $jar->find($url);
+
+ジャーの中からクッキーを探します。
+
+=head2 C<inject>
+
+  $jar = $jar->inject($tx);
+
+トランザクションの中にクッキーを注入します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
