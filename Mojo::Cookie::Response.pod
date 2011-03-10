@@ -1,0 +1,100 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Cookie::Response
+
+=head1 NAME
+
+Mojo::Cookie::Response - HTTP 1.1レスポンスのクッキーのコンテナ
+
+=head1 使い方
+
+  use Mojo::Cookie::Response;
+
+  my $cookie = Mojo::Cookie::Response->new;
+  $cookie->name('foo');
+  $cookie->value('bar');
+
+  print "$cookie";
+
+=head1 説明
+
+[[Mojo::Cookie::Response]]はRFC 2965で説明されているHTTP 1.1レスポンスのクッキーのコンテナです。
+
+=head1 属性
+
+[[Mojo::Cookie::Response]]は[[Mojo::Cookie]]のすべての属性を
+継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<comment>
+
+  my $comment = $cookie->comment;
+  $cookie     = $cookie->comment('test 123');
+
+クッキーのコメント。
+
+=head2 C<domain>
+
+  my $domain = $cookie->domain;
+  $cookie    = $cookie->domain('localhost');
+
+クッキーのドメイン。
+
+=head2 C<httponly>
+
+  my $httponly = $cookie->httponly;
+  $cookie      = $cookie->httponly(1);
+
+HTTPのみのフラグ
+
+=head2 C<max_age>
+
+  my $max_age = $cookie->max_age;
+  $cookie     = $cookie->max_age(60);
+
+秒におけるクッキーのためのMax age。
+
+=head2 C<port>
+
+  my $port = $cookie->port;
+  $cookie  = $cookie->port('80 8080');
+
+クッキーのポート。
+
+=head2 C<secure>
+
+  my $secure = $cookie->secure;
+  $cookie    = $cookie->secure(1);
+
+セキュアフラグ。
+
+=head1 メソッド
+
+[[Mojo::Cookie::Response]]は[[Mojo::Cookie]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<expires>
+
+  my $expires = $cookie->expires;
+  $cookie     = $cookie->expires(time + 60);
+
+秒におけるクッキーの期限。
+
+=head2 C<parse>
+
+  my $cookies = $cookie->parse('f=b; Version=1; Path=/');
+
+クッキーを解析します。
+
+=head2 C<to_string>
+
+  my $string = $cookie->to_string;
+
+クッキーを描画します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
