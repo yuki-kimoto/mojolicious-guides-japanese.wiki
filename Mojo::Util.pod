@@ -1,0 +1,374 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 X<NAME> 名前
+
+=begin original
+
+Mojo::Util - Portable Utility Functions
+
+=end original
+
+Mojo::Util - ポータブルなユーティリティ関数
+
+=head1 X<SYNOPSIS> 使い方
+
+  use Mojo::Util qw/url_escape url_unescape/;
+
+  my $string = 'test=23';
+  url_escape $string;
+  url_unescape $string;
+
+=head1 X<DESCRIPTION> 説明
+
+=begin original
+
+L<Mojo::Util> provides portable utility functions for L<Mojo>.
+Note that this module is EXPERIMENTAL and might change without warning!
+
+=end original
+
+[[Mojo::Util]] は [[Mojo]] にポータブルなユーティリティ関数を提供します。
+このモジュールは B<実験的> であり、警告なしに変更されるかもしれないことに
+注意してください!
+
+=head1 FUNCTIONS
+
+=begin original
+
+L<Mojo::Util> implements the following functions.
+
+=end original
+
+[[Mojo::Util]] は以下の関数を実装します。
+
+=head2 C<b64_decode>
+
+  b64_decode $string;
+
+=begin original
+
+Base64 decode in-place.
+
+=end original
+
+その場で (in-place) Base64 デコードします。
+(訳注: 上記例では C<$string> 自体の値が変更されます。以下同じ)
+
+=head2 C<b64_encode>
+
+  b64_encode $string;
+
+=begin original
+
+Base64 encode in-place.
+
+=end original
+
+その場で Base64 エンコードします。
+
+=head2 C<camelize>
+
+  camelize $string;
+
+=begin original
+
+Camelize string in-place.
+
+=end original
+
+その場で文字列をキャメライズします。
+
+  foo_bar -> FooBar
+
+=head2 C<decamelize>
+
+  decamelize $string;
+
+=begin original
+
+Decamelize string in-place.
+
+=end original
+
+その場で文字列をデキャメライズします。
+
+  FooBar -> foo_bar
+
+=head2 C<decode>
+
+  decode 'UTF-8', $octets;
+
+=begin original
+
+Decode octets in-place.
+
+=end original
+
+その場でオクテットデータをデコードします。
+(訳注: バイトデータから Perl 内部文字列への変換)
+
+=head2 C<encode>
+
+  encode 'UTF-8', $chars;
+
+=begin original
+
+Encode characters in-place.
+
+=end original
+
+その場で文字列をエンコードします。
+(訳注: Perl 内部文字列からバイトデータへの変換)
+
+=head2 C<get_line>
+
+  my $line = get_line $chunk;
+
+=begin original
+
+Extract a whole line from chunk or return undef.
+Lines are expected to end with C<0x0d 0x0a> or C<0x0a>.
+
+=end original
+
+チャンクから1行を抽出するか、または undef を返します。
+行は C<0x0d 0x0a> または C<0x0a> で終わると期待されます。
+
+=head2 C<hmac_md5_sum>
+
+  my $checksum = hmac_md5_sum $string, $secret;
+
+=begin original
+
+Generate HMAC-MD5 checksum for string.
+
+=end original
+
+文字列の HMAC-MD5 チェックサムを生成します。
+
+=head2 C<hmac_sha1_sum>
+
+  my $checksum = hmac_sha1_sum $string, $secret;
+
+=begin original
+
+Generate HMAC-SHA1 checksum for string.
+Note that Perl 5.10 or L<Digest::SHA> are required for C<SHA1> support.
+
+=end original
+
+文字列の HMAC-SHA1 チェックサムを生成します。
+C<SHA1> のサポートには Perl 5.10 または L<Digest::SHA> が必要であることに
+注意してください。
+
+=head2 C<html_escape>
+
+  html_escape $string;
+
+=begin original
+
+HTML escape string in-place.
+
+=end original
+
+その場で文字列を HTML エスケープします。
+
+=head2 C<html_unescape>
+
+  html_unescape $string;
+
+=begin original
+
+HTML unescape string in-place.
+
+=end original
+
+その場で文字列を HTML アンエスケープします。
+
+=head2 C<md5_bytes>
+
+  my $checksum = md5_bytes $string;
+
+=begin original
+
+Generate binary MD5 checksum.
+
+=end original
+
+バイナリ MD5 チェックサムを生成します。
+
+=head2 C<md5_sum>
+
+  my $checksum = md5_sum $string;
+
+=begin original
+
+Generate MD5 checksum.
+
+=end original
+
+MD5 チェックサムを生成します。
+
+=head2 C<punycode_decode>
+
+  punycode_decode $string;
+
+=begin original
+
+Punycode decode string in-place, as described in RFC 3492.
+
+=end original
+
+その場で Punycode デコード (RFC 3492 に記載) します。
+
+=head2 C<punycode_encode>
+
+  punycode_encode $string;
+
+=begin original
+
+Punycode encode string in-place, as described in RFC 3492.
+
+=end original
+
+その場で Punycode エンコード (RFC 3492 に記載) します。
+
+=head2 C<quote>
+
+  quote $string;
+
+=begin original
+
+Quote string in-place.
+
+=end original
+
+その場で文字列をクォートします。
+(訳注: 文字列中の C<">, C<\> はエスケープされます)
+
+=head2 C<qp_decode>
+
+  qp_decode $string;
+
+=begin original
+
+Quoted Printable decode in-place.
+
+=end original
+
+その場で Quoted Printable 文字列のデコードを行います。
+
+=head2 C<qp_encode>
+
+  qp_encode $string;
+
+=begin original
+
+Quoted Printable encode in-place.
+
+=end original
+
+その場で Quoted Printable 文字列へのエンコードを行います。
+
+=head2 C<sha1_bytes>
+
+  my $checksum = sha1_bytes $string;
+
+=begin original
+
+Generate binary SHA1 checksum.
+Note that Perl 5.10 or L<Digest::SHA> are required for C<SHA1> support.
+
+=end original
+
+バイナリ SHA1 チェックサムを生成します。
+C<SHA1> のサポートには Perl 5.10 または L<Digest::SHA> が必要であることに
+注意してください。
+
+=head2 C<sha1_sum>
+
+  my $checksum = sha1_sum $string;
+
+=begin original
+
+Generate SHA1 checksum.
+Note that Perl 5.10 or L<Digest::SHA> are required for C<SHA1> support.
+
+=end original
+
+SHA1 チェックサムを生成します。
+C<SHA1> のサポートには Perl 5.10 または L<Digest::SHA> が必要であることに
+注意してください。
+
+=head2 C<trim>
+
+  trim $string;
+
+=begin original
+
+Trim whitespace characters from both ends of string in-place.
+
+=end original
+
+文字列の両端にある空白文字をその場で除去します。
+
+=head2 C<unquote>
+
+  unquote $string;
+
+=begin original
+
+Unquote string in-place.
+
+=end original
+
+その場で文字列をアンクォートします。
+
+=head2 C<url_escape>
+
+  url_escape $string;
+  url_escape $string, 'A-Za-z0-9\-\.\_\~';
+
+=begin original
+
+URL escape in-place.
+
+=end original
+
+その場で文字列を URL エスケープします。
+
+=head2 C<url_unescape>
+
+  url_unescape $string;
+
+=begin original
+
+URL unescape in-place.
+
+=end original
+
+その場で文字列を URL アンエスケープします。
+
+=head2 C<xml_escape>
+
+  xml_escape $string;
+
+=begin original
+
+XML escape string in-place, this is a much faster version of C<html_escape>
+escaping only the characters C<&>, C<E<lt>>, C<E<gt>>, C<"> and C<'>.
+
+=end original
+
+その場で XML エスケープします。これは C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'> 
+の文字のみをエスケープする、 C<html_escape> のはるかに速いバージョンです。
+
+=head1 X<SEE ALSO> 参考
+
+[[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
+
+
+=cut
+
