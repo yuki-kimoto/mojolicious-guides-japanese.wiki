@@ -2,6 +2,10 @@
 
 [[Mojolicious API リファレンス]]
 
+=head1 警告
+
+このモジュールは近いうちに廃止されます。このモジュールは[[Mojo::UserAgent]]に名前が変更されました。
+
 =head1 名前
 
 Mojo::Client - 非同期IOのHTTP 1.1とWebSocketのクライアント
