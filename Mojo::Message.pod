@@ -1,0 +1,317 @@
+
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Message
+
+=head1 名前
+
+Mojo::Message - HTTP 1.1メッセージの基底クラス
+
+=head1 使い方
+
+  use Mojo::Base 'Mojo::Message';
+
+=head1 説明
+
+[[Mojo::Message]]は、RFC 2616とRFC 2388で説明されているHTTP 1.1メッセージの抽象基底クラスです。
+
+=head1 属性
+
+[[Mojo::Message]]は次の属性を実装しています。
+
+=head2 C<content>
+
+  my $message = $message->content;
+  $message    = $message->content(Mojo::Content::Single->new);
+
+コンテンツのコンテナ。デフォルトは[[Mojo::Content::Single]]オブジェクトです。
+
+=head2 C<default_charset>
+
+  my $charset = $message->default_charset;
+  $message    = $message->default_charset('UTF-8');
+
+フォームのデータを解析するためのデフォルトの文字セット。
+
+=head2 C<dom_class>
+
+  my $class = $message->dom_class;
+  $message  = $message->dom_class('Mojo::DOM');
+
+DOM操作に利用されるクラス。デフォルトは[[Mojo::DOM]]。
+
+=head2 C<json_class>
+
+  my $class = $message->json_class;
+  $message  = $message->json_class('Mojo::JSON');
+
+C<json>でJSONをデシリアライズするためのクラス。
+デフォルトは[[Mojo::JSON]]。
+
+=head2 C<max_line_size>
+
+  my $size = $message->max_line_size;
+  $message = $message->max_line_size(1024);
+
+最大行バイトサイズ。デフォルトはC<10240>。
+
+=head2 C<max_message_size>
+
+  my $size = $message->max_message_size;
+  $message = $message->max_message_size(1024);
+
+最大メッセージバイトサイズ。デフォルトはC<5242880>。
+
+=head2 C<on_finish>
+
+  my $cb   = $message->on_finish;
+  $message = $message->on_finish(sub {
+    my $self = shift;
+  });
+
+メッセージの構築あるいは解析が終了した後に呼び出されるコールバック。
+
+=head2 C<on_progress>
+
+  my $cb   = $message->on_progress;
+  $message = $message->on_progress(sub {
+    my $self = shift;
+    print '+';
+  });
+
+進捗コールバック。
+
+=head1 メソッド
+
+[[Mojo::Message]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<at_least_version>
+
+  my $success = $message->at_least_version('1.1');
+
+メッセージが少なくとも指定されたバージョンであるかをチェックします。
+
+=head2 C<body>
+
+  my $string = $message->body;
+  $message   = $message->body('Hello!');
+  $message   = $message->body(sub {...});
+
+コンテンツへのアクセスを簡単にするためのヘルパー。
+
+=head2 C<body_params>
+
+  my $params = $message->body_params;
+
+C<POST>パラメーター。
+
+=head2 C<body_size>
+
+  my $size = $message->body_size;
+
+ボディのバイトサイズ。
+
+=head2 C<build_body>
+
+  my $string = $message->build_body;
+
+ボディ全体を描画します。
+
+=head2 C<build_headers>
+
+  my $string = $message->build_headers;
+
+すべてのヘッダーを描画します。
+
+=head2 C<build_start_line>
+
+  my $string = $message->build_start_line;
+
+スタートラインを描画します。
+
+=head2 C<cookie>
+
+  my $cookie  = $message->cookie('foo');
+  my @cookies = $message->cookie('foo');
+
+メッセージのクッキーにアクセスします。
+
+=head2 C<dom>
+
+  my $dom        = $message->dom;
+  my $collection = $message->dom('a[href]');
+
+コンテンツを[[Mojo::DOM]]オブジェクトに変換します。
+オプションでセレクタを与えるとすぐにC<find>を実行し、
+集合を返却します。
+
+=head2 C<error>
+
+  my $message          = $message->error;
+  my ($message, $code) = $message->error;
+  $message             = $message->error('Parser error.');
+  $message             = $message->error('Parser error.', 500);
+
+パーサーのエラーとコード。
+
+=head2 C<fix_headers>
+
+  $message = $message->fix_headers;
+
+メッセーが現在のHTTPのバージョンに要求されるすべてのヘッダーを持っていることを確かにします。
+
+=head2 C<get_body_chunk>
+
+  my $string = $message->get_body_chunk($offset);
+
+特定の位置から開始して、ボディのデータの断片を取得します。
+
+=head2 C<get_header_chunk>
+
+  my $string = $message->get_header_chunk($offset);
+
+特定の位置から開始して、ヘッダーのデータの断片を取得します。
+
+=head2 C<get_start_line_chunk>
+
+  my $string = $message->get_start_line_chunk($offset);
+
+特定の位置から開始して、スタートラインのデータの断片を取得します。
+
+=head2 C<has_leftovers>
+
+  my $leftovers = $message->has_leftovers;
+
+メッセージパーサーがレフトオーバーしたデータを持っているかどうかを
+チェックします。
+
+=head2 C<header_size>
+
+  my $size = $message->header_size;
+
+ヘッダーのバイトサイズ。
+
+=head2 C<headers>
+
+  my $headers = $message->headers;
+  $message    = $message->headers(Mojo::Headers->new);
+
+ヘッダーのコンテナ。デフォルトは[[Mojo::Headers]]オブジェクト。
+
+=head2 C<is_chunked>
+
+  my $chunked = $message->is_chunked;
+
+メッセージのコンテンツが断片化されているかをチェックします。
+
+=head2 C<is_done>
+
+  my $done = $message->is_done;
+
+パーサーが終了しているかどうかをチェックします。
+
+=head2 C<is_limit_exceeded>
+
+  my $limit = $message->is_limit_exceeded;
+
+メッセージがC<max_line_size>あるいはC<max_message_size>を
+超えていないかをチェックします。
+
+=head2 C<is_multipart>
+
+  my $multipart = $message->is_multipart;
+
+メッセージのコンテンツがマルチパートであるかどうかを
+チェックします。
+
+=head2 C<json>
+
+  my $object = $message->json;
+  my $array  = $message->json;
+
+可能であれば[[Mojo::JSON]]を使ってJSONのメッセージボディを直接でコードします。
+またそうでなければ、C<undef>を返却します。
+
+=head2 C<leftovers>
+
+  my $bytes = $message->leftovers;
+
+レフトオーバーしたデータを削除します。
+
+=head2 C<param>
+
+  my $param  = $message->param('foo');
+  my @params = $message->param('foo');
+
+C<GET>とC<POST>のパラメーターにアクセスします。
+
+=head2 C<parse>
+
+  $message = $message->parse('HTTP/1.1 200 OK...');
+
+メッセージの断片を解析します。
+
+=head2 C<parse_until_body>
+
+  $message = $message->parse_until_body('HTTP/1.1 200 OK...');
+
+ボディに達するまでメッセージの断片を解析します。
+
+=head2 C<start_line_size>
+
+  my $size = $message->start_line_size;
+
+スタートラインのバイトサイズ。
+
+=head2 C<to_string>
+
+  my $string = $message->to_string;
+
+メッセージ全体を描画します。
+
+=head2 C<upload>
+
+  my $upload  = $message->upload('foo');
+  my @uploads = $message->upload('foo');
+
+アップロードファイルにアクセスします。
+
+=head2 C<uploads>
+
+  my $uploads = $message->uploads;
+
+アップロードされたすべてのファイル。
+
+=head2 C<version>
+
+  my $version = $message->version;
+  $message    = $message->version('1.1');
+
+メッセージのHTTPのバージョン
+
+=head2 C<write>
+
+  $message->write('Hello!');
+  $message->write('Hello!', sub {...});
+
+動的なコンテンツを書き込みます。
+オプションの排水コールバックは
+すべてのデータが書き込まれるとすぐに実行されます。
+
+=head2 C<write_chunk>
+
+  $message->write_chunk('Hello!');
+  $message->write_chunk('Hello!', sub {...});
+
+断片化されたコンテンツを書き込みます。
+オプションの排水コールバックは
+すべてのデータが書き込まれるとすぐに実行されます。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
