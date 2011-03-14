@@ -1,0 +1,228 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Server::Hypnotoad
+
+=head1 名前
+
+Mojo::Server::Hypnotoad - ALL GLORY TO THE HYPNOTOAD!(眠ったヒキガエルの栄光)
+
+=head1 使い方
+
+  use Mojo::Server::Hypnotoad;
+
+  my $toad = Mojo::Server::Hypnotoad->new;
+  $toad->run('myapp.pl', 'hypnotoad.conf');
+
+=head1 説明
+
+[[Mojo::Server::Hypnotoad]]は完全の機能を備えたUNIXに最適化された
+プリフォークの非同期IOのHTTP 1.1とWebSocketの組み込みのサーバーです。
+とてもよく試験されて信頼性のある[[Mojo::Server::Daemon]]の上に
+構築されており、C<IPv6>, C<TLS>, C<Bonjour>, C<epoll>,
+C<kqueue>とホットデプロイメントがサポートされています。
+
+オプションのモジュールであるL<IO::KQueue>, L<IO::Epoll>, L<IO::Socket::IP>,
+L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>は
+透過的にサポートされ、インストールされていれば利用されます。
+
+=head1 シグナル
+
+シグナルを使って実行中にC<hypnotoad>を制御することができます。
+
+=head2 マネージャー
+
+=over 2
+
+=item C<INT>, C<TERM>
+
+すぐにサーバーをシャットダウンします。
+
+=item C<QUIT>
+
+緩やかにサーバーをシャットダウンします。
+
+=item C<TTIN>
+
+ワーカープールをひとつ増やします。
+
+=item C<TTOU>
+
+ワーカープールをひとつ減らします。
+
+=item C<USR2>
+
+入ってくる接続をひとつも失うことなく、ゼロダウンタイムのソフトウェア
+アップグレード(ホットデプロイメント)を試みます。
+
+  Manager (old)
+  |- Worker [1]
+  |- Worker [2]
+  |- Worker [3]
+  |- Worker [4]
+  `- Manager
+     |- Worker [1]
+     |- Worker [2]
+     |- Worker [3]
+     `- Worker [4]
+
+新しいマネージャは古いマネージャに自動的にC<QUIT>シグナルを送信し、
+スタートアップに成功した後リクエストのサーブを引き継ぎます。
+
+=back
+
+=head2 ワーカー
+
+=over 2
+
+=item C<INT>, C<TERM>
+
+すぐにワーカーを停止します。
+
+=item C<QUIT>
+
+緩やかにワーカーを停止します。
+
+=back
+
+=head1 設定
+
+C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリプトです。
+
+  # hypnotoad.conf
+  {listen => ['http://*:3000', 'http://*:4000'], workers => 10};
+
+次のパラメーターが現在利用できます。.
+
+=head2 C<accepts>
+
+  accepts => 100
+
+ワーカーが緩やかに停止する前に受け入れることが可能な接続の最大数。
+デフォルトはC<1000>。
+この値をC<0>に設定すると、ワーカーが新しい接続を無限に受け入れる
+ことを許可します。
+
+=head2 C<backlog>
+
+  backlog => 128
+
+リッスンバックログサイズ。デフォルトはC<SOMAXCONN>。
+
+=head2 C<clients>
+
+  clients => 100
+
+ワーカープロセスあたりの並列のクライアントの接続最大数。
+デフォルトはC<1000>。
+
+=head2 C<graceful_timeout>
+
+  graceful_timeout => 15
+
+緩やかなワーカーの停止が、強制的なものになるまでの秒数。
+デフォルトはC<30>。
+
+=head2 C<group>
+
+  group => 'staff'
+
+ワーカープロセスのグループ名。
+
+=head2 C<heartbeat_interval>
+
+  heartbeat_interval => 3
+
+ハートビートの間隔の秒数。デフォルトはC<5>。
+
+=head2 C<heartbeat_timeout>
+
+  heartbeat_timeout => 5
+
+ハートビートのないワーカーが停止するまでの秒数。
+デフォルトはC<2>。
+
+=head2 C<keep_alive_requests>
+
+  keep_alive_requests => 50
+
+接続あたりのキープアライブリクエストの数。
+デフォルトはC<25>。
+
+=head2 C<keep_alive_timeout>
+
+  keep_alive_timeout => 10
+
+接続がアイドルになる秒数。デフォルトはC<5>。
+
+=head2 C<listen>
+
+  listen => ['http://*:80']
+
+ポートとリッスンのためのファイルのリスト。デフォルトはC<http://*:8080>。
+
+=head2 C<lock_file>
+
+  lock_file => '/tmp/hypnotoad.lock'
+
+ミューテックスロックファイルを受け入れるためのフルパス。
+デフォルトは、ランダムな一時ファイル。
+
+=head2 C<pid_file>
+
+  pid_file => '/var/run/hypnotoad.pid'
+
+PIDファイルのフルパス。デフォルトはアプリケーションと同じ
+ディレクトリのC<hypnotoad.pid>。
+
+=head2 C<proxy>
+
+  proxy => 1
+
+リバースプロキシのサポートを有効にします。
+デフォルトはC<MOJO_REVERSE_PROXY>の値です。
+
+=head2 C<upgrade_timeout>
+
+  upgrade_timeout => 15
+
+ゼロダウンタイムソフトウェアアップグレードが行われてから
+失敗するまでの秒数。
+
+=head2 C<user>
+
+  user => 'sri'
+
+ワーカープロセスのユーザー名。
+
+=head2 C<websocket_timeout>
+
+  websocket_timeout => 150
+
+WebSocketの接続がアイドルになるまでの秒数。
+デフォルトはC<300>。
+
+=head2 C<workers>
+
+  workers => 10
+
+ワーカープロセスの数。デフォルトはC<4>。
+
+=head1 メソッド
+
+[[Mojo::Server::Hypnotoad]]は[[Mojo::Base]]からすべての
+メソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $toad->run('script/myapp', 'hypnotoad.conf');
+
+サーバーを開始します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
