@@ -9,7 +9,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::Base]] - Mojoプロジェクトのための小さなベースクラス 
 * [[Mojo::ByteStream]] - バイトストリーム
 * [[Mojo::Cache]] - ネイティブなインメモリーキャッシュ 
-* [[Mojo::Client]] - 非同期IOのHTTP 1.1とWebSocketのクライアント 
+* [[Mojo::Client]] - 非同期IOのHTTP 1.1とWebSocketのクライアント (廃止予定, Mojo::UserAgentに名前を変更)
 * [[Mojo::Command]] - コマンドの基底クラス 
 * [[Mojo::Content]] - HTTP 1.1のコンテントの基底クラス 
 * [[Mojo::Content::MultiPart]] - HTTP 1.1 MultiPart Content Container 
@@ -33,6 +33,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::Message::Response]] - HTTP 1.1レスポンスのコンテナ
 * [[Mojo::Parameters]] - パラメーターのコンテナ
 * [[Mojo::Path]] - パス
+* [[Mojo::UserAgent]] - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェント
 * [[Mojo::Server]] - HTTPサーバーの基底クラス
 * [[Mojo::Server::CGI]] - CGIサーバー
 * [[Mojo::Server::Daemon]] - 非同期IOのHTTP 1.1とWebSocketのサーバー
