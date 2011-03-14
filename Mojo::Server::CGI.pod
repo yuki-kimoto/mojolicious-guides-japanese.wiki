@@ -1,0 +1,67 @@
+
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Server::CGI
+
+=head1 名前
+
+Mojo::Server::CGI - CGIサーバー
+
+=head1 使い方
+
+  use Mojo::Server::CGI;
+
+  my $cgi = Mojo::Server::CGI->new;
+  $cgi->on_handler(sub {
+    my ($self, $tx) = @_;
+
+    # リクエスト
+    my $method = $tx->req->method;
+    my $path   = $tx->req->url->path;
+
+    # レスポンス
+    $tx->res->code(200);
+    $tx->res->headers->content_type('text/plain');
+    $tx->res->body("$method request for $path!");
+
+    # トランザクションの再開
+    $tx->resume;
+  });
+  $cgi->run;
+
+=head1 説明
+
+[[Mojo::Server::CGI]]は簡単でポータブルなRFC 3875の実装です。
+デプロイメントのレシピについては[[Mojolicious::Guides::Cookbook]]
+を見てください。
+
+=head1 属性
+
+[[Mojo::Server::CGI]]は[[Mojo::Server]]を継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<nph>
+
+  my $nph = $cgi->nph;
+  $cgi    = $cgi->nph(1);
+
+ノンパースヘッダーモードを有効にします。
+
+=head1 メソッド
+
+[[Mojo::Server::CGI]]は[[Mojo::Server]]からすべてのメソッドを
+継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $cgi->run;
+
+CGIを処理します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
