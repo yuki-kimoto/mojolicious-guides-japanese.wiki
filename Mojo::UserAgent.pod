@@ -1,0 +1,631 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::UserAgent - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェント
+
+=head1 使い方
+
+  use Mojo::UserAgent;
+  my $ua = Mojo::UserAgent->new;
+
+  # 最新のMojoliciousのリリースを素早く手に入れる
+  my $latest = 'http://latest.mojolicio.us';
+  print $ua->max_redirects(3)->get($latest)->res->body;
+
+  # すばやいJSONリクエスト
+  my $trends = 'http://search.twitter.com/trends.json';
+  print $ua->get($trends)->res->json->{trends}->[0]->{name};
+
+  # HTMLやXMLのリソースからデータを抽出する
+  print $ua->get('mojolicio.us')->res->dom->at('title')->text;
+
+  # 新しいサイトからヘッドラインをスクレイピング
+  my $news = 'http://digg.com';
+  $ua->max_redirects(3);
+  $ua->get($news)->res->dom('h3 > a.story-title')->each(sub {
+    print shift->text . "\n";
+  });
+
+  # 例外処理を伴ったフォームのポスト
+  my $cpan   = 'http://search.cpan.org/search';
+  my $search = {q => 'mojo'};
+  my $tx     = $ua->post_form($cpan => $search);
+  if (my $res = $tx->success) { print $res->body }
+  else {
+    my ($message, $code) = $tx->error;
+    print "Error: $message";
+  }
+
+  # TLS証明書による認証
+  $ua->cert('tls.crt')->key('tls.key')->get('https://mojolicio.us');
+    
+  # 並列のリクエスト
+  my $callback = sub { print shift->res->body };
+  $ua->get('http://mojolicio.us' => $callback);
+  $ua->get('http://search.cpan.org' => $callback);
+  $ua->start;
+
+  # Websocketリクエスト
+  $ua->websocket('ws://websockets.org:8787' => sub {
+    my $ua = shift;
+    $ua->on_message(sub {
+      my ($ua, $message) = @_;
+      print "$message\n";
+      $ua->finish;
+    });
+    $ua->send_message('hi there!');
+  })->start;
+
+=head1 説明
+
+[[Mojo::UserAgent]]は完全な特徴を備えた非同期IOのHTTP 1.1とWebSocketのユーザーエージェントです。
+C<IPv6>, C<TLS>, C<epoll>, C<kqueue>をサポートしています。
+
+オプショナルなモジュール L<IO::KQueue>, L<IO::Epoll>, L<IO::Socket::IP> 
+L<IO::Socket::SSL> がもしインストールされているなら、透過的にサポートされます。
+
+=head1 属性
+
+[[Mojo::UserAgent]]は次の属性を実装しています。
+
+=head2 C<app>
+
+  my $app = $ua->app;
+  $ua     = $ua->app(MyApp->new);
+
+このユーザーエージェントに関連付けられているMojoアプリケーション。
+もし設定されていれば、ローカルリクエストはこのアプリケーションの中で処理されます。
+
+=head2 C<cert>
+
+  my $cert = $ua->cert;
+  $ua      = $ua->cert('tls.crt');
+
+TLS証明書ファイルへのパス。
+この属性は実験的で、警告なしに変更されるかもしれません。
+
+=head2 C<cookie_jar>
+
+  my $cookie_jar = $ua->cookie_jar;
+  $ua            = $ua->cookie_jar(Mojo::CookieJar->new);
+
+このユーザーエージェントのリクエストのためのクッキージャー。
+デフォルトは[[Mojo::CookieJar]]オブジェクトです。
+
+=head2 C<http_proxy>
+
+  my $proxy = $ua->http_proxy;
+  $ua       = $ua->http_proxy('http://sri:secret@127.0.0.1:8080');
+
+HTTPとWebSocketのリクエストのために利用されるプロキシサーバ。
+
+=head2 C<https_proxy>
+
+  my $proxy = $ua->https_proxy;
+  $ua   = $ua->https_proxy('http://sri:secret@127.0.0.1:8080');
+
+HTTPSとWebSocketのリクエストのために利用されるプロキシサーバ。
+
+=head2 C<ioloop>
+
+  my $loop = $ua->ioloop;
+  $ua      = $ua->ioloop(Mojo::IOLoop->new);
+
+IO処理のために利用されるループオブジェクト。デフォルトは
+[[Mojo::IOLoop]]オブジェクトが利用されます。
+
+=head2 C<keep_alive_timeout>
+
+  my $keep_alive_timeout = $ua->keep_alive_timeout;
+  $ua                    = $ua->keep_alive_timeout(15);
+
+リクエストの間のキープアライブのためのタイムアウト(秒)。
+デフォルトは、C<15>です。
+
+=head2 C<key>
+
+  my $key = $ua->key;
+  $ua     = $ua->key('tls.crt');
+
+TLSキーファイルへのパス。
+この属性は実験的で、警告なしに変更されるかもしれません。
+
+=head2 C<log>
+
+  my $log = $ua->log;
+  $ua     = $ua->log(Mojo::Log->new);
+
+ロギングのための[[Mojo::Log]]オブジェクト。
+デフォルトでは、アプリケーションのログが利用されます。
+
+=head2 C<managed>
+
+  my $managed = $ua->managed;
+  $ua         = $ua->managed(0);
+
+自動的な[[Mojo::IOLoop]]のマネージメント。
+デフォルトはC<1>です。
+無効にすれば、たとえば複数のユーザーエージェントで同じイベントループを共有することが可能になります。
+この属性は実験的で、警告なしに変更されるかもしれません。
+
+  $ua->managed(0)->get('http://mojolicio.us' => sub {
+    my $ua = shift;
+    print shift->res->body;
+    $ua->ioloop->stop;
+  });
+  $ua->ioloop->start;
+
+=head2 C<max_connections>
+
+  my $max_connections = $ua->max_connections;
+  $ua                 = $ua->max_connections(5);
+
+Maximum number of keep alive connections that the user agent will retain before
+it starts closing the oldest cached ones, defaults to C<5>.
+
+=head2 C<max_redirects>
+
+  my $max_redirects = $ua->max_redirects;
+  $ua               = $ua->max_redirects(3);
+
+Maximum number of redirects the user agent will follow before it fails, defaults
+to C<0>.
+
+=head2 C<no_proxy>
+
+  my $no_proxy = $ua->no_proxy;
+  $ua          = $ua->no_proxy(['localhost', 'intranet.mojolicio.us']);
+
+Domains that don't require a proxy server to be used.
+Note that this attribute is EXPERIMENTAL and might change without warning!
+
+=head2 C<on_start>
+
+  my $cb  = $ua->on_start;
+  $ua     = $ua->on_start(sub {...});
+
+Callback to be invoked whenever a new transaction is about to start, this
+includes automatically prepared proxy C<CONNECT> requests and followed
+redirects.
+Note that this attribute is EXPERIMENTAL and might change without warning!
+
+  $ua->on_start(sub {
+    my ($ua, $tx) = @_;
+    $tx->req->headers->header('X-Bender', 'Bite my shiny metal ass!');
+  });
+
+=head2 C<tx>
+
+  $ua->tx;
+
+The last finished transaction, only available from callbacks, usually a
+L<Mojo::Transaction::HTTP> or L<Mojo::Transaction::WebSocket> object.
+
+=head2 C<user_agent>
+
+  my $user_agent = $ua->user_agent;
+  $ua            = $ua->user_agent('Mojolicious');
+
+Value for C<User-Agent> request header, defaults to C<Mojolicious (Perl)>.
+Note that this attribute is EXPERIMENTAL and might change without warning!
+
+=head2 C<websocket_timeout>
+
+  my $websocket_timeout = $ua->websocket_timeout;
+  $ua                   = $ua->websocket_timeout(300);
+
+Timeout in seconds for WebSockets to be idle, defaults to C<300>.
+
+=head1 METHODS
+
+L<Mojo::UserAgent> inherits all methods from L<Mojo::Base> and implements the
+following new ones.
+
+=head2 C<new>
+
+  my $ua = Mojo::UserAgent->new;
+
+Construct a new L<Mojo::UserAgent> object.
+Use C<singleton> if you want to share keep alive connections with other
+user agents.
+
+=head2 C<build_form_tx>
+
+  my $tx = $ua->build_form_tx('http://kraih.com/foo' => {test => 123});
+  my $tx = $ua->build_form_tx(
+    'http://kraih.com/foo',
+    'UTF-8',
+    {test => 123}
+  );
+  my $tx = $ua->build_form_tx(
+    'http://kraih.com/foo',
+    {test => 123},
+    {Connection => 'close'}
+  );
+  my $tx = $ua->build_form_tx(
+    'http://kraih.com/foo',
+    'UTF-8',
+    {test => 123},
+    {Connection => 'close'}
+  );
+  my $tx = $ua->build_form_tx(
+    'http://kraih.com/foo',
+    {file => {file => '/foo/bar.txt'}}
+  );
+  my $tx = $ua->build_form_tx(
+    'http://kraih.com/foo',
+    {file => {content => 'lalala'}}
+  );
+  my $tx = $ua->build_form_tx(
+    'http://kraih.com/foo',
+    {myzip => {file => $asset, filename => 'foo.zip'}}
+  );
+
+Versatile L<Mojo::Transaction::HTTP> builder for forms.
+
+  my $tx = $ua->build_form_tx('http://kraih.com/foo' => {test => 123});
+  $tx->res->body(sub { print $_[1] });
+  $ua->start($tx);
+
+=head2 C<build_tx>
+
+  my $tx = $ua->build_tx(GET => 'mojolicio.us');
+  my $tx = $ua->build_tx(POST => 'http://mojolicio.us');
+  my $tx = $ua->build_tx(
+    GET => 'http://kraih.com' => {Connection => 'close'}
+  );
+  my $tx = $ua->build_tx(
+    POST => 'http://kraih.com' => {Connection => 'close'} => 'Hi!'
+  );
+
+Versatile general purpose L<Mojo::Transaction::HTTP> builder.
+
+  # Streaming response
+  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
+  $tx->res->body(sub { print $_[1] });
+  $ua->start($tx);
+
+  # Custom socket
+  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
+  $tx->connection($socket);
+  $ua->start($tx);
+
+=head2 C<build_websocket_tx>
+
+  my $tx = $ua->build_websocket_tx('ws://localhost:3000');
+
+Versatile L<Mojo::Transaction::HTTP> builder for WebSocket handshakes.
+An upgrade to L<Mojo::Transaction::WebSocket> will happen automatically after
+a successful handshake is performed.
+
+=head2 C<clone>
+
+  my $clone = $ua->clone;
+
+Clone user agent the instance.
+Note that all cloned user agents have their own keep alive connection queue, so
+you can quickly run out of file descriptors with too many active user agents.
+
+=head2 C<delete>
+
+  my $tx = $ua->delete('http://kraih.com');
+  my $tx = $ua->delete('http://kraih.com' => {Connection => 'close'});
+  my $tx = $ua->delete(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!'
+  );
+  $ua = $ua->delete('http://kraih.com' => sub {...});
+  $ua = $ua->delete(
+    'http://kraih.com' => {Connection => 'close'} => sub {...}
+  );
+  $ua = $ua->delete(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
+  );
+
+Prepare HTTP C<DELETE> request.
+
+  $ua->delete('http://kraih.com' => sub {
+    print shift->res->body;
+  })->start;
+
+The request will be performed right away and the resulting
+L<Mojo::Transaction::HTTP> object returned if no callback is given.
+
+  print $ua->delete('http://kraih.com')->res->body;
+
+=head2 C<detect_proxy>
+
+  $ua = $ua->detect_proxy;
+
+Check environment variables C<HTTP_PROXY>, C<http_proxy>, C<HTTPS_PROXY>,
+C<https_proxy>, C<NO_PROXY> and C<no_proxy> for proxy information.
+
+=head2 C<finish>
+
+  $ua->finish;
+
+Finish the WebSocket connection, only available from callbacks.
+
+=head2 C<get>
+
+  my $tx = $ua->get('http://kraih.com');
+  my $tx = $ua->get('http://kraih.com' => {Connection => 'close'});
+  my $tx = $ua->get(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!'
+  );
+  $ua = $ua->get('http://kraih.com' => sub {...});
+  $ua = $ua->get(
+    'http://kraih.com' => {Connection => 'close'} => sub {...}
+  );
+  $ua = $ua->get(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
+  );
+
+Prepare HTTP C<GET> request.
+
+  $ua->get('http://kraih.com' => sub {
+    print shift->res->body;
+  })->start;
+
+The request will be performed right away and the resulting
+L<Mojo::Transaction::HTTP> object returned if no callback is given.
+
+  print $ua->get('http://kraih.com')->res->body;
+
+=head2 C<head>
+
+  my $tx = $ua->head('http://kraih.com');
+  my $tx = $ua->head('http://kraih.com' => {Connection => 'close'});
+  my $tx = $ua->head(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!'
+  );
+  $ua = $ua->head('http://kraih.com' => sub {...});
+  $ua = $ua->head(
+    'http://kraih.com' => {Connection => 'close'} => sub {...}
+  );
+  $ua = $ua->head(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
+  );
+
+Prepare HTTP C<HEAD> request.
+
+  $ua->head('http://kraih.com' => sub {
+    print shift->res->headers->content_length;
+  })->start;
+
+The request will be performed right away and the resulting
+L<Mojo::Transaction::HTTP> object returned if no callback is given.
+
+  print $ua->head('http://kraih.com')->res->headers->content_length;
+
+=head2 C<need_proxy>
+
+  my $need_proxy = $ua->need_proxy('intranet.mojolicio.us');
+
+Check if request for domain would use a proxy server.
+Note that this method is EXPERIMENTAL and might change without warning!
+
+=head2 C<on_finish>
+
+  $ua->on_finish(sub {...});
+
+Callback signaling that peer finished the WebSocket connection, only
+available from callbacks.
+
+  $ua->on_finish(sub {
+    my $ua = shift;
+  });
+
+=head2 C<on_message>
+
+  $ua = $ua->on_message(sub {...});
+
+Receive messages via WebSocket, only available from callbacks.
+
+  $ua->on_message(sub {
+    my ($ua, $message) = @_;
+  });
+
+=head2 C<post>
+
+  my $tx  = $ua->post('http://kraih.com');
+  my $tx  = $ua->post('http://kraih.com' => {Connection => 'close'});
+  my $tx  = $ua->post(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!'
+  );
+  $ua = $ua->post('http://kraih.com' => sub {...});
+  $ua = $ua->post(
+    'http://kraih.com' => {Connection => 'close'} => sub {...}
+  );
+  $ua = $ua->post(
+    'http://kraih.com',
+    {Connection => 'close'},
+    'message body',
+    sub {...}
+  );
+  $ua = $ua->post(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
+  );
+
+Prepare HTTP C<POST> request.
+
+  $ua->post('http://kraih.com' => sub {
+    print shift->res->body;
+  })->start;
+
+The request will be performed right away and the resulting
+L<Mojo::Transaction::HTTP> object returned if no callback is given.
+
+  print $ua->post('http://kraih.com')->res->body;
+
+=head2 C<post_form>
+
+  my $tx = $ua->post_form('http://kraih.com/foo' => {test => 123});
+  my $tx = $ua->post_form(
+    'http://kraih.com/foo'
+    'UTF-8',
+    {test => 123}
+  );
+  my $tx = $ua->post_form(
+    'http://kraih.com/foo',
+    {test => 123},
+    {Connection => 'close'}
+  );
+  my $tx = $ua->post_form(
+    'http://kraih.com/foo',
+    'UTF-8',
+    {test => 123},
+    {Connection => 'close'}
+  );
+  my $tx = $ua->post_form(
+    'http://kraih.com/foo',
+    {file => {file => '/foo/bar.txt'}}
+  );
+  my $tx = $ua->post_form(
+    'http://kraih.com/foo',
+    {file => {content => 'lalala'}}
+  );
+  my $tx = $ua->post_form(
+    'http://kraih.com/foo',
+    {myzip => {file => $asset, filename => 'foo.zip'}}
+  );
+  $ua = $ua->post_form('/foo' => {test => 123}, sub {...});
+  $ua = $ua->post_form(
+    'http://kraih.com/foo',
+    'UTF-8',
+    {test => 123},
+    sub {...}
+  );
+  $ua = $ua->post_form(
+    'http://kraih.com/foo',
+    {test => 123},
+    {Connection => 'close'},
+    sub {...}
+  );
+  $ua = $ua->post_form(
+    'http://kraih.com/foo',
+    'UTF-8',
+    {test => 123},
+    {Connection => 'close'},
+    sub {...}
+  );
+  $ua = $ua->post_form(
+    'http://kraih.com/foo',
+    {file => {file => '/foo/bar.txt'}},
+    sub {...}
+  );
+  $ua = $ua->post_form(
+    'http://kraih.com/foo',
+    {file => {content => 'lalala'}},
+    sub {...}
+  );
+  $ua = $ua->post_form(
+    'http://kraih.com/foo',
+    {myzip => {file => $asset, filename => 'foo.zip'}},
+    sub {...}
+  );
+
+Prepare HTTP C<POST> request with form data.
+
+  $ua->post_form('http://kraih.com' => {q => 'test'} => sub {
+    print shift->res->body;
+  })->start;
+
+The request will be performed right away and the resulting
+L<Mojo::Transaction::HTTP> object returned if no callback is given.
+
+  print $ua->post_form('http://kraih.com' => {q => 'test'})->res->body;
+
+=head2 C<put>
+
+  my $tx  = $ua->put('http://kraih.com');
+  my $tx  = $ua->put('http://kraih.com' => {Connection => 'close'});
+  my $tx  = $ua->put(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!'
+  );
+  $ua = $ua->put('http://kraih.com' => sub {...});
+  $ua = $ua->put(
+    'http://kraih.com' => {Connection => 'close'} => sub {...}
+  );
+  $ua = $ua->put(
+    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
+  );
+
+Prepare HTTP C<PUT> request.
+
+  $ua->put('http://kraih.com' => sub {
+    print shift->res->body;
+  })->start;
+
+The request will be performed right away and the resulting
+L<Mojo::Transaction::HTTP> object returned if no callback is given.
+
+  print $ua->put('http://kraih.com')->res->body;
+
+=head2 C<queue>
+
+  $ua = $ua->queue(@transactions);
+  $ua = $ua->queue(@transactions => sub {...});
+
+Queue a list of transactions for processing.
+
+=head2 C<req>
+
+  my $req = $ua->req;
+
+The request object of the last finished transaction, only available from
+callbacks, usually a L<Mojo::Message::Request> object.
+
+=head2 C<res>
+
+  my $res = $ua->res;
+
+The response object of the last finished transaction, only available from
+callbacks, usually a L<Mojo::Message::Response> object.
+
+=head2 C<singleton>
+
+  my $ua = Mojo::UserAgent->singleton;
+
+The global user agent object, used to access a single shared user agent instance from
+everywhere inside the process.
+
+=head2 C<send_message>
+
+  $ua = $ua->send_message('Hi there!');
+  $ua = $ua->send_message('Hi there!', sub {...});
+
+Send a message via WebSocket, only available from callbacks.
+
+=head2 C<start>
+
+  $ua = $ua->start;
+  $ua = $ua->start(@transactions);
+  $ua = $ua->start(@transactions => sub {...});
+
+Start processing all queued transactions.
+
+=head2 C<test_server>
+
+  my $port = $ua->test_server;
+  my $port = $ua->test_server('https');
+
+Starts a test server for C<app> if neccessary and returns the port number.
+Note that this method is EXPERIMENTAL and might change without warning!
+
+=head2 C<websocket>
+
+  $ua = $ua->websocket('ws://localhost:3000' => sub {...});
+  $ua = $ua->websocket(
+    'ws://localhost:3000' => {'User-Agent' => 'Agent 1.0'} => sub {...}
+  );
+
+Open a WebSocket connection with transparent handshake.
+
+=head1 SEE ALSO
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
