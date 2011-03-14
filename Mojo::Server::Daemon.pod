@@ -1,0 +1,154 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Server::Daemon
+
+=head1 名前
+
+Mojo::Server::Daemon - 非同期IOのHTTP 1.1とWebSocketのサーバー
+
+=head1 使い方
+
+  use Mojo::Server::Daemon;
+
+  my $daemon = Mojo::Server::Daemon->new(listen => ['http://*:8080']);
+  $daemon->on_handler(sub {
+    my ($self, $tx) = @_;
+
+    # リクエスト
+    my $method = $tx->req->method;
+    my $path   = $tx->req->url->path;
+
+    # レスポンス
+    $tx->res->code(200);
+    $tx->res->headers->content_type('text/plain');
+    $tx->res->body("$method request for $path!");
+
+    # トランザクションの再開
+    $tx->resume;
+  });
+  $daemon->run;
+
+=head1 説明
+
+[[Mojo::Server::Daemon]]は完全な機能を持つ非同期IOのHTTP 1.1とWebSocket
+のサーバーです。C<IPv6>, C<TLS>, C<Bonjour>, C<epoll>とC<kqueue>
+をサポートしています。
+
+オプションのモジュールであるL<IO::KQueue>, L<IO::Epoll>, L<IO::Socket::IP>,
+L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
+透過的にサポートされ、インストールされていれば利用されます。
+
+デプロイメントのレシピについてはL<Mojolicious::Guides::Cookbook>
+を見てください。
+
+=head1 属性
+
+[[Mojo::Server::Daemon]]は[[Mojo::Server]]のすべてのメソッドを
+実装しており、次の新しいメソッドを実装しています。
+
+=head2 C<backlog>
+
+  my $backlog = $daemon->backlog;
+  $daemon     = $daemon->backlog(128);
+
+リッスンバックログサイズ。デフォルトはC<SOMAXCONN>。
+
+=head2 C<group>
+
+  my $group = $daemon->group;
+  $daemon   = $daemon->group('users');
+
+サーバープロセスのグループ。
+
+=head2 C<ioloop>
+
+  my $loop = $daemon->ioloop;
+  $daemon  = $daemon->ioloop(Mojo::IOLoop->new);
+
+サーバーのIOのためのイベントループ。
+デフォルトは[[Mojo::IOLoop]]のシングルトン。
+
+=head2 C<keep_alive_timeout>
+
+  my $keep_alive_timeout = $daemon->keep_alive_timeout;
+  $daemon                = $daemon->keep_alive_timeout(15);
+
+キープアライブコネクションのタイムアウト秒。
+デフォルトはC<5>。
+
+=head2 C<listen>
+
+  my $listen = $daemon->listen;
+  $daemon    = $daemon->listen(['https://localhost:3000']);
+
+ポートのリストとリッスンのためのファイル。
+デフォルトはC<http://*:3000>。
+
+=head2 C<max_clients>
+
+  my $max_clients = $daemon->max_clients;
+  $daemon         = $daemon->max_clients(1000);
+
+並列のクライアントの接続の最大数。
+デフォルトはC<1000>。
+
+=head2 C<max_requests>
+
+  my $max_requests = $daemon->max_requests;
+  $daemon          = $daemon->max_requests(100);
+
+コネクションあたりのキープアライブリクエストの最大数。
+デフォルトはC<25>。
+
+=head2 C<silent>
+
+  my $silent = $daemon->silent;
+  $daemon    = $daemon->silent(1);
+
+コンソールのメッセージを無効にする。
+
+=head2 C<user>
+
+  my $user = $daemon->user;
+  $daemon  = $daemon->user('web');
+
+サーバープロセスのユーザー。
+
+=head2 C<websocket_timeout>
+
+  my $websocket_timeout = $server->websocket_timeout;
+  $server               = $server->websocket_timeout(300);
+
+WebSocketのアイドルになるまでのタイムアウト秒。
+デフォルトはC<300>。
+
+=head1 メソッド
+
+[[Mojo::Server::Daemon]]は[[Mojo::Server]]のすべてのメソッドを
+継承しとり、次の新しいメソッドを実装しています。
+
+=head2 C<prepare_ioloop>
+
+  $daemon->prepare_ioloop;
+
+イベントループを準備します。
+
+=head2 C<run>
+
+  $daemon->run;
+
+サーバーを開始します。
+
+=head2 C<setuidgid>
+
+  $daemon->setuidgid;
+
+プロセスのためにユーザーとグループを設定します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
