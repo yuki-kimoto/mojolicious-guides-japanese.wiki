@@ -1,0 +1,99 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Server
+
+=head1 名前
+
+Mojo::Server - HTTPサーバーの基底クラス
+
+=head1 使い方
+
+  use Mojo::Base 'Mojo::Server';
+
+  sub run {
+    my $self = shift;
+
+    # トランザクションを取得
+    my $tx = $self->on_build_tx->($self);
+
+    # ハンドラーを呼ぶ
+    $tx = $self->on_handler->($self);
+  }
+
+=head1 説明
+
+[[Mojo::Server]]は抽象HTTPサーバーの基底クラスです。
+
+=head1 属性
+
+[[Mojo::Server]]は次の属性を実装しています。
+
+=head2 C<app>
+
+  my $app = $server->app;
+  $server = $server->app(MojoSubclass->new);
+
+このサーバーが扱うアプリケーション。
+デフォルトは[[Mojo::HelloWorld]]オブジェクト。
+
+=head2 C<app_class>
+
+  my $app_class = $server->app_class;
+  $server       = $server->app_class('MojoSubclass');
+
+このサーバーが扱うアプリケーションクラス。
+デフォルトは[[Mojo::HelloWorld]]。
+
+=head2 C<on_build_tx>
+
+  my $btx = $server->on_build_tx;
+  $server = $server->on_build_tx(sub {
+    my $self = shift;
+    return Mojo::Transaction::HTTP->new;
+  });
+
+トランザクションの構築コールバック。
+
+=head2 C<on_handler>
+
+  my $handler = $server->on_handler;
+  $server     = $server->on_handler(sub {
+    my ($self, $tx) = @_;
+  });
+
+ハンドラーコールバック。
+
+=head2 C<on_websocket>
+
+  my $handshake = $server->on_websocket;
+  $server       = $server->on_websocket(sub {
+    my ($self, $tx) = @_;
+  });
+
+WebSocketハンドシェイクコールバック。
+
+=head2 C<reload>
+
+  my $reload = $server->reload;
+  $server    = $server->reload(1);
+
+自動的なリロードを有効にする。
+
+=head1 メソッド
+
+[[Mojo::Server]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $server->run;
+
+サーバーを開始します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
