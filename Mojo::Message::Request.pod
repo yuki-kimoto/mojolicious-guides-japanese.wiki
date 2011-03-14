@@ -1,0 +1,127 @@
+
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojo::Message::Request
+
+=head1 名前
+
+Mojo::Message::Request - HTTP 1.1リクエストのコンテナ
+
+=head1 使い方
+
+  use Mojo::Message::Request;
+
+  my $req = Mojo::Message::Request->new;
+  $req->url->parse('http://127.0.0.1/foo/bar');
+  $req->method('GET');
+
+  print "$req";
+
+  $req->parse('GET /foo/bar HTTP/1.1');
+
+=head1 説明
+
+[[Mojo::Message::Request]]はRFC 2616で説明されている
+HTTP 1.1リクエストのコンテナです。
+
+=head1 属性
+
+[[Mojo::Message::Request]]は[[Mojo::Message]]のすべての属性を
+継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<env>
+
+  my $env = $req->env;
+  $req    = $req->env({});
+
+利用可能であれば、環境のハッシュに直接アクセスします。
+
+=head2 C<method>
+
+  my $method = $req->method;
+  $req       = $req->method('GET');
+
+HTTPリクエストメソッド。
+
+=head2 C<params>
+
+  my $params = $req->params;
+
+すべてのC<GET>とC<POST>のパラメーター。デフォルトは[[Mojo::Parameters]]
+オブジェクト。
+
+=head2 C<query_params>
+
+  my $params = $req->query_params;
+
+すべてのC<GET>のパラメーター。デフォルトは[[Mojo::Parameters]]オブジェクト。
+
+=head2 C<url>
+
+  my $url = $req->url;
+  $req    = $req->url(Mojo::URL->new);
+
+HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
+
+=head1 メソッド
+
+[[Mojo::Message::Request]]は[[Mojo::Message]]のすべてのメッセージを
+継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<cookies>
+
+  my $cookies = $req->cookies;
+  $req        = $req->cookies(Mojo::Cookie::Request->new);
+  $req        = $req->cookies({name => 'foo', value => 'bar'});
+
+リクエストのクッキーにアクセスします。
+
+=head2 C<fix_headers>
+
+  $req = $req->fix_headers;
+
+メッセージが、現在のHTTPバージョンに必要とされるすべてのヘッダー
+を持っていることを確かにします。
+
+=head2 C<is_secure>
+
+  my $secure = $req->is_secure;
+
+コネクションがセキュアかどうかをチェックします。
+
+=head2 C<is_xhr>
+
+  my $xhr = $req->is_xhr;
+
+C<XMLHttpRequest>の値のためにC<X-Requested-With>ヘッダーをチェックします。
+
+=head2 C<param>
+
+  my $param = $req->param('foo');
+
+C<GET>とC<POST>のパラメーターにアクセスします。
+デフォルトは[[Mojo::Parameters]]オブジェクト。
+
+=head2 C<parse>
+
+  $req = $req->parse('GET /foo/bar HTTP/1.1');
+  $req = $req->parse(REQUEST_METHOD => 'GET');
+  $req = $req->parse({REQUEST_METHOD => 'GET'});
+
+HTTPリクエストの断片、あるいは環境のハッシュを解析します。
+
+=head2 C<proxy>
+
+  my $proxy = $req->proxy;
+  $req      = $req->proxy('http://foo:bar@127.0.0.1:3000');
+  $req      = $req->proxy(Mojo::URL->new('http://127.0.0.1:3000'));
+
+メッセージのためのプロキシのURL。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
