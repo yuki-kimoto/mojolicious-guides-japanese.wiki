@@ -17,7 +17,7 @@ Mojolicious::Command::Cgi - CGIコマンド
 
 =head1 説明
 
-[[Mojolicious::Command::Cgi]] [[Mojo::Server::CGI]]のコマンドインターフェースです。
+[[Mojolicious::Command::Cgi]]は[[Mojo::Server::CGI]]のコマンドインターフェースです。
 
 =head1 属性
 
