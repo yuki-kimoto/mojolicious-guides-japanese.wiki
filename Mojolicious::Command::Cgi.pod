@@ -1,0 +1,56 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 Mojolicious::Command::Cgi
+
+=head1 名前
+
+Mojolicious::Command::Cgi - CGIコマンド
+
+=head1 使い方
+
+  use Mojolicious::Command::CGI;
+
+  my $cgi = Mojolicious::Command::CGI->new;
+  $cgi->run(@ARGV);
+
+=head1 説明
+
+[[Mojolicious::Command::Cgi]] [[Mojo::Server::CGI]]のコマンドインターフェースです。
+
+=head1 属性
+
+[[Mojolicious::Command::Cgi]]は[[Mojo::Command]]からすべてのメソッドを
+継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<description>
+
+  my $description = $cgi->description;
+  $cgi            = $cgi->description('Foo!');
+
+このコマンドの短い説明です。コマンド一覧のために利用されます。
+
+=head2 C<usage>
+
+  my $usage = $cgi->usage;
+  $cgi      = $cgi->usage('Foo!');
+
+このコマンドの使用情報。ヘルプの表示に利用されます。
+
+=head1 メソッド
+
+[[Mojolicious::Command::Cgi]]は[[Mojo::Command]]のすべてのメソッドを実装しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $cgi = $cgi->run(@ARGV);
+
+このコマンドを実行します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
