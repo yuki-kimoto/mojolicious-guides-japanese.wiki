@@ -1,0 +1,57 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Command::Psgi - PSGIコマンド
+
+=head1 使い方
+
+  use Mojolicious::Command::Psgi;
+
+  my $psgi = Mojolicious::Command::Psgi->new;
+  my $app = $psgi->run;
+
+=head1 説明
+
+[[Mojolicious::Command::Psgi]]は
+[[Mojo::Server::PSGI]]のコマンドインターフェースです。
+
+=head1 属性
+
+[[Mojolicious::Command::Psgi]]は[[Mojo::Command]]
+からすべてのメソッドを
+継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<description>
+
+  my $description = $psgi->description;
+  $psgi           = $psgi->description('Foo!');
+
+このコマンドの短い説明。コマンド一覧のために利用されます。
+
+=head2 C<usage>
+
+  my $usage = $psgi->usage;
+  $psgi     = $psgi->usage('Foo!');
+
+このコマンドの使用情報。ヘルプの表示に利用されます。
+
+=head1 メソッド
+
+[[Mojolicious::Command::Psgi]]は[[Mojo::Command]]
+のすべてのメソッドを実装しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  my $app = $psgi->run;
+
+このコマンドを実行します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
