@@ -39,7 +39,7 @@ Mojolicious::Command::Daemon - デーモンコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Daemon]]は[[Mojo::Command>]]すべてのメソッドを実装しており、
+[[Mojolicious::Command::Daemon]]は[[Mojo::Command>]]からすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
