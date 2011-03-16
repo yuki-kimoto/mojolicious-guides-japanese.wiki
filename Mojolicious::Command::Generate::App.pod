@@ -20,7 +20,7 @@ Mojolicious::Command::Generate::App - アプリケーション生成コマンド
 =head1 属性
 
 [[Mojolicious::Command::Generate::App]]は
-L<Mojo::Command>からすべての属性を実装しており、
+L<Mojo::Command>からすべての属性を継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<description>
@@ -40,7 +40,7 @@ L<Mojo::Command>からすべての属性を実装しており、
 =head1 メソッド
 
 [[Mojolicious::Command::Generate::App]]は
-[[Mojo::Command]]からすべてのメソッドを実装しており、
+[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
