@@ -1,0 +1,176 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Transaction::WebSocket - WebSocketのトランザクションのコンテナ
+
+=head1 使い方
+
+  use Mojo::Transaction::WebSocket;
+
+=head1 説明
+
+[[Mojo::Transaction::WebSocket]]はC<The WebSocket protocol>
+で説明されているWebSocketのトランザクションのコンテナです。
+このモジュールは実験的なもので、警告なしに変更されるかもしれません。
+
+=head1 属性
+
+[[Mojo::Transaction::WebSocket]]は[[Mojo::Transaction]]からすべての属性
+を継承しており、次の新しい属性を実装しています。
+
+=head2 C<handshake>
+
+  my $handshake = $ws->handshake;
+  $ws           = $ws->handshake(Mojo::Transaction::HTTP->new);
+
+オリジナルのハンドシェイクのトランザクション
+
+=head2 C<on_message>
+
+  my $cb = $ws->on_message;
+  $ws    = $ws->on_message(sub {...});
+
+ひとつづつデコードされたメッセージを受け取るコールバック。
+
+  $ws->on_message(sub {
+    my ($self, $message) = @_;
+  });
+
+=head1 メソッド
+
+[[Mojo::Transaction::WebSocket]]は[[Mojo::Transaction]]
+のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<client_challenge>
+
+  my $success = $ws->client_challenge;
+
+WebSocketハンドシェイクのチャレンジをチェックします。
+クライアントのみによって利用されます。
+
+=head2 C<client_close>
+
+  $ws = $ws->client_close;
+
+コネクションがクローズされている。
+クライアントのみによって利用されます。
+
+=head2 C<client_handshake>
+
+  $ws = $ws->client_handshake;
+
+WebSocketハンドシェイク。
+クライアントのみによって利用されます。
+
+=head2 C<client_read>
+
+  $ws = $ws->client_read($data);
+
+生のWebSocketのデータを読み込みます。
+クライアントのみによって利用されます。
+
+=head2 C<client_write>
+
+  my $chunk = $ws->client_write;
+
+書き込むための生のWebSocketのデータ、
+クライアントのみによって利用されます。
+
+=head2 C<connection>
+
+  my $connection = $ws->connection;
+
+このWebsocketが利用する接続。
+
+=head2 C<finish>
+
+  $ws->finish;
+
+WebSocketの接続を緩やかに終了する。
+
+=head2 C<is_websocket>
+
+  my $is_websocket = $ws->is_websocket;
+
+真。
+
+=head2 C<local_address>
+
+  my $local_address = $ws->local_address;
+
+このWebSocketのローカルアドレス。
+
+=head2 C<local_port>
+
+  my $local_port = $ws->local_port;
+
+このWebSocketのローカルポート。
+
+=head2 C<remote_address>
+
+  my $remote_address = $ws->remote_address;
+
+このWebSocketのリモートアドレス。
+
+=head2 C<remote_port>
+
+  my $remote_port = $ws->remote_port;
+
+このWebSocketのリモートポート。
+
+=head2 C<req>
+
+  my $req = $ws->req;
+
+オリジナルのハンドシェイクのリクエスト。
+
+=head2 C<res>
+
+  my $req = $ws->res;
+
+オリジナルのハンドシェイクのレスポンス。
+
+=head2 C<resume>
+
+  $ws = $ws->resume;
+
+トランザクションを再開します。
+
+=head2 C<send_message>
+
+  $ws->send_message('Hi there!');
+  $ws->send_message('Hi there!', sub {...});
+
+WebSocketを通してメッセージを送信します。
+透過的にエンコーディングとフレーミングが行われます。
+
+=head2 C<server_handshake>
+
+  $ws = $ws->server_handshake;
+
+WebSocketのハンドシェイク。
+サーバーのみで利用されます。
+
+=head2 C<server_read>
+
+  $ws = $ws->server_read($data);
+
+生のWebSocketのデータを読み込みます。
+サーバーのみによって利用されます。
+
+=head2 C<server_write>
+
+  my $chunk = $ws->server_write;
+
+書き込むための生のWebSocketのデータ。
+サーバーのみによって利用されます。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
