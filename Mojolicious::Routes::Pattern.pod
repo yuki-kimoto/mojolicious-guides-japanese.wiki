@@ -1,0 +1,143 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Routes::Pattern - ルートのパターン
+
+=head1 使い方
+
+  use Mojolicious::Routes::Pattern;
+
+=head1 説明
+
+[[Mojolicious::Routes::Pattern]]はパスのマッチに利用されるルートパターンの
+ためのコンテナです。
+
+=head1 ATTRIBUTES
+
+[[Mojolicious::Routes::Pattern]]は次の属性を実装しています。
+
+=head2 C<defaults>
+
+  my $defaults = $pattern->defaults;
+  $pattern     = $pattern->defaults({foo => 'bar'});
+
+デフォルトのパラメーター。
+
+=head2 C<pattern>
+
+  my $pattern = $pattern->pattern;
+  $pattern    = $pattern->pattern('/(foo)/(bar)');
+
+生の解析されていないパターン。
+
+=head2 C<quote_end>
+
+  my $quote = $pattern->quote_end;
+  $pattern  = $pattern->quote_end(']');
+
+クォートされたプレースホルダの終了を示す文字。
+デフォルトはC<)>。
+
+=head2 C<quote_start>
+
+  my $quote = $pattern->quote_start;
+  $pattern  = $pattern->quote_start('[');
+
+クォートされたプレースホルダの開始を示す文字。
+デフォルトはC<(>。
+
+=head2 C<regex>
+
+  my $regex = $pattern->regex;
+  $pattern  = $pattern->regex(qr/\/foo/);
+
+コンパイルされた正規表現形式におけるパターン。
+
+=head2 C<relaxed_start>
+
+  my $relaxed = $pattern->relaxed_start;
+  $pattern    = $pattern->relaxed_start('*');
+
+リラックスプレースホルダーを示す文字。
+デフォルトはC<.>。
+
+=head2 C<reqs>
+
+  my $reqs = $pattern->reqs;
+  $pattern = $pattern->reqs({foo => qr/\w+/});
+
+正規表現の制約。
+
+=head2 C<symbol_start>
+
+  my $symbol = $pattern->symbol_start;
+  $pattern   = $pattern->symbol_start(':');
+
+プレースホルダを示す文字。デフォルトはC<:>。
+
+=head2 C<symbols>
+
+  my $symbols = $pattern->symbols;
+  $pattern    = $pattern->symbols(['foo', 'bar']);
+
+プレースホルダの名前。
+
+=head2 C<tree>
+
+  my $tree = $pattern->tree;
+  $pattern = $pattern->tree([ ... ]);
+
+解析された形式におけるパターン。
+
+=head2 C<wildcard_start>
+
+  my $wildcard = $pattern->wildcard_start;
+  $pattern     = $pattern->wildcard_start('*');
+
+ワイルドカードプレースホルダの開始を示す文字。デフォルトはC<*>。
+
+=head1 メソッド
+
+[[Mojolicious::Routes::Pattern]]は[[Mojo::Base]]のすべてのメソッドを
+継承しており、次のメソッドを実装しています。
+
+=head2 C<new>
+
+  my $pattern = Mojolicious::Routes::Pattern->new('/:controller/:action',
+    action => qr/\w+/
+  );
+
+新しいパターンオブジェクトを構築します。
+
+=head2 C<match>
+
+  my $result = $pattern->match('/foo/bar');
+
+パスに対してパターンをマッチします。
+
+=head2 C<parse>
+
+  $pattern = $pattern->parse('/:controller/:action', action => qr/\w+/);
+
+生のパターンを解析します。
+
+=head2 C<render>
+
+  my $path = $pattern->render({action => 'foo'});
+
+パターンをパラメータ付きのパスに描画します。
+
+=head2 C<shape_match>
+
+  my $result = $pattern->shape_match(\$path);
+
+パスに対してパターンをマッチし、マッチした部分を取り除きます。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
