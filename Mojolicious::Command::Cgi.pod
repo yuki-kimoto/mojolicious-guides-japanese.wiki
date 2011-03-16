@@ -40,7 +40,7 @@ Mojolicious::Command::Cgi - CGIコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Cgi]]は[[Mojo::Command]]のすべてのメソッドを実装しており、
+[[Mojolicious::Command::Cgi]]は[[Mojo::Command]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
