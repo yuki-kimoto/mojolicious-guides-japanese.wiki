@@ -40,7 +40,7 @@ Mojolicious::Command::Fastcgi - FastCGIコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Fastcgi]]は[[Mojo::Command]]からすべてのメソッドを実装しており、
+[[Mojolicious::Command::Fastcgi]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
