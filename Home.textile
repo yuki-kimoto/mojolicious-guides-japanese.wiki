@@ -43,6 +43,10 @@ h2. Mojolicious API リファレンス
 
 * [[Mojolicious API リファレンス]]
 
+h2. Mojolicious Wiki
+
+* [[Mojolicious Wiki|https://github.com/kraih/mojo/wiki]]
+
 h2. Mojoliciousの開発場所
 
 * [[Github|http://github.com/kraih/mojo]]
