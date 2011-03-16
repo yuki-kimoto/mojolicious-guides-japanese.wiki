@@ -1,0 +1,191 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Renderer - MIMEタイプに基づくレンダラ
+
+=head1 使い方
+
+  use Mojolicious::Renderer;
+
+  my $renderer = Mojolicious::Renderer->new;
+
+=head1 説明
+
+[[Mojolicious::Renderer]]は標準の[[Mojolicious]]のレンダラです。
+蓄積されたデータ構造はコンテンツに変換されます。
+より多くのことを知るには[[Mojolicious::Guides::Rendering>]]を見てください。
+
+=head1 属性
+
+[[Mojolicious::Renderer]]は次の属性を実装しています。
+
+=head2 C<cache>
+
+  my $cache = $renderer->cache;
+  $renderer = $renderer->cache(Mojo::Cache->new);
+
+レンダラのキャッシュ。デフォルトは[[Mojo::Cache]]オブジェクトです。
+この属性は実験的なもので、警告なしに変更されるかもしれません。
+
+=head2 C<default_format>
+
+  my $default = $renderer->default_format;
+  $renderer   = $renderer->default_format('html');
+
+C<format>がスタッシュに設定されていない場合の描画のためのデフォルトのフォーマット
+レンダラはコンテンツのMIMEタイプを検索するために[[Mojolicious::Types]]を利用します。
+
+=head2 C<default_handler>
+
+  my $default = $renderer->default_handler;
+  $renderer   = $renderer->default_handler('epl');
+
+自動検知が機能しない場合に描画のために利用する
+デフォルトのテンプレートのハンドラ。
+これはC<inline>テンプレートのためです。
+
+=over 2
+
+=item epl
+
+[[Mojolicious::Plugin::EplRenderer]]によって処理される
+C<Embedded Perl Lite> 
+
+=item ep
+
+[[Mojolicious::Plugin::EpRenderer]]によって処理される
+C<Embedded Perl>
+
+=back
+
+=head2 C<default_template_class>
+
+  my $default = $renderer->default_template_class;
+  $renderer   = $renderer->default_template_class('main');
+
+レンダラはC<DATA>のテンプレートを探すためにこのクラスを使用します。
+
+=head2 C<detect_templates>
+
+  my $detect = $renderer->detect_templates;
+  $renderer  = $renderer->detect_templates(1);
+
+テンプレートの自動検知。レンダラは正しいテンプレートと
+レンダラを自動的に選択しようとします。
+
+=head2 C<encoding>
+
+  my $encoding = $renderer->encoding;
+  $renderer    = $renderer->encoding('koi8-r');
+
+もし設定されていれば、コンテンツはエンコードされます。
+デフォルトはC<UTF-8>。
+
+=head2 C<handlers>
+
+  my $handlers = $renderer->handlers;
+  $renderer    = $renderer->handlers({epl => sub { ... }});
+
+ハンドラを登録します。
+
+=head2 C<helpers>
+
+  my $helpers = $renderer->helpers;
+  $renderer   = $renderer->helpers({url_for => sub { ... }});
+
+ヘルパーを登録します。
+
+=head2 C<layout_prefix>
+
+  my $prefix = $renderer->layout_prefix;
+  $renderer  = $renderer->layout_prefix('layouts');
+
+レイアウトを探すディレクトリ。デフォルトはC<layouts>。
+
+=head2 C<root>
+
+  my $root  = $renderer->root;
+  $renderer = $renderer->root('/foo/bar/templates');
+   
+テンプレートを探すディレクトリ。
+
+=head1 メソッド
+
+[[Mojolicious::Renderer]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $renderer = Mojolicious::Renderer->new;
+
+新しいレンダラを構築します。
+
+=head2 C<add_handler>
+
+  $renderer = $renderer->add_handler(epl => sub { ... });
+    
+レンダラに新しいハンドラを追加します。
+サンプルのレンダラとして[[Mojolicious::Plugin::EpRenderer]]
+を見てください。
+
+=head2 C<add_helper>
+
+  $renderer = $renderer->add_helper(url_for => sub { ... });
+
+新しいヘルパーをレンダラに登録します。
+サンプルのヘルパーについては[[Mojolicious::Plugin::EpRenderer]]を見てください。
+
+=head2 C<get_inline_template>
+
+  my $template = $renderer->get_inline_template({
+    template       => 'foo/bar',
+    format         => 'html',
+    handler        => 'epl'
+    template_class => 'main'
+  }, 'foo.html.ep');
+
+名前でインラインテンプレートを取得します。
+通常はハンドラで利用されます。
+
+=head2 C<render>
+
+  my ($output, $type) = $renderer->render($c);
+  my ($output, $type) = $renderer->render($c, $args);
+
+Mojoのレンダラのひとつを通して出力を描画します。
+このレンダラはいくつかの設定を必要とします。
+C<template>やC<text>/C<json>と同様に
+少なくともデフォルトのC<format>とデフォルトのC<handler>を持っているいる必要があります。
+よりユーザーフレンドリーなインターフェースについては
+[[Mojolicious::Controller]]を見てください。
+
+=head2 C<template_name>
+
+  my $template = $renderer->template_name({
+    template => 'foo/bar',
+    format   => 'html',
+    handler  => 'epl'
+  });
+
+C<template>, C<format>, C<handler>のオプションのハッシュに基づいて
+テンプレート名を構築します。
+
+=head2 C<template_path>
+
+  my $path = $renderer->template_path({
+    template => 'foo/bar',
+    format   => 'html',
+    handler  => 'epl'
+  });
+
+C<template>, C<format>, C<handler>のオプションのハッシュに基づいて、
+テンプレートのフルパスを構築します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
