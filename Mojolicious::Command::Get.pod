@@ -20,7 +20,7 @@ Mojolicious::Command::Get - Getコマンド
 =head1 属性
 
 [[Mojolicious::Command::Get]]は[[Mojo::Command]]からすべての属性を継承しており、
-次の新しいメソッドを実装しています。
+次の新しい属性を実装しています。
 
 =head2 C<description>
 
