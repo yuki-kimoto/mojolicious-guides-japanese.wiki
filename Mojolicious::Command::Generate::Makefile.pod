@@ -1,0 +1,56 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Command::Generate::Makefile - Makefile生成コマンド
+
+=head1 使い方
+
+  use Mojolicious::Command::Generate::Makefile;
+
+  my $makefile = Mojolicious::Command::Generate::Makefile->new;
+  $makefile->run(@ARGV);
+
+=head1 説明
+
+L<Mojolicious::Command::Generate::Makefile>はmakefileのジェネレーターです。
+
+=head1 属性
+
+[[Mojolicious::Command::Generate::Makefile]]は
+[[Mojo::Command]]からすべての属性を継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<description>
+
+  my $description = $makefile->description;
+  $makefile       = $makefile->description('Foo!');
+
+このコマンドの短い説明。コマンドの一覧表示に利用されます。
+
+=head2 C<usage>
+
+  my $usage = $makefile->usage;
+  $makefile = $makefile->usage('Foo!');
+
+このコマンドの使用方法の情報。ヘルプの表示に利用されます。
+
+=head1 メソッド
+
+[[Mojolicious::Command::Generate::Makefile]]は
+[[Mojo::Command]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $makefile = $makefile->run(@ARGV);
+
+このコマンドを実行します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
