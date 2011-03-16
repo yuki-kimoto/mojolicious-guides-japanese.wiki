@@ -1,0 +1,54 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Command::Get - Getコマンド
+
+=head1 使い方
+
+  use Mojolicious::Command::Get;
+
+  my $get = Mojolicious::Command::Get->new;
+  $get->run(@ARGV);
+
+=head1 説明
+
+[[Mojolicious::Command::Get]]は[[Mojo::UserAgent]]のコマンドインターフェースです。
+
+=head1 属性
+
+[[Mojolicious::Command::Get]]は[[Mojo::Command]]からすべての属性を継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<description>
+
+  my $description = $get->description;
+  $get            = $get->description('Foo!');
+
+このコマンドの短い説明。コマンドの一覧表示に利用されます。
+
+=head2 C<usage>
+
+  my $usage = $get->usage;
+  $get      = $get->usage('Foo!');
+
+このコマンドの使用方法の情報。ヘルプの表示に利用されます。
+
+=head1 メソッド
+
+[[Mojolicious::Command::Get]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $get = $get->run(@ARGV);
+
+このコマンドを実行します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
