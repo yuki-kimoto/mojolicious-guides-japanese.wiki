@@ -1,0 +1,56 @@
+
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Command::Inflate - Inflateコマンド
+
+=head1 使い方
+
+  use Mojolicious::Command::Inflate;
+
+  my $inflate = Mojolicious::Command::Inflate->new;
+  $inflate->run(@ARGV);
+
+=head1 説明
+
+[[Mojolicious::Command::Inflate]]は埋め込みのテンプレートをファイルに出力します。
+
+=head1 属性
+
+[[Mojolicious::Command::Inflate]]は
+[[Mojo::Command]]からすべての属性を継承しており、
+次の新しい属性を実装しています。
+
+=head2 C<description>
+
+  my $description = $inflate->description;
+  $inflate        = $inflate->description('Foo!');
+
+このコマンドの短い説明。コマンドの一覧表示に利用されます。
+
+=head2 C<usage>
+
+  my $usage = $inflate->usage;
+  $inflate  = $inflate->usage('Foo!');
+
+このコマンドの使用方法の情報。ヘルプの表示に利用されます。
+
+=head1 メソッド
+
+[[Mojolicious::Command::Inflate]]はL<Mojo::Command>からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $inflate = $inflate->run(@ARGV);
+
+このコマンドを実行します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
