@@ -21,7 +21,7 @@ L<Mojolicious::Command::Generate::Makefile>はmakefileのジェネレーター�
 
 [[Mojolicious::Command::Generate::Makefile]]は
 [[Mojo::Command]]からすべての属性を継承しており、
-次の新しいメソッドを実装しています。
+次の新しい属性を実装しています。
 
 =head2 C<description>
 
