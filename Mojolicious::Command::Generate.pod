@@ -21,7 +21,7 @@ Mojolicious::Command::Generate - 生成コマンド
 
 [[Mojolicious::Command::Generate]]は
 [[Mojolicious::Commands]]からすべての属性を継承しており、
-次の新しいメソッドを実装しています。
+次の新しい属性を実装しています。
 
 =head2 C<description>
 
