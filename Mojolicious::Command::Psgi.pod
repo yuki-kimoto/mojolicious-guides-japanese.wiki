@@ -21,8 +21,8 @@ Mojolicious::Command::Psgi - PSGIコマンド
 =head1 属性
 
 [[Mojolicious::Command::Psgi]]は[[Mojo::Command]]
-からすべてのメソッドを
-継承しており、次の新しいメソッドを実装しています。
+からすべての属性を
+継承しており、次の新しい属性を実装しています。
 
 =head2 C<description>
 
