@@ -21,8 +21,8 @@ Mojolicious::Command::Fastcgi - FastCGIコマンド
 =head1 属性
 
 [[Mojolicious::Command::FastCGI]]は
-[[Mojo::Command]]からすべてのメソッドを
-継承しており、次の新しいメソッドを実装しています。
+[[Mojo::Command]]からすべての属性を
+継承しており、次の新しい属性を実装しています。
 
 =head2 C<description>
 
