@@ -1,0 +1,54 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Command::Routes - ルートコマンド
+
+=head1 使い方
+
+  use Mojolicious::Command::Routes;
+
+  my $routes = Mojolicious::Command::Routes->new;
+  $routes->run(@ARGV);
+
+=head1 説明
+
+[[Mojolicious::Command::Routes]]はすべてのアプリケーションのルートを出力します。
+
+=head1 属性
+
+[[Mojolicious::Command::Routes]]は[[Mojo::Command]]からすべての属性を継承しており、
+次の新しい属性を実装しています。
+
+=head2 C<description>
+
+  my $description = $routes->description;
+  $routes         = $routes->description('Foo!');
+
+このコマンドの短い説明。コマンドの一覧表示に利用されます。
+
+=head2 C<usage>
+
+  my $usage = $routes->usage;
+  $routes   = $routes->usage('Foo!');
+
+このコマンドの使用方法の情報。ヘルプの表示に利用されます。
+
+=head1 メソッド
+
+[[Mojolicious::Command::Routes]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $routes = $routes->run(@ARGV);
+
+このコマンドを実行します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
