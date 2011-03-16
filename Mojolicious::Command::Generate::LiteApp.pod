@@ -21,7 +21,7 @@ Mojolicious::Command::Generate::LiteApp - Liteアプリケーションの生成�
 
 L<Mojolicious::Command::Generate::LiteApp>は
 L<Mojo::Command>からすべての属性を継承しており、
-次の新しいメソッドを実装しています。
+次の新しい属性を実装しています。
 
 =head2 C<description>
 
