@@ -1,0 +1,57 @@
+
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Command::Generate::Gitignore - Gitignore生成コマンド
+
+=head1 使い方
+
+  use Mojolicious::Command::Generate::Gitignore;
+
+  my $gitignore = Mojolicious::Command::Generate::Gitignore->new;
+  $gitignore->run(@ARGV);
+
+=head1 説明
+
+[[Mojolicious::Command::Generate::Gitignore]]はC<.gitignore>ジェネレーターです。
+
+=head1 属性
+
+[[Mojolicious::Command::Generate::Gitignore]]は
+[[Mojo::Command]]からすべての属性を継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<description>
+
+  my $description = $gitignore->description;
+  $gitignore      = $gitignore->description('Foo!');
+
+このコマンドの短い説明。コマンドの一覧表示に利用されます。
+
+=head2 C<usage>
+
+  my $usage  = $gitignore->usage;
+  $gitignore = $gitignore->usage('Foo!');
+
+このコマンドの使用方法の情報。ヘルプの表示に利用されます。
+
+=head1 メソッド
+
+[[Mojolicious::Command::Generate::Gitignore]]は
+[[Mojo::Command]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<run>
+
+  $gitignore = $gitignore->run(@ARGV);
+
+このコマンドを実行します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
