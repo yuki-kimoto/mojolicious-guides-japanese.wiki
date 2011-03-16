@@ -1,0 +1,106 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Transaction::HTTP - HTTP 1.1のトランザクションのコンテナ
+
+=head1 使い方
+
+  use Mojo::Transaction::HTTP;
+
+  my $tx = Mojo::Transaction::HTTP->new;
+
+  my $req = $tx->req;
+  my $res = $tx->res;
+
+  my $keep_alive = $tx->keep_alive;
+
+=head1 説明
+
+[[Mojo::Transaction::HTTP]]はRFC 2616で説明されている
+HTTP 1.1のトランザクションのコンテナです。
+
+=head1 属性
+
+[[Mojo::Transaction::HTTP]]は[[Mojo::Transaction]]から
+すべての属性を継承しており、次の新しい属性を
+実装しています。
+
+=head2 C<keep_alive>
+
+  my $keep_alive = $tx->keep_alive;
+  $tx            = $tx->keep_alive(1);
+
+接続がキープアライブかどうか。
+
+=head2 C<on_handler>
+
+  my $cb = $tx->on_handler;
+  $tx    = $tx->on_handler(sub {...});
+
+ハンドラのコールバック。
+
+=head2 C<on_upgrade>
+
+  my $cb = $tx->on_upgrade;
+  $tx    = $tx->on_upgrade(sub {...});
+
+WebSocketアップグレードのコールバック。
+
+=head2 C<req>
+
+  my $req = $tx->req;
+  $tx     = $tx->req(Mojo::Message::Request->new);
+
+HTTP 1.1リクエスト。デフォルトは[[Mojo::Message::Request]]オブジェクト。
+
+=head2 C<res>
+
+  my $res = $tx->res;
+  $tx     = $tx->res(Mojo::Message::Response->new);
+
+HTTP 1.1レスポンス。デフォルトは[[Mojo::Message::Response]]オブジェクト。
+
+=head1 メソッド
+
+[[Mojo::Transaction::HTTP]]は[[Mojo::Transaction]]からすべての
+メソッドを継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<client_read>
+
+  $tx = $tx->client_read($chunk);
+
+クライアントのデータを読み込み、処理します。
+
+=head2 C<client_write>
+
+  my $chunk = $tx->client_write;
+
+クライアントのデータを書き込みます。
+
+=head2 C<server_leftovers>
+
+  my $leftovers = $tx->server_leftovers;
+
+サーバーのリクエストからのレフトオーバー。
+パイプラインに利用されます。
+
+=head2 C<server_read>
+
+  $tx = $tx->server_read($chunk);
+
+サーバーのデータを読み込み、処理する。
+
+=head2 C<server_write>
+
+  my $chunk = $tx->server_write;
+
+サーバーのデータを書き込む。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
