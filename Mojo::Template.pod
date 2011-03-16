@@ -1,0 +1,371 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Template - Perlらしいテンプレート!
+
+=head1 使い方
+
+  use Mojo::Template;
+  my $mt = Mojo::Template->new;
+
+  # シンプル
+  my $output = $mt->render(<<'EOF');
+  <!doctype html><html>
+    <head><title>Simple</title></head>
+    <body>Time: <%= localtime(time) %></body>
+  </html>
+  EOF
+  print $output;
+
+  # より複雑なもの
+  my $output = $mt->render(<<'EOF', 23, 'foo bar');
+  %= 5 * 5
+  % my ($number, $text) = @_;
+  test 123
+  foo <% my $i = $number + 2; %>
+  % for (1 .. 23) {
+  * some text <%= $i++ %>
+  % }
+  EOF
+  print $output;
+
+=head1 説明
+
+[[Mojo::Template]]は最小限でとてもPerlらしいテンプレートエンジンです。
+特に長い期間にわたる大きなプロジェクトになるすべての小さな仕事のために
+設計されています。
+設定ファイルの前処理のように、ヒアドキュメントとそれに似たようなことから
+テキストを生成できます。
+
+  <% インラインPerl %>
+  <%= Perlの文。結果に置き換えられる。 %>
+  <%== Perlの文。XMLエスケープされた結果に置き換えられる。 %>
+  <%# コメント。デバッグに便利 %>
+  % Perlの行
+  %= Perlの文でできた行, 結果に置き換えられる
+  %== Perlの文でできた行。XMLエスケープされた結果に置き換えられる。
+  %# コメントの行。デバックに便利。
+
+自動的なエスケープの処理はC<auto_escape>属性を使って反転させるこことができます。
+これはたとえば[[Mojolicious]]のC<.ep>テンプレートのデフォルトです。
+
+  <%= Perlの文。XMLエスケープされた結果に置き換えられる。 %>
+  <%== Perlの文。結果に置き換えられる。 %>
+  %= Perlの文でできた行。XMLエスケープされた結果に置き換えられる。
+  %== Perlの文でできた行, 結果に置き換えられる
+
+[[Mojo::ByteStream]]オブジェクトはいつでも自動的なエスケープの対象外になります。
+
+  <%= b('<div>excluded!</div>') %>
+
+特別な終了タグを使うと、タグの周囲の空白文字は取り除かれます。
+
+  <%= この式の周囲の空白文字は取り除かれます。 =%>
+
+後で再利用するためにC<begin>とC<end>キーワードを使って、
+テンプレートブロック全体をキャプチャすることができます。
+
+  <% my $block = begin %>
+    <% my $name = shift; =%>
+    Hello <%= $name %>.
+  <% end %>
+  <%= $block->('Baerbel') %>
+  <%= $block->('Wolfgang') %>
+
+Perlの行においても自由にインデントすることができます。
+
+  % my $block = begin
+    % my $name = shift;
+    Hello <%= $name %>.
+  % end
+  %= $block->('Baerbel')
+  %= $block->('Wolfgang')
+
+[[Mojo::Template]]テンプレートはPerlのサブルーチン(実際には内部的なPerlのサブルーチンにコンパイルrされる)の用に機能します。
+つまり引数は簡単にC<@_>を使ってアクセスできるということを意味します。
+
+  % my ($foo, $bar) = @_;
+  % my $x = shift;
+  test 123 <%= $foo %>
+
+[[Mojo::Template]]タグをエスケープすることはできないということに
+注意してください。必要であれはそれらを置き換えることができます。
+
+  my $mt = Mojo::Template->new;
+  $mt->line_start('@@');
+  $mt->tag_start('[@@');
+  $mt->tag_end('@@]');
+  $mt->expression_mark('&');
+  $mt->escape_mark('&');
+  my $output = $mt->render(<<'EOF', 23);
+  @@ my $i = shift;
+  <% no code just text [@@&& $i @@]
+  EOF
+
+バックスラッシュをエスケープできるケースがひとつだけあり、
+それはテンプレートの行の最後の改行です。
+
+  This is <%= 23 * 3 %> a\
+  single line
+
+ある変な理由のために改行の前におかれたバックスラッシュを絶対に
+必要とするならば、もうひとつのバックスラッシュでバックスラッシュを
+エスケープすることができます。
+
+  % use Data::Dumper;
+  This will\\
+  result <%=  Dumper {foo => 'bar'} %>\\
+  in multiple lines
+
+テンプレートは内部的にはPerlのコードにコンパイルされるので、
+デバックは少しトリッキーになります。
+しかし、[[Mojo::Template]]は状況つきのエラーメッセージを文字列化するための
+[[Mojo::Exception]]オブジェクトを返却します。
+
+  Bareword "xx" not allowed while "strict subs" in use at template line 4.
+  2: </head>
+  3: <body>
+  4: % my $i = 2; xx
+  5: %= $i * 2
+  6: </body>
+
+[[Mojo::Template]]は自身ではキャッシングをサポートしませんが、
+簡単にそのラッパーを構築することができます。
+
+  # コードをコンパイルしてどこかに保存する
+  my $mt = Mojo::Template->new;
+  $mt->parse($template);
+  $mt->build;
+  my $code = $mt->code;
+
+  # コードとテンプレートをロードする(デバッグのトレースのためだけのテンプレート)
+  $mt->template($template);
+  $mt->code($code);
+  $mt->compile;
+  my $output = $mt->interpret(@arguments);
+
+=head1 属性
+
+[[Mojo::Template]]は次の属性を実装しています。
+
+=head2 C<auto_escape>
+
+  my $auto_escape = $mt->auto_escape;
+  $mt             = $mt->auto_escape(1);
+
+自動的なXMLエスケープを有効にします。
+
+=head2 C<append>
+
+  my $code = $mt->append;
+  $mt      = $mt->append('warn "Processed template"');
+
+Perlのコードをコンパイルされたテンプレートに追加します。
+
+=head2 C<capture_end>
+
+  my $capture_end = $mt->capture_end;
+  $mt             = $mt->capture_end('end');
+
+キャプチャブロックの終了を示すキーワード。
+デフォルトはC<end>。
+
+  <% my $block = begin %>
+    Some data!
+  <% end %>
+
+=head2 C<capture_start>
+
+  my $capture_start = $mt->capture_start;
+  $mt               = $mt->capture_start('begin');
+
+キャプチャブロックの開始を示すキーワード。
+デフォルトはC<begin>。
+
+  <% my $block = begin %>
+    Some data!
+  <% end %>
+
+=head2 C<code>
+
+  my $code = $mt->code;
+  $mt      = $mt->code($code);
+
+コンパイルされたテンプレートのコード。
+
+=head2 C<comment_mark>
+
+  my $comment_mark = $mt->comment_mark;
+  $mt              = $mt->comment_mark('#');
+
+コメントの開始を示す文字。デフォルトはC<#>。
+
+  <%# This is a comment %>
+
+=head2 C<encoding>
+
+  my $encoding = $mt->encoding;
+  $mt          = $mt->encoding('UTF-8');
+
+テンプレートファイルで利用されるエンコーディング。
+
+=head2 C<escape_mark>
+
+  my $escape_mark = $mt->escape_mark;
+  $mt             = $mt->escape_mark('=');
+
+エスケープされた文の開始を示す文字。デフォルトはC<=>。
+
+  <%== $foo %>
+
+=head2 C<expression_mark>
+
+  my $expression_mark = $mt->expression_mark;
+  $mt                 = $mt->expression_mark('=');
+
+式のスタートの開始を示す文字。デフォルトはC<=>。
+
+  <%= $foo %>
+
+=head2 C<line_start>
+
+  my $line_start = $mt->line_start;
+  $mt            = $mt->line_start('%');
+
+コードの行の開始を示す文字。デフォルトはC<%>。
+
+  % $foo = 23;
+
+=head2 C<namespace>
+
+  my $namespace = $mt->namespace;
+  $mt           = $mt->namespace('main');
+
+テンプレートをコンパイルするために利用されrう名前空間。
+デフォルトは[[Mojo::Template::Context]]。
+
+=head2 C<prepend>
+
+  my $code = $mt->prepend;
+  $mt      = $mt->prepend('my $self = shift;');
+
+Perlのコードをコンパイルされたテンプレートの前に挿入します。
+
+=head2 C<tag_start>
+
+  my $tag_start = $mt->tag_start;
+  $mt           = $mt->tag_start('<%');
+
+タグの開始を示す文字。デフォルトはC<E<lt>%>。
+
+  <% $foo = 23; %>
+
+=head2 C<tag_end>
+
+  my $tag_end = $mt->tag_end;
+  $mt         = $mt->tag_end('%>');
+
+タグの終了を示す文字。デフォルトはC<%E<gt>>。
+
+  <%= $foo %>
+
+=head2 C<template>
+
+  my $template = $mt->template;
+  $mt          = $mt->template($template);
+
+生のテンプレート。
+
+=head2 C<tree>
+
+  my $tree = $mt->tree;
+  $mt      = $mt->tree($tree);
+
+解析された木。
+
+=head2 C<trim_mark>
+
+  my $trim_mark = $mt->trim_mark;
+  $mt           = $mt->trim_mark('-');
+
+自動的な空白のトリミングを有効にする文字列。
+デフォルトはC<=>。
+
+  <%= $foo =%>
+
+=head1 メソッド
+
+[[Mojo::Template]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $mt = Mojo::Template->new;
+
+新しい[[Mojo::Template]]オブジェクトを構築します。>
+
+=head2 C<build>
+
+  $mt = $mt->build;
+
+テンプレートを構築します。
+
+=head2 C<compile>
+
+  my $exception = $mt->compile;
+
+テンプレートをコンパイルします。
+
+=head2 C<interpret>
+
+  my $output = $mt->interpret;
+  my $output = $mt->interpret(@arguments);
+
+テンプレートを解釈します。
+
+=head2 C<parse>
+
+  $mt = $mt->parse($template);
+
+テンプレートを解析します。
+
+=head2 C<render>
+
+  my $output = $mt->render($template);
+  my $output = $mt->render($template, @arguments);
+
+テンプレートを描画します。
+
+=head2 C<render_file>
+
+  my $output = $mt->render_file($template_file);
+  my $output = $mt->render_file($template_file, @arguments);
+
+テンプレートファイルを描画します。
+
+=head2 C<render_file_to_file>
+
+  my $exception = $mt->render_file_to_file($template_file, $output_file);
+  my $exception = $mt->render_file_to_file(
+    $template_file, $output_file, @arguments
+  );
+
+テンプレートファイルを指定したファイルに描画します。
+
+=head2 C<render_to_file>
+
+  my $exception = $mt->render_to_file($template, $output_file);
+  my $exception = $mt->render_to_file(
+    $template, $output_file, @arguments
+  );
+
+テンプレートを指定したファイルに描画します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
