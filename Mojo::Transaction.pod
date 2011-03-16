@@ -1,0 +1,203 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Transaction - トランザクションの基底クラス
+
+=head1 使用方法
+
+  use Mojo::Base 'Mojo::Transaction';
+
+=head1 説明
+
+[[Mojo::Transaction]]はトランザクションのための抽象基底クラスです。
+
+=head1 属性
+
+[[Mojo::Transaction]]は次の属性を実装しています。
+
+=head2 C<connection>
+
+  my $connection = $tx->connection;
+  $tx            = $tx->connection($connection);
+
+接続の識別子かソケット。
+
+=head2 C<keep_alive>
+
+  my $keep_alive = $tx->keep_alive;
+  $tx            = $tx->keep_alive(1);
+
+接続がキープアライブかどうか。
+
+=head2 C<kept_alive>
+
+  my $kept_alive = $tx->kept_alive;
+  $tx            = $tx->kept_alive(1);
+
+接続がケプトアライブ(kept alive)かどうか。
+
+=head2 C<local_address>
+
+  my $local_address = $tx->local_address;
+  $tx               = $tx->local_address($address);
+
+ローカルインターフェースのアドレス。
+
+=head2 C<local_port>
+
+  my $local_port = $tx->local_port;
+  $tx            = $tx->local_port($port);
+
+ローカルインターフェースのポート。
+
+=head2 C<on_finish>
+
+  my $cb = $tx->on_finish;
+  $tx    = $tx->on_finish(sub {...});
+
+トランザクションが終了したときに実行されるコールバック。
+
+  $tx->on_finish(sub {
+    my $self = shift;
+  });
+
+=head2 C<on_resume>
+
+  my $cb = $tx->on_resume;
+  $tx    = $tx->on_resume(sub {...});
+
+トランザクションが再開されたときにいつでも呼び出されるコールバック。
+
+=head2 C<previous>
+
+  my $previous = $tx->previous;
+  $tx          = $tx->previous(Mojo::Transaction->new);
+
+この後に続いて起こったトランザクションの引きがねとなった
+以前のトランザクション。
+
+=head2 C<remote_address>
+
+  my $remote_address = $tx->remote_address;
+  $tx                = $tx->remote_address($address);
+
+リモートインターフェースのアドレス。
+
+=head2 C<remote_port>
+
+  my $remote_port = $tx->remote_port;
+  $tx             = $tx->remote_port($port);
+
+リモートインターフェースのポート。
+
+=head1 メソッド
+
+[[Mojo::Transaction]]は[[Mojo::Base]]からすべてのメソッドを実装しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<client_read>
+
+  $tx = $tx->client_read($chunk);
+
+クライアントのデータを読み込み、処理します。
+
+=head2 C<client_write>
+
+  my $chunk = $tx->client_write;
+
+クライアントのデータを書き込みます。
+
+=head2 C<error>
+
+  my $message          = $message->error;
+  my ($message, $code) = $message->error;
+
+パーサーのエラーとコード。
+
+=head2 C<is_done>
+
+  my $done = $tx->is_done;
+
+トランザクションが終了したかどうかをチェックします。
+
+=head2 C<is_websocket>
+
+  my $is_websocket = $tx->is_websocket;
+
+トランザクションがWebSocketかどうかをチェックします。
+
+=head2 C<is_writing>
+
+  my $writing = $tx->is_writing;
+
+トランザクションが書き込み中かどうかをチェックします。
+
+=head2 C<req>
+
+  my $req = $tx->req;
+
+トランザクションのリクエスト。通常は[[Mojo::Message::Request]]オブジェクト。
+
+=head2 C<res>
+
+  my $res = $tx->res;
+
+トランザクションのレスポンス。通常は[[Mojo::Message::Response]]オブジェクト。
+
+=head2 C<resume>
+
+  $tx = $tx->resume;
+
+トランザクションを再開します。
+
+=head2 C<server_close>
+
+  $tx = $tx->server_close;
+
+トランザクションがクローズされている。
+
+=head2 C<server_read>
+
+  $tx = $tx->server_read($chunk);
+
+サーバーのデータを読み込み、処理する。
+
+=head2 C<server_write>
+
+  my $chunk = $tx->server_write;
+
+サーバーのデータを書き込む。
+
+=head2 C<success>
+
+  my $res = $tx->success;
+
+トランザクションが成功していれば[[Mojo::Message::Response]]オブジェト(C<res>)
+を返却し、そうでなければC<undef>を返却します。
+接続や解析のエラーはC<error>の中にメッセージだけを持っています。
+また400か500のレスポンスコードも持ちます。
+
+  if (my $res = $tx->success) {
+    print $res->body;
+  }
+  else {
+    my ($message, $code) = $tx->error;
+    if ($code) {
+      print "$code $message response.\n";
+    }
+    else {
+      print "Connection error: $message\n";
+    }
+  }
+
+エラーメッセージはトランザクションオブジェクトのC<error>メソッドから
+アクセスすることができます。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
