@@ -1,4 +1,3 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -21,7 +20,7 @@ Mojolicious::Command::Generate - 生成コマンド
 =head1 ATTRIBUTES
 
 [[Mojolicious::Command::Generate]]は
-[[Mojolicious::Commands]]からすべての属性を実装しており、
+[[Mojolicious::Commands]]からすべての属性を継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<description>
@@ -57,7 +56,7 @@ Mojo::Command::Generateです。
 =head1 メソッド
 
 [[Mojolicious::Command::Generate]]
-[[Mojolicious::Commands]]からすべてのメソッドを実装しており、
+[[Mojolicious::Commands]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head1 参考
