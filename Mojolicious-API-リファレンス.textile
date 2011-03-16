@@ -1,4 +1,4 @@
-[[Mojoliciousガイドへ|Home]]
+[[Mojoliciousガイド|Home]]
 
 h1. Mojolicious API リファレンス 日本語訳
 
