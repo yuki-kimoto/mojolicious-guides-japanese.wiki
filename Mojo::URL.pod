@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::URL - URL(Uniform Resource Locator)
+Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 
 =head1 使い方
 
@@ -38,12 +38,12 @@ Mojo::URL - URL(Uniform Resource Locator)
 
 =head1 説明
 
-[[Mojo::URL]]はURL(Uniform Resource Locators)のためのRFC 3986とRFC 3987のサブセットです。
-IDNAとIRIsもサポートしています。
+[[Mojo::URL]] は、IDNA と IRI をサポートした Uniform Resource Locator (URL) 
+のため、RFC 3986 と RFC 3987 のサブセットを実装しています。
 
 =head1 属性
 
-[[Mojo::URL]]は次の属性を実装しています。
+[[Mojo::URL]] は次の属性を実装しています。
 
 =head2 C<authority>
 
@@ -51,6 +51,9 @@ IDNAとIRIsもサポートしています。
   $url          = $url->authority('root:pass%3Bw0rd@localhost:8080');
 
 このURLのオーソリティの部分。
+
+訳注: オーソリティ (authority) は、ユーザ情報・ホスト名・ポート番号を含む部分です。
+なお、authority は実際にはメソッドとして実装されています。
 
 =head2 C<base>
 
@@ -65,6 +68,8 @@ IDNAとIRIsもサポートしています。
   $url         = $url->fragment('foo');
 
 このURLのフラグメントの部分。
+
+訳注: フラグメント (fragment) は URL の C<#> 以降末尾までの部分です。
 
 =head2 C<host>
 
@@ -85,7 +90,7 @@ IDNAとIRIsもサポートしています。
   my $scheme = $url->scheme;
   $url       = $url->scheme('http');
 
-このURLのスキーマの部分。
+このURLのスキームの部分。
 
 =head2 C<userinfo>
 
@@ -123,7 +128,7 @@ punycode形式のこのURLのホストの部分。
 
   my $is_abs = $url->is_abs;
 
-URLが絶対的なものかどうかのチェック。
+絶対 URL であるかどうかのチェック。
 
 =head2 C<is_ipv4>
 
@@ -152,8 +157,15 @@ URLの解析。
   $url     = $url->path('foo/bar');
   $url     = $url->path(Mojo::Path->new);
 
-このURLのパスの部分。相対パスが存在しているパスに追加されるでしょう。
+このURLのパスの部分。相対パスを渡すと、既存のパスに追加されるでしょう。
 デフォルトは、[[Mojo::Path]]オブジェクトです。
+
+訳注: 相対パスを渡した場合の動作は、以下の通りとなります。
+これは、ブラウザが相対 URL のリンクを解決する際の動作と同様です。
+
+  my $url = Mojo::URL->new('http://example.jp/a/b');
+  $url->path('x/y');
+  print $url;  # http://example.jp/a/x/y
 
 =head2 C<query>
 
@@ -178,7 +190,7 @@ URLの解析。
   my $rel = $url->to_rel;
   my $rel = $url->to_rel(Mojo::URL->new('http://kraih.com/foo'));
 
-絶対URLを絶対URLに変換します。
+絶対URLを相対URLに変換します。
 
 =head2 C<to_string>
 
@@ -188,6 +200,6 @@ URLを文字列に変換します。
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
