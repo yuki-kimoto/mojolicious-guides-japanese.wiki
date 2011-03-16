@@ -1,0 +1,166 @@
+
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Commands - コマンド
+
+=head1 使い方
+
+  use Mojolicious::Commands;
+
+  # コマンドラインインターフェース
+  my $commands = Mojolicious::Commands->new;
+  $commands->run(@ARGV);
+
+=head1 説明
+
+[[Mojolicious::Commands]]は[[Mojolicious]]フレームワークへの対話式のコマンドラインインターふぇ巣です。[[Mojolicious::Command]]名前空間の中にある利用できるコマンドを自動的に検知します。
+
+=head1 COMMANDS
+
+以下のコマンドがデフォルトで利用できます。
+
+=head2 C<help>
+
+  mojo
+  mojo help
+
+短い説明と共に利用できるコマンドを一覧表示します。
+
+  mojo help <command>
+
+短い説明とともにコマンドの利用できるオプションを一覧表示します。
+
+=head2 C<cgi>
+
+  mojo cgi
+  script/myapp cgi
+
+CGIをバックエンドにしてアプリケーションを開始します。
+
+=head2 C<daemon>
+
+  mojo daemon
+  script/myapp daemon
+
+スタンドアロンのHTTP 1.1サーバーをバックエンドにして
+アプリケーションを開始します。
+
+=head2 C<fastcgi>
+
+  mojo fastcgi
+  script/myapp fastcgi
+
+FastCGIをバックエンドにしてアプリケーションを開始します。
+
+=head2 C<generate>
+
+  mojo generate
+  mojo generate help
+
+短い説明と共に利用できる生成コマンドをを一覧表示します。
+
+  mojo generate help <generator>
+
+短い説明と共に生成コマンドの利用できるオプションを一覧表示します。
+
+=head2 C<generate app>
+
+  mojo generate app <AppName>
+
+完全な機能を備えた[[Mojolicious]]アプリケーションのために
+アプリケーションのディレクトリ構造を生成します。
+
+=head2 C<generate gitignore>
+
+  mojo generate gitignore
+
+C<.gitignore>ファイルを生成します。
+
+=head2 C<generate hypnotoad>
+
+  mojo generate hypnotoad
+
+C<hypnotoad.conf>を生成します。
+
+=head2 C<generate lite_app>
+
+  mojo generate lite_app
+
+完全な機能を備えた[[Mojolicious::Lite]]アプリケーションを生成します。
+
+=head2 C<generate makefile>
+
+  mojo generate makefile
+
+アプリケーションのためにC<Makefile.PL>ファイルを生成します。
+
+=head2 C<get>
+
+  mojo get http://mojolicio.us
+  script/myapp get /foo
+
+リモートホストあるいはローカルアプリケーションにGETリクエストを実行します。
+
+=head2 C<inflate>
+
+  myapp.pl inflate
+
+C<DATA>セクションの埋め込まみファイルを
+本当のファイルに変換します。
+
+=head2 C<routes>
+
+  myapp.pl routes
+  script/myapp routes
+
+アプリケーションのルートを一覧表示します。
+
+=head2 C<test>
+
+  mojo test
+  script/myapp test
+  script/myapp test t/foo.t
+
+C<t>ディレクトリで試験を実行します。
+
+=head2 C<version>
+
+  mojo version
+
+インストールされているコアあるいはオプショナルなモジュールのバージョン情報
+を一覧表示します。デバッグのときにとても便利です。
+
+=head1 属性
+
+[[Mojolicious::Commands]]は[[Mojo::Command]]からすべての属性を継承しており、
+次の新しい属性を実装しています。
+
+=head2 C<hint>
+
+  my $hint  = $commands->hint;
+  $commands = $commands->hint('Foo!');
+
+利用可能なコマンドが一覧表示された後に表示される短いヒント
+
+=head2 C<namespaces>
+
+  my $namespaces = $commands->namespaces;
+  $commands      = $commands->namespaces(['Mojolicious::Commands']);
+
+利用できるコマンドを検索する名前空間。
+デフォルトはMojo::Commandと[[Mojolicious::Command]]です。
+
+=head1 メソッド
+
+[[Mojolicious::Commands]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
