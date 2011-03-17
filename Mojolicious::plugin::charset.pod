@@ -1,0 +1,50 @@
+
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Plugin::Charset - 文字セットプラグイン
+
+=head1 使い方
+
+  # Mojolicious
+  $self->plugin(charset => {charset => 'Shift_JIS'});
+
+  # Mojolicious::Lite
+  plugin charset => {charset => 'Shift_JIS'};
+
+=head1 説明
+
+[[Mojolicious::Plugin::Charset]]はデフォルトの
+文字セットを簡単に設定する
+[[Mojolicious]]のすべての層のためのエンコーディングを
+行うためのプラグインです。
+
+=head1 オプション
+
+=head2 C<charset>
+
+  # Mojolicious::Lite
+  plugin charset => {charset => 'Shift_JIS'};
+
+アプリケーションの文字セット。
+
+=head1 METHODS
+
+[[Mojolicious::Plugin::Charset]]は
+[[Mojolicious::Plugin]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<register>
+
+  $plugin->register;
+
+[[Mojolicious]]アプリケーションのプラグインフックを登録します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
