@@ -1,12 +1,14 @@
-=head1 Mojolicious::Plugin::TagHelpers
-
 =encoding utf8
 
-=head1 NAME
+[[Mojolicious API リファレンス]]
+
+=head1 Mojolicious::Plugin::TagHelpers
+
+=head1 名前
 
 Mojolicious::Plugin::TagHelpers - タグヘルパープラグイン
 
-=head1 SYNOPSIS
+=head1 使い方
 
   # Mojolicious
   $self->plugin('tag_helpers');
@@ -14,13 +16,13 @@ Mojolicious::Plugin::TagHelpers - タグヘルパープラグイン
   # Mojolicious::Lite
   plugin 'tag_helpers';
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojolicious::Plugin::TagHelpers>は、L<Mojolicious>用のHTML5タグヘルパーの集合です。
+[[Mojolicious::Plugin::TagHelpers]]は、[[Mojolicious]]用のHTML5タグヘルパーの集合です。
 これはコアプラグインなので、いつでも使用可能であり、新しくプラグインを作成する方法を学ぶための良いコード例となります。
 このモジュールは実験的なものであり、警告なしに変更される場合があることに注意してください！
 
-=head1 HELPERS
+=head1 ヘルパー
 
 =head2 C<base_tag>
 
@@ -266,15 +268,15 @@ textareaエレメントを生成します。
 
 =head1 METHODS
 
-L<Mojolicious::Plugin::TagHelpers>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugin::TagHelpers]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<register>
 
   $plugin->register;
 
-L<Mojolicious>アプリケーションにヘルパーを登録します。
+[[Mojolicious]]アプリケーションにヘルパーを登録します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
