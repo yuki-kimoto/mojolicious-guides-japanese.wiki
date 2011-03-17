@@ -4,11 +4,11 @@
 
 =head1 Mojolicious::Plugin::RequestTimer
 
-=head1 NAME
+=head1 名前
 
 Mojolicious::Plugin::RequestTimer - リクエストタイマープラグイン
 
-=head1 SYNOPSIS
+=head1 使い方
 
   # Mojolicious
   $self->plugin('request_timer');
@@ -16,22 +16,22 @@ Mojolicious::Plugin::RequestTimer - リクエストタイマープラグイン
   # Mojolicious::Lite
   plugin 'request_timer';
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojolicious::Plugin::RequestTimer>は、リクエスト時の情報を収集して記録するためのプラグインです。
+[[Mojolicious::Plugin::RequestTimer]]は、リクエスト時の情報を収集して記録するためのプラグインです。
 これはコアプラグインなので、いつでも使用可能であり、新しいプラグインを作成する方法を学ぶための良いコード例になります。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojolicious::Plugin::RequestTimer>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugin::RequestTimer]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<register>
 
   $plugin->register;
 
-L<Mojolicious>アプリケーションにプラグインのフックを登録します。
+[[Mojolicious]]アプリケーションにプラグインのフックを登録します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
