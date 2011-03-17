@@ -4,11 +4,11 @@
 
 =head1 Mojolicious::Plugin::PoweredBy
 
-=head1 NAME
+=head1 名前
 
 Mojolicious::Plugin::PoweredBy - Powered Byプラグイン
 
-=head1 SYNOPSIS
+=head1 使い方
 
   # Mojolicious
   $self->plugin('powered_by');
@@ -18,12 +18,12 @@ Mojolicious::Plugin::PoweredBy - Powered Byプラグイン
   plugin 'powered_by';
   plugin powered_by => (name => 'MyApp 1.0');
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojolicious::Plugin::PoweredBy>は、C<X-Powered-By>ヘッダを追加するプラグインであり、デフォルト値はC<Mojolicious (Perl)>です。
+[[Mojolicious::Plugin::PoweredBy]]は、C<X-Powered-By>ヘッダを追加するプラグインであり、デフォルト値はC<Mojolicious (Perl)>です。
 これはコアプラグインなので、いつでも使用可能であり、新しいプラグインを作成する方法を学ぶための良いコード例になります。
 
-=head1 OPTIONS
+=head1 オプション
 
 =head2 C<powered_by>
 
@@ -31,17 +31,17 @@ L<Mojolicious::Plugin::PoweredBy>は、C<X-Powered-By>ヘッダを追加する�
 
 C<X-Powered-By>ヘッダの値。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojolicious::Plugin::PoweredBy>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugin::PoweredBy]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<register>
 
   $plugin->register;
 
-L<Mojolicious>アプリケーションに、プラグインのフックを登録します。
+[[Mojolicious]]アプリケーションに、プラグインのフックを登録します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
