@@ -1,14 +1,15 @@
+
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
 
 =head1 Mojolicious::Plugin::PodRenderer
 
-=head1 NAME
+=head1 名前
 
 Mojolicious::Plugin::PodRenderer - PODレンダラープラグイン
 
-=head1 SYNOPSIS
+=head1 使い方
 
   # Mojolicious
   $self->plugin('pod_renderer');
@@ -24,11 +25,11 @@ Mojolicious::Plugin::PodRenderer - PODレンダラープラグイン
   $self->render('some_template', handler => 'pod');
   <%= pod_to_html "=head1 TEST\n\nC<123>" %>
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojolicious::Plugin::PodRenderer>は、真のPerlハッカーのためのレンダラーです。がおーっ！
+[[Mojolicious::Plugin::PodRenderer]]は、真のPerlハッカーのためのレンダラーです。がおーっ！
 
-=head1 OPTIONS
+=head1 オプション
 
 =head2 C<name>
 
@@ -52,7 +53,7 @@ perldocブラウザを無効にします。
 
 プリプロセッサのハンドラの名前。
 
-=head1 HELPERS
+=head1 ヘルパー
 
 =head2 C<pod_to_html>
 
@@ -61,17 +62,17 @@ perldocブラウザを無効にします。
 
 PODをHTMLに変換する。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojolicious::Plugin::PodRenderer>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugin::PodRenderer]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<register>
 
   $plugin->register;
 
-L<Mojolicious>アプリケーションにレンダラーを登録します。
+[[Mojolicious]]アプリケーションにレンダラーを登録します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
