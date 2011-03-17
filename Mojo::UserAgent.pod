@@ -1,3 +1,4 @@
+
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -163,34 +164,36 @@ TLSキーファイルへのパス。
   my $max_connections = $ua->max_connections;
   $ua                 = $ua->max_connections(5);
 
-Maximum number of keep alive connections that the user agent will retain before
-it starts closing the oldest cached ones, defaults to C<5>.
+ユーザーエージェントが、もっとの古いキャッシュされた接続を閉じ始めるまでに、
+保有するキープアライブの接続の最大数。デフォルトはC<5>。
 
 =head2 C<max_redirects>
 
   my $max_redirects = $ua->max_redirects;
   $ua               = $ua->max_redirects(3);
 
-Maximum number of redirects the user agent will follow before it fails, defaults
-to C<0>.
+ユーザーエージェントが従う最大リダイレクト数。
+デフォルトはC<0>。
 
 =head2 C<no_proxy>
 
   my $no_proxy = $ua->no_proxy;
   $ua          = $ua->no_proxy(['localhost', 'intranet.mojolicio.us']);
 
-Domains that don't require a proxy server to be used.
-Note that this attribute is EXPERIMENTAL and might change without warning!
+プロキシサーバーが利用される必要のないドメイン。
+この属性は実験的なもので、警告なしに変更される可能性があるので
+注意してください。
 
 =head2 C<on_start>
 
   my $cb  = $ua->on_start;
   $ua     = $ua->on_start(sub {...});
 
-Callback to be invoked whenever a new transaction is about to start, this
-includes automatically prepared proxy C<CONNECT> requests and followed
-redirects.
-Note that this attribute is EXPERIMENTAL and might change without warning!
+新しいトランザクションが開始しようとするときにいつでも実行される
+コールバック。これは自動的に準備されたプロキシのC<CONNECT>
+リクエストを含んでおり、リダイレクトに従います。
+この属性は実験的なもので、警告なしに変更される可能性があるので
+注意してください。
 
   $ua->on_start(sub {
     my ($ua, $tx) = @_;
@@ -201,36 +204,41 @@ Note that this attribute is EXPERIMENTAL and might change without warning!
 
   $ua->tx;
 
-The last finished transaction, only available from callbacks, usually a
-L<Mojo::Transaction::HTTP> or L<Mojo::Transaction::WebSocket> object.
+最後に終了されたトランザクション、
+コールバックからのみ利用可能です。
+通常は[[Mojo::Transaction::HTTP]]か
+[[Mojo::Transaction::WebSocket]]オブジェクトです。
 
 =head2 C<user_agent>
 
   my $user_agent = $ua->user_agent;
   $ua            = $ua->user_agent('Mojolicious');
 
-Value for C<User-Agent> request header, defaults to C<Mojolicious (Perl)>.
-Note that this attribute is EXPERIMENTAL and might change without warning!
+C<User-Agent>リクエストヘッダーのための値。
+デフォルトはC<Mojolicious (Perl)>。
+この属性は実験的なもので、警告なしに変更される可能性があるので
+注意してください。
 
 =head2 C<websocket_timeout>
 
   my $websocket_timeout = $ua->websocket_timeout;
   $ua                   = $ua->websocket_timeout(300);
 
-Timeout in seconds for WebSockets to be idle, defaults to C<300>.
+WebSocketがアイドルになるまでのタイムアウトの秒数。
+デフォルトはC<300>。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojo::UserAgent> inherits all methods from L<Mojo::Base> and implements the
-following new ones.
+[[Mojo::UserAgent]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
 
 =head2 C<new>
 
   my $ua = Mojo::UserAgent->new;
 
-Construct a new L<Mojo::UserAgent> object.
-Use C<singleton> if you want to share keep alive connections with other
-user agents.
+新しい[[Mojo::UserAgent]]オブジェクトを構築します。
+他のユーザーエージェントとキープアライブコネクションを共有したいなら
+C<singleton>を使ってください。
 
 =head2 C<build_form_tx>
 
@@ -264,7 +272,7 @@ user agents.
     {myzip => {file => $asset, filename => 'foo.zip'}}
   );
 
-Versatile L<Mojo::Transaction::HTTP> builder for forms.
+フォームのための用途の広い[[Mojo::Transaction::HTTP]]ビルダー。
 
   my $tx = $ua->build_form_tx('http://kraih.com/foo' => {test => 123});
   $tx->res->body(sub { print $_[1] });
@@ -281,14 +289,14 @@ Versatile L<Mojo::Transaction::HTTP> builder for forms.
     POST => 'http://kraih.com' => {Connection => 'close'} => 'Hi!'
   );
 
-Versatile general purpose L<Mojo::Transaction::HTTP> builder.
+用途の広い一般的な目的の[[Mojo::Transaction::HTTP]]ビルダー。
 
-  # Streaming response
+  # ストリーミングのレスポンス
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
   $tx->res->body(sub { print $_[1] });
   $ua->start($tx);
 
-  # Custom socket
+  # カスタムソケット
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
   $tx->connection($socket);
   $ua->start($tx);
@@ -297,17 +305,19 @@ Versatile general purpose L<Mojo::Transaction::HTTP> builder.
 
   my $tx = $ua->build_websocket_tx('ws://localhost:3000');
 
-Versatile L<Mojo::Transaction::HTTP> builder for WebSocket handshakes.
-An upgrade to L<Mojo::Transaction::WebSocket> will happen automatically after
-a successful handshake is performed.
+WebSocketハンドシェイクのための用途の広い[[Mojo::Transaction::HTTP]]ビルダー。
+[[Mojo::Transaction::WebSocket]]へアップグレードは、
+ハンドシェイクの実行が成功した後に自動的に起こります。
 
 =head2 C<clone>
 
   my $clone = $ua->clone;
 
-Clone user agent the instance.
-Note that all cloned user agents have their own keep alive connection queue, so
-you can quickly run out of file descriptors with too many active user agents.
+ユーザーエージェントのインスタントを複製します。
+すべての複製されたユーザーエージェントは自身のキープアライブ接続のキュー
+をもっていることに注意してください。
+多くのアクティブなユーザーエージェントによって早くファイルディスクリプタ
+を使い果たしてしまうかもしれません。
 
 =head2 C<delete>
 
@@ -324,14 +334,15 @@ you can quickly run out of file descriptors with too many active user agents.
     'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
   );
 
-Prepare HTTP C<DELETE> request.
+HTTPのC<DELETE>リクエストを準備します。
 
   $ua->delete('http://kraih.com' => sub {
     print shift->res->body;
   })->start;
 
-The request will be performed right away and the resulting
-L<Mojo::Transaction::HTTP> object returned if no callback is given.
+リクエストはすぐに実行され、
+もしコールバックが与えられなければ、
+[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
 
   print $ua->delete('http://kraih.com')->res->body;
 
@@ -339,14 +350,14 @@ L<Mojo::Transaction::HTTP> object returned if no callback is given.
 
   $ua = $ua->detect_proxy;
 
-Check environment variables C<HTTP_PROXY>, C<http_proxy>, C<HTTPS_PROXY>,
-C<https_proxy>, C<NO_PROXY> and C<no_proxy> for proxy information.
+プロキシ情報のために環境変数のC<HTTP_PROXY>, C<http_proxy>, C<HTTPS_PROXY>,
+C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 
 =head2 C<finish>
 
   $ua->finish;
 
-Finish the WebSocket connection, only available from callbacks.
+WebSocketの接続を終了します。コールバックからのみ利用できます。
 
 =head2 C<get>
 
@@ -363,14 +374,14 @@ Finish the WebSocket connection, only available from callbacks.
     'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
   );
 
-Prepare HTTP C<GET> request.
+HTTPのC<GET>リクエストを準備します。
 
   $ua->get('http://kraih.com' => sub {
     print shift->res->body;
   })->start;
 
-The request will be performed right away and the resulting
-L<Mojo::Transaction::HTTP> object returned if no callback is given.
+もしコールバックが与えられなければ、
+[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
 
   print $ua->get('http://kraih.com')->res->body;
 
@@ -389,14 +400,14 @@ L<Mojo::Transaction::HTTP> object returned if no callback is given.
     'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
   );
 
-Prepare HTTP C<HEAD> request.
+HTTPのC<HEAD>リクエストを準備します。
 
   $ua->head('http://kraih.com' => sub {
     print shift->res->headers->content_length;
   })->start;
 
-The request will be performed right away and the resulting
-L<Mojo::Transaction::HTTP> object returned if no callback is given.
+もしコールバックが与えられなければ、
+[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
 
   print $ua->head('http://kraih.com')->res->headers->content_length;
 
@@ -404,25 +415,24 @@ L<Mojo::Transaction::HTTP> object returned if no callback is given.
 
   my $need_proxy = $ua->need_proxy('intranet.mojolicio.us');
 
-Check if request for domain would use a proxy server.
-Note that this method is EXPERIMENTAL and might change without warning!
+ドメインへのリクエストがプロキシサーバーを使用するかどうか
+をチェックします。
+この属性は実験的なもので、警告なしに変更される可能性があるので
+注意してください。
 
 =head2 C<on_finish>
 
   $ua->on_finish(sub {...});
 
-Callback signaling that peer finished the WebSocket connection, only
-available from callbacks.
-
-  $ua->on_finish(sub {
-    my $ua = shift;
-  });
+接続先がWebSocketの接続を終了した場合に実行されるコールバック。
+コールバックからのみ利用できます。
 
 =head2 C<on_message>
 
   $ua = $ua->on_message(sub {...});
 
-Receive messages via WebSocket, only available from callbacks.
+WebSocketを通してメッセージを受け取ります。
+コールバックからのみ利用できます。
 
   $ua->on_message(sub {
     my ($ua, $message) = @_;
@@ -449,14 +459,14 @@ Receive messages via WebSocket, only available from callbacks.
     'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
   );
 
-Prepare HTTP C<POST> request.
+HTTPのC<POST>リクエストを準備します。
 
   $ua->post('http://kraih.com' => sub {
     print shift->res->body;
   })->start;
 
-The request will be performed right away and the resulting
-L<Mojo::Transaction::HTTP> object returned if no callback is given.
+もしコールバックが与えられなければ、
+[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
 
   print $ua->post('http://kraih.com')->res->body;
 
@@ -527,14 +537,14 @@ L<Mojo::Transaction::HTTP> object returned if no callback is given.
     sub {...}
   );
 
-Prepare HTTP C<POST> request with form data.
+フォームデータを使うHTTPのC<POST>リクエストを準備します。
 
   $ua->post_form('http://kraih.com' => {q => 'test'} => sub {
     print shift->res->body;
   })->start;
 
-The request will be performed right away and the resulting
-L<Mojo::Transaction::HTTP> object returned if no callback is given.
+もしコールバックが与えられなければ、
+[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
 
   print $ua->post_form('http://kraih.com' => {q => 'test'})->res->body;
 
@@ -553,14 +563,14 @@ L<Mojo::Transaction::HTTP> object returned if no callback is given.
     'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
   );
 
-Prepare HTTP C<PUT> request.
+HTTPのC<PUT>リクエストを準備します。
 
   $ua->put('http://kraih.com' => sub {
     print shift->res->body;
   })->start;
 
-The request will be performed right away and the resulting
-L<Mojo::Transaction::HTTP> object returned if no callback is given.
+もしコールバックが与えられなければ、
+[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
 
   print $ua->put('http://kraih.com')->res->body;
 
@@ -569,35 +579,41 @@ L<Mojo::Transaction::HTTP> object returned if no callback is given.
   $ua = $ua->queue(@transactions);
   $ua = $ua->queue(@transactions => sub {...});
 
-Queue a list of transactions for processing.
+プロセスのためにトランザクションのリストをキューに入れます。
 
 =head2 C<req>
 
   my $req = $ua->req;
 
-The request object of the last finished transaction, only available from
-callbacks, usually a L<Mojo::Message::Request> object.
+最後に終了したトランザクションのリクエストオブジェクト。
+コールバックからのみ利用できます。
+通常は[[Mojo::Message::Request]]オブジェクトです。
 
 =head2 C<res>
 
   my $res = $ua->res;
 
-The response object of the last finished transaction, only available from
-callbacks, usually a L<Mojo::Message::Response> object.
+最後に終了したトランザクションのレスポンスオブジェクト。
+コールバックからのみ利用できます。
+通常は[[Mojo::Message::Response]]オブジェクトです。
 
 =head2 C<singleton>
 
   my $ua = Mojo::UserAgent->singleton;
 
-The global user agent object, used to access a single shared user agent instance from
-everywhere inside the process.
+グローバルなユーザーエージェントオブジェクト。
+
+プロセスの中のすべての場所から、
+ひとつに共有されるユーザーエージェントのインスタンスに
+アクセスするために利用されます。
 
 =head2 C<send_message>
 
   $ua = $ua->send_message('Hi there!');
   $ua = $ua->send_message('Hi there!', sub {...});
 
-Send a message via WebSocket, only available from callbacks.
+WebSocketを使ってメッセージを送信します。
+コールバックからのみ利用できます。
 
 =head2 C<start>
 
@@ -605,15 +621,18 @@ Send a message via WebSocket, only available from callbacks.
   $ua = $ua->start(@transactions);
   $ua = $ua->start(@transactions => sub {...});
 
-Start processing all queued transactions.
+すべてのキューに登録されているトランザクションの処理を
+開始します。
 
 =head2 C<test_server>
 
   my $port = $ua->test_server;
   my $port = $ua->test_server('https');
 
-Starts a test server for C<app> if neccessary and returns the port number.
-Note that this method is EXPERIMENTAL and might change without warning!
+必要ならばC<app>のためのテストサーバーを開始し、
+ポート番号を返却します。
+このメソッドは実験的なもので、警告なしに変更される可能性があるので
+注意してください。。
 
 =head2 C<websocket>
 
@@ -622,9 +641,9 @@ Note that this method is EXPERIMENTAL and might change without warning!
     'ws://localhost:3000' => {'User-Agent' => 'Agent 1.0'} => sub {...}
   );
 
-Open a WebSocket connection with transparent handshake.
+透過的なハンドシェイクを使って、WebSocketの接続を開始します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
