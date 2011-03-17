@@ -1,14 +1,15 @@
+
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
 
 =head1 Mojolicious::Plugin::HeaderCondition
 
-=head1 NAME
+=head1 名前
 
 Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
 
-=head1 SYNOPSIS
+=head1 使い方
 
   # Mojolicious
   $self->plugin('header_condition');
@@ -24,23 +25,23 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
   get '/' => (headers => {'Referer' => qr/^https?:\/\/example\.com\//})
     => sub {...};
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojolicous::Plugin::HeaderCondition> is a routes condition for header based
-routes.
+[[Mojolicous::Plugin::HeaderCondition]]はヘッダーを元にしたのためのルート条件です。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojolicious::Plugin::HeaderCondition> inherits all methods from
-L<Mojolicious::Plugin> and implements the following new ones.
+[[Mojolicious::Plugin::HeaderCondition]]は
+[[Mojolicious::Plugin]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
 
 =head2 C<register>
 
   $plugin->register;
 
-Register condition in L<Mojolicious> application.
+[[Mojolicious]]アプリケーションの条件を登録します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
