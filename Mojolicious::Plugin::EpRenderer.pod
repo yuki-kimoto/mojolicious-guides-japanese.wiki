@@ -1,0 +1,70 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Plugin::EpRenderer - EPレンダラプラグイン
+
+=head1 使い方
+
+  # Mojolicious
+  $self->plugin('ep_renderer');
+  $self->plugin(ep_renderer => {name => 'foo'});
+  $self->plugin(ep_renderer => {template => {line_start => '.'}});
+
+  # Mojolicious::Lite
+  plugin 'ep_renderer';
+  plugin ep_renderer => {name => 'foo'};
+  plugin ep_renderer => {template => {line_start => '.'}};
+
+=head1 説明
+
+[[Mojolicious::Plugin::EpRenderer]]はC<ep>テンプレートのためのレンダラです。
+
+=head1 テンプレート
+
+C<ep>あるいはC<Embedded Perl>は、Perlのコードをドキュメントに
+埋め込むことができるシンプルなテンプレートフォーマットです。
+これは[[Mojo::Template]]を基盤にしていますが、
+特に[[Mojolicious]]のために設計された
+いくつかの便利な簡略な文法を使って拡張されています。
+[[Mojolicious]]のテンプレートヘルパーを
+サポートし、直接Perlの変数としてスタッシュの値を利用することができます。
+これはコアのプラグインで、いつでも有効になっており、
+そのコードは新しいプラグインを構築する
+ことを学ぶための良いサンプルです。
+
+=head1 オプション
+
+=head2 C<name>
+
+  # Mojolicious::Lite
+  plugin ep_renderer => {name => 'foo'};
+
+ハンドラの名前。
+
+=head2 C<template>
+
+  # Mojolicious::Lite
+  plugin ep_renderer => {template => {line_start => '.'}};
+
+テンプレートのオプション。
+
+=head1 メソッド
+
+[[Mojolicious::Plugin::EpRenderer]]は
+L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<register>
+
+  $plugin->register;
+
+[[Mojolicious]]アプリケーションにレンダラを登録します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
