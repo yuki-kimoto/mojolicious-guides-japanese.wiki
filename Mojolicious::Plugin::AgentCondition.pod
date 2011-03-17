@@ -24,7 +24,7 @@ Mojolicious::Plugin::AgentCondition - エージェント条件プラグイン
 いつでも有効になっており、そのコードは新しいプラグインを構築する
 ことを学ぶための良いサンプルです。
 
-=head1 METHODS
+=head1 メソッド
 
 [[Mojolicious::Plugin::AgentCondition]]は[[Mojolicious::Plugin]]
 からすべてのメソッドを継承しており、
