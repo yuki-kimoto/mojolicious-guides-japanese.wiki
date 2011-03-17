@@ -1,0 +1,41 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Plugin::EplRenderer - EPLレンダラプラグイン
+
+=head1 使い方
+
+  # Mojolicious
+  $self->plugin('epl_renderer');
+
+  # Mojolicious::Lite
+  plugin 'epl_renderer';
+
+=head1 説明
+
+[[Mojolicious::Plugin::EplRenderer]]はC<epl>テンプレートのレンダラです。
+C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
+これはコアのプラグインで、いつでも有効になっており、
+そのコードは新しいプラグインを構築する
+ことを学ぶための良いサンプルです。
+
+=head1 メソッド
+
+[[Mojolicious::Plugin::EplRenderer]]は
+[[Mojolicious::Plugin]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<register>
+
+  $plugin->register;
+
+[[Mojolicious]]アプリケーションにレンダラを登録します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
