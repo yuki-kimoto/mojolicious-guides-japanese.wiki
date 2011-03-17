@@ -1,0 +1,151 @@
+
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
+
+=head1 使い方
+
+  # Mojolicious
+  $self->plugin('default_helpers');
+
+  # Mojolicious::Lite
+  plugin 'default_helpers';
+
+=head1 説明
+
+[[Mojolicious::Plugin::DefaultHelpers]]は[[Mojolicious]]の
+レンダラのヘルパーの集合です。
+これはコアのプラグインで、いつでも有効になっており、
+そのコードは新しいプラグインを構築する
+ことを学ぶための良いサンプルです。
+
+=head1 ヘルパー
+
+=head2 C<content>
+
+  <%= content %>
+
+コンテンツをレイアウトのテンプレートに挿入します。
+
+=head2 C<content_for>
+
+  <% content_for foo => begin %>
+    test
+  <% end %>
+  <%= content_for 'foo' %>
+
+コンテンツを名前のついたバッファに追加し、またそれを読み出します。
+
+  <% content_for message => begin %>
+    Hello
+  <% end %>
+  <% content_for message => begin %>
+    world!
+  <% end %>
+  <%= content_for 'message' %>
+
+=head2 C<dumper>
+
+  <%= dumper $foo %>
+
+[[Data::Dumper]]を使ってPerlのデータ構造をダンプします。
+
+=head2 C<extends>
+
+  <% extends 'foo'; %>
+
+テンプレートを拡張します。
+
+=head2 C<flash>
+
+  <%= flash 'foo' %>
+
+フラッシュ(flash)の値にアクセスします。
+
+=head2 C<include>
+
+  <%= include 'menubar' %>
+  <%= include 'menubar', format => 'txt' %>
+
+部分的なテンプレートを取り込みます。
+
+=head2 C<layout>
+
+  <% layout 'green'; %>
+
+このテンプレートをレイアウトを使って描画します。
+
+=head2 C<memorize>
+
+  <%= memorize begin %>
+    <%= time %>
+  <% end %>
+  <%= memorize {expires => time + 1} => begin %>
+    <%= time %>
+  <% end %>
+  <%= memorize foo => begin %>
+    <%= time %>
+  <% end %>
+  <%= memorize foo => {expires => time + 1} => begin %>
+    <%= time %>
+  <% end %>
+
+ブロックの結果をメモリに記憶させ、未来の実行を阻止します。
+
+=head2 C<param>
+
+  <%= param 'foo' %>
+
+GET/POSTパラメータとルートのキャプチャにアクセスします。
+
+=head2 C<session>
+
+  <%= session 'foo' %>
+
+セッションの値にアクセスします。
+
+=head2 C<stash>
+
+  <%= stash 'foo' %>
+  <% stash foo => 'bar'; %>
+
+スタッシュの値にアクセスします。
+
+=head2 C<title>
+
+  <% title 'Welcome!'; %>
+  <%= title %>
+
+ページタイトル。
+
+=head2 C<url_for>
+
+  <%= url_for %>
+  <%= url_for controller => 'bar', action => 'baz' %>
+  <%= url_for 'named', controller => 'bar', action => 'baz' %>
+  <%= url_for '/perldoc' %>
+  <%= url_for 'http://mojolicio.us/perldoc' %>
+
+ルート、パス、あるいはURLに基づいてポータブルな[[Mojo::URL]]オブジェクトを構築します。
+
+=head1 メソッド
+
+[[Mojolicious::Plugin::DefaultHelpers]]は
+L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<register>
+
+  $plugin->register;
+
+[[Mojolicious]]アプリケーションにヘルパーを登録します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+=cut
