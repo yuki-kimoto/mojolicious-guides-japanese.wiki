@@ -1,4 +1,3 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -12,7 +11,7 @@ Mojo::UserAgent - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェ�
   use Mojo::UserAgent;
   my $ua = Mojo::UserAgent->new;
 
-  # 最新のMojoliciousのリリースを素早く手に入れる
+  # 最新のMojoliciousのリリースを素早く手に入れよう :)
   my $latest = 'http://latest.mojolicio.us';
   print $ua->max_redirects(3)->get($latest)->res->body;
 
@@ -42,23 +41,19 @@ Mojo::UserAgent - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェ�
 
   # TLS証明書による認証
   $ua->cert('tls.crt')->key('tls.key')->get('https://mojolicio.us');
-    
-  # 並列のリクエスト
-  my $callback = sub { print shift->res->body };
-  $ua->get('http://mojolicio.us' => $callback);
-  $ua->get('http://search.cpan.org' => $callback);
-  $ua->start;
 
   # Websocketリクエスト
   $ua->websocket('ws://websockets.org:8787' => sub {
-    my $ua = shift;
-    $ua->on_message(sub {
-      my ($ua, $message) = @_;
+    my $tx = pop;
+    $tx->on_finish(sub { Mojo::IOLoop->stop });
+    $tx->on_message(sub {
+      my ($tx, $message) = @_;
       print "$message\n";
-      $ua->finish;
+      $tx->finish;
     });
-    $ua->send_message('hi there!');
-  })->start;
+    $tx->send_message('hi there!');
+  });
+  Mojo::IOLoop->start;
 
 =head1 説明
 
@@ -86,7 +81,6 @@ L<IO::Socket::SSL> がもしインストールされているなら、透過的�
   $ua      = $ua->cert('tls.crt');
 
 TLS証明書ファイルへのパス。
-この属性は実験的で、警告なしに変更されるかもしれません。
 
 =head2 C<cookie_jar>
 
@@ -106,7 +100,7 @@ HTTPとWebSocketのリクエストのために利用されるプロキシサー�
 =head2 C<https_proxy>
 
   my $proxy = $ua->https_proxy;
-  $ua   = $ua->https_proxy('http://sri:secret@127.0.0.1:8080');
+  $ua       = $ua->https_proxy('http://sri:secret@127.0.0.1:8080');
 
 HTTPSとWebSocketのリクエストのために利用されるプロキシサーバ。
 
@@ -123,7 +117,7 @@ IO処理のために利用されるループオブジェクト。デフォルト
   my $keep_alive_timeout = $ua->keep_alive_timeout;
   $ua                    = $ua->keep_alive_timeout(15);
 
-リクエストの間のキープアライブのためのタイムアウト(秒)。
+リクエストの間のキープアライブのためのタイムアウトの秒数。
 デフォルトは、C<15>です。
 
 =head2 C<key>
@@ -132,7 +126,6 @@ IO処理のために利用されるループオブジェクト。デフォルト
   $ua     = $ua->key('tls.crt');
 
 TLSキーファイルへのパス。
-この属性は実験的で、警告なしに変更されるかもしれません。
 
 =head2 C<log>
 
@@ -142,29 +135,12 @@ TLSキーファイルへのパス。
 ロギングのための[[Mojo::Log]]オブジェクト。
 デフォルトでは、アプリケーションのログが利用されます。
 
-=head2 C<managed>
-
-  my $managed = $ua->managed;
-  $ua         = $ua->managed(0);
-
-自動的な[[Mojo::IOLoop]]のマネージメント。
-デフォルトはC<1>です。
-無効にすれば、たとえば複数のユーザーエージェントで同じイベントループを共有することが可能になります。
-この属性は実験的で、警告なしに変更されるかもしれません。
-
-  $ua->managed(0)->get('http://mojolicio.us' => sub {
-    my $ua = shift;
-    print shift->res->body;
-    $ua->ioloop->stop;
-  });
-  $ua->ioloop->start;
-
 =head2 C<max_connections>
 
   my $max_connections = $ua->max_connections;
   $ua                 = $ua->max_connections(5);
 
-ユーザーエージェントが、もっとの古いキャッシュされた接続を閉じ始めるまでに、
+ユーザーエージェントが、最も古いキャッシュされた接続を閉じ始めるまでに、
 保有するキープアライブの接続の最大数。デフォルトはC<5>。
 
 =head2 C<max_redirects>
@@ -172,22 +148,29 @@ TLSキーファイルへのパス。
   my $max_redirects = $ua->max_redirects;
   $ua               = $ua->max_redirects(3);
 
-ユーザーエージェントが従う最大リダイレクト数。
+ユーザーエージェントが、失敗する前までに辿るリダイレクトの最大数。
 デフォルトはC<0>。
+
+=head2 C<name>
+
+  my $name = $ua->name;
+  $ua      = $ua->name('Mojolicious');
+
+C<User-Agent> リクエストヘッダの値。デフォルトは C<Mojolicious (Perl)>。
 
 =head2 C<no_proxy>
 
   my $no_proxy = $ua->no_proxy;
   $ua          = $ua->no_proxy(['localhost', 'intranet.mojolicio.us']);
 
-プロキシサーバーが利用される必要のないドメイン。
+プロキシサーバの使用を必要としないドメイン。
 この属性は実験的なもので、警告なしに変更される可能性があるので
 注意してください。
 
 =head2 C<on_start>
 
-  my $cb  = $ua->on_start;
-  $ua     = $ua->on_start(sub {...});
+  my $cb = $ua->on_start;
+  $ua    = $ua->on_start(sub {...});
 
 新しいトランザクションが開始しようとするときにいつでも実行される
 コールバック。これは自動的に準備されたプロキシのC<CONNECT>
@@ -199,25 +182,6 @@ TLSキーファイルへのパス。
     my ($ua, $tx) = @_;
     $tx->req->headers->header('X-Bender', 'Bite my shiny metal ass!');
   });
-
-=head2 C<tx>
-
-  $ua->tx;
-
-最後に終了されたトランザクション、
-コールバックからのみ利用可能です。
-通常は[[Mojo::Transaction::HTTP]]か
-[[Mojo::Transaction::WebSocket]]オブジェクトです。
-
-=head2 C<user_agent>
-
-  my $user_agent = $ua->user_agent;
-  $ua            = $ua->user_agent('Mojolicious');
-
-C<User-Agent>リクエストヘッダーのための値。
-デフォルトはC<Mojolicious (Perl)>。
-この属性は実験的なもので、警告なしに変更される可能性があるので
-注意してください。
 
 =head2 C<websocket_timeout>
 
@@ -231,14 +195,6 @@ WebSocketがアイドルになるまでのタイムアウトの秒数。
 
 [[Mojo::UserAgent]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 C<new>
-
-  my $ua = Mojo::UserAgent->new;
-
-新しい[[Mojo::UserAgent]]オブジェクトを構築します。
-他のユーザーエージェントとキープアライブコネクションを共有したいなら
-C<singleton>を使ってください。
 
 =head2 C<build_form_tx>
 
@@ -291,12 +247,12 @@ C<singleton>を使ってください。
 
 用途の広い一般的な目的の[[Mojo::Transaction::HTTP]]ビルダー。
 
-  # ストリーミングのレスポンス
+  # Streaming response
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
   $tx->res->body(sub { print $_[1] });
   $ua->start($tx);
 
-  # カスタムソケット
+  # Custom socket
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
   $tx->connection($socket);
   $ua->start($tx);
@@ -306,18 +262,8 @@ C<singleton>を使ってください。
   my $tx = $ua->build_websocket_tx('ws://localhost:3000');
 
 WebSocketハンドシェイクのための用途の広い[[Mojo::Transaction::HTTP]]ビルダー。
-[[Mojo::Transaction::WebSocket]]へアップグレードは、
+[[Mojo::Transaction::WebSocket]]へのアップグレードは、
 ハンドシェイクの実行が成功した後に自動的に起こります。
-
-=head2 C<clone>
-
-  my $clone = $ua->clone;
-
-ユーザーエージェントのインスタントを複製します。
-すべての複製されたユーザーエージェントは自身のキープアライブ接続のキュー
-をもっていることに注意してください。
-多くのアクティブなユーザーエージェントによって早くファイルディスクリプタ
-を使い果たしてしまうかもしれません。
 
 =head2 C<delete>
 
@@ -326,25 +272,15 @@ WebSocketハンドシェイクのための用途の広い[[Mojo::Transaction::HT
   my $tx = $ua->delete(
     'http://kraih.com' => {Connection => 'close'} => 'Hi!'
   );
-  $ua = $ua->delete('http://kraih.com' => sub {...});
-  $ua = $ua->delete(
-    'http://kraih.com' => {Connection => 'close'} => sub {...}
-  );
-  $ua = $ua->delete(
-    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
-  );
 
-HTTPのC<DELETE>リクエストを準備します。
+ブロッキング HTTP C<DELETE> リクエストを実行します。
+非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->delete('http://kraih.com' => sub {
     print shift->res->body;
-  })->start;
-
-リクエストはすぐに実行され、
-もしコールバックが与えられなければ、
-[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
-
-  print $ua->delete('http://kraih.com')->res->body;
+    Mojo::IOLoop->stop;
+  });
+  Mojo::IOLoop->start;
 
 =head2 C<detect_proxy>
 
@@ -353,12 +289,6 @@ HTTPのC<DELETE>リクエストを準備します。
 プロキシ情報のために環境変数のC<HTTP_PROXY>, C<http_proxy>, C<HTTPS_PROXY>,
 C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 
-=head2 C<finish>
-
-  $ua->finish;
-
-WebSocketの接続を終了します。コールバックからのみ利用できます。
-
 =head2 C<get>
 
   my $tx = $ua->get('http://kraih.com');
@@ -366,24 +296,15 @@ WebSocketの接続を終了します。コールバックからのみ利用で�
   my $tx = $ua->get(
     'http://kraih.com' => {Connection => 'close'} => 'Hi!'
   );
-  $ua = $ua->get('http://kraih.com' => sub {...});
-  $ua = $ua->get(
-    'http://kraih.com' => {Connection => 'close'} => sub {...}
-  );
-  $ua = $ua->get(
-    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
-  );
 
-HTTPのC<GET>リクエストを準備します。
+ブロッキング HTTP C<GET> リクエストを実行します。
+非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->get('http://kraih.com' => sub {
     print shift->res->body;
-  })->start;
-
-もしコールバックが与えられなければ、
-[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
-
-  print $ua->get('http://kraih.com')->res->body;
+    Mojo::IOLoop->stop;
+  });
+  Mojo::IOLoop->start;
 
 =head2 C<head>
 
@@ -392,24 +313,15 @@ HTTPのC<GET>リクエストを準備します。
   my $tx = $ua->head(
     'http://kraih.com' => {Connection => 'close'} => 'Hi!'
   );
-  $ua = $ua->head('http://kraih.com' => sub {...});
-  $ua = $ua->head(
-    'http://kraih.com' => {Connection => 'close'} => sub {...}
-  );
-  $ua = $ua->head(
-    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
-  );
 
-HTTPのC<HEAD>リクエストを準備します。
+ブロッキング HTTP C<HEAD> リクエストを実行します。
+非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->head('http://kraih.com' => sub {
-    print shift->res->headers->content_length;
-  })->start;
-
-もしコールバックが与えられなければ、
-[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
-
-  print $ua->head('http://kraih.com')->res->headers->content_length;
+    print shift->res->body;
+    Mojo::IOLoop->stop;
+  });
+  Mojo::IOLoop->start;
 
 =head2 C<need_proxy>
 
@@ -420,55 +332,22 @@ HTTPのC<HEAD>リクエストを準備します。
 この属性は実験的なもので、警告なしに変更される可能性があるので
 注意してください。
 
-=head2 C<on_finish>
-
-  $ua->on_finish(sub {...});
-
-接続先がWebSocketの接続を終了した場合に実行されるコールバック。
-コールバックからのみ利用できます。
-
-=head2 C<on_message>
-
-  $ua = $ua->on_message(sub {...});
-
-WebSocketを通してメッセージを受け取ります。
-コールバックからのみ利用できます。
-
-  $ua->on_message(sub {
-    my ($ua, $message) = @_;
-  });
-
 =head2 C<post>
 
-  my $tx  = $ua->post('http://kraih.com');
-  my $tx  = $ua->post('http://kraih.com' => {Connection => 'close'});
-  my $tx  = $ua->post(
+  my $tx = $ua->post('http://kraih.com');
+  my $tx = $ua->post('http://kraih.com' => {Connection => 'close'});
+  my $tx = $ua->post(
     'http://kraih.com' => {Connection => 'close'} => 'Hi!'
   );
-  $ua = $ua->post('http://kraih.com' => sub {...});
-  $ua = $ua->post(
-    'http://kraih.com' => {Connection => 'close'} => sub {...}
-  );
-  $ua = $ua->post(
-    'http://kraih.com',
-    {Connection => 'close'},
-    'message body',
-    sub {...}
-  );
-  $ua = $ua->post(
-    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
-  );
 
-HTTPのC<POST>リクエストを準備します。
+ブロッキング HTTP C<POST> リクエストを実行します。
+非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->post('http://kraih.com' => sub {
     print shift->res->body;
-  })->start;
-
-もしコールバックが与えられなければ、
-[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
-
-  print $ua->post('http://kraih.com')->res->body;
+    Mojo::IOLoop->stop;
+  });
+  Mojo::IOLoop->start;
 
 =head2 C<post_form>
 
@@ -478,12 +357,12 @@ HTTPのC<POST>リクエストを準備します。
     'UTF-8',
     {test => 123}
   );
-  my $tx = $ua->post_form(
+  my $tx  = $ua->post_form(
     'http://kraih.com/foo',
     {test => 123},
     {Connection => 'close'}
   );
-  my $tx = $ua->post_form(
+  my $tx  = $ua->post_form(
     'http://kraih.com/foo',
     'UTF-8',
     {test => 123},
@@ -493,7 +372,7 @@ HTTPのC<POST>リクエストを準備します。
     'http://kraih.com/foo',
     {file => {file => '/foo/bar.txt'}}
   );
-  my $tx = $ua->post_form(
+  my $tx= $ua->post_form(
     'http://kraih.com/foo',
     {file => {content => 'lalala'}}
   );
@@ -501,128 +380,46 @@ HTTPのC<POST>リクエストを準備します。
     'http://kraih.com/foo',
     {myzip => {file => $asset, filename => 'foo.zip'}}
   );
-  $ua = $ua->post_form('/foo' => {test => 123}, sub {...});
-  $ua = $ua->post_form(
-    'http://kraih.com/foo',
-    'UTF-8',
-    {test => 123},
-    sub {...}
-  );
-  $ua = $ua->post_form(
-    'http://kraih.com/foo',
-    {test => 123},
-    {Connection => 'close'},
-    sub {...}
-  );
-  $ua = $ua->post_form(
-    'http://kraih.com/foo',
-    'UTF-8',
-    {test => 123},
-    {Connection => 'close'},
-    sub {...}
-  );
-  $ua = $ua->post_form(
-    'http://kraih.com/foo',
-    {file => {file => '/foo/bar.txt'}},
-    sub {...}
-  );
-  $ua = $ua->post_form(
-    'http://kraih.com/foo',
-    {file => {content => 'lalala'}},
-    sub {...}
-  );
-  $ua = $ua->post_form(
-    'http://kraih.com/foo',
-    {myzip => {file => $asset, filename => 'foo.zip'}},
-    sub {...}
-  );
 
-フォームデータを使うHTTPのC<POST>リクエストを準備します。
+フォームデータを含んだブロッキング HTTP C<POST> リクエストを実行します。
+非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->post_form('http://kraih.com' => {q => 'test'} => sub {
     print shift->res->body;
-  })->start;
-
-もしコールバックが与えられなければ、
-[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
-
-  print $ua->post_form('http://kraih.com' => {q => 'test'})->res->body;
+    Mojo::IOLoop->stop;
+  });
+  Mojo::IOLoop->start;
 
 =head2 C<put>
 
-  my $tx  = $ua->put('http://kraih.com');
-  my $tx  = $ua->put('http://kraih.com' => {Connection => 'close'});
-  my $tx  = $ua->put(
+  my $tx = $ua->put('http://kraih.com');
+  my $tx = $ua->put('http://kraih.com' => {Connection => 'close'});
+  my $tx = $ua->put(
     'http://kraih.com' => {Connection => 'close'} => 'Hi!'
   );
-  $ua = $ua->put('http://kraih.com' => sub {...});
-  $ua = $ua->put(
-    'http://kraih.com' => {Connection => 'close'} => sub {...}
-  );
-  $ua = $ua->put(
-    'http://kraih.com' => {Connection => 'close'} => 'Hi!' => sub {...}
-  );
 
-HTTPのC<PUT>リクエストを準備します。
+ブロッキング HTTP C<PUT> リクエストを実行します。
+非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->put('http://kraih.com' => sub {
     print shift->res->body;
-  })->start;
-
-もしコールバックが与えられなければ、
-[[Mojo::Transaction::HTTP]]オブジェクトが結果として返されます。
-
-  print $ua->put('http://kraih.com')->res->body;
-
-=head2 C<queue>
-
-  $ua = $ua->queue(@transactions);
-  $ua = $ua->queue(@transactions => sub {...});
-
-プロセスのためにトランザクションのリストをキューに入れます。
-
-=head2 C<req>
-
-  my $req = $ua->req;
-
-最後に終了したトランザクションのリクエストオブジェクト。
-コールバックからのみ利用できます。
-通常は[[Mojo::Message::Request]]オブジェクトです。
-
-=head2 C<res>
-
-  my $res = $ua->res;
-
-最後に終了したトランザクションのレスポンスオブジェクト。
-コールバックからのみ利用できます。
-通常は[[Mojo::Message::Response]]オブジェクトです。
-
-=head2 C<singleton>
-
-  my $ua = Mojo::UserAgent->singleton;
-
-グローバルなユーザーエージェントオブジェクト。
-
-プロセスの中のすべての場所から、
-ひとつに共有されるユーザーエージェントのインスタンスに
-アクセスするために利用されます。
-
-=head2 C<send_message>
-
-  $ua = $ua->send_message('Hi there!');
-  $ua = $ua->send_message('Hi there!', sub {...});
-
-WebSocketを使ってメッセージを送信します。
-コールバックからのみ利用できます。
+    Mojo::IOLoop->stop;
+  });
+  Mojo::IOLoop->start;
 
 =head2 C<start>
 
-  $ua = $ua->start;
-  $ua = $ua->start(@transactions);
-  $ua = $ua->start(@transactions => sub {...});
+  $ua = $ua->start($tx);
+  $ua = $ua->start($tx => sub {...});
 
-すべてのキューに登録されているトランザクションの処理を
-開始します。
+ブロッキング・トランザクションを処理します。
+非ブロッキング・トランザクションを実行するため、コールバックを追加することもできます。
+
+  $ua->start($tx => sub {
+    print shift->res->body;
+    Mojo::IOLoop->stop;
+  });
+  Mojo::IOLoop->start;
 
 =head2 C<test_server>
 
@@ -632,19 +429,27 @@ WebSocketを使ってメッセージを送信します。
 必要ならばC<app>のためのテストサーバーを開始し、
 ポート番号を返却します。
 このメソッドは実験的なもので、警告なしに変更される可能性があるので
-注意してください。。
+注意してください。
 
 =head2 C<websocket>
 
-  $ua = $ua->websocket('ws://localhost:3000' => sub {...});
-  $ua = $ua->websocket(
+  $ua->websocket('ws://localhost:3000' => sub {...});
+  $ua->websocket(
     'ws://localhost:3000' => {'User-Agent' => 'Agent 1.0'} => sub {...}
   );
 
-透過的なハンドシェイクを使って、WebSocketの接続を開始します。
+透過的なハンドシェイクを使って、非ブロッキングなWebSocketの接続を開始します。
+
+  $ua->websocket('ws://localhost:3000' => sub {
+    my $tx = pop;
+    $tx->on_finish(sub { Mojo::IOLoop->stop });
+    $tx->on_message(sub { say pop });
+    $tx->send_message('Hi!');
+  });
+  Mojo::IOLoop->start;
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
