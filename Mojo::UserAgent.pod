@@ -247,12 +247,12 @@ WebSocketがアイドルになるまでのタイムアウトの秒数。
 
 用途の広い一般的な目的の[[Mojo::Transaction::HTTP]]ビルダー。
 
-  # Streaming response
+  # ストリーミングのレスポンス
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
   $tx->res->body(sub { print $_[1] });
   $ua->start($tx);
 
-  # Custom socket
+  # カスタムソケット
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
   $tx->connection($socket);
   $ua->start($tx);
