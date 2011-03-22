@@ -53,7 +53,7 @@ Mojo::Asset - 資源基底クラス
 
   my $position = $asset->contains('bar');
 
-資源が特定の文字列を含んでいるかをチェックします。
+資源が、指定した文字列を含んでいるかをチェックします。
 
 =head2 C<get_chunk>
 
