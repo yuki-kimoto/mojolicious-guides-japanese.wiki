@@ -41,13 +41,13 @@ Mojo::Asset::Memory - インメモリー資源
 
   my $position = $asset->contains('bar');
 
-資源が特定の文字列を含んでいるかをチェックします。
+資源が、指定した文字列を含んでいるかをチェックします。
 
 =head2 C<get_chunk>
 
   my $chunk = $asset->get_chunk($offset);
 
-特定の位置から始まる、データのチャンクを取得します。
+指定した位置から始まる、データのチャンクを取得します。
 
 =head2 C<move_to>
 
@@ -69,6 +69,6 @@ Mojo::Asset::Memory - インメモリー資源
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
