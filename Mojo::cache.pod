@@ -18,7 +18,7 @@ Mojo::Cache - ネイティブのインメモリーキャッシュ
 
 [[Mojo::Cache]]はサイズ制限のあるインメモリーキャッシュです。
 
-このモジュールは実験できないもので、警告なしに変更を行うかもしれないこと注意してください。
+このモジュールは実験的なもので、警告なしに変更を行うかもしれないこと注意してください。
 
 =head1 属性
 
@@ -50,6 +50,6 @@ Mojo::Cache - ネイティブのインメモリーキャッシュ
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
