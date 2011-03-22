@@ -2,8 +2,6 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 Mojo
-
 =head1 名前
 
 Mojo - ザ・ボックス
@@ -42,21 +40,13 @@ Mojo - ザ・ボックス
 
 [[Mojo]]は次の属性を実装しています。
 
-=head2 C<client>
-
-  my $client = $app->client;
-  $app       = $app->client(Mojo::Client->new);
-
-アプリケーションの中で利用するために、完全な機能を備えたHTTP 1.1クライアントで、
-デフォルトでは[[Mojo::Client]]オブジェクトです。
-
 =head2 C<home>
 
   my $home = $app->home;
   $app     = $app->home(Mojo::Home->new);
 
 アプリケーションのホームディレクトリで、デフォルトでは[[Mojo::Home]]オブジェクトです。
-このオブジェクトは実際のパスへの文字列化することができます。
+このオブジェクトは実際のパスに文字列化することができます。
 
 =head2 C<log>
 
@@ -68,7 +58,7 @@ Mojo - ザ・ボックス
 =head2 C<on_build_tx>
 
   my $cb = $app->on_build_tx;
-  $app   = $app->on_build_tx(sub { ... });
+  $app   = $app->on_build_tx(sub {...});
 
 トランザクションビルダーのコールバックです。
 デフォルトでは[[Mojo::Transaction::HTTP]]オブジェクトを構築します。
@@ -76,11 +66,19 @@ Mojo - ザ・ボックス
 =head2 C<on_websocket>
 
   my $cb = $app->on_websocket;
-  $app   = $app->on_websocket(sub { ... });
+  $app   = $app->on_websocket(sub {...});
 
 ウェブソケットハンドシェイクのコールバックです。デフォルトでは
 L<Mojo::Transaction::WebSocket>オブジェクトを構築し、
 ハンドシェイクリクエストに対するレスポンスを処理します。
+
+=head2 C<ua>
+
+  my $ua = $app->ua;
+  $app   = $app->ua(Mojo::UserAgent->new);
+
+アプリケーションで利用するための完全な機能を備えた HTTP 1.1 ユーザーエージェントで、
+デフォルトでは [[Mojo::UserAgent]] オブジェクトです。
 
 =head1 メソッド
 
@@ -101,7 +99,7 @@ C<log/mojo.log>へのロギングをセットアップします。
 
 ハンドラーはアプリケーションやフレームワークへの主要なエントリーポイントで、
 それぞれの新しいトランザクション(通常は[[Mojo::Transaction::HTTP]]か
-L<Mojo::Transaction::WebSocket>)
+[[Mojo::Transaction::WebSocket]])
 のために呼び出されます。
 
   sub handler {
@@ -110,6 +108,6 @@ L<Mojo::Transaction::WebSocket>)
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
