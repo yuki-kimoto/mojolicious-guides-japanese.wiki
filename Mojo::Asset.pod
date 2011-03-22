@@ -25,14 +25,18 @@ Mojo::Asset - 資源基底クラス
   my $end = $asset->end_range;
   $asset  = $asset->end_range(8);
 
-ファイルの末尾の前ように見せかけます。
+より早くファイルが終わるように見せかけます。
+
+訳注: 先頭の文字を C<0> とする数値の位置でファイルが終了するように見せかけます。
 
 =head2 C<start_range>
 
   my $start = $asset->start_range;
   $asset    = $asset->start_range(0);
 
-ファイルの先頭の後のように見せかけます。
+より後でファイルが始まるように見せかけます。
+
+訳注: 先頭の文字を C<0> とする数値の位置からファイルが開始するように見せかけます。
 
 =head1 メソッド
 
@@ -55,7 +59,7 @@ Mojo::Asset - 資源基底クラス
 
   my $chunk = $asset->get_chunk($offset);
 
-特定の位置から始まる、データのチャンクを取得します。
+指定した位置から始まる、データのチャンクを取得します。
 
 =head2 C<move_to>
 
@@ -77,6 +81,6 @@ Mojo::Asset - 資源基底クラス
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
