@@ -76,7 +76,7 @@ Mojo::Asset::File - ファイル資源
 
   my $chunk = $asset->get_chunk($start);
 
-特定の位置から始まる、データのチャンクを取得します。
+指定した位置から始まる、データのチャンクを取得します。
 
 =head2 C<move_to>
 
@@ -98,6 +98,6 @@ Mojo::Asset::File - ファイル資源
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
