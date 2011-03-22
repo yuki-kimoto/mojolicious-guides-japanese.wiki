@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Base - Mojoプロジェクトのための小さな基底クラス
+Mojo::Base - Mojoプロジェクトのための最小限の基底クラス
 
 =head1 使い方
 
@@ -33,7 +33,7 @@ Mojo::Base - Mojoプロジェクトのための小さな基底クラス
 
 =head1 説明
 
-L<Mojo::Base>は[[Mojo]]プロジェクトのための小さな基底クラスです。
+L<Mojo::Base>は[[Mojo]]プロジェクトのための簡易な基底クラスです。
 
 =head1 関数
 
@@ -68,7 +68,6 @@ L<Mojo::Base>は[[Mojo]]プロジェクトのための小さな基底クラス�
   has [qw/name1 name2 name3/] => sub { ... };
 
 C<attr>メソッドと同じように属性を生成します。
-この関数は実験的なものなので、警告なしに変更されるかもしれません。
 
 =head1 メソッド
 
@@ -100,6 +99,6 @@ L<Mojo::Base>は次のメソッドを実装しています。
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
