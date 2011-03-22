@@ -2,8 +2,6 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 Mojolicious::Plugin::TagHelpers
-
 =head1 名前
 
 Mojolicious::Plugin::TagHelpers - タグヘルパープラグイン
@@ -18,9 +16,28 @@ Mojolicious::Plugin::TagHelpers - タグヘルパープラグイン
 
 =head1 説明
 
-[[Mojolicious::Plugin::TagHelpers]]は、[[Mojolicious]]用のHTML5タグヘルパーの集合です。
-これはコアプラグインなので、いつでも使用可能であり、新しくプラグインを作成する方法を学ぶための良いコード例となります。
-このモジュールは実験的なものであり、警告なしに変更される場合があることに注意してください！
+[[Mojolicious::Plugin::TagHelpers]] は、 [[Mojolicious]] 用の
+HTML5 タグヘルパーの集合です。
+これはコアプラグインなので、いつでも使用可能であり、
+新しくプラグインを作成する方法を学ぶための良いコード例となります。
+
+ほとんどのフォームヘルパーは、自動的に以前の入力値を拾うことができ、
+それらをデフォルトとして表示するでしょう。
+または、 C<param> を使用して手動で値を設定し、
+必要な属性を常に自動的に生成させることができます。
+
+  <% param country => 'germany' unless param 'country' %>
+  <%= radio_button 'country', value => 'germany' %> Germany
+  <%= radio_button 'country', value => 'france'  %> France
+  <%= radio_button 'country', value => 'uk'      %> UK
+
+訳注: 上記例は正しく動作しないようです。以下の例にて Germany の
+ラジオボタンがデフォルトでチェックされることを確認しました。
+
+  <% param country => 'germany' unless param 'country'; %>
+  <%= radio_button country => 'germany' %> Germany
+  <%= radio_button country => 'france'  %> France
+  <%= radio_button country => 'uk'      %> UK
 
 =head1 ヘルパー
 
@@ -37,7 +54,8 @@ Mojolicious::Plugin::TagHelpers - タグヘルパープラグイン
   <%= check_box employed => 1 %>
   <%= check_box employed => 1, id => 'foo' %>
 
-checkboxタイプのinputエレメントを生成します。
+チェックボックスとなる input 要素を生成します。
+以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
   <input name="employed" type="checkbox" value="1" />
   <input id="foo" name="employed" type="checkbox" value="1" />
@@ -47,7 +65,7 @@ checkboxタイプのinputエレメントを生成します。
   <%= file_field 'avatar' %>
   <%= file_field 'avatar', id => 'foo' %>
 
-fileタイプのinputエレメントを生成します。
+ファイルアップロードのための input 要素を生成します。
 
   <input name="avatar" type="file" />
   <input id="foo" name="avatar" type="file" />
@@ -71,7 +89,7 @@ fileタイプのinputエレメントを生成します。
     <%= submit_button %>
   <% end %>
 
-ルートかパスかURLに対するformを生成します。
+ルート、パス、URL に対する form 要素を生成します。
 
   <form action="/path/to/login" method="post">
     <input name="first_name" />
@@ -95,7 +113,7 @@ fileタイプのinputエレメントを生成します。
   <%= hidden_field foo => 'bar' %>
   <%= hidden_field foo => 'bar', id => 'bar' %>
 
-hiddenタイプのinputエレメントを生成します。
+隠れた(hidden) input 要素を生成します。
 
   <input name="foo" type="hidden" value="bar" />
   <input id="bar" name="foo" type="hidden" value="bar" />
@@ -105,7 +123,7 @@ hiddenタイプのinputエレメントを生成します。
   <%= image '/images/foo.png' %>
   <%= image '/images/foo.png', alt => 'Foo' %>
 
-imageタグを生成します。
+画像タグ (訳注: img 要素) を生成します。
 
   <img src="/images/foo.png" />
   <img alt="Foo" src="/images/foo.png" />
@@ -113,11 +131,12 @@ imageタグを生成します。
 =head2 C<input_tag>
 
   <%= input_tag 'first_name' %>
-  <%= input_tag 'first_name', value => 'Default name' %>
+  <%= input_tag first_name => 'Default name' %>
   <%= input_tag 'employed', type => 'checkbox' %>
   <%= input_tag 'country', type => 'radio', value => 'germany' %>
 
-formのinputエレメントを生成します。
+フォームの input 要素を生成します。
+以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
   <input name="first_name" />
   <input name="first_name" value="Default name" />
@@ -149,7 +168,11 @@ C<Javascript>資源のためのscriptタグを生成します。
   <%= link_to 'http://mojolicio.us' => begin %>Mojolicious<% end %>
   <%= link_to url_for->query(foo => $foo) => begin %>Retry<% end %>
 
-ルートかパスかURLへのリンクを生成し、デフォルトでは大文字にしたリンクターゲットが、コンテンツとして使用されます。
+ルート、パス、 URL へのリンクを生成します。
+デフォルトでは、語頭を大文字にした (capitalized) リンクターゲットが
+リンク文字列として使用されます。
+(訳注: この「デフォルト時の動作」は、現バージョンの C<link_to> では
+おそらく無くなっていると思われます)
 
   <a href="/path/to/index">Home</a>
   <a href="/path/to/index">Home</a>
@@ -163,7 +186,7 @@ C<Javascript>資源のためのscriptタグを生成します。
   <%= password_field 'pass' %>
   <%= password_field 'pass', id => 'foo' %>
 
-passwordタイプのinputエレメントを生成します。
+パスワードのための input 要素を生成します。
 
   <input name="pass" type="password" />
   <input id="foo" name="pass" type="password" />
@@ -173,7 +196,8 @@ passwordタイプのinputエレメントを生成します。
   <%= radio_button country => 'germany' %>
   <%= radio_button country => 'germany', id => 'foo' %>
 
-radioタイプのinputエレメントを生成します。
+ラジオボタンとなる input 要素を生成します。
+以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
   <input name="country" type="radio" value="germany" />
   <input id="foo" name="country" type="radio" value="germany" />
@@ -182,28 +206,34 @@ radioタイプのinputエレメントを生成します。
 
   <%= select_field language => [qw/de en/] %>
   <%= select_field language => [qw/de en/], id => 'lang' %>
-  <%= select_field country => '[[Germany => 'de'], 'en'] %>
-  <%= select_field country => [{Europe => [[Germany => 'de'], 'en']}] %>
+  <%= select_field country => [ [Germany => 'de'], 'en'] %>
+  <%= select_field country => [ {Europe => [ [Germany => 'de'], 'en']}] %>
+  <%= select_field country => [ [Germany => 'de', class => 'europe'], 'en'] %>
 
-select、option及びoptgroupエレメントを生成します。
+select, option, optgroup 要素を生成します。
+以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
   <select name="language">
-    <option name="de">de</option>
-    <option name="en">en</option>
+    <option value="de">de</option>
+    <option value="en">en</option>
   </select>
   <select id="lang" name="language">
-    <option name="de">de</option>
-    <option name="en">en</option>
+    <option value="de">de</option>
+    <option value="en">en</option>
   </select>
   <select name="country">
-    <option name="de">Germany</option>
-    <option name="en">en</option>
+    <option value="de">Germany</option>
+    <option value="en">en</option>
   </select>
   <select id="lang" name="language">
     <optgroup label="Europe">
-      <option name="de">Germany</option>
-      <option name="en">en</option>
+      <option value="de">Germany</option>
+      <option value="en">en</option>
     </optgroup>
+  </select>
+  <select name="country">
+    <option class="europe" value="de">Germany</option>
+    <option value="en">en</option>
   </select>
 
 =head2 C<stylesheet>
@@ -225,7 +255,7 @@ C<CSS>資源のためのstyleタグかlinkタグを生成します。
   <%= submit_button %>
   <%= submit_button 'Ok!', id => 'foo' %>
 
-submitタイプのinputエレメントを生成します。
+送信ボタンとなる input 要素を生成します。
 
   <input type="submit" value="Ok" />
   <input id="foo" type="submit" value="Ok!" />
@@ -245,12 +275,15 @@ HTML5タグジェネレータ。
 =head2 C<text_field>
 
   <%= text_field 'first_name' %>
-  <%= text_field 'first_name', value => 'Default name' %>
+  <%= text_field first_name => 'Default name' %>
+  <%= text_field first_name => 'Default name', class => 'user' %>
 
-textタイプのinputエレメントを生成します。
+テキスト入力のための input 要素を生成します。
+以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
   <input name="first_name" />
   <input name="first_name" value="Default name" />
+  <input class="user" name="first_name" value="Default name" />
 
 =head2 C<text_area>
 
@@ -259,7 +292,8 @@ textタイプのinputエレメントを生成します。
     Default!
   <% end %>
 
-textareaエレメントを生成します。
+textarea 要素を生成します。
+以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
   <textarea name="foo"></textarea>
   <textarea name="foo">
@@ -268,7 +302,8 @@ textareaエレメントを生成します。
 
 =head1 METHODS
 
-[[Mojolicious::Plugin::TagHelpers]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugin::TagHelpers]] は、 [[Mojolicious::Plugin]] の
+すべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<register>
 
@@ -278,6 +313,6 @@ textareaエレメントを生成します。
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
