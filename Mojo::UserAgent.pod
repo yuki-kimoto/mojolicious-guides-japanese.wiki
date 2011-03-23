@@ -277,7 +277,7 @@ WebSocketハンドシェイクのための用途の広い[[Mojo::Transaction::HT
 非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->delete('http://kraih.com' => sub {
-    print shift->res->body;
+    print pop->res->body;
     Mojo::IOLoop->stop;
   });
   Mojo::IOLoop->start;
@@ -301,7 +301,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->get('http://kraih.com' => sub {
-    print shift->res->body;
+    print pop->res->body;
     Mojo::IOLoop->stop;
   });
   Mojo::IOLoop->start;
@@ -318,7 +318,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->head('http://kraih.com' => sub {
-    print shift->res->body;
+    print pop->res->body;
     Mojo::IOLoop->stop;
   });
   Mojo::IOLoop->start;
@@ -344,7 +344,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->post('http://kraih.com' => sub {
-    print shift->res->body;
+    print pop->res->body;
     Mojo::IOLoop->stop;
   });
   Mojo::IOLoop->start;
@@ -385,7 +385,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->post_form('http://kraih.com' => {q => 'test'} => sub {
-    print shift->res->body;
+    print pop->res->body;
     Mojo::IOLoop->stop;
   });
   Mojo::IOLoop->start;
@@ -402,7 +402,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 非ブロッキングなリクエストを実行するため、コールバックを追加することもできます。
 
   $ua->put('http://kraih.com' => sub {
-    print shift->res->body;
+    print pop->res->body;
     Mojo::IOLoop->stop;
   });
   Mojo::IOLoop->start;
@@ -416,7 +416,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 非ブロッキング・トランザクションを実行するため、コールバックを追加することもできます。
 
   $ua->start($tx => sub {
-    print shift->res->body;
+    print pop->res->body;
     Mojo::IOLoop->stop;
   });
   Mojo::IOLoop->start;
