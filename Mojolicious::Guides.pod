@@ -1,0 +1,122 @@
+=encoding utf8
+
+[[Mojoliciosuガイド|Home]]
+
+=head1 名前
+
+Mojolicious::Guides - 銀河への Mojolicious ガイド
+
+=head1 DON'T PANIC!
+
+我々は常に新しい文書化に取り組んでいます。全ての最新の更新を得るには、
+L<http://twitter.com/kraih> や L<http://github.com/kraih/mojo> 
+をフォローするか、C<irc.perl.org> 内の公式 IRC チャンネル C<#mojo> 
+に参加してください。
+
+=head1 チュートリアル
+
+Mojolicious でウェブアプリケーションの開発を始める本当に早く楽しい方法は
+[[Mojolicious::Lite]] のチュートリアルにあります。一見してみるべきです。
+
+=head1 ガイド
+
+=for comment
+以下、=item と [[link]] を併記すると表示が乱れるため、
+意図的に =item を外しています。
+
+=over 2
+
+[[Mojolicious::Guides::Routing]]
+
+簡単で楽しい [[Mojolicious]] ルータへの入門。
+
+[[Mojolicious::Guides::Rendering]]
+
+[[Mojolicious]] レンダラでの内容生成。
+
+[[Mojolicious::Guides::Growing]]
+
+ゼロからの [[Mojolicious::Lite]] の原型の開始、そしてそれを
+良く構造化された L<Mojolicious> アプリケーションへ育てること。
+
+[[Mojolicious::Guides::Cookbook]]
+
+[[Mojolicious]] での料理、あらゆる風味のためのレシピ。
+
+[[Mojolicious::Guides::Cheatsheet]]
+
+簡潔で万能なリファレンス。
+
+[[Mojolicious::Guides::FAQ]]
+
+よくある質問と正しい回答。
+
+[[Mojolicious::Guides::CodingGuidelines]]
+
+コーディングガイドラインと使命記述書。開発者と貢献者は必読!
+
+=back
+
+=head1 ハイライト
+
+[[Mojolicious]] と [[Mojolicious::Lite]] は多くの部品、
+つまり独立に使用可能である小さな構成ブロックが集約されたものです。
+これらは最も顕著なものです。
+
+=over 2
+
+[[Mojo::UserAgent]]
+
+完全な機能を備えた非同期 I/O HTTP 1.1 および WebSocket ユーザエージェント。
+
+[[Mojo::DOM]]
+
+とても楽しい、CSS3 セレクタをサポートした最小限の XML/HTML5 DOM パーサ。
+
+[[Mojo::JSON]]
+
+正しく動作する最小限の JSON 実装。
+
+[[Mojo::Server::Daemon]]
+
+高度にポータブルな非同期 I/O HTTP 1.1 および WebSocket サーバ。
+開発とテストには申し分ありません。
+
+[[Mojo::Server::Hypnotoad]]
+
+完全な機能を備え、UNIXに最適化された、
+プレフォーキング非同期 I/O HTTP 1.1 および WebSocket サーバ。
+停止時間なしでのソフトウェア更新(ホットデプロイメント)をサポートします。
+
+[[Mojo::Server::CGI]], [[Mojo::Server::FastCGI]], [[Mojo::Server::PSGI]]
+
+箱の外部での透過的な CGI, FastCGI, PSGI サポート。
+
+[[Mojo::Template]]
+
+とても Perl 的、かつ最小限のテンプレートシステム。
+
+[[Mojo::ByteStream]]
+
+無数の、ポータブルかつとても便利なバイトストリーム操作手段。
+
+[[Mojolicious::Commands]]
+
+プラガブルなコマンドラインシステム、かつ C<mojo> スクリプトの背骨。
+
+[[Test::Mojo]]
+
+ウェブアプリケーションのためのテスト駆動開発ツールキット。
+
+[[ojo]]
+
+上記全ての利用をワンライナーでお楽しみ下さい。
+
+=back
+
+=head1 さらに
+
+多くの異なる作者による、多くの文書と例を Mojolicious wiki
+(L<http://github.com/kraih/mojo/wiki>) で見つけることができます。
+
+=cut
