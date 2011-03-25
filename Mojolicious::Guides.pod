@@ -90,7 +90,7 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 [[Mojo::Server::CGI]], [[Mojo::Server::FastCGI]], [[Mojo::Server::PSGI]]
 
-箱の外部での透過的な CGI, FastCGI, PSGI サポート。
+そのままで CGI, FastCGI, PSGI を透過的にサポート。
 
 [[Mojo::Template]]
 
