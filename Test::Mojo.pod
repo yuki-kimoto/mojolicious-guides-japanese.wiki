@@ -2,8 +2,6 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 Test::Mojo
-
 =head1 X<NAME> 名前
 
 Test::Mojo - Mojoの試験
@@ -30,8 +28,8 @@ Test::Mojo - Mojoの試験
 
 =head1 X<DESCRIPTION> 説明
 
-[[Test::Mojo]]は、すべての人が[[Mojo]]と[[Mojolicious]]アプリケーションを
-開発するためののテストのためのヘルパーの集まりです。
+[[Test::Mojo]] は、[[Mojo]] と [[Mojolicious]] アプリケーションを開発する
+すべての人への、テストのためのヘルパーの集まりです。
 
 =head1 X<ATTRIBUTES> 属性
 
@@ -44,26 +42,27 @@ Test::Mojo - Mojoの試験
 
 テストされるアプリケーーション。
 
-=head2 C<client>
-
-  my $client = $t->client;
-  $t         = $t->client(Mojo::Client->new);
-
-テストのために利用されるクライアント。
-
 =head2 C<tx>
 
   my $tx = $t->tx;
-  $t     = $t->tx(Mojo::Transaction::Simple->new);
+  $t     = $t->tx(Mojo::Transaction::HTTP->new);
 
-現在のトランザクション。
+現在のトランザクション。通常は [[Mojo::Transaction::HTTP]] 
+オブジェクトです。
+
+=head2 C<ua>
+
+  my $ua = $t->ua;
+  $t     = $t->ua(Mojo::UserAgent->new);
+
+テストのために利用されるユーザーエージェント。
 
 =head2 C<max_redirects>
 
   my $max_redirects = $t->max_redirects;
   $t                = $t->max_redirects(3);
 
-れダイレクトの最大数。デフォルトはC<0>。
+リダイレクトの最大数。デフォルトは C<0>。
 
 =head1 X<METHODS> メソッド
 
@@ -75,7 +74,7 @@ Test::Mojo - Mojoの試験
   $t = $t->content_is('working!');
   $t = $t->content_is('working!', 'right content!');
 
-レスポンスのコンテンツが完全にマッチするかをチェックします。
+レスポンスのコンテンツが完全に一致するかをチェックします。
 
 =head2 C<content_like>
 
@@ -88,14 +87,14 @@ Test::Mojo - Mojoの試験
 
   $t = $t->content_type_is('text/html');
 
-レスポンスのコンテントタイプが完全にマッチするかをチェックします。
+レスポンスの C<Content-Type> ヘッダが完全に一致するかをチェックします。
 
 =head2 C<content_type_like>
 
   $t = $t->content_type_like(qr/text/);
   $t = $t->content_type_like(qr/text/, 'right content type!');
 
-レスポンスのコンテントタイプが類似マッチするかどうかをチェックします。
+レスポンスの C<Content-Type> ヘッダが類似マッチするかどうかをチェックします。
 
 =head2 C<delete_ok>
 
@@ -104,14 +103,15 @@ Test::Mojo - Mojoの試験
   $t = $t->delete_ok('/foo', 'Hi!');
   $t = $t->delete_ok('/foo', {Connection => 'close'}, 'Hi!');
 
-C<DELETE>リクエストを実行します。
+C<DELETE> リクエストを実行し、成功するかどうかをチェックします。
 
 =head2 C<element_exists>
 
   $t = $t->element_exists('div.foo[x=y]');
   $t = $t->element_exists('html head title', 'has a title');
 
-[[Mojo::DOM]]を使ってCSS3セレクタで指定されるXML/HTML要素が存在するかをチェックします。
+[[Mojo::DOM]] を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素が
+存在するかをチェックします。
 
 =head2 C<get_ok>
 
@@ -120,7 +120,7 @@ C<DELETE>リクエストを実行します。
   $t = $t->get_ok('/foo', 'Hi!');
   $t = $t->get_ok('/foo', {Connection => 'close'}, 'Hi!');
 
-C<GET>リクエストを実行します。
+C<GET> リクエストを実行し、成功するかどうかをチェックします。
 
 =head2 C<head_ok>
 
@@ -129,27 +129,28 @@ C<GET>リクエストを実行します。
   $t = $t->head_ok('/foo', 'Hi!');
   $t = $t->head_ok('/foo', {Connection => 'close'}, 'Hi!');
 
- C<HEAD>リクエストを実行します。
+C<HEAD> リクエストを実行し、成功するかどうかをチェックします。
 
 =head2 C<header_is>
 
   $t = $t->header_is(Expect => 'fun');
 
-レスポンスのヘッダが完全にマッチするかどうかをチェックします。
+レスポンスヘッダが完全に一致するかどうかをチェックします。
 
 =head2 C<header_like>
 
   $t = $t->header_like(Expect => qr/fun/);
   $t = $t->header_like(Expect => qr/fun/, 'right header!');
 
-レスポンスのヘッダが類似マッチするかどうかをチェックします。
+レスポンスヘッダが類似マッチするかどうかをチェックします。
 
 =head2 C<json_content_is>
 
   $t = $t->json_content_is([1, 2, 3]);
   $t = $t->json_content_is([1, 2, 3], 'right content!');
 
-レスポンスのコンテンツがJSONデータであることをチェックします。
+レスポンスのコンテンツが (訳注: 引数に相当する) 
+JSON データであることをチェックします。
 
 =head2 C<post_ok>
 
@@ -159,7 +160,7 @@ C<GET>リクエストを実行します。
   $t = $t->post_ok('/foo', {Connection => 'close'}, 'Hi!');
   $t = $t->post_ok('/foo', 'Hi!', 'request worked!');
 
-C<POST>リクエストを送信します。
+C<POST> リクエストを実行し、成功するかどうかをチェックします。
 
 =head2 C<post_form_ok>
 
@@ -187,7 +188,7 @@ C<POST>リクエストを送信します。
     'Hi!'
   );
 
-C<POST>フォームを提出します。
+C<POST> フォームを送信し、成功するかどうかをチェックします。
 
 =head2 C<put_ok>
 
@@ -196,7 +197,8 @@ C<POST>フォームを提出します。
   $t = $t->put_ok('/foo', 'Hi!');
   $t = $t->put_ok('/foo', {Connection => 'close'}, 'Hi!');
 
-C<PUT>リクエストを実行します。
+Perform a C<PUT> request and check for success.
+C<PUT> リクエストを実行し、成功するかどうかをチェックします。
 
 =head2 C<reset_session>
 
@@ -208,24 +210,26 @@ C<PUT>リクエストを実行します。
 
   $t = $t->status_is(200);
 
-レスポンスのステータスが完全にマッチするかをチェックします。
+レスポンスのステータスが完全に一致するかをチェックします。
 
 =head2 C<text_is>
 
   $t = $t->text_is('div.foo[x=y]' => 'Hello!');
   $t = $t->text_is('html head title' => 'Hello!', 'right title');
 
-[[Mojo::DOM]]を使ってCSS3セレクタで指定される要素のテキストコンテンツが完全にマッチするかどうかをチェックします。
+[[Mojo::DOM]] を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素の
+テキスト内容が完全に一致するかどうかをチェックします。
 
 =head2 C<text_like>
 
   $t = $t->text_like('div.foo[x=y]' => qr/Hello/);
   $t = $t->text_like('html head title' => qr/Hello/, 'right title');
 
-[[Mojo::DOM]]を使ってCSS3セレクタで指定される要素のテキストコンテンツが類似マッチするかどうかをチェックします。
+[[Mojo::DOM]] を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素の
+テキスト内容が類似マッチするかどうかをチェックします。
 
 =head1 X<SEE ALSO> 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
 =cut
