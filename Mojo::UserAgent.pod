@@ -410,7 +410,6 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 =head2 C<start>
 
   $ua = $ua->start($tx);
-  $ua = $ua->start($tx => sub {...});
 
 ブロッキング・トランザクションを処理します。
 非ブロッキング・トランザクションを実行するため、コールバックを追加することもできます。
@@ -450,6 +449,6 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy>をチェックします。
 
 =head1 参考
 
-[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
 =cut
