@@ -1,8 +1,6 @@
 =encoding utf8
 
-[[Mojoliciosuガイド|Home]]
-
-=head1 Mojolicious::Guides::Cookbook
+[[Mojoliciosuガイド|Home]] | [[Mojolicious API リファレンス]]
 
 =head1 名前
 
@@ -10,167 +8,561 @@ Mojolicious::Guides::Cookbook - クックブック
 
 =head1 概観
 
-Mojoliciousで料理するためのレシピ
+[[Mojolicious]]で料理するための、あらゆる風味のレシピ。
 
 =head1 デプロイメント
 
-MojolciousとMojolicious::Liteアプリケーションをさまざまなプラットフォームで実行させます。
+[[Mojolicious]] と [[Mojolicious::Lite]] アプリケーションをさまざまな
+プラットフォームで実行させます。
 
 =head2 組み込みサーバ
 
-Mojoliciousは、とてもポータブルなHTTP1.1に準拠したWebサーバを含んでいます。通常は開発時に利用されますが。小さなサイズのアプリケーションから中くらいのサイズのアプリケーションであれば、堅固で十分速いです。
+[[Mojolicious]] は、とてもポータブルな HTTP 1.1 準拠のウェブサーバを
+含んでいます。これは通常、開発時に利用されますが、小から中規模の
+アプリケーションであれば、十分に堅固で速いです。
 
-    % ./script/myapp daemon
-    Server available at http://127.0.0.1:3000.
+  % ./script/myapp daemon
+  Server available at http://127.0.0.1:3000.
 
-多くの設定オプションがあり、Perlが実行できるすべてのプラットフォームで実行できることが知られています。
+多くの設定オプションがあり、Perl が実行できるすべてのプラットフォームで
+実行できることが知られています。
 
-    % ./script/myapp help daemon
-    ...List of available options...
+  % ./script/myapp help daemon
+  ...List of available options...
 
-もうひとつの大きな利点はTLSとウェブソケットのサポートを備えていることです。
+もうひとつの大きな利点は、そのままで TLS と WebSoket をサポートして
+いることです。
 
-    % ./script/myapp daemon --listen https://*:3000
-    Server available at https://*:3000.
+  % ./script/myapp daemon --listen https://*:3000
+  Server available at https://*:3000.
 
-テスト目的のために開発認証(development certificate)が適切に組み込まれています。そのためにうまく動きます。
+テスト目的のための開発証明書が適切に組み込まれているので、うまく動きます。
 
-=head2 組み込みのプリフォークサーバ
+=head2 Hypnotoad
 
-複数のCPUでスケーリングさせ、(遅い)ブロッキングAPIからのパフォーマンスロスを低下させるために、組み込みのWebサーバはマルチプロセスモードも持っています。Unixに最適化のためにWindowsでは動きませんが、大きなアプリケーションで十分に速く、スケールするでしょう。
+より大きなアプリケーションのため、 [[Mojolicious]] は UNIX に最適化された
+プレフォーキングウェブサーバ [[Mojo::Server::Hypnotoad]] を含んでいます。
+これにより、あなたは複数の CPU コアと書き込み時コピー (copy-on-write) 
+を利用できるでしょう。
 
-    % ./script/myapp daemon_prefork
-    Server available at http://127.0.0.1:3000.
+  Mojo::Server::Hypnotoad
+  |- Mojo::Server::Daemon [1]
+  |- Mojo::Server::Daemon [2]
+  |- Mojo::Server::Daemon [3]
+  `- Mojo::Server::Daemon [4]
 
-デフォルトでApacheのように、ワーカープロセスあたりひとつのクライアントの接続を受け入れますが、大量の並列したクライアントの接続を許容できるように、この値を増やすことができます。(利用可能であれば、epollかkqueueが自動的に利用されます。)
+これは、通常の組込みウェブサーバに基いていますが、
+そのままの状態で明確に製品環境のために最適化されています。
 
-    % ./script/myapp daemon_prefork --clients 100
-    Server available at http://127.0.0.1:3000.
+  % hypnotoad script/myapp
+  Server available at http://*:8080.
+
+設定ファイルは、最大限のカスタマイズ可能性のため、
+単純な Perl スクリプトです。
+
+  # hypnotoad.conf
+  {listen => ['http://*:80'], workers => 10};
+
+しかし、最も大きい利点の一つは、休止時間なしの楽なソフトウェア更新を
+サポートしていることです。
+これは、実行時にサーバを止めたり、ただ一つの接続要求も失ったり
+することなく、ただ C<USR2> シグナルを送るだけで [[Mojolicious]] や 
+Perl、システムライブラリでさえ更新できることを意味しています。
+
+  % kill -s 'USR2' `cat hypnotoad.pid`
 
 =head2 Nginx
 
-今日のもっともポピュラーな設定のひとつは、Nginxのリバースプロキシの後ろに組み込みプリフォークサーバを置くことです。
+最近の最も人気のある構成の一つは、 Nginx のリバースプロキシの後ろに
+組み込みプリフォークサーバを置くことです。
 
-    upstream myapp {
-        server 127.0.0.1:3000;
+  upstream myapp {
+    server 127.0.0.1:8080;
+  }
+  server {
+    listen 80;
+    server_name localhost;
+    location / {
+      proxy_read_timeout 300;
+      proxy_pass http://myapp;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
-    server {
-        listen 80;
-        server_name localhost;
-        location / {
-            proxy_read_timeout 300;
-            proxy_pass http://myapp;
-            proxy_set_header Host $http_host;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        }
-    }
+  }
 
-UNIXドメインソケットを使うことも可能です。
+また、あなたのプロキシが、アプリケーションとは物理的に異なるマシンにあり、
+それが自動的に検知されないのならば、あなたは C<hypnotoad> で
+リバースプロキシのサポートを可能にしたいと思うかもしれません。
 
-    upstream myapp {
-        server unix:/tmp/myapp.sock;
-    }
-    server {
-        listen 80;
-        server_name localhost;
-        location / {
-            proxy_read_timeout 300;
-            proxy_pass http://myapp;
-            proxy_set_header Host $http_host;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        }
-    }
-
-組み込みのWebサーバはもちろんこれらをサポートしています。
-
-    % ./script/myapp daemon_prefork --listen file:///tmp/myapp.sock
-    Server available at file:///tmp/myapp.sock.
-
-これのひとつの面白い副作用は、同じUNIXドメインソケットとロックファイルを共有して、複数のプリフォークサーバを並列して実行できることです。これによってホットデプロイメントと呼ばれるものが可能になり、ダウンタイムが0のソフトウェアアップデートを行うことができます。
-
-    % ./script/myapp daemon_prefork --listen file:///tmp/myapp.sock\
-      --pid /tmp/myapp1.pid --lock /tmp/myapp.lock --daemonize
-    Server available at file:///tmp/myapp.sock.
-
-しなければならないことは、アプリケーションコードをアップデートし、ふたつ目のWebサーバのインスタンスを開始し、その後にUSR1シグナルを古いインスタンスに送ることだけです。これは古いWebサーバにしとやかな(gracefully)ダウンをもたらします。アクティブな接続が妨げられることはありませんし、ユーザはそのことに気づかないでしょう。
-
-    % ./script/myapp daemon_prefork --listen file:///tmp/myapp.sock\
-      --pid /tmp/myapp2.pid --lock /tmp/myapp.lock --daemonize
-
-    % kill -s USR1 `cat /tmp/myapp1.pid`
+  # hypnotoad.conf
+  {proxy => 1};
 
 =head2 Apache/CGI
 
-CGIのサポートは同梱されていて、Mojoliciousアプリケーションは自身がCGIスクリプトとして実行されることを自動的に検知します。
+C<CGI> はそのままでサポートされており、あなたの [[Mojolicious]] 
+アプリケーションは C<CGI> スクリプトとして実行されていることを
+自動的に検知します。
 
-    <VirtualHost *:80>
-        ServerName localhost
-        DocumentRoot /home/sri/myapp/public
-
-        ScriptAlias /myapp "/home/sri/myapp/script/myapp"
-    </VirtualHost>
+  ScriptAlias / /home/sri/myapp/script/myapp
 
 =head2 Apache/FastCGI
 
-FastCGIのサポートは同梱されていて、Mojoliciousアプリケーションは自身がFastCGIスクリプトとして実行されることを自動的に検知します。
+C<FastCGI> もまた、そのままでサポートされており、あなたの [[Mojolicious]] 
+アプリケーションは C<FastCGI> スクリプトとして実行されていることを
+自動的に検知します。
 
-    <VirtualHost *:80>
-        ServerName localhost
-        DocumentRoot /home/sri/myapp/public
-
-        FastCgiServer /home/sri/myapp/script/myapp -processes 10
-        Alias /myapp /home/sri/myapp/script/myapp
-    </VirtualHost>
+  FastCgiIpcDir /home/sri/myapp
+  FastCgiServer /home/sri/myapp/script/myapp -processes 1
+  Alias / /home/sri/myapp/script/myapp/
 
 =head2 PSGI/Plack
 
-PSGIはPerlのWebフレームワークとサーバの間のインターフェースです。PlackはPSGIミドルウェア、ヘルパ、Webサーバへのアダプタを含むPerlモジュールとツールキットです。
-PSGIとPlackはPythonのWSGIとRubyのRackに触発されています。PlackでMojoliciousアプリケーションをデプロイするのは本当に簡単です。
+L<PSGI> は Perl ウェブフレームワークとサーバの間のインターフェースです。
+L<Plack> は PSGI ミドルウェア、ヘルパ、ウェブサーバへのアダプタを含む
+Perl モジュールとツールキットです。
+L<PSGI> と L<Plack> は Python の WSGI と Ruby の Rack に触発されています。
+[[Mojolicious]] アプリケーションは、 L<Plack> でデプロイするのが
+とてつもなく簡単です。
 
-    % plackup ./script/myapp
-    HTTP::Server::PSGI: Accepting connections at http://0:5000/
+  % plackup ./script/myapp
+  HTTP::Server::PSGI: Accepting connections at http://0:5000/
 
-Plackは多くのサーバとFCGI、SCGIやmod_perlなどから選択できるプロトコルアダプタを持っています。必ずアプリケーションのホームディレクトリからplackupを実行してください。そうでなければライブラリは見つからないでしょう。
+L<Plack> は、あなたが C<FCGI>, C<SCGI>, C<mod_perl> などから
+選択できるように、多くのサーバやプロトコルへのアダプタを提供します。
+必ずアプリケーションのホームディレクトリから C<plackup> を実行してください。
+そうでないとライブラリが見つからないかもしれません。
 
-    % plackup ./script/myapp -s FCGI -l /tmp/myapp.sock
+  % plackup ./script/myapp -s FCGI -l /tmp/myapp.sock
 
-plackupはスクリプトをロードするのに奇妙なトリックを使っているため、Mojoliciousはアプリケーションのホームディレクトリをいつでも検知できるとは限りません。そのような場合は、単にMOJO_HOME環境変数を使いましょう。同じ理由でapp->startはアプリケーションのスクリプトの中の最後のステートメントである必要があります。
+C<plackup> はスクリプトをロードするのに奇妙なトリックを使っているため、
+[[Mojolicious]] がアプリケーションのホームディレクトリを常に検知できるとは
+限りません。そのような場合は、単に C<MOJO_HOME> 環境変数を使いましょう。
+同じ理由で、C<app-E<gt>start> はアプリケーションのスクリプトの中の
+最後の Perl の文である必要があります。
 
-    % MOJO_HOME=/home/sri/myapp plackup ./script/myapp
-    HTTP::Server::PSGI: Accepting connections at http://0:5000/
+  % MOJO_HOME=/home/sri/myapp plackup ./script/myapp
+  HTTP::Server::PSGI: Accepting connections at http://0:5000/
 
-いくつかのサーバのアダプタは「.psgi」を要求するかもしれません。そのような場合は、それらにアプリケーションのスクリプトを指定すればよいだけです。なぜならPLACK_ENV環境変数の存在を検知すれば、自動的にそのように振舞うからです。
+いくつかのサーバのアダプタは C<.psgi> ファイルを要求するかもしれません。
+そのような場合は、それらにアプリケーションのスクリプトを指定すれば
+よいだけです。なぜならスクリプトは C<PLACK_ENV> 環境変数の存在を検知すると
+自動的にそのように振舞うからです。
 
 =head2 Apache/mod_perl (PSGI/Plack)
 
-mod_perlはplackupなしで利用できるPSGIアダプタの良い例です。MojoliciousのPSGIの検知のために、PALCK_ENV環境変数の設定が必要なことに注意してください。
+C<mod_perl> は C<plackup> なしで利用できる C<PSGI> アダプタの良い例です。
+[[Mojolicious]] の L<PSGI> の検知のために、 C<PALCK_ENV> 環境変数の設定が
+必要なことに注意してください。
 
-    <VirtualHost *:80>
-        ServerName localhost
-        DocumentRoot /home/sri/myapp/public
+  <VirtualHost *:80>
+    ServerName localhost
+    DocumentRoot /home/sri/myapp/public
 
-        <Perl>
-            $ENV{PLACK_ENV} = 'production';
-            $ENV{MOJO_HOME} = '/home/sri/myapp';
-        </Perl>
+    <Perl>
+      $ENV{PLACK_ENV} = 'production';
+      $ENV{MOJO_HOME} = '/home/sri/myapp';
+    </Perl>
 
-        <Location /myapp>
-            SetHandler perl-script
-            PerlHandler Plack::Handler::Apache2
-            PerlSetVar psgi_app /home/sri/myapp/script/myapp
-        </Location>
-    </VirtualHost>
+    <Location /myapp>
+      SetHandler perl-script
+      PerlHandler Plack::Handler::Apache2
+      PerlSetVar psgi_app /home/sri/myapp/script/myapp
+    </Location>
+  </VirtualHost>
 
-=head1 楽しみ
+=head2 書き換え
 
-ハックはそれほど使いやすくはないですが、面白い!
+時には、あなたは、自分でサーバの設定を変えることができない
+ブラックボックス環境、または、 C<X-*> ヘッダーで補助情報を伝える
+リバースプロキシの背後でアプリケーションをデプロイしなければ
+ならないかもしれません。
+そのような場合、あなたは入ってくるリクエストを書き換えるのに
+C<before_dispatch> フックを使用できます。
+
+  app->hook(before_dispatch => sub {
+    my $self = shift;
+    $self->req->url->base->scheme('https')
+      if $self->req->headers->header('X-Forwarded-Protocol') eq 'https';
+  });
+
+=head1 ユーザーエージェント
+
+我々が [[Mojolicious]] はウェブフレームワークであると言うとき、
+我々は本当にそう言っています。
+
+=head2 ウェブスクレイピング
+
+ウェブサイトから情報をスクレイピングするのが以前にこれほど面白かったことは
+ありません。
+組込みの XML/HTML5 パーサ [[Mojo::DOM]] は、スタンドアロンパーサに理解できる
+全ての CSS3 セレクタをサポートします。
+
+  # ウェブサイトを取得
+  my $ua = Mojo::UserAgent->new;
+  my $tx = $ua->get('mojolicio.us/perldoc');
+
+  # タイトルを抽出
+  print 'Title: ', $tx->res->dom->at('head > title')->text, "\n";
+
+  # 見出しを抽出
+  $tx->res->dom('h1, h2, h3')->each(sub {
+    print 'Header: ', shift->all_text, "\n";
+  });
+
+特に、あなたの [[Mojolicious]] アプリケーションの単体テストでは、
+これは非常に強力なツールとなり得ます。
+
+=head2 JSON ウェブサービス
+
+最近のほとんどのウェブサービスは、 JSON データ交換フォーマットに
+基いています。
+それが正に、 [[Mojolicious]] に、おそらく最速の pure-Perl 実装である
+[[Mojo::JSON]] が組み込まれている理由です。
+
+  # 新しいユーザーエージェント
+  my $ua = Mojo::UserAgent->new;
+
+  # Twitter から Mojolicious についての最新ニュースを取得
+  my $search = 'http://search.twitter.com/search.json?q=Mojolicious';
+  for $tweet (@{$ua->get($search)->res->json->{results}}) {
+
+    # Tweet の本文
+    my $text = $tweet->{text};
+
+    # Twitter ユーザ
+    my $user = $tweet->{from_user};
+
+    # 両方を表示
+    my $result = "$text --$user\n\n";
+    utf8::encode $result;
+    print $result;
+  }
+
+=head2 基本認証
+
+ユーザ名とパスワードを URL に追加するだけです。
+
+  my $ua = Mojo::UserAgent->new;
+  print $ua->get('https://sri:secret@mojolicio.us/hideout')->res->body;
+
+=head2 追加リクエストを装飾
+
+[[Mojo::UserAgent]] は自動的にリダイレクトを辿ることができ、
+C<on_start> コールバックは、トランザクションが初期化された後と
+接続がそれらに関連する前に、それぞれのトランザクションへの
+直接アクセスを可能にします。
+
+  # 10 までのリダイレクトを追跡するユーザーエージェント
+  my $ua = Mojo::UserAgent->new(max_redirects => 10);
+
+  # 各リクエストに気の利いたヘッダを追加
+  $ua->on_start(sub {
+    my $tx = pop;
+    $tx->req->headers->header('X-Bender' => 'Bite my shiny metal ass!');
+    print 'Request: ', $tx->req->url->clone->to_abs, "\n";
+  });
+
+  # リダイレクトされるであろうリクエスト
+  print 'Title: ',
+    $ua->get('google.com')->res->dom->at('head > title')->text, "\n";
+
+これはプロキシへの C<CONNECT> リクエストに対してでさえも動作します。
+
+=head2 ストリーミングレスポンス
+
+ほとんどの HTTP クライアントにおいて、ストリーミングレスポンスを
+受け取るのは実に扱いにくい場合がありますが、
+[[Mojo::UserAgent]] はそれを本当に簡単にします。
+
+  my $ua = Mojo::UserAgent->new;
+  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
+  $tx->res->body(sub { print $_[1] });
+  $ua->start($tx);
+
+C<body> コールバックは受け取られたそれぞれのデータのチャンク(塊)に
+対して呼ばれ、必要であれば C<chunked> エンコーディングさえ透過的に
+扱われるでしょう。
+
+=head2 ストリーミングリクエスト
+
+ストリーミングリクエストを送るのもほとんど同じくらい簡単です。
+
+  my $ua      = Mojo::UserAgent->new;
+  my $tx      = $ua->build_tx(GET => 'http://mojolicio.us');
+  my $content = 'Hello world!';
+  $tx->req->headers->content_length(length $content);
+  my $drain;
+  $drain = sub {
+    my $req   = shift;
+    my $chunk = substr $content, 0, 1, '';
+    $drain    = undef unless length $content;
+    $req->write($chunk, $drain);
+  };
+  $drain->($tx->req);
+  $ua->start($tx);
+
+=for original
+The drain callback passed to C<write> will be invoked whenever the entire
+previous chunk has been written to the kernel send buffer.
+
+C<write> に渡された drain (排出) コールバックは、前の全体のチャンクが
+カーネル送信バッファに書かれたときはいつも呼び出されるでしょう。
+I<(この段落の訳の修正を希望します)>
+
+=head2 大きなファイルのダウンロード
+
+[[Mojo::UserAgent]] で大きなファイルをダウンロードするときは、
+C<250KB> を越えるものすべてを自動的に一時ファイルに流すので、
+メモリ使用量を心配する必要は全くありません。
+
+  # 最新の Mojolicious tarball を取得しよう
+  my $ua = Mojo::UserAgent->new(max_redirects => 5);
+  my $tx = $ua->get('latest.mojolicio.us');
+  $tx->res->content->asset->move_to('mojo.tar.gz');
+
+また、極端に大きなファイルからの保護のため、デフォルトで C<5MB> の
+大域的な限界があります。これは C<MOJO_MAX_MESSAGE_SIZE> 環境変数で
+調整することができます。
+
+  # Increase limit to 1GB
+  $ENV{MOJO_MAX_MESSAGE_SIZE} = 1073741824;
+
+=head2 大きなファイルのアップロード
+
+大きなファイルのアップロードはさらに簡単です。
+
+  # POST と "multipart/form-data" 経由でファイルをアップロード
+  my $ua = Mojo::UserAgent->new;
+  $ua->post_form('mojolicio.us/upload',
+    {image => {file => '/Users/sri/hello.png'}});
+
+そしてもう一度、メモリ使用量を心配する必要はなく、すべてのデータが
+ファイルから直接ストリーミングされるでしょう。
+
+  # PUT 経由でファイルをアップロード
+  my $ua     = Mojo::UserAgent->new;
+  my $asset  = Mojo::Asset::File->new(path => '/Users/sri/hello.png');
+  my $tx     = $ua->build_tx(PUT => 'mojolicio.us/upload');
+  $tx->req->content->asset($asset);
+  $ua->start($tx);
+
+=head2 非ブロッキング
+
+[[Mojo::UserAgent]] は根底から非ブロッキングになるように設計されており、
+全てのブロッキング API はただの簡単で便利なラッパーです。
+特に、ウェブクローリングのような待ち時間が大きな処理では、
+同時に多くの並列接続をアクティブに保つことができるので、
+これは非常に便利です。
+
+  # FIFO キュー
+  my @urls = qw/google.com/;
+
+  # 5つまでのリダイレクトを追跡するユーザーエージェント
+  my $ua = Mojo::UserAgent->new(max_redirects => 5);
+
+  # クロウラー
+  my $crawl;
+  $crawl = sub {
+    my $id = shift;
+
+    # さらに URL をキューから取り出すか、待機
+    return Mojo::IOLoop->timer(2 => sub { $crawl->($id) })
+      unless my $url = shift @urls;
+
+    # コールバックの追加により、非ブロッキングに取得
+    $ua->get($url => sub {
+      my $tx = pop;
+
+      # URL を抽出
+      print "[$id] $url\n";
+      $tx->res->dom('a[href]')->each(sub {
+
+        # 絶対 URL を構築
+        my $url = Mojo::URL->new(shift->attrs->{href});
+        $url    = $url->base($tx->req->url)->to_abs;
+        print " -> $url\n";
+
+        # キューに追加
+        push @urls, $url;
+      });
+
+      # 次
+      $crawl->($id);
+    });
+  };
+
+  # 一束の並行クロウラーを同じユーザーエージェントで共有開始
+  $crawl->($_) for 1 .. 3;
+
+  # イベントループを開始
+  Mojo::IOLoop->start;
+
+あなたは [[Mojo::IOLoop]] イベントループを完全に制御できます。
+
+=head2 コマンド行
+
+コマンド行から膨大な HTML ファイルをチェックするのが嫌ではありませんか?
+それを変えようとする C<mojo get> コマンドに感謝。
+[[Mojo::DOM]] からの CSS3 セレクタで実際に重要な部分だけを選ぶことができます。
+
+  % mojo get http://mojolicio.us 'head > title'
+  ...
+
+全ての id 属性のリストについてはどうですか?
+
+  % mojo get http://mojolicio.us '*' attr id
+  ...
+
+または、全ての見出しタグのテキスト内容については?
+
+  % mojo get http://mojolicio.us 'h1, h2, h3' text
+  ...
+
+おそらく三番目の見出しのテキストは?
+
+  % mojo get http://mojolicio.us 'h1, h2, h3' 3 text
+  ...
+
+入れ子の子要素からも全てのテキストを抽出できます。
+
+  % mojo get http://mojolicio.us '#mojobar' all
+  ...
+
+リクエストをカスタマイズすることもできます。
+
+  % mojo get --method post --content 'Hello!' http://mojolicio.us
+  ...
+  % mojo get --header 'X-Bender: Bite my shiny metal ass!' http://google.com
+  ...
+
+リダイレクトを辿り、全ての (HTTP) ヘッダメッセージを見ることができます。
+
+  % mojo get --redirect --verbose http://reddit.com 'head > title'
+  ...
+
+これはあなたのアプリケーションをテストするための非常に貴重な
+ツールかもしれません。
+
+  % ./myapp.pl get /welcome 'head > title'
+  ...
+
+=head1 ハック
+
+頻繁には使わないかもしれませんが、いつか役に立つかもしれないハックを
+お楽しみ下さい。
+
+=head2 あなたのアプリケーションをインストール可能に
+
+あなたの [[Mojolicious]] アプリケーションを CPAN にリリースすることを
+これまで考えたことはありますか? 
+それは実際、あなたが考えるよりはるかに簡単です。
+
+  % mojo generate app
+  ...
+  % cd my_mojolicious_app
+  % mv public lib/MyMojoliciousApp/
+  % mv templates lib/MyMojoliciousApp/
+
+トリックは、モジュールを自動的にインストールできるように、
+C<public>, C<templates> ディレクトリを移動することにあります。
+
+  package MyMojoliciousApp;
+  use Mojo::Base 'Mojolicious';
+
+  use File::Basename 'dirname';
+  use File::Spec;
+
+  # 全ての CPAN モジュールはバージョンを必要とします。
+  our $VERSION = '1.0';
+
+  sub startup {
+    my $self = shift;
+
+    # インストール可能なホームディレクトリへ切替
+    $self->home->parse(
+      File::Spec->catdir(dirname(__FILE__), 'MyMojoliciousApp'));
+
+    # インストール可能な "public" ディレクトリへ切替
+    $self->static->root($self->home->rel_dir('public'));
+
+    # インストール可能な "templates" ディレクトリへ切替
+    $self->renderer->root($self->home->rel_dir('templates'));
+
+    $self->plugin('pod_renderer');
+
+    my $r = $self->routes;
+    $r->route('/welcome')->to('example#welcome');
+  }
+
+  1;
+
+これが本当にすべてであり、今、あなたのアプリケーションは、他のいかなる
+CPAN モジュールのようにもパッケージすることができます。
+
+  % ./script/my_mojolicious_app generate makefile
+  ...
+  % perl Makefile.PL
+  ...
+  % make test
+  ...
+  % make manifest
+  ...
+  % make dist
+  ...
 
 =head2 Hello World
 
-Mojolicious::Liteで書いた最も小さなHello Worldアプリケーションです。
+データ量を問題とするなら、これが [[Mojolicious::Lite]] で書ける最小の
+C<Hello World> アプリケーションです。
 
-    use Mojolicious::Lite;
-    get '/' => {text => 'Hello World!'};
-    app->start;
+  use Mojolicious::Lite;
+  any {text => 'Hello World!'};
+  app->start;
 
-たとえ実際のコードがルータによって実行されなくても、レンダラがスタッシュのtextの値を取得し、レスポンスを生成し、自動的に描画が行われるのでうまくいきます。
+パターンのない全てのルートはデフォルトで C</> となり、ルータによって
+実際のコードが実行されなくとも自動レンダリングが始まるため、
+これは動作します。
+レンダラは、スタッシュから C<text> の値を拾い、レスポンスを生成します。
+
+=head2 Hello World ワンライナー
+
+上記の C<Hello World> の例は、 [[ojo]] ワンライナーでさらに少しだけ
+短くすることができます。
+
+  perl -Mojo -e'a({text => "Hello World!"})->start' daemon
+
+そして、 [[Mojolicious::Commands]] からの全てのコマンドを使うことができます。
+
+  perl -Mojo -e'a({text => "Hello World!"})->start' get -v /
+
+=head2 Mojolicious を最新に保つ
+
+この美味しいワンライナーはあなたの [[Mojolicious]] をできるだけ新鮮に
+保つでしょう。
+
+  sudo -s 'mojo get -r cpanmin.us | perl - http://latest.mojolicio.us'
+
+=head2 jQuery (コンテンツ配信網)
+
+最近の [[Mojolicious]] は jQuery が同梱されたバージョンで出荷します。
+この jQuery は、時々オフラインで使用されるかもしれないアプリケーションの
+ための予備として、容易に使用できます。
+
+  <%= javascript
+    'http://ajax.googleapis.com/ajax/libs/jquery/1.4/jquery.min.js' %>
+  <%= javascript begin %>
+    if (typeof jQuery == 'undefined') {
+      var e = document.createElement('script');
+      e.src = '/js/jquery.js';
+      e.type = 'text/javascript';
+      document.getElementsByTagName("head")[0].appendChild(e);
+    }
+  <% end %>
+
+=head1 さらに
+
+あなたは今 [[Mojolicious::Guides]] を読み続けるか、
+より多くの著者による、さらに多くのドキュメントとサンプルを含む
+Mojolicious wiki L<http://github.com/kraih/mojo/wiki> を見ることができます。
+
+=cut
