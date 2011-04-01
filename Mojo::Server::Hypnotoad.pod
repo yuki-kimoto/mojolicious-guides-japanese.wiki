@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Server::Hypnotoad - ALL GLORY TO THE HYPNOTOAD!(眠ったヒキガエルの栄光)
+Mojo::Server::Hypnotoad - 非同期IOのHTTP 1.1とWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
 
 =head1 使い方
 
