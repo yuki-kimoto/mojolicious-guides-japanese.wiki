@@ -4,52 +4,76 @@
 
 =head1 X<NAME> 名前
 
-=begin original
-
+=for original
 Mojo::DOM - Minimalistic XML/HTML5 DOM Parser With CSS3 Selectors
-
-=end original
 
 Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
 
 =head1 X<SYNOPSIS> 使い方
 
+=begin original
+
   use Mojo::DOM;
 
-  # Parse (解析)
+  # Parse
   my $dom = Mojo::DOM->new;
   $dom->parse('<div><div id="a">A</div><div id="b">B</div></div>');
 
-  # Find (検出)
+  # Find
   my $b = $dom->at('#b');
   print $b->text;
 
-  # Iterate (イテレート)
+  # Iterate
   $dom->find('div[id]')->each(sub { print shift->text });
 
-  # Loop (ループ)
+  # Loop
   for my $e ($dom->find('div[id]')->each) {
     print $e->text;
   }
 
-  # Get the first 10 links (最初の10個のリンクを得る)
+  # Get the first 10 links
   $dom->find('a[href]')
     ->while(sub { print shift->attrs->{href} && pop() < 10 });
 
-  # Search for a link about a specific topic (指定した話題についてのリンクを探す)
+  # Search for a link about a specific topic
+  $dom->find('a[href]')
+    ->until(sub { $_->text =~ m/kraih/ && print $_->attrs->{href} });
+
+=end original
+
+  use Mojo::DOM;
+
+  # 解析
+  my $dom = Mojo::DOM->new;
+  $dom->parse('<div><div id="a">A</div><div id="b">B</div></div>');
+
+  # 検出
+  my $b = $dom->at('#b');
+  print $b->text;
+
+  # イテレート
+  $dom->find('div[id]')->each(sub { print shift->text });
+
+  # ループ
+  for my $e ($dom->find('div[id]')->each) {
+    print $e->text;
+  }
+
+  # 最初の10個のリンクを得る
+  $dom->find('a[href]')
+    ->while(sub { print shift->attrs->{href} && pop() < 10 });
+
+  # 指定した話題についてのリンクを探す
   $dom->find('a[href]')
     ->until(sub { $_->text =~ m/kraih/ && print $_->attrs->{href} });
 
 =head1 X<DESCRIPTION> 説明
 
-=begin original
-
+=for original
 L<Mojo::DOM> is a minimalistic and very relaxed XML/HTML5 DOM parser with
 support for CSS3 selectors.
 It will even try to interpret broken XML, so you should not use it for
 validation.
-
-=end original
 
 [[Mojo::DOM]] は CSS3 セレクタのサポートを持つ最小限かつとても緩やかな 
 XML/HTML5 DOM パーサです。
@@ -58,21 +82,15 @@ XML/HTML5 DOM パーサです。
 
 =head1 X<SELECTORS> セレクタ
 
-=begin original
-
+=for original
 All CSS3 selectors that make sense for a standalone parser are supported.
-
-=end original
 
 スタンドアロンパーサに理解できるすべての CSS3 セレクタがサポートされます。
 
 =head2 C<*>
 
-=begin original
-
+=for original
 Any element.
-
-=end original
 
 全ての要素
 
@@ -80,11 +98,8 @@ Any element.
 
 =head2 C<E>
 
-=begin original
-
+=for original
 An element of type C<E>.
-
-=end original
 
 要素名が C<E> である要素。
 
@@ -92,11 +107,8 @@ An element of type C<E>.
 
 =head2 C<E[foo]>
 
-=begin original
-
+=for original
 An C<E> element with a C<foo> attribute.
-
-=end original
 
 C<foo> 属性を持つ C<E> 要素。
 
@@ -104,11 +116,8 @@ C<foo> 属性を持つ C<E> 要素。
 
 =head2 C<E[foo="bar"]>
 
-=begin original
-
+=for original
 An C<E> element whose C<foo> attribute value is exactly equal to C<bar>.
-
-=end original
 
 C<foo> 属性を持ち、その値が正に C<bar> と等しい C<E> 要素。
 
@@ -116,12 +125,9 @@ C<foo> 属性を持ち、その値が正に C<bar> と等しい C<E> 要素。
 
 =head2 C<E[foo~="bar"]>
 
-=begin original
-
+=for original
 An C<E> element whose C<foo> attribute value is a list of
 whitespace-separated values, one of which is exactly equal to C<bar>.
-
-=end original
 
 C<foo> 属性の値が、空白文字で区切られた幾つかの値であり、
 その内のひとつが正に C<bar> と等しい C<E> 要素。
@@ -130,12 +136,9 @@ C<foo> 属性の値が、空白文字で区切られた幾つかの値であり�
 
 =head2 C<E[foo^="bar"]>
 
-=begin original
-
+=for original
 An C<E> element whose C<foo> attribute value begins exactly with the string
 C<bar>.
-
-=end original
 
 C<foo> 属性の値が正に文字列 C<bar> で始まる C<E> 要素。
 
@@ -143,12 +146,9 @@ C<foo> 属性の値が正に文字列 C<bar> で始まる C<E> 要素。
 
 =head2 C<E[foo$="bar"]>
 
-=begin original
-
+=for original
 An C<E> element whose C<foo> attribute value ends exactly with the string
 C<bar>.
-
-=end original
 
 C<foo> 属性の値が正に文字列 C<bar> で終わる C<E> 要素。
 
@@ -156,11 +156,8 @@ C<foo> 属性の値が正に文字列 C<bar> で終わる C<E> 要素。
 
 =head2 C<E[foo*="bar"]>
 
-=begin original
-
+=for original
 An C<E> element whose C<foo> attribute value contains the substring C<bar>.
-
-=end original
 
 C<foo> 属性の値が文字列 C<bar> を含んでいる C<E> 要素。
 
@@ -168,11 +165,8 @@ C<foo> 属性の値が文字列 C<bar> を含んでいる C<E> 要素。
 
 =head2 C<E:root>
 
-=begin original
-
+=for original
 An C<E> element, root of the document.
-
-=end original
 
 文書のルートである C<E> 要素。
 
@@ -180,12 +174,9 @@ An C<E> element, root of the document.
 
 =head2 C<E:checked>
 
-=begin original
-
+=for original
 A user interface element C<E> which is checked (for instance a radio-button
 or checkbox).
-
-=end original
 
 チェックされたユーザインターフェース要素である C<E> 要素
 (例えば、ラジオボタンやチェックボックス)。
@@ -194,11 +185,8 @@ or checkbox).
 
 =head2 C<E:empty>
 
-=begin original
-
+=for original
 An C<E> element that has no children (including text nodes).
-
-=end original
 
 (テキストノードを含む)子を持たない C<E> 要素。
 
@@ -206,11 +194,8 @@ An C<E> element that has no children (including text nodes).
 
 =head2 C<E:nth-child(n)>
 
-=begin original
-
+=for original
 An C<E> element, the C<n-th> child of its parent.
-
-=end original
 
 その親に対して C<n> 番目の子である C<E> 要素。
 
@@ -221,11 +206,8 @@ An C<E> element, the C<n-th> child of its parent.
 
 =head2 C<E:nth-last-child(n)>
 
-=begin original
-
+=for original
 An C<E> element, the C<n-th> child of its parent, counting from the last one.
-
-=end original
 
 その親に対して、最後の子から数え始めて C<n> 番目の子である C<E> 要素。
 
@@ -236,11 +218,8 @@ An C<E> element, the C<n-th> child of its parent, counting from the last one.
 
 =head2 C<E:nth-of-type(n)>
 
-=begin original
-
+=for original
 An C<E> element, the C<n-th> sibling of its type.
-
-=end original
 
 同じ要素名を持つ兄弟要素のうちの C<n> 番目である C<E> 要素。
 
@@ -251,11 +230,8 @@ An C<E> element, the C<n-th> sibling of its type.
 
 =head2 C<E:nth-last-of-type(n)>
 
-=begin original
-
+=for original
 An C<E> element, the C<n-th> sibling of its type, counting from the last one.
-
-=end original
 
 同じ要素名を持つ兄弟要素のうち、最後のものから数え始めて C<n> 番目である C<E> 要素。
 
@@ -266,11 +242,8 @@ An C<E> element, the C<n-th> sibling of its type, counting from the last one.
 
 =head2 C<E:first-child>
 
-=begin original
-
+=for original
 An C<E> element, first child of its parent.
-
-=end original
 
 その親の最初の子である C<E> 要素。
 
@@ -278,11 +251,8 @@ An C<E> element, first child of its parent.
 
 =head2 C<E:last-child>
 
-=begin original
-
+=for original
 An C<E> element, last child of its parent.
-
-=end original
 
 その親の最後の子である C<E> 要素。
 
@@ -290,11 +260,8 @@ An C<E> element, last child of its parent.
 
 =head2 C<E:first-of-type>
 
-=begin original
-
+=for original
 An C<E> element, first sibling of its type.
-
-=end original
 
 同じ要素名を持つ兄弟要素のうちの、最初の C<E> 要素。
 
@@ -302,11 +269,8 @@ An C<E> element, first sibling of its type.
 
 =head2 C<E:last-of-type>
 
-=begin original
-
+=for original
 An C<E> element, last sibling of its type.
-
-=end original
 
 同じ要素名を持つ兄弟要素のうちの、最後の C<E> 要素。
 
@@ -314,11 +278,8 @@ An C<E> element, last sibling of its type.
 
 =head2 C<E:only-child>
 
-=begin original
-
+=for original
 An C<E> element, only child of its parent.
-
-=end original
 
 その親の唯一の子である C<E> 要素。
 
@@ -326,23 +287,37 @@ An C<E> element, only child of its parent.
 
 =head2 C<E:only-of-type>
 
-=begin original
-
-an C<E> element, only sibling of its type.
-
-=end original
+=for original
+An C<E> element, only sibling of its type.
 
 他に同じ要素名の兄弟を持たない C<E> 要素。
 
   my $lonely = $dom->at('div p:only-of-type');
 
+=head2 C<E.warning>
+
+  my $warning = $dom->at('div.warning');
+
+=for original
+An C<E> element whose class is "warning".
+
+class が "warning" である C<E> 要素。
+(訳注: class 属性は、空白文字で区切られた複数の値を持つことができ、
+上記例ではそれらの値の一つが "warning" である C<div> 要素が選択されます)
+
+=head2 C<E#myid>
+
+  my $foo = $dom->at('div#foo');
+
+=for original
+An C<E> element with C<ID> equal to "myid".
+
+C<ID> が "myid" に等しい C<E> 要素。
+
 =head2 C<E:not(s)>
 
-=begin original
-
+=for original
 An C<E> element that does not match simple selector C<s>.
-
-=end original
 
 単純セレクタ C<s> にマッチしない C<E> 要素。
 
@@ -350,11 +325,8 @@ An C<E> element that does not match simple selector C<s>.
 
 =head2 C<E F>
 
-=begin original
-
+=for original
 An C<F> element descendant of an C<E> element.
-
-=end original
 
 C<E> 要素の子孫である C<F> 要素。
 
@@ -362,11 +334,8 @@ C<E> 要素の子孫である C<F> 要素。
 
 =head2 C<E E<gt> F>
 
-=begin original
-
+=for original
 An C<F> element child of an C<E> element.
-
-=end original
 
 C<E> 要素の子である C<F> 要素。
 
@@ -374,11 +343,8 @@ C<E> 要素の子である C<F> 要素。
 
 =head2 C<E + F>
 
-=begin original
-
+=for original
 An C<F> element immediately preceded by an C<E> element.
-
-=end original
 
 直前に C<E> 要素がある C<F> 要素。
 
@@ -386,11 +352,8 @@ An C<F> element immediately preceded by an C<E> element.
 
 =head2 C<E ~ F>
 
-=begin original
-
+=for original
 An C<F> element preceded by an C<E> element.
-
-=end original
 
 前に C<E> 要素がある C<F> 要素。
 
@@ -398,11 +361,8 @@ An C<F> element preceded by an C<E> element.
 
 =head2 C<E, F, G>
 
-=begin original
-
+=for original
 Elements of type C<E>, C<F> and C<G>.
-
-=end original
 
 要素名が C<E> または C<F> または C<G> である要素。
 
@@ -410,11 +370,8 @@ Elements of type C<E>, C<F> and C<G>.
 
 =head2 C<E[foo=bar][bar=baz]>
 
-=begin original
-
+=for original
 An C<E> element whose attributes match all following attribute selectors.
-
-=end original
 
 その属性が、後続の全ての属性セレクタにマッチする C<E> 要素。
 
@@ -422,11 +379,8 @@ An C<E> element whose attributes match all following attribute selectors.
 
 =head1 X<ATTRIBUTES> 属性
 
-=begin original
-
+=for original
 L<Mojo::DOM> implements the following attributes.
-
-=end original
 
 [[Mojo::DOM]] は以下の属性を実装しています。
 
@@ -435,11 +389,8 @@ L<Mojo::DOM> implements the following attributes.
   my $charset = $dom->charset;
   $dom        = $dom->charset('UTF-8');
 
-=begin original
-
+=for original
 Charset used for decoding and encoding XML.
-
-=end original
 
 XML をデコード・エンコードするための文字エンコーディング。
 
@@ -448,22 +399,16 @@ XML をデコード・エンコードするための文字エンコーディン�
   my $array = $dom->tree;
   $dom      = $dom->tree(['root', ['text', 'lalala']]);
 
-=begin original
-
+=for original
 Document Object Model.
-
-=end original
 
 ドキュメント・オブジェクト・モデル。
 
 =head1 X<METHODS> メソッド
 
-=begin original
-
+=for original
 L<Mojo::DOM> inherits all methods from L<Mojo::Base> and implements the
 following new ones.
-
-=end original
 
 [[Mojo::DOM]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
@@ -472,11 +417,8 @@ following new ones.
 
   $dom = $dom->add_after('<p>Hi!</p>');
 
-=begin original
-
+=for original
 Add after element.
-
-=end original
 
 要素の後に追加します。
 
@@ -486,11 +428,8 @@ Add after element.
 
   $dom = $dom->add_before('<p>Hi!</p>');
 
-=begin original
-
+=for original
 Add before element.
-
-=end original
 
 要素の前に追加します。
 
@@ -500,11 +439,8 @@ Add before element.
 
   my $text = $dom->all_text;
 
-=begin original
-
+=for original
 Extract all text content from DOM structure.
-
-=end original
 
 DOM構造から全てのテキスト内容を抽出します。
 
@@ -512,11 +448,8 @@ DOM構造から全てのテキスト内容を抽出します。
 
   my $result = $dom->at('html title');
 
-=begin original
-
+=for original
 Find a single element with CSS3 selectors.
-
-=end original
 
 CSS3 セレクタにより一つの要素を見つけます。
 
@@ -527,11 +460,8 @@ CSS3 セレクタにより一つの要素を見つけます。
   $dom      = $dom->attrs({foo => 'bar'});
   $dom      = $dom->attrs(foo => 'bar');
 
-=begin original
-
+=for original
 Element attributes.
-
-=end original
 
 要素の属性。
 
@@ -539,11 +469,8 @@ Element attributes.
 
   my $children = $dom->children;
 
-=begin original
-
+=for original
 Children of element.
-
-=end original
 
 要素の子。
 
@@ -551,11 +478,8 @@ Children of element.
 
   my $collection = $dom->find('html title');
 
-=begin original
-
+=for original
 Find elements with CSS3 selectors and return a collection.
-
-=end original
 
 CSS3 セレクタにより複数の要素を見つけ、そのコレクションを返します。
 
@@ -568,11 +492,8 @@ CSS3 セレクタにより複数の要素を見つけ、そのコレクション
 
   my $xml = $dom->inner_xml;
 
-=begin original
-
+=for original
 Render content of this element to XML.
-
-=end original
 
 この要素の内容を表示します。
 
@@ -580,11 +501,8 @@ Render content of this element to XML.
 
   my $namespace = $dom->namespace;
 
-=begin original
-
+=for original
 Element namespace.
-
-=end original
 
 要素の名前空間。
 
@@ -592,11 +510,8 @@ Element namespace.
 
   my $parent = $dom->parent;
 
-=begin original
-
+=for original
 Parent of element.
-
-=end original
 
 要素の親。
 
@@ -604,11 +519,8 @@ Parent of element.
 
   $dom = $dom->parse('<foo bar="baz">test</foo>');
 
-=begin original
-
+=for original
 Parse XML document.
-
-=end original
 
 XML文書を解析します。
 
@@ -616,11 +528,8 @@ XML文書を解析します。
 
   $dom = $dom->replace('<div>test</div>');
 
-=begin original
-
+=for original
 Replace elements.
-
-=end original
 
 要素を置き換えます。
 
@@ -630,11 +539,8 @@ Replace elements.
 
   $dom = $dom->replace_inner('test');
 
-=begin original
-
+=for original
 Replace element content.
-
-=end original
 
 要素の内容を置き換えます。
 
@@ -644,11 +550,8 @@ Replace element content.
 
   my $root = $dom->root;
 
-=begin original
-
+=for original
 Find root element.
-
-=end original
 
 ルート要素を見つけます。
 
@@ -656,11 +559,8 @@ Find root element.
 
   my $text = $dom->text;
 
-=begin original
-
+=for original
 Extract text content from element only, not including child elements.
-
-=end original
 
 要素自身のテキスト内容のみを抽出します。子要素のテキストは含みません。
 
@@ -668,11 +568,8 @@ Extract text content from element only, not including child elements.
 
   my $xml = $dom->to_xml;
 
-=begin original
-
+=for original
 Render DOM to XML.
-
-=end original
 
 DOM を XML として表示します。
 
@@ -681,11 +578,8 @@ DOM を XML として表示します。
   my $type = $dom->type;
   $dom     = $dom->type('html');
 
-=begin original
-
+=for original
 Element type.
-
-=end original
 
 要素名。
 
@@ -693,6 +587,4 @@ Element type.
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-
 =cut
-
