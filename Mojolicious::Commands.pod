@@ -1,4 +1,3 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -17,7 +16,7 @@ Mojolicious::Commands - コマンド
 
 =head1 説明
 
-[[Mojolicious::Commands]]は[[Mojolicious]]フレームワークへの対話式のコマンドラインインターふぇ巣です。[[Mojolicious::Command]]名前空間の中にある利用できるコマンドを自動的に検知します。
+[[Mojolicious::Commands]]は[[Mojolicious]]フレームワークへの対話式のコマンドラインインターフェースです。[[Mojolicious::Command]]名前空間の中にある利用できるコマンドを自動的に検知します。
 
 =head1 COMMANDS
 
