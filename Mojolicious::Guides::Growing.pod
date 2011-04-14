@@ -248,7 +248,7 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
   % touch t/login.t
   % chmod 644 t/login.t
 
-Test::Mojoはテスト用に特別にデザインされた、Mojo::DOMにもとづくCSSセレクタのような斬新敵な機能を多く盛り込んだ、スクリプト化可能なHTTPユーザエージェントです。
+Test::Mojoはテスト用に特別にデザインされた、Mojo::DOMにもとづくCSSセレクタのような斬新的な機能を多く盛り込んだ、スクリプト化可能なHTTPユーザエージェントです。
 
   use Test::More tests => 16;
   use Test::Mojo;
