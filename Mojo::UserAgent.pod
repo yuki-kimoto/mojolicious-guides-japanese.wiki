@@ -506,7 +506,7 @@ Check if request for domain would use a proxy server.
 Note that this method is EXPERIMENTAL and might change without warning!
 
 ドメインへのリクエストがプロキシサーバーを使用するかどうかをチェックします。
-この属性は B<実験的> であり、警告なしに変更されるかもしれないことに
+このメソッドは B<実験的> であり、警告なしに変更されるかもしれないことに
 注意してください!
 
 =head2 C<post>
