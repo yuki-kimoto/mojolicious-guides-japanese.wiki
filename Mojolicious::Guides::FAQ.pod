@@ -6,11 +6,11 @@
 
 =head1 名前
 
-Mojolicious::Guides::FAQ - 頻繁に訪ねられる質問
+Mojolicious::Guides::FAQ - 頻繁に尋ねられる質問
 
 =head1 概観
 
-このドキュメントはMojoliciousに関してもっとも頻繁に訪ねられる質問と答えをふくんでいます。
+このドキュメントはMojoliciousに関してもっとも頻繁に尋ねられる質問と答えをふくんでいます。
 
 =head1 質問
 
