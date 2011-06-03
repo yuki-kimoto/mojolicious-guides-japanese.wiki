@@ -207,7 +207,7 @@ TLSのサポートはL<IO::Socket::SSL>に、IPv6のサポートはL<IO::Socket:
 
 エラーイベントが接続において発生した場合に実行されるコールバック。
 
-=item C<on_hup>
+=item C<on_close>
 
 コネクションが閉じられた場合に実行されるコールバック。
 
