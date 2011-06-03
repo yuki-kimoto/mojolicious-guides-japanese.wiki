@@ -838,6 +838,18 @@ Mostly used for custom dispatchers and postprocessing static file responses.
     my $self = shift;
   });
 
+=item before_render
+
+レンダラーがスタッシュをレスポンスに変換したすぐ後に実行される。
+描画する直前にスタッシュを補正するのに便利です。
+現在のコントローラーのインスタンスと引数のハッシュが渡されます。
+
+  $app->hook(before_render => sub {
+    my ($self, $args) = @_;
+  });
+
+このフックは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+
 =item after_dispatch
 
 =for original
