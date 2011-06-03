@@ -55,10 +55,10 @@ Mojo - ザ・ボックス
     
 アプリケーションのロギング層です。デフォルトではL<Mojo::Log>オブジェクトです。
 
-=head2 C<on_build_tx>
+=head2 C<on_transaction>
 
-  my $cb = $app->on_build_tx;
-  $app   = $app->on_build_tx(sub {...});
+  my $cb = $app->on_transaction;
+  $app   = $app->on_transaction(sub {...});
 
 トランザクションビルダーのコールバックです。
 デフォルトでは[[Mojo::Transaction::HTTP]]オブジェクトを構築します。
