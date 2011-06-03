@@ -16,10 +16,10 @@ Mojo::Server - HTTPサーバーの基底クラス
     my $self = shift;
 
     # トランザクションを取得
-    my $tx = $self->on_build_tx->($self);
+    my $tx = $self->on_transaction->($self);
 
     # ハンドラーを呼ぶ
-    $tx = $self->on_handler->($self);
+    $tx = $self->on_request->($self);
   }
 
 =head1 説明
@@ -46,24 +46,24 @@ Mojo::Server - HTTPサーバーの基底クラス
 このサーバーが扱うアプリケーションクラス。
 デフォルトは[[Mojo::HelloWorld]]。
 
-=head2 C<on_build_tx>
+=head2 C<on_transaction>
 
-  my $btx = $server->on_build_tx;
-  $server = $server->on_build_tx(sub {
+  my $btx = $server->on_transaction;
+  $server = $server->on_transaction(sub {
     my $self = shift;
     return Mojo::Transaction::HTTP->new;
   });
 
 トランザクションの構築コールバック。
 
-=head2 C<on_handler>
+=head2 C<on_request>
 
-  my $handler = $server->on_handler;
-  $server     = $server->on_handler(sub {
+  my $handler = $server->on_request;
+  $server     = $server->on_request(sub {
     my ($self, $tx) = @_;
   });
 
-ハンドラーコールバック。
+リクエストコールバック。
 
 =head2 C<on_websocket>
 
