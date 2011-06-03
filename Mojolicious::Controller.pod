@@ -161,12 +161,12 @@ C<302>リダイレクトレスポンスを準備します。
 例外テンプレートC<exception.html.$handler>を描画し、レスポンスのステータス
 コードをC<500>に設定します。
 
-=head2 C<render_inner>
+=head2 C<render_content>
 
-  my $output = $c->render_inner;
-  my $output = $c->render_inner('content');
-  my $output = $c->render_inner(content => 'Hello world!');
-  my $output = $c->render_inner(content => sub { 'Hello world!' });
+  my $output = $c->render_content;
+  my $output = $c->render_content('content');
+  my $output = $c->render_content(content => 'Hello world!');
+  my $output = $c->render_content(content => sub { 'Hello world!' });
 
 部分的に描画されるテンプレートを含むことができます。これはレンダラーのC<layout>と
 C<extends>の機能で利用されます。
