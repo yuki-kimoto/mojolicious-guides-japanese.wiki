@@ -1,72 +1,87 @@
+
 =encoding utf8
 
 =head1 Mojolicious::Lite
 
-=head2 名前
+=head1 名前
 
 Mojolicious::Lite - 小さなWebフレームワーク
 
-=head2 使い方
+=head1 使い方
 
-    # Mojolicious::Liteを使うと"strict"と"warnings"が有効になる
-    use Mojolicious::Lite;
+  # Mojolicious::Liteを使うと"strict"と"warnings"が有効になる
+  use Mojolicious::Lite;
 
-    # プレースホルダつきのルート
-    get '/:foo' => sub {
-        my $self = shift;
-        my $foo  = $self->param('foo');
-        $self->render(text => "Hello from $foo!");
-    };
+  # Route with placeholder
+  get '/:foo' => sub {
+    my $self = shift;
+    my $foo  = $self->param('foo');
+    $self->render(text => "Hello from $foo!");
+  };
 
-    # Mojoliciousのコマンドシステムの開始
-    app->start;
+  # Mojoliciousのコマンドシステムの開始
+  app->start;
 
-=head2 解説
+=head1 説明
 
-[[Mojolicous::Lite]]は[[Mojolicious]]を中心にして構築された小さなWebフレームワークです。
+[[Mojolicious::Lite]]は[[Mojolicious]]を中心にして構築された小さなWebフレームワークです。
+
+=head1 チュートリアル
+
+[[Mojolicious::Lite]]がどのようなものかを紹介するためのすばやいサンプルです。
+ここで学んだことのほとんどすべて普通の[[Mojolicious]]アプリケーションに適用できるでしょう。
+
+=head2 Hello World!
 
 小さな「Hellow World」アプリケーションは次のようです。[[Mojolicous::Lite]]が読み込まれたときに、strictとwarningsが自動的に有効になり、少しの関数がインポートされます。あなたのスクリプトは完全な機能を備えたWebアプリケーションになります。
 
-    #!/usr/bin/env perl
+  #!/usr/bin/env perl
 
-    use Mojolicious::Lite;
+  use Mojolicious::Lite;
 
-    get '/' => sub { shift->render(text => 'Hello World!') };
+  get '/' => sub { shift->render(text => 'Hello World!') };
 
-    app->start;
+  app->start;
+
+=head2 ジェネレーター
 
 小さなサンプルの生成を生成するヘルパーコマンドもあります。
 
-    % mojolicious generate lite_app
+  % mojo generate lite_app
 
-すべての通常のMojoliciousコマンドオプションはコマンドラインから使用できます。通常は「CGI」「FastCGI」「PSGI」環境は自動的に検知され、コマンドなしでも正しく動きます。
+=head2 コマンド
 
-   % ./myapp.pl daemon
-    Server available at http://127.0.0.1:3000.
+すべての通常の[[Mojolicious]]コマンドオプションはコマンドラインから使用できます。通常は「CGI」「FastCGI」「PSGI」環境は自動的に検知され、コマンドなしでも正しく動きます。
 
-    % ./myapp.pl daemon --listen http://*:8080
-    Server available at http://127.0.0.1:8080.
+  % ./myapp.pl daemon
+  Server available at http://127.0.0.1:3000.
 
-    % ./myapp.pl daemon_prefork
-    Server available at http://127.0.0.1:3000.
+  % ./myapp.pl daemon --listen http://*:8080
+  Server available at http://127.0.0.1:8080.
 
-    % ./myapp.pl cgi
-    ...CGI output...
+  % ./myapp.pl cgi
+  ...CGI output...
 
-    % ./myapp.pl fastcgi
-    ...Blocking FastCGI main loop...
+  % ./myapp.pl fastcgi
+  ...Blocking FastCGI main loop...
 
-    % ./myapp.pl
-    ...List of available commands (or automatically detected environment)...
+  % ./myapp.pl
+  ...List of available commands (or automatically detected environment)...
+
+=head2 スタート
 
 Mojoliciousコマンドシステムを開始するための「app->start」の呼び出しは、標準の@ARGVの用途をオーバーライドすることによってカスタマイズできます。
 
     app->start('cgi');
 
+=head2 リロード
+
 --reloadオプションを設定すれば、アプリケーションは自動的にリロードされます。毎回の[ソースコードの]変更の後にサーバをリスタートさせる必要はありません。
 
     % ./myapp.pl daemon --reload
     Server available at http://127.0.0.1:3000.
+
+=head2 ルート(Routes)
 
 ルート(routes)は一般的にいうと異なる種類のプレースホルダを含むことのできる仮想的なパスです。
 
@@ -76,104 +91,166 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
         $self->render_text('Hello World!');
     };
 
+=head2 GET/POST Parameters
+
+すべてのC<GET>とC<POST>のパラメーターはC<param>を通してアクセスできます。
+
+  # /foo?user=sri
+  get '/foo' => sub {
+    my $self = shift;
+    my $user = $self->param('user');
+    $self->render(text => "Hello $user!");
+  };
+
+=head2 スタッシュ
+
+C<stash>はテンプレートデータを渡すために利用されます。テンプレートはC<DATA>セクションに埋め込むことができます。
+
+  # /bar
+  get '/bar' => sub {
+    my $self = shift;
+    $self->stash(one => 23);
+    $self->render('baz', two => 24);
+  };
+
+  __DATA__
+
+  @@ baz.html.ep
+  The magic numbers are <%= $one %> and <%= $two %>.
+
+=head2 HTTP
+
+[[Mojo::Message::Request]]と[[Mojo::Message::Response]]を使って、HTTPの機能と情報のすべてに完全にアクセスすることができます。
+
+  # /agent
+  get '/agent' => sub {
+    my $self = shift;
+    $self->res->headers->header('X-Bender' => 'Bite my shiny metal ass!');
+    $self->render(text => $self->req->headers->user_agent);
+  };
+
+=head2 ルート名
+
 すべてのルート(routes)は関連付けられた名前を持つことができます。名前を付けておけばテンプレートの自動的な検索やurl_for()やlink_to()やform_for()を使った[URLの]後方参照をすることができます。名前は常に最後の引数になります。*は名前が単純にワード文字を取り除いたルート名と等しいことを意味します。
 
-    # /
-    get '/' => 'index';
+  # /
+  get '/' => 'index';
 
-    # /foo
-    get '/foo' => '*';
+  # /hello
+  get '/hello';
 
-    # /bar
-    get '/bar' => sub {
-        my $self = shift;
-        $self->render(text => 'Hi!')
-    } => 'bar';
+  __DATA__
 
-    __DATA__
+  @@ index.html.ep
+  <%= link_to Hello => 'hello' %>.
+  <%= link_to Reload => 'index' %>.
 
-    @@ index.html.ep
-    <%= link_to foo => begin %>
-        Foo
-    <% end %>.
-    <%= link_to bar => begin %>
-        Bar
-    <% end %>.
+  @@ hello.html.ep
+  Hello World!
 
-    @@ foo.html.ep
-    <a href="<%= url_for 'index' %>">Home</a>.
+=head2 レイアウト
 
 テンプレートはレイアウトを持つことができます。
 
-    # GET /with_layout
-    get '/with_layout' => sub {
-        my $self = shift;
-        $self->render('with_layout', layout => 'green');
-    };
+  # GET /with_layout
+  get '/with_layout' => sub {
+    my $self = shift;
+    $self->render('with_layout');
+  };
 
-    __DATA__
+  __DATA__
 
-    @@ with_layout.html.ep
-    We've got content!
+  @@ with_layout.html.ep
+  % title 'Green!';
+  % layout 'green';
+  We've got content!
 
-    @@ layouts/green.html.ep
-    <!doctype html><html>
-        <head><title>Green!</title></head>
-        <body><%= content %></body>
-    </html>
+  @@ layouts/green.html.ep
+  <!doctype html><html>
+    <head><title><%= title %></title></head>
+    <body><%= content %></body>
+  </html>
 
-テンプレートブロックはPerlスクリプトにおける関数のように再利用することができます。
+=head2 ブロック
 
-    # GET /with_block
-    get '/with_block' => 'block';
+テンプレートブロックはPerlスクリプトにおける関数のように利用され、いつもC<begin>とC<end>というキーワードで区分されています。
 
-    __DATA__
+  # GET /with_block
+  get '/with_block' => 'block';
 
-    @@ block.html.ep
-    <% my $link = begin %>
-        <% my ($url, $name) = @_; %>
-        Try <%= link_to $url => begin %><%= $name %><% end %>!
-    <% end %>
-    <!doctype html><html>
-        <head><title>Sebastians Frameworks!</title></head>
-        <body>
-            <%== $link->('http://mojolicious.org', 'Mojolicious') %>
-            <%== $link->('http://catalystframework.org', 'Catalyst') %>
-        </body>
-    </html>
+  __DATA__
 
-テンプレートもまたキャプチャされたコンテンツのブロックを順にまわすことができ、お互いに継承することができます。
+  @@ block.html.ep
+  <% my $link = begin %>
+    <% my ($url, $name) = @_; %>
+    Try <%= link_to $url => begin %><%= $name %><% end %>!
+  <% end %>
+  <!doctype html><html>
+    <head><title>Sebastians Frameworks!</title></head>
+    <body>
+      <%== $link->('http://mojolicio.us', 'Mojolicious') %>
+      <%== $link->('http://catalystframework.org', 'Catalyst') %>
+    </body>
+  </html>
 
-    # GET /
-    get '/' => 'first';
+=head2 キャプチャーされたコンテンツ
 
-    # GET /second
-    get '/second' => 'second';
+C<content_for>ヘルパーはキャプチャーされたブロックを順に回す(pass around)のに利用されます。
 
-    __DATA__
+  # GET /captured
+  get '/captured' => sub {
+    my $self = shift;
+    $self->render('captured');
+  };
 
-    @@ first.html.ep
-    <!doctype html><html>
-        <head>
-            <%= content header => begin %>
-                <title>Hi!</title>
-            <% end %>
-        </head>
-        <body>
-            <%= content body => begin %>
-                First page!
-            <% end %>
-        </body>
-    </html>
+  __DATA__
 
-    @@ second.html.ep
-    % extends 'first';
-    <% content header => begin %>
-        <title>Howdy!</title>
-    <% end %>
-    <% content body => begin %>
-        Second page!
-    <% end %>
+  @@ captured.html.ep
+  % layout 'blue', title => 'Green!';
+  <% content_for header => begin %>
+    <meta http-equiv="Pragma" content="no-cache">
+  <% end %>
+  We've got content!
+  <% content_for header => begin %>
+    <meta http-equiv="Expires" content="-1">
+  <% end %>
+
+  @@ layouts/blue.html.ep
+  <!doctype html><html>
+    <head>
+      <title><%= title %></title>
+      <%= content_for 'header' %>
+    </head>
+    <body><%= content %></body>
+  </html>
+
+=head2 Helpers
+
+自分自身ヘルパーを使って[[Mojolicious]]を拡張することもできます。
+すべての組み込みのヘルパーのリストは[[Mojolicious::Plugin::DefaultHelpers]]と
+[[Mojolicious::Plugin::TagHelpers]]で見つけることができます。
+
+  # "whois" helper
+  helper whois => sub {
+    my $self  = shift;
+    my $agent = $self->req->headers->user_agent || 'Anonymous';
+    my $ip    = $self->tx->remote_address;
+    return "$agent ($ip)";
+  };
+
+  # GET /secret
+  get '/secret' => sub {
+    my $self = shift;
+    my $user = $self->whois;
+    $self->app->log->debug("Request from $user.");
+  };
+
+  __DATA__
+
+  @@ secret.html.ep
+  We know who you are <%= whois %>.
+
+=head2 プレースホルダー
 
 ルート(routes)プレースホルダを使用すると、区切り文字である/あるいは.が出現するまでの、リクエストパスの一部分をキャプチャすることができます。結果はstashとparamの中に名前をつけられて保存されます。
 
@@ -195,6 +272,8 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
         $self->render(text => "Our :bar placeholder matched $bar");
     };
 
+=head2 リラックスプレースホルダー
+
 リラックスプレースホルダを使用すると/が出現するまでの、すべてをマッチさせることができます。
 
     # /*/hello (everything except "/")
@@ -210,6 +289,8 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
     @@ groovy.html.ep
     Your name is <%= $you %>.
 
+=head2 ワイルドカードプレースホルダー
+
 ワイルドカードプレースホルダを使用すると/と.を含むすべてを絶対的にマッチさせることができます。
 
     # /hello/* (everything)
@@ -224,6 +305,8 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
 
     @@ groovy.html.ep
     Your name is <%= $you %>.
+
+=head2 HTTPメソッド
 
 ルート(routes)を特定のリクエストメソッドに制限することができます。
 
@@ -245,7 +328,27 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
         $self->render(text => "You called /baz with $method");
     };
 
+=head2 ルートの制約
+
 すべてのプレースホルダは内部では正規表現にコンパイルされます。正規表現による制約を使ってこの過程を簡単にカスタマイズすることができます。
+
+  # /* (digits)
+  any '/:foo' => [foo => qr/\d+/] => sub {
+    my $self = shift;
+    my $foo  = $self->param('foo');
+    $self->render(text => "Our :foo placeholder matched $foo");
+  };
+
+  # /* (everything else)
+  any '/:bar' => [bar => qr/.*/] => sub {
+    my $self = shift;
+    my $bar  = $self->param('bar');
+    $self->render(text => "Our :bar placeholder matched $bar");
+  };
+
+C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わないでください。
+プレースホルダーは内部の大きな正規表現の一部だからです。
+けれどもC<(?:...)>は大丈夫。
 
     # /*
     any '/:bar' => [bar => qr/\d+/] => sub {
@@ -253,6 +356,8 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
         my $bar  = $self->param('bar');
         $self->render(text => "Our :bar placeholder matched $bar");
     };
+
+=head2 オプショナルなプレースホルダー
 
 ルート(routes)では、プレースホルダをオプションにするために、デフォルト値を与えることができます。
 
@@ -266,6 +371,8 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
 
     @@ groovy.txt.ep
     My name is <%= $name %>.
+
+=head2 すべてを同時に使う
 
 簡単にすべての機能を一緒に使うことができます。
 
@@ -282,51 +389,54 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
 
 以下は複数の機能を一度に使用した、完全に動作するHTMLフォームを扱うアプリケーションのサンプルです。
 
-    #!/usr/bin/env perl
+  #!/usr/bin/env perl
 
-    use Mojolicious::Lite;
+  use Mojolicious::Lite;
 
-    get '/' => 'index';
+  get '/' => 'index';
 
-    post '/test' => sub {
-        my $self = shift;
+  post '/test' => sub {
+    my $self = shift;
 
-        my $groovy = $self->param('groovy') || 'Austin Powers';
-        $groovy =~ s/[^\w\s]+//g;
+    my $groovy = $self->param('groovy') || 'Austin Powers';
+    $groovy =~ s/[^\w\s]+//g;
 
-        $self->render(
-            template => 'welcome',
-            layout   => 'funky',
-            groovy   => $groovy
-        );
-    } => 'test';
+    $self->render(
+      template => 'welcome',
+      title    => 'Welcome!',
+      layout   => 'funky',
+      groovy   => $groovy
+    );
+  } => 'test';
 
-    app->start;
-    __DATA__
+  app->start;
+  __DATA__
 
-    @@ index.html.ep
-    % layout 'funky';
-    Who is groovy?
-    <%= form_for test => (method => 'post') => begin %>
-        <%= text_field 'groovy' %>
-        <%= submit_button 'Woosh!' %>
-    <% end %>
+  @@ index.html.ep
+  % title 'Groovy!';
+  % layout 'funky';
+  Who is groovy?
+  <%= form_for test => (method => 'post') => begin %>
+    <%= text_field 'groovy' %>
+    <%= submit_button 'Woosh!' %>
+  <% end %>
 
-    @@ welcome.html.ep
-    <%= $groovy %> is groovy!
-    <%= include 'menu' %>
+  @@ welcome.html.ep
+  <%= $groovy %> is groovy!
+  <%= include 'menu' %>
 
-    @@ menu.html.ep
-    <%= link_to index => begin %>
-        Try again
-    <% end %>
+  @@ menu.html.ep
+  <%= link_to index => begin %>
+    Try again
+  <% end %>
 
-    @@ layouts/funky.html.ep
-    <!doctype html><html>
-        <head><title>Funky!</title></head>
-        <body><%= content %>
-        </body>
-    </html>
+  @@ layouts/funky.html.ep
+  <!doctype html><html>
+    <head><title><%= title %></title></head>
+    <body><%= content %></body>
+  </html>
+
+=head2 アンダー(Under)
 
 認証や複数のルートの間でコードの共有はunder構文を使うことで簡単に実現できます。すべての続くルートはunderコールバックが真値を返したときだけ評価されます。
 
@@ -372,6 +482,8 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
 
     app->start;
 
+=head2 状態
+
 agentのような「状態(conditions)」を使用すればより強力なルートを構築することができます。
 
     # /foo
@@ -385,6 +497,8 @@ agentのような「状態(conditions)」を使用すればより強力なルー
         shift->render(
             text => 'Dude, you really need to upgrade to Firefox!');
     }
+
+=head2 フォーマット
 
 「フォーマット(formats)」はファイルの拡張子を見ることによって自動的に検出されます。
 
@@ -406,85 +520,136 @@ agentのような「状態(conditions)」を使用すればより強力なルー
     @@ detected.txt.ep
     TXT was detected.
 
+=head2 セッション
+
 セッションの基礎となる署名つき(signed)クッキーは、それを使用し始めてすぐに活用できます。flash()は、stash()と異なり、次のリクエストで利用する値を保存するために利用されます。(stash()は現在のリクエストのためのものです。) これはredirect_toと組み合わせて使用するととても便利です。
 
-    use Mojolicious::Lite;
+  use Mojolicious::Lite;
 
-    get '/login' => sub {
-        my $self = shift;
-        my $name = $self->param('name') || '';
-        my $pass = $self->param('pass') || '';
-        return $self->render unless $name eq 'sebastian' && $pass eq '1234';
-        $self->session(name => $name);
-        $self->flash(message => 'Thanks for logging in!');
-        $self->redirect_to('index');
-    } => 'login';
+  get '/login' => sub {
+    my $self = shift;
+    my $name = $self->param('name') || '';
+    my $pass = $self->param('pass') || '';
+    return $self->render unless $name eq 'sebastian' && $pass eq '1234';
+    $self->session(name => $name);
+    $self->flash(message => 'Thanks for logging in!');
+    $self->redirect_to('index');
+  } => 'login';
 
-    get '/' => sub {
-        my $self = shift;
-        return $self->redirect_to('login') unless $self->session('name');
-        $self->render;
-    } => 'index';
+  get '/' => sub {
+    my $self = shift;
+    return $self->redirect_to('login') unless $self->session('name');
+    $self->render;
+  } => 'index';
 
-    get '/logout' => sub {
-        my $self = shift;
-        $self->session(expires => 1);
-        $self->redirect_to('index');
-    } => 'logout';
+  get '/logout' => sub {
+    my $self = shift;
+    $self->session(expires => 1);
+    $self->redirect_to('index');
+  } => 'logout';
 
-    app->start;
-    __DATA__
+  app->start;
+  __DATA__
 
-    @@ layouts/default.html.ep
-    <!doctype html><html>
-        <head><title>Mojolicious rocks!</title></head>
-        <body><%= content %></body>
-    </html>
+  @@ layouts/default.html.ep
+  <!doctype html><html>
+    <head><title><%= title %></title></head>
+    <body><%= content %></body>
+  </html>
 
-    @@ login.html.ep
-    % layout 'default';
-    <%= form_for login => begin %>
-        <% if (param 'name') { %>
-            <b>Wrong name or password, please try again.</b><br />
-        <% } %>
-        Name:<br />
-        <%= text_field 'name' %><br />
-        Password:<br />
-        <%= password_field 'pass' %><br />
-        <%= submit_button 'Login' %>
-    <% end %>
-
-    @@ index.html.ep
-    % layout 'default';
-    <% if (my $message = flash 'message' ) { %>
-        <b><%= $message %></b><br />
+  @@ login.html.ep
+  % layout 'default';
+  % title 'Login';
+  <%= form_for login => begin %>
+    <% if (param 'name') { %>
+      <b>Wrong name or password, please try again.</b><br>
     <% } %>
-    Welcome <%= session 'name' %>!<br />
-    <%= link_to logout => begin %>
-        Logout
-    <% end %>
+    Name:<br>
+    <%= text_field 'name' %><br>
+    Password:<br>
+    <%= password_field 'pass' %><br>
+    <%= submit_button 'Login' %>
+  <% end %>
+
+  @@ index.html.ep
+  % layout 'default';
+  % title 'Welcome';
+  <% if (my $message = flash 'message' ) { %>
+    <b><%= $message %></b><br>
+  <% } %>
+  Welcome <%= session 'name' %>!<br>
+  <%= link_to logout => begin %>
+    Logout
+  <% end %>
+
+=head2 シークレット(Secret)
 
 署名付き(signed)クッキーを本当にセキュアなものにするためにカスタマイズしたsecretを必ず設定してください。
 
     app->secret('My secret passphrase here!');
 
-完全な機能を備えたHTTP1.1/WebSocketクライアントが組み込まれています。特にMojo::JSONとMojo::DOMの組み合わせはとても強力なツールになります。
+=head2 ファイルアップロード
 
-    get '/test' => sub {
-        my $self = shift;
-        $self->render(
-            data => $self->client->get('http://mojolicious.org')->res->body);
-    };
+C<multipart/form-data>リクエストを通してアップロードされたすべてのファイルは自動的に
+[[Mojo::Upload]]のインスタンスとして利用可能になります。
+メモリの使用率を気にする必要はありません。
+C<250KB>を超えるすべてのファイルは自動的に一時ファイルに保存されるからです。
 
-WebSocketアプリケーションはこれまでにないくらい簡単です。
+  use Mojolicious::Lite;
 
-    websocket '/echo' => sub {
-        my $self = shift;
-        $self->on_message(sub {
-            my ($self, $message) = @_;
-            $self->send_message("echo: $message");
-        });
-    };
+  any '/upload' => sub {
+    my $self = shift;
+    if (my $example = $self->req->upload('example')) {
+      my $size = $example->size;
+      my $name = $example->filename;
+      $self->render(text => "Thanks for uploading $size byte file $name.");
+    }
+  };
+
+  app->start;
+  __DATA__
+
+  @@ upload.html.ep
+  <!doctype html><html>
+    <head><title>Upload</title></head>
+    <body>
+      <%= form_for upload =>
+            (method => 'post', enctype => 'multipart/form-data') => begin %>
+        <%= file_field 'example' %>
+        <%= submit_button 'Upload' %>
+      <% end %>
+    </body>
+  </html>
+
+とても巨大なファイルのアップロードから守るために、
+デフォルトでC<5MB>のグローバルな制限があります。To protect you from excessively large これはC<MOJO_MAX_MESSAGE_SIZE>環境変数で変更することができます。
+
+  # Increase limit to 1GB
+  $ENV{MOJO_MAX_MESSAGE_SIZE} = 1073741824;
+
+=head2 ユーザーエージェント
+
+[[Mojo::UserAgent]]は、完全に機能を備えたHTTP 1.1とWebSocketの組み込みのユーザーエージェントです。
+特に[[Mojo::JSON]]と[[Mojo::DOM]]の組み合わせはとても強力なツールです。
+
+  get '/test' => sub {
+    my $self = shift;
+    $self->render(data => $self->ua->get('http://mojolicio.us')->res->body);
+  };
+
+=head2 WebSockets
+
+WebSocketアプリケーションはこれまでに見たこともないくらい簡単です。
+
+  websocket '/echo' => sub {
+    my $self = shift;
+    $self->on_message(sub {
+      my ($self, $message) = @_;
+      $self->send_message("echo: $message");
+    });
+  };
+
+=head2 外部テンプレート
 
 外部テンプレートはtemplatesディレクトリの中からレンダラ(renderer)によって検索されます。
 
@@ -495,6 +660,8 @@ WebSocketアプリケーションはこれまでにないくらい簡単です�
         # templates/foo/bar.html.ep
         $self->render('foo/bar');
     };
+
+=head2 静的ファイル
 
 静的ファイルは、もし存在すれば、自動的にDATAセクション(Base 64でエンコードされたデータも可能)かpublicディレクトリからサーブされます。
 
@@ -507,18 +674,19 @@ WebSocketアプリケーションはこれまでにないくらい簡単です�
     % mkdir public
     % mv something.js public/something.js
 
+=head2 試験
+
 アプリケーションのテストをするのはとても簡単です。tディレクトリを作成して
 t/funky.tのように普通のPerlの単体テストを書くだけです。
 
-    use Test::More tests => 3;
-    use Test::Mojo;
+  use Test::More tests => 3;
+  use Test::Mojo;
 
-    use FindBin;
-    $ENV{MOJO_HOME} = "$FindBin::Bin/../";
-    require "$ENV{MOJO_HOME}/myapp.pl";
+  use FindBin;
+  require "$FindBin::Bin/../myapp.pl";
 
-    my $t = Test::Mojo->new;
-    $t->get_ok('/')->status_is(200)->content_like(qr/Funky!/);
+  my $t = Test::Mojo->new;
+  $t->get_ok('/')->status_is(200)->content_like(qr/Funky!/);
 
 testコマンドを使ってすべての単体テストを実行できます。
 
@@ -526,11 +694,15 @@ testコマンドを使ってすべての単体テストを実行できます。
 
 テストでノイズを少なくするためにテストファイルの中でアプリケーションのログレベルを直接変更することができます。
 
-    app->log->level('error');
+  $t->app->log->level('debug');
 
-後に製品としてセットアップするときにデバッグメッセージを無効にするために、Mojoliciousのモードを変更することができます。デフォルトのモードはdevelopmentです。
+=head2 モード
 
-    % MOJO_MODE=production ./myapp.pl
+後に製品としてセットアップするときにデバッグメッセージを無効にするために、Mojoliciousのモードを変更することができます。デフォルトのモードはC<development>です。
+
+  % ./myapp.pl --mode production
+
+=head2 ロギング
 
 ログメッセージはlogディレクトリが存在すれば、自動的にlog/$mode.logファイルに書き込まれます。
 
@@ -538,39 +710,144 @@ testコマンドを使ってすべての単体テストを実行できます。
 
 Mojoliciousのインスタンスをさらにコントロールするために直接アクセスすることができます。
 
-    app->log->level('error');
-    app->routes->route('/foo/:bar')->via('get')->to(cb => sub {
-        my $self = shift;
-        $self->render(text => 'Hello Mojo!');
-    });
+  app->log->level('error');
+  app->routes->route('/foo/:bar')->via('get')->to(cb => sub {
+    my $self = shift;
+    $self->app->log->debug('Got a request for "Hello Mojo!".');
+    $self->render(text => 'Hello Mojo!');
+  });
+
+=head2 成長
 
 ライト(Mojolicious::Lite)アプリが成長してきた場合に、移行プロセスをスムーズにするためにライト[アプリケーション]とMojoliciousアプリケーションを簡単に組み合わせることができます。
 
-    package MyApp::Foo;
-    use base 'Mojolicious::Controller';
+  package MyApp::Foo;
+  use Mojo::Base 'Mojolicious::Controller';
 
-    sub index { shift->render(text => 'It works!') }
+  sub index { shift->render(text => 'It works!') }
 
-    package main;
-    use Mojolicious::Lite;
+  package main;
+  use Mojolicious::Lite;
 
-    get '/bar' => sub { shift->render(text => 'This too!') };
+  get '/bar' => sub { shift->render(text => 'This too!') };
 
-    app->routes->namespace('MyApp');
-    app->routes->route('/foo/:action')->via('get')->to('foo#index');
+  app->routes->namespace('MyApp');
+  app->routes->route('/foo/:action')->via('get')->to('foo#index');
 
-    app->start;
+  app->start;
 
 完全なMojoliciousサンプルを生成するためのヘルパーコマンドがあります。そのコマンドを実行してみればMojolicious::LiteアプリケーションとMojoliciousアプリケーションが驚くほど似ていることを発見するでしょう。両方は約99%同じコードを共有しているので、ここで学んだことほとんどすべてはそこ(Mojoliciousアプリケーション)に適用できるでしょう。
 
     % mojo generate app
 
-ぜひ楽しんでください。
+=head2 さらに
+
+あなたは今や[[Mojolicious::Guides]]を続けてゆくことができます。
+楽しむのを忘れないで!
+
+=head1 関数
+
+L<Mojolicious::Lite>は次の関数を実装しています。
+
+=head2 C<any>
+
+  my $route = any '/:foo' => sub {...};
+  my $route = any [qw/get post/] => '/:foo' => sub {...};
+
+リストされたHTTPのリクエストメソッドにマッチするルートを生成します。
+さらなる引数のバリエーションについては上のチュートリアルを見てください。
+
+=head2 C<app>
+
+  my $app = app;
+
+L<Mojolicious::Lite>アプリケーションです。
+
+=head2 C<del>
+
+  my $route = del '/:foo' => sub {...};
+
+C<DELETE>リクエストにだけマッチするルートを生成します。
+さらなる引数のバリエーションについては上のチュートリアルを見てください。
+
+=head2 C<get>
+
+  my $route = get '/:foo' => sub {...};
+
+C<GET>リクエストにだけマッチするルートを生成します。
+さらなる引数のバリエーションについては上のチュートリアルを見てください。
+
+=head2 C<helper>
+
+  helper foo => sub {...};
+
+コントローラーオブジェクトとアプリケーションオブジェクトのメソッドとして利用でき、
+C<ep>テンプレートの中で関数として利用できる新しいヘルパーを利用可能にします。
+
+  # Helper
+  helper add => sub { $_[1] + $_[2] };
+
+  # Controller/Application
+  my $result = $self->add(2, 3);
+
+  # Template
+  <%= add 2, 3 %>
+
+この関数は実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+
+=head2 C<hook>
+
+  hook after_dispatch => sub {...};
+
+名前のついたイベントへのフックを追加します。利用可能なすべてのイベントの一覧については[[Mojolicious]]を見てください。
+この関数は実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+
+=head2 C<plugin>
+
+  plugin 'something';
+  plugin 'something', foo => 23;
+  plugin 'something', {foo => 23};
+  plugin 'Foo::Bar';
+  plugin 'Foo::Bar', foo => 23;
+  plugin 'Foo::Bar', {foo => 23};
+
+プラグインをロードします。すべての含まれているサンプルプラグインの一覧については[[Mojolicious]]を見てください。
+
+=head2 C<post>
+
+  my $route = post '/:foo' => sub {...};
+
+C<POST>リクエストにだけマッチするルートを生成します。
+さらなる引数のバリエーションについては上のチュートリアルを見てください。
+
+=head2 C<put>
+
+  my $route = put '/:foo' => sub {...};
+
+C<PUT>リクエストにだけマッチするルートを生成します。
+さらなる引数のバリエーションについては上のチュートリアルを見てください。
+
+=head2 C<under>
+
+  my $route = under sub {...};
+  my $route = under '/:foo';
+
+すべての続くルートに自動的に追加されるブリッジを生成します。
+さらなる引数のバリエーションについては上のチュートリアルを見てください。
+
+=head2 C<websocket>
+
+  my $route = websocket '/:foo' => sub {...};
+
+C<WebSocket>ハンドシェイクにだけマッチするルートを生成します。
+さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
 =head2 属性
 
-Mojolicious::LiteはMojoliciousからすべての属性を継承しています。
+[[Mojolicious::Lite]]は[[Mojolicious]]からすべての属性を継承しています。
 
 =head2 メソッド
 
-Mojolicious::LiteはMojoliciousからすべてのメソッドを継承しています。
+[[Mojolicious::Lite]]は[[Mojolicious]]からすべてのメソッドを継承しています。
+
+(2011/6/3更新)
