@@ -410,15 +410,16 @@ TLS認証局ファイルかディレクトリ。
     # 断片の処理
   });
 
-=head2 C<on_tick>
+=head2 C<recurring>
 
-  my $id = $loop->on_tick(sub {...});
+  my $id = Mojo::IOLoop->recurring(0 => sub {...});
+  my $id = $loop->recurring(3 => sub {...});
 
 すべての装置の1目盛ごとに実行されるコールバック。
 これはたとえば複数の装置を順番に実行することが可能になります。
 
   my $loop2 = Mojo::IOLoop->new(timeout => 0);
-  Mojo::IOLoop->singleton->on_tick(sub { $loop2->one_tick });
+  Mojo::IOLoop->recurring(0 => sub { $loop2->one_tick });
 
 いつでも応答性調整するために、ループのタイムアウトは動的に変更されることに注意してください。
 
