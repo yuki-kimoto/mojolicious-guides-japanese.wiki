@@ -1,3 +1,4 @@
+
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -13,59 +14,59 @@ Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
 
 =begin original
 
-  use Mojo::DOM;
-
   # Parse
-  my $dom = Mojo::DOM->new;
-  $dom->parse('<div><div id="a">A</div><div id="b">B</div></div>');
+  my $dom = Mojo::DOM->new('<div><p id="a">A</p><p id="b">B</p></div>');
 
   # Find
   my $b = $dom->at('#b');
   print $b->text;
 
+  # Walk
+  print $dom->div->p->[0]->text;
+  print $dom->div->p->[1]->{id};
+
   # Iterate
-  $dom->find('div[id]')->each(sub { print shift->text });
+  $dom->find('p[id]')->each(sub { print shift->{id} });
 
   # Loop
-  for my $e ($dom->find('div[id]')->each) {
+  for my $e ($dom->find('p[id]')->each) {
     print $e->text;
   }
 
-  # Get the first 10 links
-  $dom->find('a[href]')
-    ->while(sub { print shift->attrs->{href} && pop() < 10 });
+  # Modify
+  $dom->div->p->[1]->append('<p id="c">C</p>');
 
-  # Search for a link about a specific topic
-  $dom->find('a[href]')
-    ->until(sub { $_->text =~ m/kraih/ && print $_->attrs->{href} });
+  # Render
+  print $dom;
 
 =end original
 
   use Mojo::DOM;
 
   # 解析
-  my $dom = Mojo::DOM->new;
-  $dom->parse('<div><div id="a">A</div><div id="b">B</div></div>');
+  my $dom = Mojo::DOM->new('<div><p id="a">A</p><p id="b">B</p></div>');
 
   # 検出
   my $b = $dom->at('#b');
   print $b->text;
 
+  # たどる
+  print $dom->div->p->[0]->text;
+  print $dom->div->p->[1]->{id};
+
   # イテレート
-  $dom->find('div[id]')->each(sub { print shift->text });
+  $dom->find('p[id]')->each(sub { print shift->{id} });
 
   # ループ
-  for my $e ($dom->find('div[id]')->each) {
+  for my $e ($dom->find('p[id]')->each) {
     print $e->text;
   }
 
-  # 最初の10個のリンクを得る
-  $dom->find('a[href]')
-    ->while(sub { print shift->attrs->{href} && pop() < 10 });
+  # 修正
+  $dom->div->p->[1]->append('<p id="c">C</p>');
 
-  # 指定した話題についてのリンクを探す
-  $dom->find('a[href]')
-    ->until(sub { $_->text =~ m/kraih/ && print $_->attrs->{href} });
+  # 描画
+  print $dom;
 
 =head1 X<DESCRIPTION> 説明
 
@@ -377,33 +378,6 @@ An C<E> element whose attributes match all following attribute selectors.
 
   my $links = $dom->find('a[foo^="b"][foo$="ar"]');
 
-=head1 X<ATTRIBUTES> 属性
-
-=for original
-L<Mojo::DOM> implements the following attributes.
-
-[[Mojo::DOM]] は以下の属性を実装しています。
-
-=head2 C<charset>
-
-  my $charset = $dom->charset;
-  $dom        = $dom->charset('UTF-8');
-
-=for original
-Charset used for decoding and encoding XML.
-
-XML をデコード・エンコードするための文字エンコーディング。
-
-=head2 C<tree>
-
-  my $array = $dom->tree;
-  $dom      = $dom->tree(['root', ['text', 'lalala']]);
-
-=for original
-Document Object Model.
-
-ドキュメント・オブジェクト・モデル。
-
 =head1 X<METHODS> メソッド
 
 =for original
@@ -413,36 +387,38 @@ following new ones.
 [[Mojo::DOM]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
 
-=head2 C<add_after>
+=head2 C<new>
 
-  $dom = $dom->add_after('<p>Hi!</p>');
+  my $dom = Mojo::DOM->new;
+  my $dom = Mojo::DOM->new(xml => 1);
+  my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>');
+  my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>', xml => 1);
 
-=for original
-Add after element.
-
-要素の後に追加します。
-
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->add_after('<h2>B</h2>');
-
-=head2 C<add_before>
-
-  $dom = $dom->add_before('<p>Hi!</p>');
-
-=for original
-Add before element.
-
-要素の前に追加します。
-
-  $dom->parse('<div><h2>A</h2></div>')->at('h2')->add_before('<h1>B</h1>');
+新しいL<Mojo::DOM>オブジェクトを構築します。
 
 =head2 C<all_text>
 
   my $text = $dom->all_text;
 
-=for original
-Extract all text content from DOM structure.
+DOM構造からすべてのテキストの内容を抽出します。
 
-DOM構造から全てのテキスト内容を抽出します。
+=head2 C<append>
+
+  $dom = $dom->append('<p>Hi!</p>');
+
+要素の後ろに追加します。
+
+  # "<div><h1>A</h1><h2>B</h2></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->append('<h2>B</h2>');
+
+=head2 C<append_content>
+
+  $dom = $dom->append_content('<p>Hi!</p>');
+
+要素の内容の後ろに追加します。
+
+  # "<div><h1>AB</h1></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->append_content('B');
 
 =head2 C<at>
 
@@ -465,37 +441,84 @@ Element attributes.
 
 要素の属性。
 
+=head2 C<charset>
+
+  my $charset = $dom->charset;
+  $dom        = $dom->charset('UTF-8');
+
+XMLのエンコードとデコードに利用される文字コード。
+
 =head2 C<children>
 
-  my $children = $dom->children;
+  my $collection = $dom->children;
+  my $collection = $dom->children('div')
 
-=for original
-Children of element.
+C<find>と似ていて、この子要素に含まれるコレクションを返却します。
 
-要素の子。
+  # 子要素は自動的にオブジェクトメソッドとして利用可能
+  print $dom->div->text;
+  print $dom->div->[23]->text;
+  $dom->div->each(sub { print $_->text });
+
+=head2 C<content_xml>
+
+  my $xml = $dom->content_xml;
+
+このエレメントの内容をXMLに描画します。
 
 =head2 C<find>
 
   my $collection = $dom->find('html title');
 
-=for original
-Find elements with CSS3 selectors and return a collection.
-
-CSS3 セレクタにより複数の要素を見つけ、そのコレクションを返します。
+CSS3セレクタを使って要素を検索し、コレクションを返却します。
 
   print $dom->find('div')->[23]->text;
-  $dom->find('div')->each(sub { print shift->text });
-  $dom->find('div')->while(sub { print $_->text && $_->text =~ /foo/ });
-  $dom->find('div')->until(sub { $_->text =~ /foo/ && print $_->text });
 
-=head2 C<inner_xml>
+コレクションはこれらのメソッドをサポートするブレスされた配列です。
 
-  my $xml = $dom->inner_xml;
+=over 2
 
-=for original
-Render content of this element to XML.
+=item C<each>
 
-この要素の内容を表示します。
+  my @elements = $dom->find('div')->each;
+  $dom         = $dom->find('div')->each(sub { print shift->text });
+  $dom         = $dom->find('div')->each(sub {
+    my ($e, $count) = @_;
+    print "$count: ", $e->text;
+  });
+
+すべてのコレクションをイテレートします。
+
+=item C<to_xml>
+
+  my $xml = $dom->find('div')->to_xml;
+
+コレクションをXMLに描画します。
+このメソッドは実験的なので、警告なしに変更されるかもしれないことに注意してください。
+
+=item C<until>
+
+  $dom = $dom->find('div')->until(sub { $_->text =~ /x/ && print $_->text });
+  $dom = $dom->find('div')->until(sub {
+    my ($e, $count) = @_;
+    $e->text =~ /x/ && print "$count: ", $e->text;
+  });
+
+クロージャーが真を返却するまでコレクションをイテレートします。
+
+=item C<while>
+
+  $dom = $dom->find('div')->while(sub {
+    print($_->text) && $_->text =~ /x/
+  });
+  $dom = $dom->find('div')->while(sub {
+    my ($e, $count) = @_;
+    print("$count: ", $e->text) && $e->text =~ /x/;
+  });
+
+クロージャーが真を返却している間コレクションをイテレートします。
+
+=back
 
 =head2 C<namespace>
 
@@ -524,6 +547,24 @@ Parse XML document.
 
 XML文書を解析します。
 
+=head2 C<prepend>
+
+  $dom = $dom->prepend('<p>Hi!</p>');
+
+要素の前に追加します。
+
+  # "<div><h1>A</h1><h2>B</h2></div>"
+  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend('<h1>A</h1>');
+
+=head2 C<prepend_content>
+
+  $dom = $dom->prepend_content('<p>Hi!</p>');
+
+エレメントの内容の前に追加します。
+
+  # "<div><h2>AB</h2></div>"
+  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend_content('A');
+
 =head2 C<replace>
 
   $dom = $dom->replace('<div>test</div>');
@@ -535,16 +576,14 @@ Replace elements.
 
   $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace('<h2>B</h2>');
 
-=head2 C<replace_inner>
+=head2 C<replace_content>
 
-  $dom = $dom->replace_inner('test');
+  $dom = $dom->replace_content('test');
 
-=for original
-Replace element content.
+エレメントの内容を置き換えます。
 
-要素の内容を置き換えます。
-
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace_inner('B');
+  # "<div><h1>B</h1></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace_content('B');
 
 =head2 C<root>
 
@@ -583,8 +622,19 @@ Element type.
 
 要素名。
 
+=head2 C<xml>
+
+  my $xml = $dom->xml;
+  $dom    = $dom->xml(1);
+
+パーサーにおいてHTML5の文法を無効にし、ケースセンシティビティを有効にします。
+デフォルトではインストラクションの解析に基づいて自動的に検地されます。
+このメソッドは実験的なので、警告なしに変更されるかもしれないことに注意してください。
+
 =head1 X<SEE ALSO> 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
+
+(2011/6/3更新)
 
 =cut
