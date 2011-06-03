@@ -13,7 +13,7 @@
 =for original
 Mojo::Client - DEPRECATED!
 
-Mojo::Client - 非推奨です!
+Mojo::Client - B<廃止されました>
 
 =for original
 =head1 SYNOPSIS
@@ -30,7 +30,7 @@ Mojo::Client - 非推奨です!
 =for original
 This module has been DEPRECATED in favor of L<Mojo::UserAgent>!
 
-このモジュールは B<非推奨> となり、[[Mojo::UserAgent]] に代わりました!
+このモジュールは廃止され、[[Mojo::UserAgent]] に代わりました!
 
 =for original
 =head1 SEE ALSO
