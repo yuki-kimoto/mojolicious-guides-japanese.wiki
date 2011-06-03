@@ -69,6 +69,15 @@ Test::Mojo - Mojoの試験
 [[Test::Mojo]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 C<build_url>
+
+  my $url = $t->build_url;
+
+テストサーバーのための完全な[[Mojo::URL]]オブジェクトを構築します。
+このメソッドは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+
+  $t->get_ok($t->build_url->userinfo('sri:secr3t')->path('/protected'));
+
 =head2 C<content_is>
 
   $t = $t->content_is('working!');
@@ -76,12 +85,26 @@ Test::Mojo - Mojoの試験
 
 レスポンスのコンテンツが完全に一致するかをチェックします。
 
+=head2 C<content_isnt>
+
+  $t = $t->content_isnt('working!');
+  $t = $t->content_isnt('working!', 'different content');
+
+C<content_is>の否定です。
+
 =head2 C<content_like>
 
   $t = $t->content_like(qr/working!/);
   $t = $t->content_like(qr/working!/, 'right content!');
 
 レスポンスが類似マッチするかどうかをチェックします。
+
+=head2 C<content_unlike>
+
+  $t = $t->content_unlike(qr/working!/);
+  $t = $t->content_unlike(qr/working!/, 'different content');
+
+C<content_like>の否定です。
 
 =head2 C<content_type_is>
 
@@ -95,6 +118,13 @@ Test::Mojo - Mojoの試験
   $t = $t->content_type_like(qr/text/, 'right content type!');
 
 レスポンスの C<Content-Type> ヘッダが類似マッチするかどうかをチェックします。
+
+=head2 C<content_type_unlike>
+
+  $t = $t->content_type_unlike(qr/text/);
+  $t = $t->content_type_unlike(qr/text/, 'different content type');
+
+C<content_type_like>の否定です。
 
 =head2 C<delete_ok>
 
@@ -143,6 +173,13 @@ C<HEAD> リクエストを実行し、成功するかどうかをチェックし
   $t = $t->header_like(Expect => qr/fun/, 'right header!');
 
 レスポンスヘッダが類似マッチするかどうかをチェックします。
+
+=head2 C<header_unlike>
+
+  $t = $t->header_like(Expect => qr/fun/);
+  $t = $t->header_like(Expect => qr/fun/, 'different header');
+
+C<header_like>の否定です。
 
 =head2 C<json_content_is>
 
@@ -212,6 +249,12 @@ C<PUT> リクエストを実行し、成功するかどうかをチェックし�
 
 レスポンスのステータスが完全に一致するかをチェックします。
 
+=head2 C<status_isnt>
+
+  $t = $t->status_isnt(200);
+
+C<status_is>の否定です。
+
 =head2 C<text_is>
 
   $t = $t->text_is('div.foo[x=y]' => 'Hello!');
@@ -219,6 +262,13 @@ C<PUT> リクエストを実行し、成功するかどうかをチェックし�
 
 [[Mojo::DOM]] を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素の
 テキスト内容が完全に一致するかどうかをチェックします。
+
+=head2 C<text_isnt>
+
+  $t = $t->text_isnt('div.foo[x=y]' => 'Hello!');
+  $t = $t->text_isnt('html head title' => 'Hello!', 'different title');
+
+C<text_is>の否定です。
 
 =head2 C<text_like>
 
@@ -228,8 +278,17 @@ C<PUT> リクエストを実行し、成功するかどうかをチェックし�
 [[Mojo::DOM]] を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素の
 テキスト内容が類似マッチするかどうかをチェックします。
 
+=head2 C<text_unlike>
+
+  $t = $t->text_unlike('div.foo[x=y]' => qr/Hello/);
+  $t = $t->text_unlike('html head title' => qr/Hello/, 'different title');
+
+C<text_like>の否定です。
+
 =head1 X<SEE ALSO> 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
+
+(2011/06/03更新)
 
 =cut
