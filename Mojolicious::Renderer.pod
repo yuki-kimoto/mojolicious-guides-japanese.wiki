@@ -16,7 +16,7 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
 
 [[Mojolicious::Renderer]]は標準の[[Mojolicious]]のレンダラです。
 蓄積されたデータ構造はコンテンツに変換されます。
-より多くのことを知るには[[Mojolicious::Guides::Rendering>]]を見てください。
+より多くのことを知るには[[Mojolicious::Guides::Rendering]]を見てください。
 
 =head1 属性
 
@@ -138,16 +138,16 @@ C<Embedded Perl>
 新しいヘルパーをレンダラに登録します。
 サンプルのヘルパーについては[[Mojolicious::Plugin::EpRenderer]]を見てください。
 
-=head2 C<get_inline_template>
+=head2 C<get_data_template>
 
-  my $template = $renderer->get_inline_template({
+  my $template = $renderer->get_data_template({
     template       => 'foo/bar',
     format         => 'html',
     handler        => 'epl'
     template_class => 'main'
   }, 'foo.html.ep');
 
-名前でインラインテンプレートを取得します。
+名前を指定してC<DATA>セクションのテンプレートを取得します。
 通常はハンドラで利用されます。
 
 =head2 C<render>
