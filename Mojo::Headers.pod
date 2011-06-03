@@ -187,6 +187,14 @@ Shortcut for the C<Date> header.
 
 C<Date> ヘッダへのショートカット。
 
+=head3 C<dnt>
+
+  my $dnt  = $headers->dnt;
+  $headers = $headers->dnt(1);
+
+C<DNT> (Do Not Track)ヘッダへのショートカット。
+このメソッドは実験的なので、警告なしに変更されるかもしれないことに注意してください。
+
 =head3 C<expect>
 
   my $expect = $headers->expect;
