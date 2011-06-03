@@ -153,6 +153,11 @@ TLSのCAオーソリティファイルへのパス。いつでも「/etc/tls/cac
 
     MOJO_CA_FILE=/etc/tls/cacerts.pem
 
+=head2 C<MOJO_CERT_FILE>
+
+TLS認証へのパス。いつでもC</etc/tls/client.crt>のようなパスを含んでいるべきです。
+TLSサポートのためにはIO::Socket::SSLがインストールされている必要があることに注意してください。
+
 =head2 MOJO_CHUNK_SIZE
 
 IO処理のためのチャンクのバイトサイズ。大きなチャンクサイズを指定すれば、IO処理は多くのメモリを消費します。デフォルトは262144です。
@@ -170,6 +175,13 @@ IO処理のためにepollメインループを強制します。epollのサポ�
 Mojoliciousアプリケーションのためのホームディレクトリ。いつでも「/home/sri/myapp」のようなパスを含んでいるべきです。
 
     MOJO_HOME=/home/sri/myapp
+
+=head2 C<MOJO_KEY_FILE>
+
+TLSキーへのパス。いつでもC</etc/tls/client.key>のようなパスを含んできるべきです。
+TLSのサポートにはIO::Socket::SSLがインストールされていなければならないことに注意してください。
+
+  MOJO_KEY_FILE=/etc/tls/client.key
 
 =head2 MOJO_KQUEUE
 
