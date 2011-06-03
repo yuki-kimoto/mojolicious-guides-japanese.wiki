@@ -1,6 +1,29 @@
 h2. 機能追加
+(2011/6/3)
 
-(2011/2/12)
+* 実験的なMojo::DOMに属性と子要素へのアクセッサがサポートされました
+* 実験的なchildrenメソッドがMojo::DOMに追加
+* 実験的なMojo::DOMにto_xml
+* 実験的なevalコマンドがMojo::DOMに追加
+* 実験的なload_appメソッドがMojo::DOMに追加
+* append_contentメソッドとprepend_contentメソッドがMojo::DOMに追加
+* HTTPメソッドがroutesコマンドで表示されるようになりました
+* ロングポーリングのサポートの改善
+* セッションのシリアライズをStorableからJSONに変更
+* 実験的なhelper関数がMojolicious::Liteに追加
+* jQueryが1.6.1にバージョンアップされました。
+* MOJO_CERT_FILEとMOJO_KEY_FILE環境変数が追加されました
+* 実験的なxml属性がMojo::DOMに追加されました。
+* 実験的なbuild_urlメソッドがTest::Mojoに追加されました
+* 実験的なdntメソッドがMojo::Headersに追加されました
+* Mojolicious::Plugin::Configが追加されました。
+* さまざまなバグが修正されました
+* 例外のテンプレートが見やすくなりました。
+* ルート名のデフォルトが自動で設定されるようになりました。
+* Mojo::Baseに継承機能が加わり、hasメソッドが追加されました。
+* タグヘルパーにimage関数が追加されました。
+
+(2011/2/12 追記)
 * mojo getコマンドでCSS3セレクタが利用できるようになりました。
 * デフォルトでルート名が指定されるようになりルート名での*の使用は非推奨になりました。*の機能は将来的に削除されます。
 * JSONが高速になりました。
@@ -19,6 +42,20 @@ h2. 機能追加
 * WebをスクレイピングするためにMojo::DOMというモジュールが追加されました。
 
 h2. 後方互換性が維持されない変更
+
+(2011/6/3)
+
+* Mojo::DOMのadd_afterはappendに名前が変更されました
+* Mojo::DOMのadd_beforeはappendに名前が変更されました
+* innerを含んでいるすべてのメソッドはinnerの部分がcontentに変更されました
+* Mojolicious::Rendererのget_inline_templateメソッドはget_data_templateに変更されました
+* Mojo::IOLoopのon_tickメソッドはrecurringに変更されました
+* Mojo::IOLoopのon_hupメソッドはon_closeに変更されました
+* on_build_txメソッドはon_transactionメソッドに変更されました。
+* on_handlerメソッドはon_requestメソッドに変更されました
+* Mojoliciousのprocessメソッドはon_processに変更されました
+* Mojo::ClientはMojo::UserAgentに変更されました。
+* MOJO_JSON_CONFIG環境変数はMOJO_CONFIGに変更されました。
 
 (2011/2/12)
 * MojoXのネームスペースが廃止されました。
