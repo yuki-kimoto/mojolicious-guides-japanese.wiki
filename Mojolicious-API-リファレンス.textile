@@ -49,6 +49,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス 1.11
 * [[Mojolicious::Command::Cgi]] - CGIコマンド
 * [[Mojolicious::Command::Daemon]] - デーモンコマンド
+* [[Mojolicious::Command::Eval]] - Evalコマンド
 * [[Mojolicious::Command::Fastcgi]] - FastCGIコマンド
 * [[Mojolicious::Command::Generate]] - 生成コマンド
 * [[Mojolicious::Command::Generate::App]] - アプリケーション生成コマンド
