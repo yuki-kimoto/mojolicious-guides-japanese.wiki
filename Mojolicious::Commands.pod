@@ -48,6 +48,13 @@ CGIをバックエンドにしてアプリケーションを開始します。
 スタンドアロンのHTTP 1.1サーバーをバックエンドにして
 アプリケーションを開始します。
 
+=head2 C<eval>
+
+  mojo eval 'print app->home'
+  script/myapp eval 'print app->home'
+
+アプリケーションのコードを実行します。
+
 =head2 C<fastcgi>
 
   mojo fastcgi
