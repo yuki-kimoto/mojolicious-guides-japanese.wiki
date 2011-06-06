@@ -46,15 +46,15 @@ Mojolicious::Guides::Routing - ルーティング
 
     qr|/user/show/(\d+)| -> $self->render(text => $users{$1});
 
-ここにルート(routes)があります。プレースホルダによってパスを表すために徹底的にデザインされています。
+ここにルート(routes)があります。プレースホルダーによってパスを表すために徹底的にデザインされています。
 
     /user/show/:id -> $self->render(text => $users{$id});
 
-上記の例において、静的なパスとルートのたったひとつの違いは「:id」プレースホルダです。一つ以上のプレースホルダをルートの中のどこにでも置くことができます。
+上記の例において、静的なパスとルートのたったひとつの違いは「:id」プレースホルダーです。一つ以上のプレースホルダーをルートの中のどこにでも置くことができます。
 
     /user/:action/:id
 
-Mojoliciousのルータの基本的なコンセプトは、抽出されたプレースホルダの値はハッシュに変換されるということです。
+Mojoliciousのルータの基本的なコンセプトは、抽出されたプレースホルダーの値はハッシュに変換されるということです。
 
     /user/show/23 -> /user/:action/:id -> {action => 'show', id => 23}
 
@@ -64,14 +64,14 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
 =head2 可逆性
 
-正規表現に対するひとつのより大きなルートの利点は、簡単に元に戻すことができることです。抽出されたプレースホルダはいつでもパスに戻すことができます。
+正規表現に対するひとつのより大きなルートの利点は、簡単に元に戻すことができることです。抽出されたプレースホルダーはいつでもパスに戻すことができます。
 
     /sebastian -> /:name -> {name => 'sebastian'}
     {name => 'sebastian'} -> /:name -> /sebastian
 
-=head2 ジェネリックプレースホルダ(generic placeholders)
+=head2 ジェネリックプレースホルダー
 
-ジェネリックプレースホルダはプレースホルダのもっとも簡単な形式で「/」と「.」を除くすべての文字にマッチします。
+ジェネリックプレースホルダーはプレースホルダーのもっとも簡単な形式で「/」と「.」を除くすべての文字にマッチします。
 
     /hello              -> /:name/hello -> undef
     /sebastian/23/hello -> /:name/hello -> undef
@@ -80,7 +80,7 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
     /sebastian23/hello  -> /:name/hello -> {name => 'sebastian23'}
     /sebastian 23/hello -> /:name/hello -> {name => 'sebastian 23'}
 
-ジェネリックプレースホルダは、周囲のテキストから区別するために、括弧「()」で囲むことができます。
+ジェネリックプレースホルダーは、周囲のテキストから区別するために、括弧「()」で囲むことができます。
 
     /hello             -> /(:name)hello -> undef
     /sebastian/23hello -> /(:name)hello -> undef
@@ -89,9 +89,21 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
     /sebastian23hello  -> /(:name)hello -> {name => 'sebastian23'}
     /sebastian 23hello -> /(:name)hello -> {name => 'sebastian 23'}
 
-=head2 リラックスドプレースホルダ(Relaxed placeholders)
+=head2 ワイルドカードプレースホルダー
 
-リラックスドプレースホルダは、ジェネリックプレースホルダに似ていますが、常に括弧「()」が必要で、「/」を除いたすべての文字にマッチする点が異なります。
+ワイルドカードプレースホルダーは、ジェネリックプレースホルダーに似ていますが、
+完全な全体がマッチします。
+
+  /hello              -> /*name/hello -> undef
+  /sebastian/23/hello -> /*name/hello -> {name => 'sebastian/23'}
+  /sebastian.23/hello -> /*name/hello -> {name => 'sebastian.23'}
+  /sebastian/hello    -> /*name/hello -> {name => 'sebastian'}
+  /sebastian23/hello  -> /*name/hello -> {name => 'sebastian23'}
+  /sebastian 23/hello -> /*name/hello -> {name => 'sebastian 23'}
+
+=head2 リラックスプレースホルダー
+
+リラックスプレースホルダーは、上記のふたつのプレースホルダーに似ていますが、常に括弧「()」が必要で、「/」を除いたすべての文字にマッチする点が異なります。
 
     /hello              -> /(.name)/hello -> undef
     /sebastian/23/hello -> /(.name)/hello -> undef
@@ -99,17 +111,6 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
     /sebastian/hello    -> /(.name)/hello -> {name => 'sebastian'}
     /sebastian23/hello  -> /(.name)/hello -> {name => 'sebastian23'}
     /sebastian 23/hello -> /(.name)/hello -> {name => 'sebastian 23'}
-
-=head2 ワイルドカードプレースホルダ
-
-ワイルドカードプレースホルダはリラックスドプレースホルダに似ていますが、完全にすべての文字にマッチする点が異なります。
-
-    /hello              -> /(*name)/hello -> undef
-    /sebastian/23/hello -> /(*name)/hello -> {name => 'sebastian/23'}
-    /sebastian.23/hello -> /(*name)/hello -> {name => 'sebastian.23'}
-    /sebastian/hello    -> /(*name)/hello -> {name => 'sebastian'}
-    /sebastian23/hello  -> /(*name)/hello -> {name => 'sebastian23'}
-    /sebastian 23/hello -> /(*name)/hello -> {name => 'sebastian 23'}
 
 =head1 基礎
 
@@ -265,22 +266,22 @@ controllerやactionなどのスタッシュの値のいくつかは特別な意�
 
 たとえばこれによって異なるフォーマットの複数のテンプレートで、同じコードを共有することができます。
 
-=head2 プレースホルダと行き先
+=head2 プレースホルダーと行き先
 
-抽出されたプレースホルダの値は古いスタッシュの値が存在していれば単に再定義されます。
+抽出されたプレースホルダーの値は古いスタッシュの値が存在していれば単に再定義されます。
 
     # /bye -> {controller => 'foo', action => 'bar', mymessage => 'bye'}
     # /hey -> {controller => 'foo', action => 'bar', mymessage => 'hey'}
     $r->route('/:mymessage')
       ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
 
-さらにもうひとつの興味深い効果として、プレースホルダがルートの最後にあって、同じ名前のスタッシュの値がすでに存在していれば、自動的に補助的なものになります。
+さらにもうひとつの興味深い効果として、プレースホルダーがルートの最後にあって、同じ名前のスタッシュの値がすでに存在していれば、自動的に補助的なものになります。
 
     # / -> {controller => 'foo', action => 'bar', mymessage => 'hi'}
     $r->route('/:mymessage')
       ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
 
-これは複数のプレースホルダが、その中のひとつのもののすぐ後ろにきて、「/」以外の文字によって分割されていない場合にも当てはまります。
+これは複数のプレースホルダーが、その中のひとつのもののすぐ後ろにきて、「/」以外の文字によって分割されていない場合にも当てはまります。
 
     # /           -> {controller => 'foo',   action => 'bar'}
     # /users      -> {controller => 'users', action => 'bar'}
@@ -288,7 +289,7 @@ controllerやactionなどのスタッシュの値のいくつかは特別な意�
     $r->route('/:controller/:action')
       ->to(controller => 'foo', action => 'bar');
 
-controllerやactionなどの特別なスタッシュの値もまたプレースホルダとなりえます。これによってきわめて柔軟なルートの構築が可能になります。
+controllerやactionなどの特別なスタッシュの値もまたプレースホルダーとなりえます。これによってきわめて柔軟なルートの構築が可能になります。
 
 =head2 名前付けられたルート(Named Routes)
 
@@ -329,7 +330,9 @@ controllerやactionなどの特別なスタッシュの値もまたプレース�
 
 =head2 ネストされたルート
 
-重複するコードを取り除くために、ルートから木構造を構築することも可能です。実際にマッチさせるためのエンドポイントは必要です。
+重複するコードを取り除くために、ルートからの木構造を構築することも可能です。
+子を持つルートはそれ自身はマッチしません。それらのネストしたルート
+の実際の終端だけがマッチします。
 
     # /foo     -> undef
     # /foo/bar -> {controller => 'foo', action => 'bar'}
@@ -354,12 +357,14 @@ controllerやactionなどの特別なスタッシュの値もまたプレース�
 
 =head2 ウェイポイント(Waypoints)
 
-ウェイポイントは通常のネストさせたルートととても似ていますが、たとえエンドポイントでなくてもマッチします。
+ウェイポイントは通常のネストさせたルートととても似ていますが、たとえ子をもたなくてもマッチします。
 
     # /foo     -> {controller => 'foo', action => 'baz'}
     # /foo/bar -> {controller => 'foo', action => 'bar'}
     my $foo = $r->waypoint('/foo')->to(controller => 'foo', action => 'baz');
     $foo->route('/bar')->to(action => 'bar');
+
+すべての子はウェイポイントがマッチすれば無視されるでしょう。
 
 =head2 ブリッジ(Bridges)
 
@@ -387,9 +392,12 @@ controllerやactionなどの特別なスタッシュの値もまたプレース�
     });
     $foo->route('/bar')->to(controller => 'foo', action => 'bar');
 
-=head2 より制約的なプレースホルダ
+=head2 より制約的なプレースホルダー
 
-必要があればプレースホルダの正規表現を調節することができます。「^」「$」「()」を使わないでください。プレースホルダは内部的には大きな正規表現の一部となっているからです。
+必要があればプレースホルダーの正規表現を調節することができます。
+<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わないでください。
+プレースホルダーは内部の大きな正規表現の一部だからです。
+けれどもC<(?:...)>は大丈夫。
 
     # /23   -> {controller => 'foo', action => 'bar', number => 23}
     # /test -> undef
@@ -603,7 +611,11 @@ utf8プラグマをuseすることを忘れないようにしてください。�
 
 すべての利用可能なルートとその実体である正規表現を列挙するために、コマンドラインからroutesコマンドが利用できます。
 
-    % script/myapp routes
-    /foo/:name           (?-xism:^/foo/([^\/\.]+))
-    /bar/(.test)         (?-xism:^/bar/([^\/]+))
-    /baz/(*everything)   (?-xism:^/baz/(.+))
+  % script/myapp routes
+  /foo/:name           GET    fooname          (?-xism:^/foo/([^\/\.]+))
+  /bar/(.test)         *      bartest          (?-xism:^/bar/([^\/]+))
+  /baz/(*everything)   POST   bazeverything    (?-xism:^/baz/(.+))
+
+(2011/6/6更新)
+
+=cut
