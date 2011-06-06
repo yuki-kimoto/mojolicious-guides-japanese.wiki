@@ -160,7 +160,7 @@ TLSサポートのためにはIO::Socket::SSLがインストールされてい�
 
 =head2 C<MOJO_CHUNK_SIZE>
 
-IO処理のためのチャンクのバイトサイズ。大きなチャンクサイズを指定すれば、IO処理は多くのメモリを消費します。デフォルトは262144です。
+IO処理のためのチャンクのバイトサイズ。大きなチャンクサイズを指定すれば、IO処理は多くのメモリを消費します。デフォルトは131072です。
 
     MOJO_CHUNK_SIZE=1024
 
@@ -171,11 +171,11 @@ IO処理のためのチャンクのバイトサイズ。大きなチャンクサ
 
    MOJO_CONFIG=myapp.conf
 
-=head2 C<MOJO_EPOLL>
+=head2 C<MOJO_DNS_SERVER>
 
-IO処理のためにepollメインループを強制します。epollのサポートのためにはIO::Epollがインストールされている必要があることに注意してください。
+ノンブロッキングのルックアップに利用されるC<DNS>サーバー。
 
-    MOJO_EPOLL=1
+  MOJO_DNS_SERVER=8.8.8.8
 
 =head2 C<MOJO_HOME>
 
@@ -190,15 +190,9 @@ TLSのサポートにはIO::Socket::SSLがインストールされていなけ�
 
   MOJO_KEY_FILE=/etc/tls/client.key
 
-=head2 C<MOJO_KQUEUE>
-
-IO処理のためにkqueueメインループを強制します。kqueueサポートのためにはIO::KQueueがインストールされていなければならないことに注意してください。
-
-    MOJO_KQUEUE=1
-
 =head2 C<MOJO_LOG_LEVEL>
 
-Mojoliciousアプリケーションのためのログレベル。debugやerrorのような適切なログレベルを含んでいるべきです。
+Mojoliciousアプリケーションのためのログレベル。C<debug>やC<error>のような適切なログレベルを含んでいるべきです。
 
     MOJO_LOG_LEVEL=debug
     MOJO_LOG_LEVEL=error
@@ -226,6 +220,12 @@ HTTPメッセージの最大バイトサイズ。デフォルトで5242880です
 Mojo::Clientが続けるリダイレクトの最大数。デフォルトは0。
 
     MOJO_MAX_REDIRECTS=3
+
+=head2 C<MOJO_MAX_WEBSOCKET_SIZE>
+
+WebSocketメッセージの最大バイトサイズ。デフォルトはC<262144>です。
+
+  MOJO_MAX_WEBSOCKET_SIZE=1024
 
 =head2 C<MOJO_MODE>
 
@@ -273,6 +273,8 @@ Mojoliciousアプリケーションのリロードを有効にします。アプ
 =head2 C<MOJO_REVERSE_PROXY>
 
 Mojoliciousアプリケーションのためにリバースプロキシのサポートを有効にします。
+これはL<Mojolicious>が自動的にC<X-Forwarded-For>,
+C<X-Forwarded-Host>, C<X-Forwarded-HTTPS>を検出することを可能にします。
 
     MOJO_REVERSE_PROXY=1
 
@@ -281,12 +283,6 @@ Mojoliciousアプリケーションのためにリバースプロキシのサポ
 MojoliciousのスタティックファイルディスパッチャがDATAテンプレートを見つけるのに使用するクラス。デフォルトはmain。
 
     MOJO_STATIC_CLASS=MyApp
-
-=head2 C<MOJO_TEMPLATE_CACHE>
-
-メモリにキャッシュするコンパイルされたテンプレートの数。デフォルトは100。
-
-    MOJO_TEMPLATE_CACHE=20
 
 =head2 C<MOJO_TEMPLATE_CLASS>
 
@@ -299,3 +295,7 @@ MojoliciousのレンダラがDATAテンプレートを発見して利用する�
 大きなアップロードのための一時ファイルのためのディレクトリ。デフォルトではランダムなプラットフォーム固有の一時ディレクトリが使用されます。
 
     MOJO_TMPDIR=/tmp/mojo
+
+(2011/6/6更新)
+
+=cut
