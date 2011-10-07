@@ -1,12 +1,12 @@
 =encoding utf8
 
-[[Mojoliciosuガイド|Home]]
+[[Mojoliciousガイド|Home]]
 
 =head1 名前
 
-Mojolicious::Guides - 銀河への Mojolicious ガイド
+Mojolicious::Guides - 銀河 Mojolicious ガイド
 
-=head1 DON'T PANIC!
+=head1 あわてるな
 
 我々は常に新しい文書化に取り組んでいます。全ての最新の更新を得るには、
 L<http://twitter.com/kraih> や L<http://github.com/kraih/mojo> 
