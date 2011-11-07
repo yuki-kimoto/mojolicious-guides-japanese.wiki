@@ -10,8 +10,8 @@ Mojo - ザ・ボックス
 
   use Mojo::Base 'Mojo';
 
-  # CGI, FastCGI, PSGI, HTTP, WebSocketsの複雑さのすべてをひとつのメソッド
-  # コールに減らした
+  # CGI, PSGI, HTTP, WebSocketsの複雑さのすべてをひとつのメソッド
+  # コールに削減
   sub handler {
     my ($self, $tx) = @_;
 
@@ -30,7 +30,7 @@ Mojo - ザ・ボックス
 
 =head1 説明
 
-[[Mojo]]はPerlのWebフレームワークのための柔軟な実行環境を提供します。
+[[Mojo]]はPerlのリアルタイムWebフレームワークのための柔軟な実行環境を提供します。
 [[Mojo]]は簡単なWebアプリケーションや[[Mojolicious]]のような高レベルのフレームワーク
 を書くために必要なすべての基本的なツールとヘルパーを提供します。
 
@@ -55,30 +55,13 @@ Mojo - ザ・ボックス
     
 アプリケーションのロギング層です。デフォルトではL<Mojo::Log>オブジェクトです。
 
-=head2 C<on_transaction>
-
-  my $cb = $app->on_transaction;
-  $app   = $app->on_transaction(sub {...});
-
-トランザクションビルダーのコールバックです。
-デフォルトでは[[Mojo::Transaction::HTTP]]オブジェクトを構築します。
-
-=head2 C<on_websocket>
-
-  my $cb = $app->on_websocket;
-  $app   = $app->on_websocket(sub {...});
-
-ウェブソケットハンドシェイクのコールバックです。デフォルトでは
-L<Mojo::Transaction::WebSocket>オブジェクトを構築し、
-ハンドシェイクリクエストに対するレスポンスを処理します。
-
 =head2 C<ua>
 
   my $ua = $app->ua;
   $app   = $app->ua(Mojo::UserAgent->new);
 
-アプリケーションで利用するための完全な機能を備えた HTTP 1.1 ユーザーエージェントで、
-デフォルトでは [[Mojo::UserAgent]] オブジェクトです。
+アプリケーションで利用するための完全な機能を持つHTTP1.1ユーザーエージェント。
+デフォルトはL<Mojo::UserAgent>オブジェクトです。
 
 =head1 メソッド
 
@@ -90,8 +73,14 @@ L<Mojo::Transaction::WebSocket>オブジェクトを構築し、
   my $app = Mojo->new;
 
 新しい[[Mojo]]アプリケーションを構築します。
-自動的にホームディレクトリを検知し、もしログのディレクトリがあれば、
+自動的にホームディレクトリを検知し、もしC<log>ディレクトリがあれば、
 C<log/mojo.log>へのロギングをセットアップします。
+
+=head2 C<build_tx>
+
+  my $tx = $app->build_tx;
+
+トランザクションビルダー。デフォルトではL<Mojo::Transaction::HTTP>オブジェクトを構築します。
 
 =head2 C<handler>
 
@@ -111,3 +100,5 @@ C<log/mojo.log>へのロギングをセットアップします。
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 =cut
+
+(2011/11/7に更新)
