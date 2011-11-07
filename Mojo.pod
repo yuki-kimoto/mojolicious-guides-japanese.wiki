@@ -99,6 +99,6 @@ C<log/mojo.log>へのロギングをセットアップします。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-=cut
-
 (2011/11/7に更新)
+
+=cut
