@@ -36,7 +36,6 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::Server]] - HTTPサーバーの基底クラス
 * [[Mojo::Server::CGI]] - CGIサーバー
 * [[Mojo::Server::Daemon]] - 非同期IOのHTTP 1.1とWebSocketのサーバー
-* [[Mojo::Server::FastCGI]] - FastCGIサーバー
 * [[Mojo::Server::Hypnotoad]] - 非同期IOのHTTP 1.1とWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
 * [[Mojo::Server::PSGI]] - PSGIサーバー
 * [[Mojo::Template]] - Perl的なテンプレート
