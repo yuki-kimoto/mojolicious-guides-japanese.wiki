@@ -6,19 +6,34 @@
 
 =head1 名前
 
-Mojo::Asset::Memory - インメモリー資源
+Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
 
 =head1 使い方
 
   use Mojo::Asset::Memory;
 
-  my $asset = Mojo::Asset::Memory->new;
-  $asset->add_chunk('foo bar baz');
-  print $asset->slurp;
+  my $mem = Mojo::Asset::Memory->new;
+  $mem->add_chunk('foo bar baz');
+  say $mem->slurp;
 
 =head1 説明
 
-[[Mojo::Asset::Memory]]はインメモリー資源のためのコンテナです。
+[[Mojo::Asset::Memory]]はHTTP1.1コンテンツのためのメモリストレージのバックエンドです。
+
+=head1 ATTRIBUTES
+
+[[Mojo::Asset::Memory]]は[[Mojo::Asset]]のすべての属性を継承しており、
+次の新しい属性を実装しています。
+
+=head2 C<max_memory_size>
+
+  my $size = $mem->max_memory_size;
+  $mem     = $mem->max_memory_size(1024);
+
+最大の資源バイトサイズ、この限界に達成した後にのみ、
+[[Mojo::Asset::File]]へのアップグレードが試みられます。
+デフォルトはC<MOJO_MAX_MEMORY_SIZE>の値か、C<262144>です。
+この属性は実験的なものなので、警告なしに変更されるかもしれません。
 
 =head1 メソッド
 
@@ -33,9 +48,10 @@ Mojo::Asset::Memory - インメモリー資源
 
 =head2 C<add_chunk>
 
-  $asset = $asset->add_chunk('foo bar baz');
+  $mem     = $mem->add_chunk('foo bar baz');
+  my $file = $mem->add_chunk('abc' x 262144);
 
-データのチャンクを資源に追加します。
+データのチャンクを資源に追加し、必要であれば[[Mojo::Asset::File]]にアップグレードします。
 
 =head2 C<contains>
 
@@ -70,5 +86,7 @@ Mojo::Asset::Memory - インメモリー資源
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/11/7 更新)
 
 =cut
