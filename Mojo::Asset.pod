@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Asset - 資源基底クラス
+Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラス
 
 =head1 使い方
 
@@ -14,7 +14,7 @@ Mojo::Asset - 資源基底クラス
 
 =head1 説明
 
-[[Mojo::Asset]]は資源(Asset)のための抽象基底クラスです。
+[[Mojo::Asset]]はHTTP1.1コンテンツのストレージのための抽象基底クラスです。
 
 =head1 属性
 
@@ -61,6 +61,12 @@ Mojo::Asset - 資源基底クラス
 
 指定した位置から始まる、データのチャンクを取得します。
 
+=head2 C<is_file>
+
+  my $false = $asset->is_file;
+
+常に偽になります。
+
 =head2 C<move_to>
 
   $asset = $asset->move_to('/foo/bar/baz.txt');
@@ -82,5 +88,7 @@ Mojo::Asset - 資源基底クラス
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/11/7 更新)
 
 =cut
