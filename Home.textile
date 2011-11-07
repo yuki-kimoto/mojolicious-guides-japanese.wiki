@@ -1,6 +1,6 @@
 h1. Mojoliciousドキュメント 日本語訳
 
-　Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。
+　Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。どなたでも翻訳に参加することができますので、ぜひご協力お願いします。[[翻訳はGithubにある最新版|https://github.com/kraih/mojo]]にあわせるようにします。何かあれば kimoto.yuki@gmail.com までお願いします。
 
 h2. Mojoliciousとは
 
@@ -56,5 +56,3 @@ h2. Mojoliciousの最近の主な変更点
 * [[最近の主な変更点]]
 
 h2. 翻訳の指針
-
-翻訳はGithubにある最新リポジトリにあわせるようにします。内容が古くなっている場合はぜひ更新してください。何かあれば kimoto.yuki@gmail.com までお願いします。
