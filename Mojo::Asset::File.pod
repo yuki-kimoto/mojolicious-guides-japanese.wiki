@@ -12,11 +12,11 @@ Mojo::Asset::File - HTTP1.1のためのファイルストレージ
 
   use Mojo::Asset::File;
 
-  my $asset = Mojo::Asset::File->new;
-  $asset->add_chunk('foo bar baz');
+  my $file = Mojo::Asset::File->new;
+  $file->add_chunk('foo bar baz');
   say $file->slurp;
 
-  my $asset = Mojo::Asset::File->new(path => '/foo/bar/baz.txt');
+  my $file = Mojo::Asset::File->new(path => '/foo/bar/baz.txt');
   say $file->slurp;
 
 =head1 説明
