@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Asset::File - ファイル資源
+Mojo::Asset::File - HTTP1.1のためのファイルストレージ
 
 =head1 使い方
 
@@ -14,18 +14,19 @@ Mojo::Asset::File - ファイル資源
 
   my $asset = Mojo::Asset::File->new;
   $asset->add_chunk('foo bar baz');
-  print $asset->slurp;
+  say $file->slurp;
 
   my $asset = Mojo::Asset::File->new(path => '/foo/bar/baz.txt');
-  print $asset->slurp;
+  say $file->slurp;
 
 =head1 説明
 
-[[Mojo::Asset::File]]はファイル資源のコンテナです。
+[[Mojo::Asset::File]]はHTTP1.1のためのファイルストレージのバックエンドです。
 
 =head1 属性
 
-[[Mojo::Asset::File]]は次の属性を実装しています。
+[[Mojo::Asset::File]]は[[Mojo::Asset]]からすべての属性を継承しており、
+次の新しい属性を実装しています。
 
 =head2 C<cleanup>
 
@@ -57,7 +58,7 @@ Mojo::Asset::File - ファイル資源
 
 =head1 メソッド
 
-[[Mojo::Asset::File]]は[[Mojo::Asset]]を継承しており、
+[[Mojo::Asset::File]]は[[Mojo::Asset]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<add_chunk>
@@ -77,6 +78,12 @@ Mojo::Asset::File - ファイル資源
   my $chunk = $asset->get_chunk($start);
 
 指定した位置から始まる、データのチャンクを取得します。
+
+=head2 C<is_file>
+
+  my $true = $file->is_file;
+
+常に真になります。
 
 =head2 C<move_to>
 
@@ -99,5 +106,7 @@ Mojo::Asset::File - ファイル資源
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/11/7 更新)
 
 =cut
