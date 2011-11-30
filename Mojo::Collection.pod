@@ -2,15 +2,15 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 Mojo::Asset
+=head1 Mojo::Collection
 
-=head1 NAME
+=head1 名前
 
-Mojo::Collection - Collection
+Mojo::Collection - コレクション
 
-=head1 SYNOPSIS
+=head1 使い方
 
-  # Manipulate collections
+  # 複数のコレクション
   use Mojo::Collection;
   my $collection = Mojo::Collection->new(qw/just works/);
   $collection->map(sub { ucfirst })->each(sub {
@@ -18,32 +18,32 @@ Mojo::Collection - Collection
     say "$count: $word";
   });
 
-  # Use the alternative constructor
+  # もうひとつのコンストラクタを使用
   use Mojo::Collection 'c';
   c(qw/a b c/)->join('/')->url_escape->say;
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojo::Collection> is a container for collections.
-Note that this module is EXPERIMENTAL and might change without warning!
+[[Mojo::Collection]]はコレクションのコンテナです。
+このモジュールは実験的なもので警告なく変更されるかもしれないことに注意してください。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojo::Collection> inherits all methods from L<Mojo::Base> and implements
-the following new ones.
+[[Mojo::Collection]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
 
 =head2 C<new>
 
   my $collection = Mojo::Collection->new(1, 2, 3);
 
-Construct a new L<Mojo::Collection> object.
+新しい[[Mojo::Collection]]オブジェクトを生成します。
 
 =head2 C<each>
 
   my @elements = $collection->each;
   $collection  = $collection->each(sub {...});
 
-Evaluate closure for each element in collection.
+コレクションの中の、それぞれの要素にクロージャを適用します。
 
   $collection->each(sub {
     my ($e, $count) = @_;
@@ -55,8 +55,7 @@ Evaluate closure for each element in collection.
   my $first = $collection->first;
   my $first = $collection->first(sub {...});
 
-Evaluate closure for each element in collection and return the first one for
-which the closure returns true.
+コレクションの中のそれぞれの要素にクロージャーを適用し、クロージャーが真を返した最初の要素を返却します。
 
   my $five = $collection->first(sub { $_ == 5 });
 
@@ -64,8 +63,8 @@ which the closure returns true.
 
   my $new = $collection->grep(sub {...});
 
-Evaluate closure for each element in collection and create a new collection
-with all elements for which the closure returned true.
+コレクションの中のそれぞれの要素にクロージャを適用し、
+クロージャーが真を返したすべての要素をもつ新しいコレクションを生成します。
 
   my $interesting = $collection->grep(sub { /mojo/i });
 
@@ -73,7 +72,7 @@ with all elements for which the closure returned true.
 
   my $stream = $collection->join("\n");
 
-Turn collection into L<Mojo::ByteStream>.
+コレクションを結合して[[Mojo::ByteStream]]に変換します。
 
   $collection->join("\n")->say;
 
@@ -81,8 +80,7 @@ Turn collection into L<Mojo::ByteStream>.
 
   my $new = $collection->map(sub {...});
 
-Evaluate closure for each element in collection and create a new collection
-from the results.
+コレクションのそれぞれの要素にクロージャーを適用し、結果から新しいコレクションを生成します。
 
   my $doubled = $collection->map(sub { $_ * 2 });
 
@@ -90,38 +88,39 @@ from the results.
 
   my $new = $collection->reverse;
 
-Create a new collection with all elements in reverse order.
+すべての要素の順序を逆にした新しいコレクションを生成します。
 
 =head2 C<slice>
 
   my $new = $collection->slice(4 .. 7);
 
-Create a new collection with all selected elements.
+すべての選択された要素を持つ新しいコレクションを生成します。
 
 =head2 C<shuffle>
 
   my $new = $collection->shuffle;
 
-Create a new collection with all elements in random order.
+すべての要素をランダムな順にした新しい要素を生成します。
 
 =head2 C<size>
 
   my $size = $collection->size;
 
-Number of elements in collection.
+コレクションの要素の数。
 
 =head2 C<sort>
 
   my $new = $collection->sort;
   my $new = $collection->sort(sub {...});
 
-Sort elements based on return value of closure and create a new collection
-from the results.
+クロージャーの戻り値に基づいて要素を並べ替え、結果から新しいコレクションを生成します。
 
   my $insensitive = $collection->sort(sub { uc(shift) cmp uc(shift) });
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/11/30更新)
 
 =cut
