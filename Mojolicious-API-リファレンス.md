@@ -9,6 +9,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::Base]] - Mojoプロジェクトのための小さなベースクラス 
 * [[Mojo::ByteStream]] - バイトストリーム
 * [[Mojo::Cache]] - ネイティブなインメモリーキャッシュ 
+* [[Mojo::Collection]] - コレクション
 * [[Mojo::Command]] - コマンドの基底クラス 
 * [[Mojo::Content]] - HTTP 1.1のコンテントの基底クラス 
 * [[Mojo::Content::MultiPart]] - HTTP 1.1 MultiPart Content Container 
