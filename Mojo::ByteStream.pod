@@ -10,47 +10,17 @@ Mojo::ByteStream - バイトストリーム
 
 =head1 使い方
 
+  # バイトストリームの操作
   use Mojo::ByteStream;
+  my $stream = Mojo::ByteStream->new('foo_bar_baz');
+  say $stream->camelize;
 
-  my $stream = Mojo::ByteStream->new('foobarbaz');
-
-  $stream->camelize;
-  $stream->decamelize;
-  $stream->b64_encode;
-  $stream->b64_decode;
-  $stream->encode('UTF-8');
-  $stream->decode('UTF-8');
-  $stream->hmac_md5_sum('secret');
-  $stream->hmac_sha1_sum('secret');
-  $stream->html_escape;
-  $stream->html_unescape;
-  $stream->md5_bytes;
-  $stream->md5_sum;
-  $stream->qp_encode;
-  $stream->qp_decode;
-  $stream->quote;
-  $stream->sha1_bytes;
-  $stream->sha1_sum;
-  $stream->trim;
-  $stream->unquote;
-  $stream->url_escape;
-  $stream->url_unescape;
-  $stream->xml_escape;
-  $stream->punycode_encode;
-  $stream->punycode_decode;
-
-  my $size = $stream->size;
-
-  my $stream2 = $stream->clone;
-  print $stream2->to_string;
-  $stream2->say;
-
-  # チェーン
+  # チェーンメソッド
   my $stream = Mojo::ByteStream->new('foo bar baz')->quote;
-  $stream = $stream->unquote->encode('UTF-8)->b64_encode;
-  print "$stream";
+  $stream = $stream->unquote->encode('UTF-8')->b64_encode;
+  say $stream;
 
-  # もうひとつのコンストラクタ
+  # もうひとつのコンストラクタを使用
   use Mojo::ByteStream 'b';
   my $stream = b('foobarbaz')->html_escape;
 
@@ -65,7 +35,7 @@ L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承して�
 
 =head2 C<new>
 
-  my $stream = Mojo::ByteStream->new($string);
+  my $stream = Mojo::ByteStream->new('test123');
 
 新しい[[Mojo::ByteStream]]オブジェクトを生成します。
 
@@ -86,9 +56,10 @@ L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承して�
 
   $stream = $stream->camelize;
 
-バイトストリームをキャメライズします。
+バイトストリームをキャメライズししてC<->を<::>に変換します。
 
-  foo_bar -> FooBar
+  foo_bar     -> FooBar
+  foo_bar-baz -> FooBar::Baz
 
 =head2 C<clone>
 
@@ -100,9 +71,10 @@ L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承して�
 
   $stream = $stream->decamelize;
 
-バイトストリームをデキャメライズします。
+バイトストリームをデキャメライズし、C<::>をC<->に変換します。
 
-  FooBar -> foo_bar
+  FooBar      -> foo_bar
+  FooBar::Baz -> foo_bar-baz
 
 =head2 C<decode>
 
@@ -133,7 +105,6 @@ L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承して�
   $stream = $stream->hmac_sha1_sum($secret);
 
 バイトｽﾄﾘｰﾑを古い内容のHMAC-SHA1チェックサムに変換します。
-C<SHA1>のサポートにはPerl 5.10かL<Digest::SHA>が必要なことに注意してください。
 
 =head2 C<html_escape>
 
@@ -163,13 +134,13 @@ C<SHA1>のサポートにはPerl 5.10かL<Digest::SHA>が必要なことに注�
 
   $stream = $stream->punycode_decode;
 
-バイトストリームをPunycodeデコードします。これはRFC 3492で定義されたものです。
+バイトストリームをPunycodeデコードします。
 
 =head2 C<punycode_encode>
 
   $stream = $stream->punycode_encode;
 
-バイトストリームをPunycodeエンコードします。これはRFC 3492で定義されたものです。
+バイトストリームをPunycodeエンコードします。
 
 =head2 C<qp_decode>
 
@@ -196,25 +167,36 @@ C<SHA1>のサポートにはPerl 5.10かL<Digest::SHA>が必要なことに注�
 
 バイトストリームをハンドルかSTDOUTに出力し、新しい改行を追加します。
 
+=head2 C<secure_compare>
+
+  my $success = $stream->secure_compare($string);
+
+タイミングアタックを防止するための一定時間比較アルゴリズム
+
 =head2 C<sha1_bytes>
 
   $stream = $stream->sha1_bytes;
 
 バイトストリームを古い内容のバイナリのSHA1チェックサムに変換します。
-C<SHA1>のサポートにはPerl 5.10かL<Digest::SHA>が必要なことに注意してください。
 
 =head2 C<sha1_sum>
 
   $stream = $stream->sha1_sum;
 
 バイトストリームを古い内容のSHA1チェックサムに変換します。
-C<SHA1>のサポートにはPerl 5.10かL<Digest::SHA>が必要なことに注意してください。
 
 =head2 C<size>
 
   my $size = $stream->size;
 
 バイトストリームのサイズです。
+
+=head2 C<split>
+
+  my $collection = $stream->split(',');
+
+バイトストリームをL<Mojo::Collection>に変換します。
+このメソッドは実験的な機能で警告なしに変更されることに注意してください。
 
 =head2 C<to_string>
 
@@ -257,5 +239,7 @@ C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'>という文字だけをエスケープし�
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/11/30)
 
 =cut
