@@ -52,4 +52,6 @@ Mojo::Cache - ネイティブのインメモリーキャッシュ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
+(2011/11/30更新)
+
 =cut
