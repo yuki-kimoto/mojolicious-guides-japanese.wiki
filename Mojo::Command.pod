@@ -100,6 +100,12 @@ Mojo::Command - コマンド基底クラス
 [[Mojo::Command]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを継承しています。
 
+=head2 C<app>
+
+  my $app = $command->app;
+
+現在のアクティブなアプリケーション。デフォルトはL<Mojo::HelloWorld>オブジェクトです。
+
 =head2 C<chmod_file>
 
   $command = $command->chmod_file('/foo/bar.txt', 0644);
@@ -118,7 +124,10 @@ Mojo::Command - コマンド基底クラス
 
 クラス名をファイル名に変換します。
 
-  FooBar -> foo_bar
+  Foo::Bar -> foo_bar
+  FOO::Bar -> foobar
+  FooBar   -> foo_bar
+  FOOBar   -> foobar
 
 =head2 C<class_to_path>
 
@@ -181,7 +190,7 @@ Mojo::Command - コマンド基底クラス
 
 =head2 C<render_data>
 
-  my $data = $command->render_data('foo_bar', @arguments);
+  my $data = $command->render_data('foo_bar', @args);
 
 コマンドクラスのC<DATA>セクションを元にテンプレートを描画します。
 
@@ -226,5 +235,7 @@ Mojo::Command - コマンド基底クラス
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/11/30更新)
 
 =cut
