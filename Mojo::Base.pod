@@ -25,38 +25,48 @@ Mojo::Base - Mojoプロジェクトのための最小限の基底クラス
   package main;
 
   my $mew = Cat->new(mouse => 'Mickey');
-  print $mew->paws;
-  print $mew->paws(5)->paws;
+  say $mew->paws;
+  say $mew->paws(5)->paws;
 
   my $rawr = Tiger->new(stripes => 23);
-  print $rawr->ears * $rawr->stripes;
+  say $rawr->ears * $rawr->stripes;
 
 =head1 説明
 
 L<Mojo::Base>は[[Mojo]]プロジェクトのための簡易な基底クラスです。
 
-=head1 関数
-
 [[Mojo::Base]]は、C<-base>フラグか基底クラスと一緒にインポートされれば、次の関数をエクスポートします。
 
-  # 自動的に"strict"と"warnings"が有効になる
+  # 自動的に"strict"と"warnings"とPerl 5.10の機能が有効になる
+  use Mojo::Base -strict;
   use Mojo::Base -base;
   use Mojo::Base 'SomeBaseClass';
 
-両方の形式は多くのタイピングを軽減します。
+みっつの書き方は多くのタイピングを軽減します。
+
+  # use Mojo::Base -strict;
+  use strict;
+  use warnings;
+  use feature ':5.10';
 
   # use Mojo::Base -base;
   use strict;
   use warnings;
-  use base 'Mojo::Base';
+  use feature ':5.10';
+  use Mojo::Base;
+  push @ISA, 'Mojo::Base';
   sub has { Mojo::Base::attr(__PACKAGE__, @_) }
 
   # use Mojo::Base 'SomeBaseClass';
   use strict;
   use warnings;
-  use base 'SomeBaseClass';
+  use feature ':5.10';
+  require SomeBaseClass;
+  push @ISA, 'SomeBaseClass';
   use Mojo::Base;
   sub has { Mojo::Base::attr(__PACKAGE__, @_) }
+
+=head1 関数
 
 =head2 C<has>
 
@@ -100,5 +110,7 @@ L<Mojo::Base>は次のメソッドを実装しています。
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/11/30更新)
 
 =cut
