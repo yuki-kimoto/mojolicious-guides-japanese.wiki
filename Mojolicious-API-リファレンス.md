@@ -8,7 +8,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::Asset::Memory]] - インメモリー資源 
 * [[Mojo::Base]] - Mojoプロジェクトのための小さなベースクラス 
 * [[Mojo::ByteStream]] - バイトストリーム
-* [[Mojo::Cache]] - ネイティブなインメモリーキャッシュ 
+* [[Mojo::Cache]] - 素朴なインメモリーキャッシュ 
 * [[Mojo::Collection]] - コレクション
 * [[Mojo::Command]] - コマンドの基底クラス 
 * [[Mojo::Content]] - HTTP 1.1のコンテントの基底クラス 
