@@ -22,6 +22,27 @@ Mojo::Content::MultiPart - HTTP 1.1マルチパートコンテンツのコンテ
 HTTP 1.1マルチパートコンテンツのための
 コンテナです。
 
+=head1 イベント 
+
+[[Mojo::Content::Multipart]]は[[Mojo::Content]]からすべてのイベントを継承しており、次の新しいイベントを
+発行することができます。
+
+=head2 C<part>
+
+  $multi->on(part => sub {
+    my ($multi, $single) = @_;
+  });
+
+
+Emitted when a new 新たしい[[Mojo::Content::Single]]の部分が開始するときに、発行されます。
+このイベントは実験的なものなので、警告なしに変更されることがあることに注意してください。
+
+  $multi->on(part => sub {
+    my ($multi, $single) = @_;
+    return unless $single->headers->content_disposition =~ /name="([^"]+)"/;
+    say "Field: $1";
+  });
+
 =head1 属性
 
 [[Mojo::Content::MultiPart]]はL<Mojo::Content>からすべての属性を
@@ -37,6 +58,13 @@ HTTP 1.1マルチパートコンテンツのための
 
 [[Mojo::Content::MultiPart]]は[[Mojo::Content]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $multi = Mojo::Content::MultiPart->new;
+
+新しい[[Mojo::Content::MultiPart]]オブジェクトを生成し、デフォルトのコンテンツパーサー
+でC<read>イベントを購読します。
 
 =head2 C<body_contains>
 
@@ -56,20 +84,23 @@ HTTP 1.1マルチパートコンテンツのための
 
 適切なコンテンツの境界を生成します。
 
+=head2 C<clone>
+
+  my $clone = $multi->clone;
+
+可能であればコンテンツを複製します。
+このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
+
 =head2 C<get_body_chunk>
 
   my $chunk = $content->get_body_chunk(0);
 
 特定の位置から始まるコンテンツの断片を取得します。
 
-=head2 C<parse>
-
-  $content = $content->parse('Content-Type: multipart/mixed');
-
-コンテンツを解析します。
-
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/1更新)
 
 =cut
