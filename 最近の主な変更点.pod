@@ -1,5 +1,17 @@
 h2. 機能追加
 
+(2011/12/1追記)
+* Mojoliciousがよりイベント駆動なフレームワークに発展しました。
+* Mojo::Contentにbodyとreadイベントが追加されました。
+* Mojo::Contentにboundaryメソッドが追加されました。
+* Mojo::ByteStreamにsecure_compareメソッドが追加されました。
+* Mojo::Commandにapp属性が追加されました。
+* Mojo::Content::Multipartにpartイベントが追加されました。
+* Mojo::Content::Singleにupgradeイベントが追加されました。
+* Mojo::Content::Singleにauto_upgrade属性が追加されました。
+* Mojo::Content::Singleにcloneメソッドが追加されました。
+* Mojo::Content::Singleにcloneメソッドが追加されました。
+
 (2011/6/3 追記)
 * 実験的なMojo::DOMに属性と子要素へのアクセッサがサポートされました
 * 実験的なchildrenメソッドがMojo::DOMに追加
@@ -42,6 +54,11 @@ h2. 機能追加
 * WebをスクレイピングするためにMojo::DOMというモジュールが追加されました。
 
 h2. 後方互換性が維持されない変更
+
+(2011/12/1 追記)
+* Mojo::Contentのon_readは削除されました。代わりにreadイベントを使用してください。
+* Mojo::Contentのis_doneはis_finishedに変更されました。
+* Mojo::Content::Multipartからparseメソッドが削除されました。
 
 (2011/11/7 追記)
 * FastCGIのサポートがなくなりました。CPANにあるMojo::Server::FastCGIを代わりに使用してください。
