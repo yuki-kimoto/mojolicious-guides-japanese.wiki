@@ -19,6 +19,25 @@ Mojo::Content::Single - HTTP 1.1コンテンツのコンテナ
 
 [[Mojo::Content::Single]]はRFC 2616で説明されているHTTP 1.1コンテンツのコンテナです。 
 
+EVENTS 
+
+Mojo::Content::Single inherits all events from Mojo::Content and can emit the following new ones.
+
+=head2 C<upgrade>
+
+  $single->on(upgrade => sub {
+    my ($single, $multi) = @_;
+  });
+
+コンテンツが[[Mojo::Content::MultiPart]]オブジェクトにアップグレードしたときに発行されます。
+このイベントは実験的なものなので、警告なしに変更されることがあることに注意してください。
+
+  $single->on(upgrade => sub {
+    my ($single, $multi) = @_;
+    return unless $multi->headers->content_type =~ /multipart\/([^;]+)/i;
+    say "Multipart: $1";
+  });
+
 =head1 属性
 
 [[Mojo::Content::Single]]は[[Mojo::Content]]からすべての属性を継承しており、
@@ -31,10 +50,24 @@ Mojo::Content::Single - HTTP 1.1コンテンツのコンテナ
 
 実際のコンテンツ。
 
+=head2 C<auto_upgrade>
+
+  my $upgrade = $single->auto_upgrade;
+  $single     = $single->auto_upgrade(0);
+
+マルチパートコンテンツを検知し、自動的に[[Mojo::Content::MultiPart]]オブジェクトにアップグレードしようとします。デフォルトはC<1>です。
+この属性は実験的なものなので、警告なしに変更されることがあることに注意してください。
+
 =head1 メソッド
 
 [[Mojo::Content::Single]]は[[Mojo::Content]]からすべてのメソッドを
 継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $single = Mojo::Content::Single->new;
+
+新しい[[Mojo::Content::Single]]オブジェクトを生成し、デフォルトのコンテンツパーサーでC<read>イベントを購読します。
 
 =head2 C<body_contains>
 
@@ -47,6 +80,13 @@ Mojo::Content::Single - HTTP 1.1コンテンツのコンテナ
   my $size = $content->body_size;
 
 バイトでのコンテンツのサイズ。
+
+=head2 C<clone>
+
+  my $clone = $single->clone;
+
+可能であればコンテンツを複製します。
+このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
 
 =head2 C<get_body_chunk>
 
@@ -63,5 +103,7 @@ Mojo::Content::Single - HTTP 1.1コンテンツのコンテナ
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/1更新)
 
 =cut
