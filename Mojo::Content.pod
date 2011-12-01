@@ -16,6 +16,37 @@ Mojo::Content - HTTP 1.1コンテンツの基底クラス
 
 [[Mojo::Content]]はRFC 2616で説明されているHTTP 1.1コンテンツのための抽象基底クラスです。 
 
+=head1 イベント
+
+[[Mojo::Content]]は次のイベントを発生させます。
+
+=head2 C<body>
+
+  $content->on(body => sub {
+    my $content = shift;
+  });
+
+すべてのヘッダーが解析され、ボディが始まったときに一度だけ発行されます。このイベントは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
+  $content->on(body => sub {
+    my $content = shift;
+    $content->auto_upgrade(0) if $content->headers->header('X-No-MultiPart');
+  });
+
+=head2 C<read>
+
+  $content->on(read => sub {
+    my ($content, $chunk) = @_;
+  });
+
+新しいコンテンツのチャンクが到着したときに発行されます。
+
+  $content->unsubscribe('read');
+  $content->on(read => sub {
+    my ($content, $chunk) = @_;
+    say "Streaming: $chunk";
+  });
+
 =head1 属性
 
 [[Mojo::Content]]は次の属性を実装しています。
@@ -34,17 +65,13 @@ Mojo::Content - HTTP 1.1コンテンツの基底クラス
 
 ヘッダー。
 
-=head2 C<on_read>
+=head2 C<max_leftover_size>
 
-  my $cb   = $content->on_read;
-  $content = $content->on_read(sub {...});
+  my $size = $content->max_leftover_size;
+  $content = $content->max_leftover_size(1024);
 
-コンテンツのパーサーのコールバック。
-
-  $content = $content->on_read(sub {
-    my ($self, $chunk) = @_;
-    print $chunk;
-  });
+パイプライン化されたHPPリクエストのためのバッファの最大バイトサイズ。デフォルトはC<MOJO_MAX_LEFTOVER_SIZE>の値か、
+262144です。この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<relaxed>
 
@@ -70,6 +97,13 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
 バイトでのコンテンツのサイズ。
 
+=head2 C<boundary>
+
+  my $boundary = $content->boundary;
+
+コンテントタイプヘッダからマルチパート境界を抽出します。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
 =head2 C<build_body>
 
   my $string = $content->build_body;
@@ -81,6 +115,20 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
   my $string = $content->build_headers;
 
 すべてのヘッダーを描画します。
+
+=head2 C<charset>
+
+  my $charset = $content->charset;
+
+コンテントタイプヘッダからキャラクターセットを抽出します。
+このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
+
+=head2 C<clone>
+
+  my $clone = $content->clone;
+
+可能であればコンテンツを複製します。
+このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
 
 =head2 C<generate_body_chunk>
 
@@ -118,9 +166,16 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
 断片化された転送エンコーディング。
 
-=head2 C<is_done>
+=head2 C<is_dynamic>
 
-  my $done = $content->is_done;
+  my $success = $content->is_dynamic;
+
+コンテンツが動的なものになるかどうかをチェックします。
+このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
+
+=head2 C<is_finished>
+
+  my $success = $content->is_finished;
 
 パーサーが終了しているかどうかをチェックします。
 
@@ -128,7 +183,7 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
   my $multipart = $content->is_multipart;
 
-マルチパートコンテンツ。
+常に偽になります。
 
 =head2 C<is_parsing_body>
 
@@ -196,5 +251,7 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/1更新)
 
 =cut
