@@ -15,12 +15,11 @@ Mojo::Cookie::Request - HTTP 1.1リクエストのクッキーのコンテナ
   my $cookie = Mojo::Cookie::Request->new;
   $cookie->name('foo');
   $cookie->value('bar');
-
-  print "$cookie";
+  say $cookie;
 
 =head1 説明
 
-[[Mojo::Cookie::Request]]はRFC 2965で説明されているHTTP 1.1リクエストのクッキーのコンテナです。
+[[Mojo::Cookie::Request]]はHTTP 1.1リクエストクッキーのコンテナです。
 
 =head1 属性
 
@@ -58,5 +57,7 @@ Mojo::Cookie::Request - HTTP 1.1リクエストのクッキーのコンテナ
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/6更新)
 
 =cut
