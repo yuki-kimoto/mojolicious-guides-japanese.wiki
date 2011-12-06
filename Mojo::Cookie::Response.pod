@@ -15,12 +15,11 @@ Mojo::Cookie::Response - HTTP 1.1レスポンスのクッキーのコンテナ
   my $cookie = Mojo::Cookie::Response->new;
   $cookie->name('foo');
   $cookie->value('bar');
-
-  print "$cookie";
+  say $cookie;
 
 =head1 説明
 
-[[Mojo::Cookie::Response]]はRFC 2965で説明されているHTTP 1.1レスポンスのクッキーのコンテナです。
+[[Mojo::Cookie::Response]]はHTTP 1.1レスポンスクッキーのコンテナです。
 
 =head1 属性
 
@@ -46,14 +45,14 @@ Mojo::Cookie::Response - HTTP 1.1レスポンスのクッキーのコンテナ
   my $httponly = $cookie->httponly;
   $cookie      = $cookie->httponly(1);
 
-HTTPのみのフラグ
+HTTPのみフラグ
 
 =head2 C<max_age>
 
   my $max_age = $cookie->max_age;
   $cookie     = $cookie->max_age(60);
 
-秒におけるクッキーのためのMax age。
+クッキーの最大保持秒。
 
 =head2 C<port>
 
@@ -96,5 +95,7 @@ HTTPのみのフラグ
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/6更新)
 
 =cut
