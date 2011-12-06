@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキージャー
+Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキーの入れ物(Jar)
 
 =head1 使い方
 
@@ -13,7 +13,7 @@ Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキ�
 
 =head1 説明
 
-[[Mojo::CookieJar]]はHTTP 1.1 ユーザーエージェントのための最小限のクッキージャーです。
+[[Mojo::CookieJar]]はHTTP 1.1 ユーザーエージェントのための最小限で緩やかなのクッキーの入れ物(Jar)です。
 
 =head1 属性
 
@@ -35,13 +35,13 @@ Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキ�
 
   $jar = $jar->add(@cookies);
 
-複数のクッキーをジャーに追加します。
+複数の[[Mojo::Cookie::Response]]オブジェクトを入れ物に追加します。
 
 =head2 C<empty>
 
   $jar->empty;
 
-ジャーを空にします。
+入れ物を空にします。
 
 =head2 C<extract>
 
@@ -53,7 +53,7 @@ Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキ�
 
   my @cookies = $jar->find($url);
 
-ジャーの中からクッキーを探します。
+入れ物の中から[[Mojo::URL]]オブジェクトに対応する[[Mojo::Cookie::Request]]オブジェクトを探します。
 
 =head2 C<inject>
 
@@ -64,5 +64,7 @@ Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキ�
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/6更新)
 
 =cut
