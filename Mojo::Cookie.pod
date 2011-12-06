@@ -12,7 +12,7 @@ Mojo::Cookie - HTTP 1.1クッキーの基底クラス
 
 =head1 説明
 
-[[Mojo::Cookie]]はRFC 2965で説明されているHTTP 1.1クッキーの抽象基底クラスです。
+[[Mojo::Cookie]]はHTTP 1.1クッキーの抽象基底クラスです。
 
 =head1 属性
 
@@ -61,4 +61,5 @@ Mojo::Cookie - HTTP 1.1クッキーの基底クラス
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
+(2011/12/6更新)
 =cut
