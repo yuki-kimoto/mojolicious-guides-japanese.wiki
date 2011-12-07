@@ -1,4 +1,3 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -12,377 +11,63 @@ Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
 
 =head1 X<SYNOPSIS> 使い方
 
-=begin original
-
-  # Parse
-  my $dom = Mojo::DOM->new('<div><p id="a">A</p><p id="b">B</p></div>');
-
-  # Find
-  my $b = $dom->at('#b');
-  print $b->text;
-
-  # Walk
-  print $dom->div->p->[0]->text;
-  print $dom->div->p->[1]->{id};
-
-  # Iterate
-  $dom->find('p[id]')->each(sub { print shift->{id} });
-
-  # Loop
-  for my $e ($dom->find('p[id]')->each) {
-    print $e->text;
-  }
-
-  # Modify
-  $dom->div->p->[1]->append('<p id="c">C</p>');
-
-  # Render
-  print $dom;
-
-=end original
-
   use Mojo::DOM;
 
   # 解析
   my $dom = Mojo::DOM->new('<div><p id="a">A</p><p id="b">B</p></div>');
 
-  # 検出
+  # 探索
   my $b = $dom->at('#b');
-  print $b->text;
+  say $b->text;
 
   # たどる
-  print $dom->div->p->[0]->text;
-  print $dom->div->p->[1]->{id};
+  say $dom->div->p->[0]->text;
+  say $dom->div->p->[1]->{id};
 
   # イテレート
-  $dom->find('p[id]')->each(sub { print shift->{id} });
+  $dom->find('p[id]')->each(sub { say shift->{id} });
 
   # ループ
   for my $e ($dom->find('p[id]')->each) {
-    print $e->text;
+    say $e->text;
   }
 
   # 修正
   $dom->div->p->[1]->append('<p id="c">C</p>');
 
   # 描画
-  print $dom;
+  say $dom;
 
 =head1 X<DESCRIPTION> 説明
-
-=for original
-L<Mojo::DOM> is a minimalistic and very relaxed XML/HTML5 DOM parser with
-support for CSS3 selectors.
-It will even try to interpret broken XML, so you should not use it for
-validation.
 
 [[Mojo::DOM]] は CSS3 セレクタのサポートを持つ最小限かつとても緩やかな 
 XML/HTML5 DOM パーサです。
 これは壊れた XML でさえ解釈しようとするので、妥当性検証には使用するべきでは
 ありません。
 
-=head1 X<SELECTORS> セレクタ
+=head1 ケースセンシティビティ
 
-=for original
-All CSS3 selectors that make sense for a standalone parser are supported.
+[[Mojo::DOM]]のデフォルトはHTML5の動作です。すべてのタグと属性は小文字化され、セレクタも同様に小文字を必要とします。
 
-スタンドアロンパーサに理解できるすべての CSS3 セレクタがサポートされます。
+  my $dom = Mojo::DOM->new('<P ID="greeting">Hi!</P>');
+  say $dom->at('p')->text;
+  say $dom->p->{id};
 
-=head2 C<*>
+もしXMLの処理命令が発見されれば、パーサーは自動的にXMLモードに切り替わり、大文字小文字の区別がなされます。
 
-=for original
-Any element.
+  my $dom = Mojo::DOM->new('<?xml version="1.0"?><P ID="greeting">Hi!</P>');
+  say $dom->at('P')->text;
+  say $dom->P->{ID};
 
-全ての要素
+XMLの検知はC<xml>メソッドで無効にすることも可能です。
 
-  my $first = $dom->at('*');
+  # XMLの動作
+  $dom->xml(1);
 
-=head2 C<E>
-
-=for original
-An element of type C<E>.
-
-要素名が C<E> である要素。
-
-  my $title = $dom->at('title');
-
-=head2 C<E[foo]>
-
-=for original
-An C<E> element with a C<foo> attribute.
-
-C<foo> 属性を持つ C<E> 要素。
-
-  my $links = $dom->find('a[href]');
-
-=head2 C<E[foo="bar"]>
-
-=for original
-An C<E> element whose C<foo> attribute value is exactly equal to C<bar>.
-
-C<foo> 属性を持ち、その値が正に C<bar> と等しい C<E> 要素。
-
-  my $fields = $dom->find('input[name="foo"]');
-
-=head2 C<E[foo~="bar"]>
-
-=for original
-An C<E> element whose C<foo> attribute value is a list of
-whitespace-separated values, one of which is exactly equal to C<bar>.
-
-C<foo> 属性の値が、空白文字で区切られた幾つかの値であり、
-その内のひとつが正に C<bar> と等しい C<E> 要素。
-
-  my $fields = $dom->find('input[name~="foo"]');
-
-=head2 C<E[foo^="bar"]>
-
-=for original
-An C<E> element whose C<foo> attribute value begins exactly with the string
-C<bar>.
-
-C<foo> 属性の値が正に文字列 C<bar> で始まる C<E> 要素。
-
-  my $fields = $dom->find('input[name^="f"]');
-
-=head2 C<E[foo$="bar"]>
-
-=for original
-An C<E> element whose C<foo> attribute value ends exactly with the string
-C<bar>.
-
-C<foo> 属性の値が正に文字列 C<bar> で終わる C<E> 要素。
-
-  my $fields = $dom->find('input[name$="o"]');
-
-=head2 C<E[foo*="bar"]>
-
-=for original
-An C<E> element whose C<foo> attribute value contains the substring C<bar>.
-
-C<foo> 属性の値が文字列 C<bar> を含んでいる C<E> 要素。
-
-  my $fields = $dom->find('input[name*="fo"]');
-
-=head2 C<E:root>
-
-=for original
-An C<E> element, root of the document.
-
-文書のルートである C<E> 要素。
-
-  my $root = $dom->at(':root');
-
-=head2 C<E:checked>
-
-=for original
-A user interface element C<E> which is checked (for instance a radio-button
-or checkbox).
-
-チェックされたユーザインターフェース要素である C<E> 要素
-(例えば、ラジオボタンやチェックボックス)。
-
-  my $input = $dom->at(':checked');
-
-=head2 C<E:empty>
-
-=for original
-An C<E> element that has no children (including text nodes).
-
-(テキストノードを含む)子を持たない C<E> 要素。
-
-  my $empty = $dom->find(':empty');
-
-=head2 C<E:nth-child(n)>
-
-=for original
-An C<E> element, the C<n-th> child of its parent.
-
-その親に対して C<n> 番目の子である C<E> 要素。
-
-  my $third = $dom->at('div:nth-child(3)');
-  my $odd   = $dom->find('div:nth-child(odd)');
-  my $even  = $dom->find('div:nth-child(even)');
-  my $top3  = $dom->find('div:nth-child(-n+3)');
-
-=head2 C<E:nth-last-child(n)>
-
-=for original
-An C<E> element, the C<n-th> child of its parent, counting from the last one.
-
-その親に対して、最後の子から数え始めて C<n> 番目の子である C<E> 要素。
-
-  my $third    = $dom->at('div:nth-last-child(3)');
-  my $odd      = $dom->find('div:nth-last-child(odd)');
-  my $even     = $dom->find('div:nth-last-child(even)');
-  my $bottom3  = $dom->find('div:nth-last-child(-n+3)');
-
-=head2 C<E:nth-of-type(n)>
-
-=for original
-An C<E> element, the C<n-th> sibling of its type.
-
-同じ要素名を持つ兄弟要素のうちの C<n> 番目である C<E> 要素。
-
-  my $third = $dom->at('div:nth-of-type(3)');
-  my $odd   = $dom->find('div:nth-of-type(odd)');
-  my $even  = $dom->find('div:nth-of-type(even)');
-  my $top3  = $dom->find('div:nth-of-type(-n+3)');
-
-=head2 C<E:nth-last-of-type(n)>
-
-=for original
-An C<E> element, the C<n-th> sibling of its type, counting from the last one.
-
-同じ要素名を持つ兄弟要素のうち、最後のものから数え始めて C<n> 番目である C<E> 要素。
-
-  my $third    = $dom->at('div:nth-last-of-type(3)');
-  my $odd      = $dom->find('div:nth-last-of-type(odd)');
-  my $even     = $dom->find('div:nth-last-of-type(even)');
-  my $bottom3  = $dom->find('div:nth-last-of-type(-n+3)');
-
-=head2 C<E:first-child>
-
-=for original
-An C<E> element, first child of its parent.
-
-その親の最初の子である C<E> 要素。
-
-  my $first = $dom->at('div p:first-child');
-
-=head2 C<E:last-child>
-
-=for original
-An C<E> element, last child of its parent.
-
-その親の最後の子である C<E> 要素。
-
-  my $last = $dom->at('div p:last-child');
-
-=head2 C<E:first-of-type>
-
-=for original
-An C<E> element, first sibling of its type.
-
-同じ要素名を持つ兄弟要素のうちの、最初の C<E> 要素。
-
-  my $first = $dom->at('div p:first-of-type');
-
-=head2 C<E:last-of-type>
-
-=for original
-An C<E> element, last sibling of its type.
-
-同じ要素名を持つ兄弟要素のうちの、最後の C<E> 要素。
-
-  my $last = $dom->at('div p:last-of-type');
-
-=head2 C<E:only-child>
-
-=for original
-An C<E> element, only child of its parent.
-
-その親の唯一の子である C<E> 要素。
-
-  my $lonely = $dom->at('div p:only-child');
-
-=head2 C<E:only-of-type>
-
-=for original
-An C<E> element, only sibling of its type.
-
-他に同じ要素名の兄弟を持たない C<E> 要素。
-
-  my $lonely = $dom->at('div p:only-of-type');
-
-=head2 C<E.warning>
-
-  my $warning = $dom->at('div.warning');
-
-=for original
-An C<E> element whose class is "warning".
-
-class が "warning" である C<E> 要素。
-(訳注: class 属性は、空白文字で区切られた複数の値を持つことができ、
-上記例ではそれらの値の一つが "warning" である C<div> 要素が選択されます)
-
-=head2 C<E#myid>
-
-  my $foo = $dom->at('div#foo');
-
-=for original
-An C<E> element with C<ID> equal to "myid".
-
-C<ID> が "myid" に等しい C<E> 要素。
-
-=head2 C<E:not(s)>
-
-=for original
-An C<E> element that does not match simple selector C<s>.
-
-単純セレクタ C<s> にマッチしない C<E> 要素。
-
-  my $others = $dom->at('div p:not(:first-child)');
-
-=head2 C<E F>
-
-=for original
-An C<F> element descendant of an C<E> element.
-
-C<E> 要素の子孫である C<F> 要素。
-
-  my $headlines = $dom->find('div h1');
-
-=head2 C<E E<gt> F>
-
-=for original
-An C<F> element child of an C<E> element.
-
-C<E> 要素の子である C<F> 要素。
-
-  my $headlines = $dom->find('html > body > div > h1');
-
-=head2 C<E + F>
-
-=for original
-An C<F> element immediately preceded by an C<E> element.
-
-直前に C<E> 要素がある C<F> 要素。
-
-  my $second = $dom->find('h1 + h2');
-
-=head2 C<E ~ F>
-
-=for original
-An C<F> element preceded by an C<E> element.
-
-前に C<E> 要素がある C<F> 要素。
-
-  my $second = $dom->find('h1 ~ h2');
-
-=head2 C<E, F, G>
-
-=for original
-Elements of type C<E>, C<F> and C<G>.
-
-要素名が C<E> または C<F> または C<G> である要素。
-
-  my $headlines = $dom->find('h1, h2, h3');
-
-=head2 C<E[foo=bar][bar=baz]>
-
-=for original
-An C<E> element whose attributes match all following attribute selectors.
-
-その属性が、後続の全ての属性セレクタにマッチする C<E> 要素。
-
-  my $links = $dom->find('a[foo^="b"][foo$="ar"]');
+  # HTML5の動作
+  $dom->xml(0);
 
 =head1 X<METHODS> メソッド
-
-=for original
-L<Mojo::DOM> inherits all methods from L<Mojo::Base> and implements the
-following new ones.
 
 [[Mojo::DOM]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
@@ -394,7 +79,7 @@ following new ones.
   my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>');
   my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>', xml => 1);
 
-新しいL<Mojo::DOM>オブジェクトを構築します。
+新しい[[Mojo::DOM]]オブジェクトを構築します。
 
 =head2 C<all_text>
 
@@ -453,7 +138,7 @@ XMLのエンコードとデコードに利用される文字コード。
   my $collection = $dom->children;
   my $collection = $dom->children('div')
 
-C<find>と似ていて、この子要素に含まれるコレクションを返却します。
+C<find>と似ていて、この子要素に含まれる[[Mojo::Collection]]オブジェクトを返却します。
 
   # 子要素は自動的にオブジェクトメソッドとして利用可能
   print $dom->div->text;
@@ -470,73 +155,88 @@ C<find>と似ていて、この子要素に含まれるコレクションを返�
 
   my $collection = $dom->find('html title');
 
-CSS3セレクタを使って要素を検索し、コレクションを返却します。
+CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジェクトを返却します。
+[[Mojo::DOM::CSS]]のすべてのセレクタがサポートされています。
 
-  print $dom->find('div')->[23]->text;
+  # 特定の要素を検索し、情報を抽出します。
+  my $id = $dom->find('div')->[23]->{id};
 
-コレクションはこれらのメソッドをサポートするブレスされた配列です。
-
-=over 2
-
-=item C<each>
-
-  my @elements = $dom->find('div')->each;
-  $dom         = $dom->find('div')->each(sub { print shift->text });
-  $dom         = $dom->find('div')->each(sub {
-    my ($e, $count) = @_;
-    print "$count: ", $e->text;
-  });
-
-すべてのコレクションをイテレートします。
-
-=item C<to_xml>
-
-  my $xml = $dom->find('div')->to_xml;
-
-コレクションをXMLに描画します。
-このメソッドは実験的なので、警告なしに変更されるかもしれないことに注意してください。
-
-=item C<until>
-
-  $dom = $dom->find('div')->until(sub { $_->text =~ /x/ && print $_->text });
-  $dom = $dom->find('div')->until(sub {
-    my ($e, $count) = @_;
-    $e->text =~ /x/ && print "$count: ", $e->text;
-  });
-
-クロージャーが真を返却するまでコレクションをイテレートします。
-
-=item C<while>
-
-  $dom = $dom->find('div')->while(sub {
-    print($_->text) && $_->text =~ /x/
-  });
-  $dom = $dom->find('div')->while(sub {
-    my ($e, $count) = @_;
-    print("$count: ", $e->text) && $e->text =~ /x/;
-  });
-
-クロージャーが真を返却している間コレクションをイテレートします。
-
-=back
+  # 複数の要素から情報を抽出します。
+  my @headers = $dom->find('h1, h2, h3')->map(sub { shift->text })->each;
 
 =head2 C<namespace>
 
   my $namespace = $dom->namespace;
 
-=for original
-Element namespace.
-
-要素の名前空間。
+要素のネームスペースを検索します。
 
 =head2 C<parent>
 
   my $parent = $dom->parent;
 
-=for original
-Parent of element.
-
 要素の親。
+
+=head2 C<parse>
+
+  $dom = $dom->parse('<foo bar="baz">test</foo>');
+
+[[Mojo::DOM::HTML]]における"parse"の別名
+
+=head2 C<prepend>
+
+  $dom = $dom->prepend('<p>Hi!</p>');
+
+要素の前に追加します。
+
+  # "<div><h1>A</h1><h2>B</h2></div>"
+  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend('<h1>A</h1>');
+
+=head2 C<prepend_content>
+
+  $dom = $dom->prepend_content('<p>Hi!</p>');
+
+要素のコンテンツの前に追加します。
+
+  # "<div><h2>AB</h2></div>"
+  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend_content('A');
+
+=head2 C<replace>
+
+  $dom = $dom->replace('<div>test</div>');
+
+要素を置換します。
+
+  # "<div><h2>B</h2></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace('<h2>B</h2>');
+
+=head2 C<replace_content>
+
+  $dom = $dom->replace_content('test');
+
+要素のコンテンツをを置換します。
+
+  # "<div><h1>B</h1></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace_content('B');
+
+=head2 C<root>
+
+  my $root = $dom->root;
+
+ルートのノードを検索します。
+
+=head2 C<text>
+
+  my $trimmed   = $dom->text;
+  my $untrimmed = $dom->text(0);
+
+テキストコンテンツのみ(子要素を含まない)を抽出します。スマートな空白のトリミングがデフォルトで有効になっています。
+このメソッドのC<trim>引数は実験的なものなので、警告なしに変更される可能性があるので注意してください。
+
+=head2 C<to_xml>
+
+  my $xml = $dom->find('div')->to_xml;
+
+DOMをXMLに描画します。
 
 =head2 C<parse>
 
@@ -612,6 +312,13 @@ Render DOM to XML.
 
 DOM を XML として表示します。
 
+=head2 C<tree>
+
+  my $tree = $dom->tree;
+  $dom     = $dom->tree(['root', ['text', 'lalala']]);
+
+[[Mojo::DOM::HTML]]の"tree"の別名
+
 =head2 C<type>
 
   my $type = $dom->type;
@@ -627,14 +334,14 @@ Element type.
   my $xml = $dom->xml;
   $dom    = $dom->xml(1);
 
-パーサーにおいてHTML5の文法を無効にし、ケースセンシティビティを有効にします。
-デフォルトではインストラクションの解析に基づいて自動的に検地されます。
+[[Mojo::DOM::HTML]]の"xml"の別名です。
+
 このメソッドは実験的なので、警告なしに変更されるかもしれないことに注意してください。
 
 =head1 X<SEE ALSO> 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2011/6/3更新)
+(2011/12/7更新)
 
 =cut
