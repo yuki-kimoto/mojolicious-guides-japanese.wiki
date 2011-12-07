@@ -19,7 +19,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::Cookie::Response]] - HTTP 1.1レスポンスのクッキーのコンテナ 
 * [[Mojo::CookieJar]] - HTTP 1.1ユーザーエージェントのためのクッキージャー 
 * [[Mojo::DOM]] - CSS3セレクタを利用できる小さなXML/HTML5のDOMパーサー
-* [[Mojo::DOM::CSS] - CSS3セレクタエンジン
+* [[Mojo::DOM::CSS]] - CSS3セレクタエンジン
 * [[Mojo::Date]] - HTTP 1.1の日付のコンテナ 
 * [[Mojo::Exception]] - 状況つきの例外
 * [[Mojo::Headers]] - ヘッダー 
