@@ -4,12 +4,6 @@
 
 =head1 X<NAME> 名前
 
-=begin original
-
-Mojo::Headers - Headers
-
-=end original
-
 Mojo::Headers - ヘッダ
 
 =head1 X<SYNOPSIS> 使い方
@@ -22,172 +16,128 @@ Mojo::Headers - ヘッダ
 
 =head1 X<DESCRIPTION> 説明
 
-=begin original
-
-L<Mojo::Headers> is a container and parser for HTTP headers.
-
-=end original
-
 [[Mojo::Headers]] は HTTP ヘッダのコンテナ、およびパーサです。
 
+=head1 属性
+
+[[Mojo::Headers]]は次の属性を実装しています。
+
+=head2 C<max_line_size>
+
+  my $size = $headers->max_line_size;
+  $headers = $headers->max_line_size(1024);
+
+最大ラインバイトサイズ。デフォルトはC<MOJO_MAX_LINE_SIZE>の値か、C<10240>です。
+この属性は実験的なものなので、警告なしに変更される可能性があることに注意してください。
+
 =head1 X<METHODS> メソッド
-
-=begin original
-
-L<Mojo::Headers> inherits all methods from L<Mojo::Base> and implements the
-following new ones.
-
-=end original
 
 [[Mojo::Headers]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
 
-=head2 HTTP ヘッダへのショートカット
+=head2 C<accept>
 
-=head3 C<accept_language>
+  my $accept = $headers->accept;
+  $headers   = $headers->accept('application/json');
+
+C<Accept>ヘッダのショートカット
+
+=head2 C<accept_language>
 
   my $accept_language = $headers->accept_language;
   $headers            = $headers->accept_language('de, en');
 
-=begin original
-
-Shortcut for the C<Accept-Language> header.
-
-=end original
-
 C<Accept-Language> ヘッダへのショートカット。
 
-=head3 C<accept_ranges>
+=head2 C<accept_ranges>
 
   my $ranges = $headers->accept_ranges;
   $headers   = $headers->accept_ranges('bytes');
 
-=begin original
-
-Shortcut for the C<Accept-Ranges> header.
-
-=end original
-
 C<Accept-Ranges> ヘッダへのショートカット。
 
-=head3 C<authorization>
+=head2 C<add>
+
+  $headers = $headers->add('Content-Type', 'text/plain');
+
+1行または複数のヘッダ行を追加します。
+
+=head2 C<authorization>
 
   my $authorization = $headers->authorization;
   $headers          = $headers->authorization('Basic Zm9vOmJhcg==');
 
-=begin original
-
-Shortcut for the C<Authorization> header.
-
-=end original
-
 C<Authorization> ヘッダへのショートカット。
 
-=head3 C<connection>
+=head2 C<cache_control>
+
+  my $cache_control = $headers->cache_control;
+  $headers          = $headers->cache_control('max-age=1, no-cache');
+
+C<Cache-Control>ヘッダへのショートカット。
+
+=head2 C<clone>
+
+ヘッダを複製します。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
+=head2 C<connection>
 
   my $connection = $headers->connection;
   $headers       = $headers->connection('close');
 
-=begin original
-
-Shortcut for the C<Connection> header.
-
-=end original
-
 C<Connection> ヘッダへのショートカット。
 
-=head3 C<content_disposition>
+=head2 C<content_disposition>
 
   my $content_disposition = $headers->content_disposition;
   $headers                = $headers->content_disposition('foo');
 
-=begin original
-
-Shortcut for the C<Content-Disposition> header.
-
-=end original
-
 C<Content-Disposition> ヘッダへのショートカット。
 
-=head3 C<content_length>
+=head2 C<content_length>
 
   my $content_length = $headers->content_length;
   $headers           = $headers->content_length(4000);
 
-=begin original
-
-Shortcut for the C<Content-Length> header.
-
-=end original
-
 C<Content-Length> ヘッダへのショートカット。
 
-=head3 C<content_range>
+=head2 C<content_range>
 
   my $range = $headers->content_range;
   $headers  = $headers->content_range('bytes 2-8/100');
 
-=begin original
-
-Shortcut for the C<Content-Range> header.
-
-=end original
-
 C<Content-Range> ヘッダへのショートカット。
 
-=head3 C<content_transfer_encoding>
+=head2 C<content_transfer_encoding>
 
   my $encoding = $headers->content_transfer_encoding;
   $headers     = $headers->content_transfer_encoding('foo');
 
-=begin original
-
-Shortcut for the C<Content-Transfer-Encoding> header.
-
-=end original
-
 C<Content-Transfer-Encoding> ヘッダへのショートカット。
 
-=head3 C<content_type>
+=head2 C<content_type>
 
   my $content_type = $headers->content_type;
   $headers         = $headers->content_type('text/plain');
 
-=begin original
-
-Shortcut for the C<Content-Type> header.
-
-=end original
-
 C<Content-Type> ヘッダへのショートカット。
 
-=head3 C<cookie>
+=head2 C<cookie>
 
   my $cookie = $headers->cookie;
   $headers   = $headers->cookie('$Version=1; f=b; $Path=/');
 
-=begin original
-
-Shortcut for the C<Cookie> header.
-
-=end original
-
 C<Cookie> ヘッダへのショートカット。
 
-=head3 C<date>
+=head2 C<date>
 
   my $date = $headers->date;
   $headers = $headers->date('Sun, 17 Aug 2008 16:27:35 GMT');
 
-=begin original
-
-Shortcut for the C<Date> header.
-
-=end original
-
 C<Date> ヘッダへのショートカット。
 
-=head3 C<dnt>
+=head2 C<dnt>
 
   my $dnt  = $headers->dnt;
   $headers = $headers->dnt(1);
@@ -195,377 +145,43 @@ C<Date> ヘッダへのショートカット。
 C<DNT> (Do Not Track)ヘッダへのショートカット。
 このメソッドは実験的なので、警告なしに変更されるかもしれないことに注意してください。
 
-=head3 C<expect>
+=head2 C<etag>
+
+  my $etag = $headers->etag;
+  $headers = $headers->etag('abc321');
+
+C<ETag>ヘッダのショートカット。
+このメソッドは実験的なもので、警告なしに変更される可能性があるので注意してください。
+
+=head2 C<expect>
 
   my $expect = $headers->expect;
   $headers   = $headers->expect('100-continue');
 
-=begin original
-
-Shortcut for the C<Expect> header.
-
-=end original
-
 C<Expect> ヘッダへのショートカット。
 
-=head3 C<host>
+=head2 C<expires>
 
-  my $host = $headers->host;
-  $headers = $headers->host('127.0.0.1');
+  my $expires = $headers->expires;
+  $headers    = $headers->expires('Thu, 01 Dec 1994 16:00:00 GMT');
 
-=begin original
+C<Expires>ヘッダへのショートカット。
 
-Shortcut for the C<Host> header.
-
-=end original
-
-C<Host> ヘッダへのショートカット。
-
-=head3 C<if_modified_since>
-
-  my $m    = $headers->if_modified_since;
-  $headers = $headers->if_modified_since('Sun, 17 Aug 2008 16:27:35 GMT');
-
-=begin original
-
-Shortcut for the C<If-Modified-Since> header.
-
-=end original
-
-C<If-Modified-Since> ヘッダへのショートカット。
-
-=head3 C<last_modified>
-
-  my $m    = $headers->last_modified;
-  $headers = $headers->last_modified('Sun, 17 Aug 2008 16:27:35 GMT');
-
-=begin original
-
-Shortcut for the C<Last-Modified> header.
-
-=end original
-
-C<Last-Modified> ヘッダへのショートカット。
-
-=head3 C<location>
-
-  my $location = $headers->location;
-  $headers     = $headers->location('http://127.0.0.1/foo');
-
-=begin original
-
-Shortcut for the C<Location> header.
-
-=end original
-
-C<Location> ヘッダへのショートカット。
-
-=head3 C<origin>
-
-  my $origin = $headers->origin;
-  $headers   = $headers->origin('http://example.com');
-
-=begin original
-
-Shortcut for the C<Origin> header.
-
-=end original
-
-C<Origin> ヘッダへのショートカット。
-
-=head3 C<proxy_authenticate>
-
-  my $authenticate = $headers->proxy_authenticate;
-  $headers         = $headers->proxy_authenticate('Basic "realm"');
-
-=begin original
-
-Shortcut for the C<Proxy-Authenticate> header.
-
-=end original
-
-C<Proxy-Authenticate> ヘッダへのショートカット。
-
-=head3 C<proxy_authorization>
-
-  my $proxy_authorization = $headers->proxy_authorization;
-  $headers = $headers->proxy_authorization('Basic Zm9vOmJhcg==');
-
-=begin original
-
-Shortcut for the C<Proxy-Authorization> header.
-
-=end original
-
-C<Proxy-Authorization> ヘッダへのショートカット。
-
-=head3 C<range>
-
-  my $range = $headers->range;
-  $headers  = $headers->range('bytes=2-8');
-
-=begin original
-
-Shortcut for the C<Range> header.
-
-=end original
-
-C<Range> ヘッダへのショートカット。
-
-=head3 C<referrer>
-
-  my $referrer = $headers->referrer;
-  $headers     = $headers->referrer('http://mojolicio.us');
-
-=begin original
-
-Shortcut for the C<Referer> header, there was a typo in RFC 2068 which
-resulted in C<Referer> becoming an official header.
-
-=end original
-
-C<Referer> ヘッダへのショートカット。RFC 2068 には誤植があり、
-その結果 C<Referer> が公式なヘッダとなっています。
-
-=head3 C<sec_websocket_key1>
-
-  my $key1 = $headers->sec_websocket_key1;
-  $headers = $headers->sec_websocket_key1('4 @1  46546xW%0l 1 5');
-
-=begin original
-
-Shortcut for the C<Sec-WebSocket-Key1> header.
-
-=end original
-
-C<Sec-WebSocket-Key1> ヘッダへのショートカット。
-
-=head3 C<sec_websocket_key2>
-
-  my $key2 = $headers->sec_websocket_key2;
-  $headers = $headers->sec_websocket_key2('12998 5 Y3 1  .P00');
-
-=begin original
-
-Shortcut for the C<Sec-WebSocket-Key2> header.
-
-=end original
-
-C<Sec-WebSocket-Key2> ヘッダへのショートカット。
-
-=head3 C<sec_websocket_location>
-
-  my $location = $headers->sec_websocket_location;
-  $headers     = $headers->sec_websocket_location('ws://example.com/demo');
-
-=begin original
-
-Shortcut for the C<Sec-WebSocket-Location> header.
-
-=end original
-
-C<Sec-WebSocket-Location> ヘッダへのショートカット。
-
-=head3 C<sec_websocket_origin>
-
-  my $origin = $headers->sec_websocket_origin;
-  $headers   = $headers->sec_websocket_origin('http://example.com');
-
-=begin original
-
-Shortcut for the C<Sec-WebSocket-Origin> header.
-
-=end original
-
-C<Sec-WebSocket-Origin> ヘッダへのショートカット。
-
-=head3 C<sec_websocket_protocol>
-
-  my $protocol = $headers->sec_websocket_protocol;
-  $headers     = $headers->sec_websocket_protocol('sample');
-
-=begin original
-
-Shortcut for the C<Sec-WebSocket-Protocol> header.
-
-=end original
-
-C<Sec-WebSocket-Protocol> ヘッダへのショートカット。
-
-=head3 C<server>
-
-  my $server = $headers->server;
-  $headers   = $headers->server('Mojo');
-
-=begin original
-
-Shortcut for the C<Server> header.
-
-=end original
-
-C<Server> ヘッダへのショートカット。
-
-=head3 C<set_cookie>
-
-  my $set_cookie = $headers->set_cookie;
-  $headers       = $headers->set_cookie('f=b; Version=1; Path=/');
-
-=begin original
-
-Shortcut for the C<Set-Cookie> header.
-
-=end original
-
-C<Set-Cookie> ヘッダへのショートカット。
-
-=head3 C<set_cookie2>
-
-  my $set_cookie2 = $headers->set_cookie2;
-  $headers        = $headers->set_cookie2('f=b; Version=1; Path=/');
-
-=begin original
-
-Shortcut for the C<Set-Cookie2> header.
-
-=end original
-
-C<Set-Cookie2> ヘッダへのショートカット。
-
-=head3 C<status>
-
-  my $status = $headers->status;
-  $headers   = $headers->status('200 OK');
-
-=begin original
-
-Shortcut for the C<Status> header.
-
-=end original
-
-C<Status> ヘッダへのショートカット。
-
-=head3 C<trailer>
-
-  my $trailer = $headers->trailer;
-  $headers    = $headers->trailer('X-Foo');
-
-=begin original
-
-Shortcut for the C<Trailer> header.
-
-=end original
-
-C<Trailer> ヘッダへのショートカット。
-
-=head3 C<transfer_encoding>
-
-  my $transfer_encoding = $headers->transfer_encoding;
-  $headers              = $headers->transfer_encoding('chunked');
-
-=begin original
-
-Shortcut for the C<Transfer-Encoding> header.
-
-=end original
-
-C<Transfer-Encoding> ヘッダへのショートカット。
-
-=head3 C<upgrade>
-
-  my $upgrade = $headers->upgrade;
-  $headers    = $headers->upgrade('WebSocket');
-
-=begin original
-
-Shortcut for the C<Upgrade> header.
-
-=end original
-
-C<Upgrade> ヘッダへのショートカット。
-
-=head3 C<user_agent>
-
-  my $user_agent = $headers->user_agent;
-  $headers       = $headers->user_agent('Mojo/1.0');
-
-=begin original
-
-Shortcut for the C<User-Agent> header.
-
-=end original
-
-C<User-Agent> ヘッダへのショートカット。
-
-=head3 C<www_authenticate>
-
-  my $authenticate = $headers->www_authenticate;
-  $headers         = $headers->www_authenticate('Basic "realm"');
-
-=begin original
-
-Shortcut for the C<WWW-Authenticate> header.
-
-=end original
-
-C<WWW-Authenticate> ヘッダへのショートカット。
-
-=head2 それ以外のメソッド
-
-=head3 C<add>
-
-  $headers = $headers->add('Content-Type', 'text/plain');
-
-=begin original
-
-Add one or more header lines.
-
-=end original
-
-1行または複数のヘッダ行を追加します。
-
-=head3 C<from_hash>
+=head2 C<from_hash>
 
   $headers = $headers->from_hash({'Content-Type' => 'text/html'});
 
-=begin original
-
-Parse headers from a hash.
-
-=end original
-
 ハッシュからヘッダを解析します。
 
-=head3 C<header>
+=head2 C<header>
 
   my $string = $headers->header('Content-Type');
   my @lines  = $headers->header('Content-Type');
   $headers   = $headers->header('Content-Type' => 'text/plain');
 
-=begin original
-
-Get or replace the current header values.
-Note that this method is context sensitive and will turn all header lines
-into a single one in scalar context.
-
-=end original
-
 現在のヘッダの値を取得または置換します。
 このメソッドの動作ははコンテキスト依存であり、スカラーコンテキストでは
 全てのヘッダ行を1行に変換することに注意してください。
-
-=begin original
-
-  # Multiple headers with the same name
-  for my $header ($headers->header('Set-Cookie')) {
-    print "Set-Cookie:\n";
-
-    # Each header contains an array of lines
-    for my line (@$header) {
-      print "line\n";
-    }
-  }
-
-=end original
 
   # 同じ名前を持つ複数のヘッダ
   for my $header ($headers->header('Set-Cookie')) {
@@ -577,98 +193,224 @@ into a single one in scalar context.
     }
   }
 
-=head3 C<is_done>
+=head2 C<host>
 
-  my $done = $headers->is_done;
+  my $host = $headers->host;
+  $headers = $headers->host('127.0.0.1');
 
-=begin original
+C<Host> ヘッダへのショートカット。
 
-Check if header parser is done.
+=head2 C<if_modified_since>
 
-=end original
+  my $m    = $headers->if_modified_since;
+  $headers = $headers->if_modified_since('Sun, 17 Aug 2008 16:27:35 GMT');
 
-ヘッダパーサが完了したかどうかをチェックします。
+C<If-Modified-Since> ヘッダへのショートカット。
 
-=head3 C<leftovers>
+=head2 C<is_finished>
+
+  my $success = $headers->is_finished;
+
+ヘッダの解析が終了したかどうかをチェックします。
+
+=head2 C<is_limit_exceeded>
+
+  my $success = $headers->is_limit_exceeded;
+
+ヘッダがC<max_line_size>を超えたかどうかをチェックします。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
+=head2 C<last_modified>
+
+  my $m    = $headers->last_modified;
+  $headers = $headers->last_modified('Sun, 17 Aug 2008 16:27:35 GMT');
+
+C<Last-Modified> ヘッダへのショートカット。
+
+=head2 C<leftovers>
 
   my $leftovers = $headers->leftovers;
 
-=begin original
-
-Leftovers.
-
-=end original
-
 残り物。(訳注: ヘッダを含む HTTP 内容をパースした際の、ヘッダ以外の部分)
 
-=head3 C<names>
+=head2 C<location>
+
+  my $location = $headers->location;
+  $headers     = $headers->location('http://127.0.0.1/foo');
+
+C<Location> ヘッダへのショートカット。
+
+=head2 C<names>
 
   my $names = $headers->names;
 
-=begin original
-
-Generate a list of all currently defined headers.
-
-=end original
-
 現在定義されている全てのヘッダ名のリストを生成します。
 
-=head3 C<parse>
+=head2 C<parse>
 
   $headers = $headers->parse("Content-Type: text/foo\n\n");
 
-=begin original
-
-Parse formatted headers.
-
-=end original
-
 整形されたヘッダを解析します。
 
-=head3 C<remove>
+=head2 C<proxy_authenticate>
+
+  my $authenticate = $headers->proxy_authenticate;
+  $headers         = $headers->proxy_authenticate('Basic "realm"');
+
+C<Proxy-Authenticate> ヘッダへのショートカット。
+
+=head2 C<proxy_authorization>
+
+  my $proxy_authorization = $headers->proxy_authorization;
+  $headers = $headers->proxy_authorization('Basic Zm9vOmJhcg==');
+
+C<Proxy-Authorization> ヘッダへのショートカット。
+
+=head2 C<range>
+
+  my $range = $headers->range;
+  $headers  = $headers->range('bytes=2-8');
+
+C<Range> ヘッダへのショートカット。
+
+=head2 C<referrer>
+
+  my $referrer = $headers->referrer;
+  $headers     = $headers->referrer('http://mojolicio.us');
+
+C<Referer> ヘッダへのショートカット。RFC 2068 には誤植があり、
+その結果 C<Referer> が公式なヘッダとなっています。
+
+=head2 C<remove>
 
   $headers = $headers->remove('Content-Type');
 
-=begin original
-
-Remove a header.
-
-=end original
-
 ヘッダを除去します。
 
-=head3 C<to_hash>
+=head2 C<sec_websocket_accept>
+
+  my $accept = $headers->sec_websocket_accept;
+  $headers   = $headers->sec_websocket_accept('s3pPLMBiTxaQ9kYGzzhZRbK+xOo=');
+
+C<Sec-WebSocket-Accept>ヘッダへのショートカット。
+
+=head2 C<sec_websocket_key>
+
+  my $key  = $headers->sec_websocket_key;
+  $headers = $headers->sec_websocket_key('dGhlIHNhbXBsZSBub25jZQ==');
+
+C<Sec-WebSocket-Key>ヘッダへのショートカット。
+
+=head2 C<sec_websocket_origin>
+
+  my $origin = $headers->sec_websocket_origin;
+  $headers   = $headers->sec_websocket_origin('http://example.com');
+
+C<Sec-WebSocket-Origin>ヘッダへのショートカット。
+
+=head2 C<sec_websocket_protocol>
+
+  my $protocol = $headers->sec_websocket_protocol;
+  $headers     = $headers->sec_websocket_protocol('sample');
+
+C<Sec-WebSocket-Protocol>ヘッダへのショートカット。
+
+=head2 C<sec_websocket_version>
+
+  my $version = $headers->sec_websocket_version;
+  $headers    = $headers->sec_websocket_version(13);
+
+C<Sec-WebSocket-Version>ヘッダへのショートカット。
+
+=head2 C<server>
+
+  my $server = $headers->server;
+  $headers   = $headers->server('Mojo');
+
+C<Server> ヘッダへのショートカット。
+
+=head2 C<set_cookie>
+
+  my $set_cookie = $headers->set_cookie;
+  $headers       = $headers->set_cookie('f=b; Version=1; Path=/');
+
+C<Set-Cookie> ヘッダへのショートカット。
+
+=head2 C<set_cookie2>
+
+  my $set_cookie2 = $headers->set_cookie2;
+  $headers        = $headers->set_cookie2('f=b; Version=1; Path=/');
+
+C<Set-Cookie2> ヘッダへのショートカット。
+
+=head2 C<status>
+
+  my $status = $headers->status;
+  $headers   = $headers->status('200 OK');
+
+C<Status> ヘッダへのショートカット。
+
+=head2 C<to_hash>
 
   my $hash = $headers->to_hash;
   my $hash = $headers->to_hash(arrayref => 1);
-
-=begin original
-
-Format headers as a hash.
-Nested arrayrefs to represent multi line values are optional.
-
-=end original
 
 ヘッダをハッシュとして整形します。
 複数行の値を、入れ子になった配列リファレンスをとして
 出力することも可能です。
 
-=head3 C<to_string>
+=head2 C<to_string>
 
   my $string = $headers->to_string;
 
-=begin original
-
-Format headers suitable for HTTP 1.1 messages.
-
-=end original
-
 ヘッダを HTTP 1.1 メッセージに相応しく整形します。
+
+=head2 C<trailer>
+
+  my $trailer = $headers->trailer;
+  $headers    = $headers->trailer('X-Foo');
+
+C<Trailer> ヘッダへのショートカット。
+
+=head2 C<transfer_encoding>
+
+  my $transfer_encoding = $headers->transfer_encoding;
+  $headers              = $headers->transfer_encoding('chunked');
+
+C<Transfer-Encoding> ヘッダへのショートカット。
+
+=head2 C<upgrade>
+
+  my $upgrade = $headers->upgrade;
+  $headers    = $headers->upgrade('WebSocket');
+
+C<Upgrade> ヘッダへのショートカット。
+
+=head2 C<user_agent>
+
+  my $user_agent = $headers->user_agent;
+  $headers       = $headers->user_agent('Mojo/1.0');
+
+C<User-Agent> ヘッダへのショートカット。
+
+=head2 C<www_authenticate>
+
+  my $authenticate = $headers->www_authenticate;
+  $headers         = $headers->www_authenticate('Basic "realm"');
+
+C<WWW-Authenticate> ヘッダへのショートカット。
+
+=head2 C<x_forwarded_for>
+
+  my $x_forwarded_for = $headers->x_forwarded_for;
+  $headers            = $headers->x_forwarded_for('127.0.0.1');
+
+C<X-Forwarded-For>ヘッダへのショートカット。
 
 =head1 X<SEE ALSO> 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
+(2011/12/8更新)
 
 =cut
-
