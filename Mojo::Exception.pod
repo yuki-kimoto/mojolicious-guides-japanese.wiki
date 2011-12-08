@@ -38,14 +38,14 @@ Mojo::Exception - 状況つきの例外
 =head2 C<lines_after>
 
   my $lines = $e->lines_after;
-  $e        = $e->lines_after([[1, 'bar'], [2, 'baz']]);
+  $e        = $e->lines_after([ [1, 'bar'], [2, 'baz'] ]);
 
 例外が発生したラインの後の数行。
 
 =head2 C<lines_before>
 
   my $lines = $e->lines_before;
-  $e        = $e->lines_before([[4, 'bar'], [5, 'baz']]);
+  $e        = $e->lines_before([ [4, 'bar'], [5, 'baz'] ]);
 
 例外が発生した行の前の数行。
 
@@ -68,7 +68,7 @@ Mojo::Exception - 状況つきの例外
   my $verbose = $e->verbose;
   $e          = $e->verbose(1);
 
-アクティブで詳細な描画。
+詳細な描画を有効にします。デフォルトはC<MOJO_EXCEPTION_VERBOSE>の値かC<0>です。
 
 =head1 メソッド
 
@@ -89,12 +89,6 @@ Mojo::Exception - 状況つきの例外
 
 スタックトレースつきの例外を発生させます。
 
-=head2 C<trace>
-
-  $e = $e->trace;
-
-スタックトレースを実行します。
-
 =head2 C<to_string>
 
   my $string = $e->to_string;
@@ -102,8 +96,16 @@ Mojo::Exception - 状況つきの例外
 
 状況つきの例外を描画します。
 
+=head2 C<trace>
+
+  $e = $e->trace;
+
+スタックトレースを実行します。
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/8更新)
 
 =cut
