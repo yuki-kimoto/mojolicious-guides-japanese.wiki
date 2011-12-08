@@ -21,7 +21,8 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::DOM]] - CSS3セレクタを利用できる小さなXML/HTML5のDOMパーサー
 * [[Mojo::DOM::CSS]] - CSS3セレクタエンジン
 * [[Mojo::DOM::HTML]] - HTML5/XMLエンジン
-* [[Mojo::Date]] - HTTP 1.1の日付のコンテナ 
+* [[Mojo::Date]] - HTTP 1.1の日付のコンテナ
+* [[Mojo::EventEmitter]] - イベント放射体の基底クラス
 * [[Mojo::Exception]] - 状況つきの例外
 * [[Mojo::Headers]] - ヘッダー 
 * [[Mojo::HelloWorld]] - Hello World! 
