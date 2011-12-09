@@ -22,24 +22,9 @@ Mojo::JSON - 最小限の JSON
 
 =head1 X<DESCRIPTION> 説明
 
-=begin original
-
-L<Mojo::JSON> is a minimalistic and relaxed implementation of RFC4627.
-While it is possibly the fastest pure-Perl JSON parser available, you should
-not use it for validation.
-
-=end original
-
 [[Mojo::JSON]] は最小限かつ緩やかな RFC4627 の実装です。
 おそらくは、利用可能な最速の pure-Perl JSON パーサですが、
 妥当性検証には利用するべきではありません。
-
-=begin original
-
-It supports normal Perl data types like C<Scalar>, C<Array> and C<Hash>, but
-not blessed references.
-
-=end original
 
 これは C<Scalar>, C<Array>, C<Hash> のような通常の Perl のデータ形式を
 サポートしますが、bless されたリファレンスはサポートしません。
@@ -47,36 +32,16 @@ not blessed references.
   [1, -2, 3]     -> [1, -2, 3]
   {"foo": "bar"} -> {foo => 'bar'}
 
-=begin original
-
-Literal names will be translated to and from L<Mojo::JSON> constants or a
-similar native Perl value.
-
-=end original
-
 リテラル名は、[[Mojo::JSON]] 定数や、類似した Perl 固有の値と相互に変換されます。
 
   true  -> Mojo::JSON->true
   false -> Mojo::JSON->false
   null  -> undef
 
-=begin original
-
-Decoding UTF-16 (LE/BE) and UTF-32 (LE/BE) will be handled transparently,
-encoding will only generate UTF-8.
-
-=end original
-
 UTF-16 (LE/BE) や UTF-32 (LE/BE) のデコードは透過的に扱われますが、
 エンコードでは UTF-8 のみを生成します。
 
 =head1 X<ATTRIBUTES> 属性
-
-=begin original
-
-L<Mojo::JSON> implements the following attributes.
-
-=end original
 
 [[Mojo::JSON]] は以下の属性を実装します。
 
@@ -85,22 +50,9 @@ L<Mojo::JSON> implements the following attributes.
   my $error = $json->error;
   $json     = $json->error('Oops!');
 
-=begin original
-
-Parser errors.
-
-=end original
-
 パーサエラー。
 
 =head1 X<METHODS> メソッド
-
-=begin original
-
-L<Mojo::JSON> inherits all methods from L<Mojo::Base> and implements the
-following new ones.
-
-=end original
 
 [[Mojo::JSON]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
@@ -110,23 +62,11 @@ following new ones.
   my $array = $json->decode('[1, 2, 3]');
   my $hash  = $json->decode('{"foo": "bar"}');
 
-=begin original
-
-Decode JSON string.
-
-=end original
-
 JSON 文字列のデコード。
 
 =head2 C<encode>
 
   my $string = $json->encode({foo => 'bar'});
-
-=begin original
-
-Encode Perl structure.
-
-=end original
 
 Perl データ構造のエンコード。
 
@@ -135,11 +75,6 @@ Perl データ構造のエンコード。
   my $false = Mojo::JSON->false;
   my $false = $json->false;
 
-=begin original
-
-False value, used because Perl has no native equivalent.
-
-=end original
 
 負値 (Perl が同等の値を持たないため使用されます)。
 
@@ -148,18 +83,13 @@ False value, used because Perl has no native equivalent.
   my $true = Mojo::JSON->true;
   my $true = $json->true;
 
-=begin original
-
-True value, used because Perl has no native equivalent.
-
-=end original
-
 正値 (Perl が同等の値を持たないため使用されます)。
 
 =head1 X<SEE ALSO> 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
+(2011/12/9更新)
 
 =cut
 
