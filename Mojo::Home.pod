@@ -35,6 +35,13 @@ Mojo::Home - Mojoプロジェクトのルートディレクトリの検知とア
 [[Mojo::Home]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 C<new>
+
+  my $home = Mojo::Home->new;
+  my $home = Mojo::Home->new('/foo/bar');
+
+新しい[[Mojo::Home]]オブジェクトを構築します。
+
 =head2 C<detect>
 
   $home = $home->detect;
@@ -55,6 +62,13 @@ C<lib>ディレクトリのパス。
 
 ディレクトリとサブディレクトリを再帰的にたどって、すべてのファイルをリストします。
 
+=head2 C<mojo_lib_dir>
+
+  my $path = $home->mojo_lib_dir;
+
+Mojoliciousがインストールされているlibディレクトリのパス。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
 =head2 C<parse>
 
   $home = $home->parse('/foo/bar');
@@ -73,6 +87,13 @@ C<lib>ディレクトリのパス。
 
 相対ファイルのために絶対パスを生成します。
 
+=head2 C<slurp_rel_file>
+
+  my $string = $home->slurp_rel_file('foo/bar.html');
+
+ファイルのすべてのデータを一度に読み込みます。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
 =head2 C<to_string>
 
   my $string = $home->to_string;
@@ -83,5 +104,7 @@ C<lib>ディレクトリのパス。
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/9更新)
 
 =cut
