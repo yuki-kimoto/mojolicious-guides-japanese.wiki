@@ -12,12 +12,14 @@ Mojo::Loader - ローダー
 
   use Mojo::Loader;
 
+  # 名前空間の中のモジュールを探す
   my $loader = Mojo::Loader->new;
-  my $modules = $loader->search('Some::Namespace');
-  $loader->load($modules->[0]);
+  for my $module (@{$loader->search('Some::Namespace')}) {
 
-  # Reload
-  Mojo::Loader->reload;
+    # 安全にロードする
+    my $e = $loader->load($module);
+    warn qq/Loading "$module" failed: $e/ if ref $e;
+  }
 
 =head1 説明
 
@@ -32,23 +34,23 @@ Mojo::Loader - ローダー
 
   my $e = $loader->load('Foo::Bar');
 
-クラスをロードします。
+クラスをロードし、例外をキャッチします。
 すでにロードされているかを見るためにC<new>によってチェックされることに注意してください。
 
-=head2 C<reload>
-
-  my $e = Mojo::Loader->reload;
-
-変更のあるすべてのPerlファイルをリロードします。
+  if (my $e = $loader->load('Foo::Bar')) {
+    die "Exception: $e" if ref $e;
+  }
 
 =head2 C<search>
 
   my $modules = $loader->search('MyApp::Namespace');
 
-名前空間の中でモジュールを検索します。
+名前空間の中で再帰せずにモジュールを検索します。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/10更新)
 
 =cut
