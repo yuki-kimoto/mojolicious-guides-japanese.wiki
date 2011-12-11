@@ -1,0 +1,132 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::IOLoop::Client - 非同期のTCPクライアント
+
+=head1 使い方
+
+  use Mojo::IOLoop::Client;
+
+  # ソケット接続を生成する
+  my $client = Mojo::IOLoop::Client->new;
+  $client->on(connect => sub {
+    my ($client, $handle) = @_;
+    ...
+  });
+  $client->on(error => sub {
+    my ($client, $error) = @_;
+    ...
+  });
+  $client->connect(address => 'mojolicio.us', port => 80);
+
+=head1 説明
+
+[[Mojo::IOLoop::Client]]は[[Mojo::IOLoop]]のためにTCP接続をオープンします。
+このモジュールは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
+=head1 イベント
+
+[[Mojo::IOLoop::Client]]は次のイベントを放射します。
+
+=head2 C<connect>
+
+  $client->on(connect => sub {
+    my ($client, $handle) = @_;
+  });
+
+接続が確立されたとき一度だけ安全に放射されます。
+
+=head2 C<error>
+
+  $client->on(error => sub {
+    my ($client, $error) = @_;
+  });
+
+コネクション時にエラーが発生したときに、安全に放射されます。
+
+=head1 属性
+
+[[Mojo::IOLoop::Client]]は次の属性を実装しています。
+
+=head2 C<iowatcher>
+
+  my $watcher = $client->iowatcher;
+  $client     = $client->iowatcher(Mojo::IOWatcher->new);
+
+低レベルのイベントウオッチャーです。
+デフォルトは、グローバルな[[Mojo::IOLoop]]シングルトンのC<iowatcher>属性の値です。
+
+=head1 メソッド
+
+[[Mojo::IOLoop::Client]]は[[Mojo::EventEmitter]]からすべてのメソッドを
+継承しており、次の新しいメソッドを実装しています。
+
+=head2 C<connect>
+
+  my $id = $loop->connect(
+    address => '127.0.0.1',
+    port    => 3000
+  );
+
+リモートホストに対してTCPコネクションを開きます。 TLSのサポートは[[IO::Socket::SSL]]に、IPv6のサポートは[[IO::Socket::IP]] に依存していることに注意してください。
+
+下記のオプションが現在利用できます。
+
+=over 4
+
+=item C<address>
+
+接続先のアドレス、あるいはホスト名。
+
+=item C<handle>
+
+すでに準備されているハンドルを使用します。
+
+=item C<on_connect>
+
+接続が確立されたとすぐに実行されるコールバック
+
+=item C<on_error>
+
+エラーイベントが接続において発生した場合に実行されるコールバック。
+
+=item C<on_close>
+
+コネクションが閉じられた場合に実行されるコールバック。
+
+=item C<on_read>
+
+新しいデータが接続中に到着した場合に実行されるコールバック。
+
+=item C<port>
+
+接続先のポート
+
+=item C<proto>
+
+利用されるプロトコル。デフォルトはtcp。
+
+=item C<tls>
+
+TLSを有効にする。
+
+=item C<tls_cert>
+
+TLS証明書ファイルへのパス。
+
+=item C<tls_key>
+
+TLSキーファイルへのパス。
+
+=back
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/11更新)
+
+=cut
