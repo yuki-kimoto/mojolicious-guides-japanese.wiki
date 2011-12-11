@@ -31,6 +31,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::IOLoop::Client]] - 非同期のTCPクライアント
 * [[Mojo::IOLoop::Delay]] - イベントの同期
 * [[Mojo::IOLoop::Server]] - 非同期のTCPサーバー
+* [[Mojo::IOLoop::Stream]] - 非同期のI/Oストリーム
 * [[Mojo::JSON]] - 小さなJSON 
 * [[Mojo::Loader]] - ローダー 
 * [[Mojo::Log]] - Mojoのためのシンプルなロガー
