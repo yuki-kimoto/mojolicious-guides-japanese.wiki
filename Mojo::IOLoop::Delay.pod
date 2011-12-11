@@ -1,0 +1,91 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::IOLoop::Delay - イベントの同期
+
+=head1 使い方
+
+  use Mojo::IOLoop::Delay;
+
+  # 複数のイベントを同期する
+  my $delay = Mojo::IOLoop::Delay->new;
+  $delay->on(finish => sub { say 'BOOM!' });
+  for my $i (1 .. 10) {
+    $delay->begin;
+    Mojo::IOLoop->timer($i => sub {
+      say 10 - $i;
+      $delay->end;
+    });
+  }
+
+  # イベントを待つ
+  $delay->wait;
+
+=head1 説明
+
+[[Mojo::IOLoop::Delay]]は[[Mojo::IOLoop]]のためにイベントを同期します。
+このモジュールは実験的なもので、警告なしに変更される可能性があることに注意してください。.
+
+=head1 イベント
+
+L<Mojo::IOLoop::Delay>は次のイベントを放射できます。
+
+=head2 C<finish>
+
+  $delay->on(finish => sub {
+    my $delay = shift;
+  });
+
+アクティブなイベントのカウンターがゼロに達したときに一度だけ安全に放射されます。
+
+=head1 属性
+
+[[Mojo::IOLoop::Delay]]は次の属性を実装しています。
+
+=head2 C<ioloop>
+
+  my $ioloop = $delay->ioloop;
+  $delay     = $delay->ioloop(Mojo::IOLoop->new);
+
+コントロールのためのループオブジェクト。
+デフォルトはグローバルな[[Mojo::IOLoop]]のシングルトン。
+
+=head1 メソッド
+
+[[Mojo::IOLoop::Delay]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<begin>
+
+  my $cb = $delay->begin;
+
+アクティブなイベントのカウンターをインクリメントします。
+返却されるコールバックはC<end>の代わりに利用することができます。
+
+  my $delay = Mojo::IOLoop->delay;
+  Mojo::UserAgent->new->get('mojolicio.us' => $delay->begin);
+  my $tx = $delay->wait;
+
+=head2 C<end>
+
+  $delay->end;
+  $delay->end(@args);
+
+アクティブなイベントカウンターをデクリメントします。
+
+=head2 C<wait>
+
+  my @args = $delay->wait;
+
+C<ioloop>を開始し、C<finish>イベントが放射されれば再び停止します。 
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/11更新)
+
+=cut
