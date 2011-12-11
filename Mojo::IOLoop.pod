@@ -308,4 +308,6 @@ IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
+(2011/12/11更新)
+
 =cut
