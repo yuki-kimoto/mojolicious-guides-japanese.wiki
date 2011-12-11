@@ -10,65 +10,88 @@ Mojo::IOLoop - 最小限の非同期TCPクライアントとサーバーのた�
 
   use Mojo::IOLoop;
 
-  # ループの作成
-  my $loop = Mojo::IOLoop->new;
+  # ポート3000でリッスン
+  Mojo::IOLoop->server({port => 3000} => sub {
+    my ($loop, $stream) = @_;
 
-  # 3000番ポートでlisten
-  $loop->listen(
-    port => 3000,
-    on_read => sub {
-      my ($self, $id, $chunk) = @_;
+    $stream->on(read => sub {
+      my ($stream, $chunk) = @_;
 
       # 入力の処理
-      print $chunk;
+      say $chunk;
 
-      # データを得て、書き込むとき
-      $self->write($id, 'HTTP/1.1 200 OK');
-    }
-  );
+      # データを取得して、書き込む時
+      $stream->write('HTTP/1.1 200 OK');
+    });
 
-  # TLSを有効にして3000番ポートに接続
-  my $id = $loop->connect(
-    address => 'localhost',
-    port => 3000,
-    tls => 1,
-    on_connect => sub {
-      my ($self, $id) = @_;
+  });
 
-      # リクエストを書き込み
-      $self->write($id, "GET / HTTP/1.1\r\n\r\n");
-    },
-    on_read => sub {
-      my ($self, $id, $chunk) = @_;
+  # ポート3000に接続
+  my $id = Mojo::IOLoop->client({port => 3000} => sub {
+    my ($loop, $stream) = @_;
+
+    $stream->on(read => sub {
+      my ($stream, $chunk) = @_;
 
       # 入力の処理
-      print $chunk;
-    }
-  );
+      say $chunk;
+    });
+
+    # リクエストを書き込み
+    $stream->write("GET / HTTP/1.1\r\n\r\n");
+  });
 
   # タイマーの追加
-  $loop->timer(5 => sub {
-    my $self = shift;
-    $self->drop($id);
+  Mojo::IOLoop->timer(5 => sub {
+    my $loop = shift;
+    $loop->drop($id);
   });
 
   # ループの開始と終了
-  $loop->start;
-  $loop->stop;
+  Mojo::IOLoop->start;
+  Mojo::IOLoop->stop;
 
 =head1 説明
 
 [[Mojo::IOLoop]]は堅固でスケーラブルな非同期TPCクライアントとサーバーを構築するために
 必要とされる完全な小さな機能を備えた最小限の装置です。
 
-オプションのモジュールL<IO::KQueue>, L<IO::Epoll>, L<IO::Socket::IP>,
+オプションのモジュールL<EV>, L<IO::Socket::IP>,
 L<IO::Socket::SSL>は透過的にサポートされ、もしインストールされているならば、
 利用されます。
 テストサーバーをできるだけ簡単に記述するためにTLS証明書とキーも組み込まれています。
+利便性のために、C<PIPE>シグナルが[[Mojo::IOLoop]]を読み込んだときにC<IGNORE>
+に設定されることに注意してください。
 
 =head1 属性
 
 [[Mojo::IOLoop]]は次の属性を実装しています。
+
+=head2 C<client_class>
+
+  my $class = $loop->client_class;
+  $loop     = $loop->client_class('Mojo::IOLoop::Client');
+
+C<client>メソッドでTCPコネクションを開くために利用されるクラス。
+デフォルトは[[Mojo::IOLoop::Client]]です。
+この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。
+
+=head2 C<lock>
+
+  my $cb = $loop->lock;
+  $loop  = $loop->lock(sub {...});
+
+ループが新しく来た接続の受け入れが許可することを決定したときに実行されるロックのためのコールバックです。
+複数のサーバープロセスを動機させるために利用されます。
+コールバックは真か偽を返却するべきです。
+コールバックの例外はキャッチされないことに注意してください。
+
+  $loop->lock(sub {
+    my ($loop, $blocking) = @_;
+
+    # ロックを得て、新しい接続のためにリッスンする
+    return 1;
+  });
 
 =head2 C<accept_timeout>
 
@@ -77,32 +100,6 @@ L<IO::Socket::SSL>は透過的にサポートされ、もしインストール�
 
 コネクションが受け入れられるときに待つことのできる最大の秒。
 デフォルトはC<3>です。
-
-=head2 C<connect_timeout>
-
-  my $timeout = $loop->connect_timeout;
-  $loop       = $loop->connect_timeout(5);
-
-コネクションが確立されるときに待つことのできる最大の秒
-デフォルトはC<3>です。
-
-=head2 C<dns_server>
-
-  my $server = $loop->dns_server;
-  $loop      = $loop->dns_server('8.8.8.8');
-
-ノンブロッキングルックアップのためのC<DNS>サーバーのIPアドレス。
-デフォルトはC<MOJO_DNS_SERVER>、自動検知、あるいはC<8.8.8.8>です。
-この属性は実験的なものなので、警告なしに変更されるかもしれません。
-
-=head2 C<dns_timeout>
-
-  my $timeout = $loop->dns_timeout;
-  $loop       = $loop->dns_timeout(5);
-
-C<DNS>のルックアップが待つことのできる最大秒。
-デフォルトはC<3>です。
-この属性は実験的なものなので、警告なしに変更されるかもしれません。
 
 =head2 C<max_accepts>
 
@@ -126,42 +123,32 @@ C<DNS>のルックアップが待つことのできる最大秒。
 停止し、存在する接続を中断することなしに、緩やかにシャットダウンを行うこと
 ができます。
 
-=head2 C<on_lock>
+=head2 C<server_class>
 
-  my $cb = $loop->on_lock;
-  $loop  = $loop->on_lock(sub {...});
+  my $class = $loop->server_class;
+  $loop     = $loop->server_class('Mojo::IOLoop::Server');
 
-このループが新しくやってくるコネクションを受け入れることが
-可能かどうかを決定するための、ロックのためのコールバック。
-コールバックは真か偽の値を返却しなければなりません。
-このコールバックの例外はキャッチすることはできないことに
-注意してください。
+C<server>メソッドでTCPコネクションを受け入れるために利用されるクラスです。
+デフォルトは[[Mojo::IOLoop::Server]]です。
+この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。
 
-  $loop->on_lock(sub {
-    my ($loop, $blocking) = @_;
+=head2 C<stream_class>
 
-    # ロックを得て、新しいコネクションを聞く
-    return 1;
-  });
+  my $class = $loop->stream_class;
+  $loop     = $loop->stream_class('Mojo::IOLoop::Stream');
 
-=head2 C<on_unlock>
+I/Oストリームのためにクライアントとサーバーによって利用されるクラスです。
+この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。
 
-  my $cb = $loop->on_unlock;
-  $loop  = $loop->on_unlock(sub {...});
+=head2 C<unlock>
+
+  my $cb = $loop->unlock;
+  $loop  = $loop->unlock(sub {...});
 
 アクセプトロックを解除するためのコールバックで、
 同期の複数のサーバーの処理のために利用されます。
 このコールバックの例外はキャッチすることはできないことに
 注意してください。
-
-=head2 C<timeout>
-
-  my $timeout = $loop->timeout;
-  $loop       = $loop->timeout(5);
-
-新しいイベントが起こるのをループが待つときの最大秒。
-デフォルトは<0.025>です。
-C<0>の値はループをノンブロッキングにします。
 
 =head1 メソッド
 
