@@ -28,6 +28,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::HelloWorld]] - Hello World! 
 * [[Mojo::Home]] - Mojoにおけるプロジェクトのルートディレクトリの検知とアクセス
 * [[Mojo::IOLoop]] - 非同期TCPクライアントとサーバのための小さな装置
+* [[Mojo::IOLoop::Client]] - 非同期のTCPクライアント
 * [[Mojo::JSON]] - 小さなJSON 
 * [[Mojo::Loader]] - ローダー 
 * [[Mojo::Log]] - Mojoのためのシンプルなロガー
