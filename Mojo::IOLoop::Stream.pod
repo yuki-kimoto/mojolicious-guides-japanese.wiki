@@ -1,0 +1,174 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::IOLoop::Stream - 非同期のI/Oストリーム
+
+=head1 使い方
+
+  use Mojo::IOLoop::Stream;
+
+  # ストリームの生成
+  my $stream = Mojo::IOLoop::Stream->new($handle);
+  $stream->on(read => sub {
+    my ($stream, $chunk) = @_;
+    ...
+  });
+  $stream->on(close => sub {
+    my $stream = shift;
+    ...
+  });
+  $stream->on(error => sub {
+    my ($stream, $error) = @_;
+    ...
+  });
+
+  # 新しいデータのためのウォッチの開始と停止
+  $stream->resume;
+  $stream->pause;
+
+=head1 説明
+
+[[Mojo::IOLoop::Stream]]は[[Mojo::IOLoop]]で利用されるI/Oストリームのコンテナです。
+このモジュールは実験的なもので、警告なしに変更される可能性があることに注意してください。.
+
+=head1 イベント
+
+[[Mojo::IOLoop::Stream]]は次のイベントを放射することができます。
+
+=head2 C<close>
+
+  $stream->on(close => sub {
+    my $stream = shift;
+  });
+
+ストリームが閉じられれば、安全に放射されます。
+
+=head2 C<drain>
+
+  $stream->on(drain => sub {
+    my $stream = shift;
+  });
+
+すべてのデータが書き込まれれたときに一度だけ、安全に放射されます。
+
+=head2 C<error>
+
+  $stream->on(error => sub {
+    my ($stream, $error) = @_;
+  });
+
+ストリームでエラーが起これば、安全に放射されます。
+
+=head2 C<read>
+
+  $stream->on(read => sub {
+    my ($stream, $chunk) = @_;
+  });
+
+新しいデータがストリームに到達すれば、安全に放射されます。
+
+=head2 C<timeout>
+
+  $stream->on(timeout => sub {
+    my $stream = shift;
+  });
+
+ストリームが、とても長い間非アクティブになり、自動的にストリームが閉じられれば、
+安全に放射されます。
+このイベントは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
+=head2 C<write>
+
+  $stream->on(write => sub {
+    my ($stream, $chunk) = @_;
+  });
+
+新しいデータがストリームに書きこままれれば、安全に放射されます。
+
+=head1 属性
+
+[[Mojo::IOLoop::Stream]]は次の属性を実装しています。
+
+=head2 C<iowatcher>
+
+  my $watcher = $stream->iowatcher;
+  $stream     = $stream->iowatcher(Mojo::IOWatcher->new);
+
+低レベルのイベントウォッチャー。
+デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンのC<iowatcher>属性の値。
+
+=head2 C<timeout>
+
+  my $timeout = $stream->timeout;
+  $stream     = $stream->timeout(45);
+
+ストリームが自動的に閉じられる前に、ストリームが非アクティブになるまでの
+最大の秒数。デフォルトはC<15>です。
+この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。.
+
+=head1 メソッド
+
+[[Mojo::IOLoop::Stream]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $stream = Mojo::IOLoop::Stream->new($handle);
+
+新しい[[Mojo::IOLoop::Stream]]オブジェクトを生成します。
+
+=head2 C<handle>
+
+  my $handle = $stream->handle;
+
+ストリームのためのハンドルを取得します。
+
+=head2 C<is_readable>
+
+  my $success = $stream->is_readable;
+
+ストリームが読み込み可能であるかどうかをすばやくチェックします。
+汚染されたソケットを識別するのに役立ちます。
+
+=head2 C<is_writing>
+
+  my $success = $stream->is_writing;
+
+ストリームが書き込み可能かどうかをチェックします。
+
+=head2 C<pause>
+
+  $stream->pause;
+
+ストリームへの新しいデータの監視を停止します。
+
+=head2 C<resume>
+
+  $stream->resume;
+
+ストリームへの新しいデータの監視を停止します。
+
+=head2 C<steal_handle>
+
+  my $handle = $stream->steal_handle;
+
+ストリームからハンドルを盗み、自動的に閉じられるのを防ぎます。
+
+=head2 C<write>
+
+  $stream->write('Hello!');
+  $stream->write('Hello!', sub {...});
+
+データをストリームに書き込みます。オプショナルな排出コールバックは、
+すべてのデータが書き込まれた後に一度だけ実行されます。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/11更新)
+
+=cut
