@@ -127,6 +127,8 @@ TLS認証局ファイルかディレクトリ。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
+(2011/12/11更新)
+
 =cut
 
 
