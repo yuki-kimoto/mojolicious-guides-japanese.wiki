@@ -155,81 +155,51 @@ I/Oストリームのためにクライアントとサーバーによって利�
 [[Mojo::IOLoop]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<new>
+=head2 C<client>
 
-  my $loop = Mojo::IOLoop->new;
+  my $id =
+    Mojo::IOLoop->client(address => '127.0.0.1', port => 3000, sub {...});
+  my $id = $loop->client(address => '127.0.0.1', port => 3000, sub {...});
+  my $id = $loop->client({address => '127.0.0.1', port => 3000}, sub {...});
 
-新しい[[Mojo::IOLoop]]オブジェクトを構築します。
-複数のこれらのオブジェトはお互いをブロックするので、
-可能であればC<singleton>を利用してください。
+C<client_class>でTCPコネクションをオープンします。
+普通は[[Mojo::IOLoop::Client]]になります。
+[[Mojo::IOLoop::Client]]のC<connect>メソッドと同じ引数を受け取ります。
 
-=head2 C<connect>
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
-  my $id = $loop->connect(
-    address => '127.0.0.1',
-    port    => 3000
-  );
+  Mojo::IOLoop->client({port => 3000} => sub {
+    my ($loop, $stream, $error) = @_;
+  });
 
-リモートホストに対してTCPコネクションを開きます。
-TLSのサポートはL<IO::Socket::SSL>に、IPv6のサポートはL<IO::Socket::IP>
-に依存していることに注意してください。
+=head2 C<defer>
 
-下記のオプションが現在利用できます。
+  Mojo::IOLoop->defer(sub {...});
+  $loop->defer(sub {...});
 
-=over 2
+装置(IOループ)の次のタイミングでコールバックを実行する。
 
-=item C<address>
+=head2 C<delay>
 
-接続先のアドレス、あるいはホスト名。
+  my $delay = Mojo::IOLoop->delay;
+  my $delay = $loop->delay;
+  my $delay = $loop->delay(sub {...});
 
-=item C<handle>
+非同期イベントのための[[Mojo::IOLoop::Delay]]オブジェクトを取得します。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
-すでに準備されているハンドルを使用します。
+  # 非同期の複数のイベント
+  my $delay = Mojo::IOLoop->delay(sub { say 'BOOM!' });
+  for my $i (1 .. 10) {
+    $delay->begin;
+    Mojo::IOLoop->timer($i => sub {
+      say 10 - $i;
+      $delay->end;
+    });
+  }
 
-=item C<on_connect>
-
-接続が確立されたとすぐに実行されるコールバック
-
-=item C<on_error>
-
-エラーイベントが接続において発生した場合に実行されるコールバック。
-
-=item C<on_close>
-
-コネクションが閉じられた場合に実行されるコールバック。
-
-=item C<on_read>
-
-新しいデータが接続中に到着した場合に実行されるコールバック。
-
-=item C<port>
-
-接続先のポート
-
-=item C<proto>
-
-利用されるプロトコル。デフォルトはC<tcp>。
-
-=item C<tls>
-
-TLSを有効にする。
-
-=item C<tls_cert>
-
-TLS証明書ファイルへのパス。
-
-=item C<tls_key>
-
-TLSキーファイルへのパス。
-
-=back
-
-=head2 C<connection_timeout>
-
-  my $timeout = $loop->connection_timeout($id);
-  $loop       = $loop->connection_timeout($id => 45);
-
-コネクションが有効にならない場合に、切断されるまでの最大秒。
+  # イベントを待つ
+  $delay->wait;
 
 =head2 C<drop>
 
@@ -246,157 +216,23 @@ IDを使って、切断します。
 空いているTCPポートを検索します。
 これは主に試験のために利用されるユーティリティです。
 
-=head2 C<handle>
-
-  my $handle = $loop->handle($id);
-
-IDでハンドルを取得します。
-これは実験的な機能なので警告なしに変更される可能性があることに
-注意してください。
-
 =head2 C<is_running>
 
-  my $running = $loop->is_running;
+  my $success = Mojo::IOLoop->is_running;
+  my $success = $loop->is_running;
 
 ループが実行されているかどうかをチェックします。
 
-  exit unless Mojo::IOLoop->singleton->is_running;
+  exit unless Mojo::IOLoop->is_running;
 
-=head2 C<listen>
+=head2 C<one_tick>
 
-  my $id = $loop->listen(port => 3000);
-  my $id = $loop->listen({port => 3000});
-  my $id = $loop->listen(file => '/foo/myapp.sock');
-  my $id = $loop->listen(
-    port     => 443,
-    tls      => 1,
-    tls_cert => '/foo/server.cert',
-    tls_key  => '/foo/server.key'
-  );
+  Mojo::IOLoop->one_tick;
+  $loop->one_tick;
+  $loop->one_tick('0.25');
+  $loop->one_tick(0);
 
-新しいリッスン(listen)ソケットを生成します。
-TLSのサポートはL<IO::Socket::SSL>にIPv6のサポートはL<IO::Socket::IP>
-に依存していることに注意してください。
-
-下記のオプションが現在利用できます。
-
-=over 2
-
-=item C<address>
-
-リッスンするローカルアドレス。デフォルトはすべてをリッスンします。
-
-=item C<backlog>
-
-最大のバックログサイズ。デフォルトはC<SOMAXCONN>。
-
-=item C<file>
-
-リッスンのためのUNIXドメインソケット。
-
-=item C<on_accept>
-
-それぞれの受け入れられたコネクションのためのコールバック。
-
-=item C<on_error>
-
-接続中にエラーイベントが発生した場合のコールバック。
-
-=item C<on_hup>
-
-コネクションが閉じた場合のコールバック。
-
-=item C<on_read>
-
-接続中に新しいデータが到着した場合のコールバック。
-
-=item C<port>
-
-リッスンするポート。
-
-=item C<tls>
-
-TLSを有効にします。
-
-=item C<tls_cert>
-
-TLS証明書ファイルのパス。デフォルトは組み込みのテスト証明書です。
-
-=item C<tls_key>
-
-TLSキーファイルへのパス。デフォルトは組み込みのテストキーです。
-
-=item C<tls_ca>
-
-TLS認証局ファイルかディレクトリ。
-
-=back
-
-=head2 C<local_info>
-
-  my $info = $loop->local_info($id);
-
-接続におけるローカルの情報を取得します。
-
-  my $address = $info->{address};
-
-以下の値は返却されるハッシュリファレンスに保存されています。
-
-=over 2
-
-=item C<address>
-
-ローカルアドレス。
-
-=item C<port>
-
-ローカルポート。
-
-=back
-
-=head2 C<lookup>
-
-  $loop = $loop->lookup('mojolicio.us' => sub {...});
-
-ドメインのためのC<IPv4>とC<IPv6>アドレスのルックアップ。
-このメソッドは実験的なものなので、警告なしに変更される可能性があります。
-
-  $loop->lookup('mojolicio.us' => sub {
-    my ($loop, $address) = @_;
-    print "Address: $address\n";
-  });
-
-=head2 C<on_error>
-
-  $loop = $loop->on_error($id => sub {...});
-
-接続中にエラーイベントが発生した場合に実行されるコールバック。
-
-=head2 C<on_hup>
-
-  $loop = $loop->on_hup($id => sub {...});
-
-接続が閉じられたときに実行されるコールバック。
-
-=head2 C<idle>
-
-  my $id = Mojo::IOLoop->idle(sub {...});
-  my $id = $loop->idle(sub {...});
-
-他のイベントが発生しなかった場合に、すべての装置の1目盛ごとに実行されるコールバック。
-このメソッドは実験的なものなので、警告なしに変更される可能性があります。
-
-=head2 C<on_read>
-
-  $loop = $loop->on_read($id => sub {...});
-
-接続中に新しいデータが到着した場合に実行されるコールバック。
-
-  $loop->on_read($id => sub {
-    my ($loop, $id, $chunk) = @_;
-
-    # 断片の処理
-  });
+装置を1目盛だけ実行し、与えられた秒がくるまでブロックしないようにします。
 
 =head2 C<recurring>
 
@@ -409,45 +245,22 @@ TLS認証局ファイルかディレクトリ。
   my $loop2 = Mojo::IOLoop->new(timeout => 0);
   Mojo::IOLoop->recurring(0 => sub { $loop2->one_tick });
 
-いつでも応答性調整するために、ループのタイムアウトは動的に変更されることに注意してください。
+いつでも応答性を調整するために、ループのタイムアウトは動的に変更されることに注意してください。
 
-=head2 C<one_tick>
+=head2 C<server>
 
-  $loop->one_tick;
-  $loop->one_tick('0.25');
-  $loop->one_tick(0);
+  my $id = Mojo::IOLoop->server(port => 3000, sub {...});
+  my $id = $loop->server(port => 3000, sub {...});
+  my $id = $loop->server({port => 3000}, sub {...});
 
-装置をたった1目盛実行します。
+C<server_class>でTCPコネクションを受け入れます。
+通常は[[Mojo::IOLoop::Server]]になります。
+[[Mojo::IOLoop::Server]]のC<listen>メソッドと同じ引数を受け取ります。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
-=head2 C<remote_info>
-
-  my $info = $loop->remote_info($id);
-
-接続におけるリモートの情報を取得します。
-
-  my $address = $info->{address};
-
-下記の値が、返却されるハッシュリファレンスに保存されています。
-
-=over 2
-
-=item C<address>
-
-リモートアドレス。
-
-=item C<port>
-
-リモートポート。
-
-=back
-
-=head2 C<resolve>
-
-  $loop = $loop->resolve('mojolicio.us', 'A', sub {...});
-
-ドメインをC<A>, C<AAAA>, C<CNAME>, C<MX>, C<NS>, C<PTR>, C<TXT>
-レコードに解決します。C<*>はすべてを一度に行うためのクエリです。
-このメソッドは実験的なものなので、警告なしに変更される可能性があります。
+  Mojo::IOLoop->server({port => 3000} => sub {
+    my ($loop, $stream, $id) = @_;
+  });
 
 =head2 C<singleton>
 
@@ -456,19 +269,15 @@ TLS認証局ファイルかディレクトリ。
 グローバルなループオブジェクト。処理の内側のあらゆる場所から、
 ひとつの共有されるループインスタンスにアクセスするために利用されます。
 
+  # 多くのメソッドはショットカットを行うことを許可します。
+  Mojo::IOLoop->timer(2 => sub { Mojo::IOLoop->stop });
+  Mojo::IOLoop->start;
+
 =head2 C<start>
 
   $loop->start;
 
-ループをスタートします。これはC<stop>が呼び出されるまでブロックされ、
-ループがすでに実行されていれば即座にリターンします。
-
-=head2 C<start_tls>
-
-  my $id = $loop->start_tls($id);
-
-古い接続の中で新しいTLS接続を開始します。
-TLSのサポートはL<IO::Socket::SSL>に依存することに注意してください。
+ループをスタートします。これはC<stop>が呼び出されるまでブロックされます。
 
 =head2 C<stop>
 
@@ -478,12 +287,15 @@ TLSのサポートはL<IO::Socket::SSL>に依存することに注意してく�
 これはすべての存在する接続を中断することはなく、
 ループはC<start>が再び実行されれば、再開始されます。
 
-=head2 C<test>
+=head2 C<stream>
 
-  my $success = $loop->test($id);
+  my $stream = Mojo::IOLoop->stream($id);
+  my $stream = $loop->stream($id);
+  my $id     = $loop->stream($stream);
 
-接続中にエラーとごみのバイトをテストします。
-このメソッドは実験的なものなので、警告なしに変更される可能性があります。
+IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
+オブジェクトをコネクションに変換します。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<timer>
 
@@ -491,14 +303,6 @@ TLSのサポートはL<IO::Socket::SSL>に依存することに注意してく�
   my $id = $loop->timer(0.25 => sub {...});
 
 新しいタイマーを生成します。指定した秒数が経過後にコールバックは実行されます。
-
-=head2 C<write>
-
-  $loop->write($id => 'Hello!');
-  $loop->write($id => 'Hello!', sub {...});
-
-データを接続に書き込みます。オプションの排水のコールバックは
-すべてのデータが書き込まれると実行されます。
 
 =head1 参考
 
