@@ -31,6 +31,25 @@ Mojo::Log - Mojoのためのシンプルなロガー
 
 [[Mojo::Log]]は[[Mojo]]プロジェクトのためのシンプルなロガーです。
 
+=head1 イベント
+
+[[Mojo::Log]]は次のイベントを放射することができます。
+
+=head2 C<message>
+
+  $log->on(message => sub {
+    my ($log, $level, @messages) = @_;
+  });
+
+新しいメッセージがロギングされたときに、放出されます。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。.
+
+  $log->unsubscribe('message');
+  $log->on(message => sub {
+    my ($log, $level, @messages) = @_;
+    say "$level: ", @messages;
+  });
+
 =head1 属性
 
 [[Mojo::Log]]は次の属性を実装しています。
@@ -47,19 +66,41 @@ Mojo::Log - Mojoのためのシンプルなロガー
   my $level = $log->level;
   $log      = $log->level('debug');
 
-ログレベル。
+アクティブなログレベル。デフォルトは<debug>です。
+
+以下のレベルが現在利用可能です。
+
+=over 4
+
+=item debug
+
+=item info
+
+=item warn
+
+=item error
+
+=item fatal
+
+=back
 
 =head2 C<path>
 
   my $path = $log->path
   $log     = $log->path('/var/log/mojo.log');
 
-ログファイルのパス。
+C<handle>によって利用されるログファイルのパス。
 
 =head1 メソッド
 
-[[Mojo::Log]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+[[Mojo::Log]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $log = Mojo::Log->new;
+
+新しい[[Mojo::Log]]オブジェクトを生成し、デフォルトのロガーのC<message>イベントを購読します。
 
 =head2 C<debug>
 
@@ -78,6 +119,13 @@ Mojo::Log - Mojoのためのシンプルなロガー
   $log = $log->fatal('Its over...');
 
 致命的な(fatal)メッセージをログ出力する。
+
+=head2 C<format>
+
+  my $message = $log->format('debug', 'Hi there!');
+  my $message = $log->format('debug', 'Hi', 'there!');
+
+ログメッセージをフォーマットします。
 
 =head2 C<info>
 
@@ -136,5 +184,7 @@ Mojo::Log - Mojoのためのシンプルなロガー
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/12更新)
 
 =cut
