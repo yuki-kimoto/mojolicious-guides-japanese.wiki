@@ -33,6 +33,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::IOLoop::Server]] - 非同期のTCPサーバー
 * [[Mojo::IOLoop::Stream]] - 非同期のI/Oストリーム
 * [[Mojo::IOWatcher]] - 非同期のI/Oウォッチャー
+* [[Mojo::IOWatcher::EV]] - EV 非同期のI/Oウォッチャー
 * [[Mojo::JSON]] - 小さなJSON 
 * [[Mojo::Loader]] - ローダー 
 * [[Mojo::Log]] - Mojoのためのシンプルなロガー
