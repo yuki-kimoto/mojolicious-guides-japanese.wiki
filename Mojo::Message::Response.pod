@@ -12,14 +12,20 @@ Mojo::Message::Response - HTTP 1.1レスポンスのコンテナ
 
   use Mojo::Message::Response;
 
+  # 解析
+  my $res = Mojo::Message::Reponse->new;
+  $res->parse("HTTP/1.0 200 OK\x0a\x0d");
+  $res->parse("Content-Length: 12\x0a\x0d\x0a\x0d");
+  $res->parse("Content-Type: text/plain\x0a\x0d\x0a\x0d");
+  $res->parse('Hello World!');
+  say $res->body;
+
+  # 構築
   my $res = Mojo::Message::Response->new;
   $res->code(200);
   $res->headers->content_type('text/plain');
   $res->body('Hello World!');
-
-  print "$res";
-
-  $res->parse('HTTP/1.1 200 OK');
+  say $res->to_string;
 
 =head1 説明
 
@@ -29,8 +35,8 @@ HTTP 1.1のレスポンスのためのコンテナです。
 =head1 属性
 
 [[Mojo::Message::Response]]は[[Mojo::Message]]
-からすべてのメソッドを継承しており、
-次の新しいメソッドを実装しています。
+からすべての属性を継承しており、
+次の新しい属性を実装しています。
 
 =head2 C<code>
 
@@ -58,7 +64,7 @@ HTTPレスポンスメッセージ。
   $res        = $res->cookies(Mojo::Cookie::Response->new);
   $req        = $req->cookies({name => 'foo', value => 'bar'});
 
-レスポンスのクッキーにアクセスします。
+レスポンスのクッキーにアクセスします。通常は[[Mojo::Cookie::Response]]オブジェクトです。
 
 =head2 C<default_message>
 
@@ -81,5 +87,7 @@ HTTPレスポンスメッセージ。
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/13更新)
 
 =cut
