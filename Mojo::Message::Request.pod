@@ -1,4 +1,3 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -13,13 +12,19 @@ Mojo::Message::Request - HTTP 1.1リクエストのコンテナ
 
   use Mojo::Message::Request;
 
+  # 解析
+  my $req = Mojo::Message::Request->new;
+  $req->parse("GET /foo HTTP/1.0\x0a\x0d");
+  $req->parse("Content-Length: 12\x0a\x0d\x0a\x0d");
+  $req->parse("Content-Type: text/plain\x0a\x0d\x0a\x0d");
+  $req->parse('Hello World!');
+  say $req->body;
+
+  # 構築
   my $req = Mojo::Message::Request->new;
   $req->url->parse('http://127.0.0.1/foo/bar');
   $req->method('GET');
-
-  print "$req";
-
-  $req->parse('GET /foo/bar HTTP/1.1');
+  say $req->to_string;
 
 =head1 説明
 
@@ -45,19 +50,6 @@ HTTP 1.1リクエストのコンテナです。
 
 HTTPリクエストメソッド。
 
-=head2 C<params>
-
-  my $params = $req->params;
-
-すべてのC<GET>とC<POST>のパラメーター。デフォルトは[[Mojo::Parameters]]
-オブジェクト。
-
-=head2 C<query_params>
-
-  my $params = $req->query_params;
-
-すべてのC<GET>のパラメーター。デフォルトは[[Mojo::Parameters]]オブジェクト。
-
 =head2 C<url>
 
   my $url = $req->url;
@@ -70,13 +62,20 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 [[Mojo::Message::Request]]は[[Mojo::Message]]のすべてのメッセージを
 継承しており、次の新しいメソッドを実装しています。
 
+=head2 C<clone>
+
+  my $clone = $req->clone;
+
+可能であればリクエストを複製します。
+このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。.
+
 =head2 C<cookies>
 
   my $cookies = $req->cookies;
   $req        = $req->cookies(Mojo::Cookie::Request->new);
   $req        = $req->cookies({name => 'foo', value => 'bar'});
 
-リクエストのクッキーにアクセスします。
+リクエストのクッキーにアクセスします。通常は[[Mojo::Cookie::Request]]オブジェクトです。
 
 =head2 C<fix_headers>
 
@@ -95,14 +94,19 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 
   my $xhr = $req->is_xhr;
 
-C<XMLHttpRequest>の値のためにC<X-Requested-With>ヘッダーをチェックします。
+C<XMLHttpRequest>の値をあらわすためのC<X-Requested-With>ヘッダーをチェックします。
 
 =head2 C<param>
 
   my $param = $req->param('foo');
 
 C<GET>とC<POST>のパラメーターにアクセスします。
-デフォルトは[[Mojo::Parameters]]オブジェクト。
+
+=head2 C<params>
+
+  my $params = $req->params;
+
+すべてのC<GET>とC<POST>のパラメーター。通常はは[[Mojo::Parameters]]オブジェクト。
 
 =head2 C<parse>
 
@@ -120,8 +124,16 @@ HTTPリクエストの断片、あるいは環境のハッシュを解析しま�
 
 メッセージのためのプロキシのURL。
 
+=head2 C<query_params>
+
+  my $params = $req->query_params;
+
+すべてのC<GET>のパラメーター。通常は[[Mojo::Parameters]]オブジェクト。
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2011/12/13更新)
 
 =cut
