@@ -43,7 +43,6 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::Message::Response]] - HTTP 1.1レスポンスのコンテナ
 * [[Mojo::Parameters]] - パラメーターのコンテナ
 * [[Mojo::Path]] - パス
-* [[Mojo::UserAgent]] - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェント
 * [[Mojo::Server]] - HTTPサーバーの基底クラス
 * [[Mojo::Server::CGI]] - CGIサーバー
 * [[Mojo::Server::Daemon]] - 非同期IOのHTTP 1.1とWebSocketのサーバー
@@ -55,6 +54,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::Transaction::WebSocket]] - WebSocketトランザクションのコンテナ
 * [[Mojo::URL]] - URL
 * [[Mojo::Upload]] - アップロードのコンテナ
+* [[Mojo::UserAgent]] - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェント
 * [[Mojo::Util]] - ポータブルなユーティリティ関数
 * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス 1.11
 * [[Mojolicious::Command::Cgi]] - CGIコマンド
