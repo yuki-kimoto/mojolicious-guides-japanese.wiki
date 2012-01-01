@@ -1,4 +1,3 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -14,19 +13,20 @@ Mojo::Server::CGI - CGIサーバー
   use Mojo::Server::CGI;
 
   my $cgi = Mojo::Server::CGI->new;
-  $cgi->on_handler(sub {
-    my ($self, $tx) = @_;
+  $cgi->unsubscribe('request')
+  $cgi->on(request => sub {
+    my ($cgi, $tx) = @_;
 
-    # リクエスト
+    # Request
     my $method = $tx->req->method;
     my $path   = $tx->req->url->path;
 
-    # レスポンス
+    # Response
     $tx->res->code(200);
     $tx->res->headers->content_type('text/plain');
     $tx->res->body("$method request for $path!");
 
-    # トランザクションの再開
+    # Resume transaction
     $tx->resume;
   });
   $cgi->run;
@@ -36,6 +36,11 @@ Mojo::Server::CGI - CGIサーバー
 [[Mojo::Server::CGI]]は簡単でポータブルなRFC 3875の実装です。
 デプロイメントのレシピについては[[Mojolicious::Guides::Cookbook]]
 を見てください。
+
+=head1 イベント
+
+[[Mojo::Server::CGI]]はすべてのイベントを[[Mojo::Server]]
+から継承しています。
 
 =head1 属性
 
@@ -63,5 +68,7 @@ CGIを処理します。
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/1更新)
 
 =cut
