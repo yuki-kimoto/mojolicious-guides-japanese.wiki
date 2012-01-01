@@ -13,8 +13,9 @@ Mojo::Server::Daemon - 非同期IOのHTTP 1.1とWebSocketのサーバー
   use Mojo::Server::Daemon;
 
   my $daemon = Mojo::Server::Daemon->new(listen => ['http://*:8080']);
-  $daemon->on_handler(sub {
-    my ($self, $tx) = @_;
+  $daemon->unsubscribe('request');
+  $daemon->on(request => sub {
+    my ($daemon, $tx) = @_;
 
     # リクエスト
     my $method = $tx->req->method;
@@ -25,7 +26,7 @@ Mojo::Server::Daemon - 非同期IOのHTTP 1.1とWebSocketのサーバー
     $tx->res->headers->content_type('text/plain');
     $tx->res->body("$method request for $path!");
 
-    # トランザクションの再開
+    # トランザクションのレジューム
     $tx->resume;
   });
   $daemon->run;
@@ -36,12 +37,16 @@ Mojo::Server::Daemon - 非同期IOのHTTP 1.1とWebSocketのサーバー
 のサーバーです。C<IPv6>, C<TLS>, C<Bonjour>, C<epoll>とC<kqueue>
 をサポートしています。
 
-オプションのモジュールであるL<IO::KQueue>, L<IO::Epoll>, L<IO::Socket::IP>,
+オプションのモジュールであるL<EV>, L<IO::Socket::IP>,
 L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
 透過的にサポートされ、インストールされていれば利用されます。
 
 デプロイメントのレシピについてはL<Mojolicious::Guides::Cookbook>
 を見てください。
+
+=head1 イベント
+
+[[Mojo::Server::Daemon]]は[[Mojo::Server]]のすべてのイベントを継承しています。
 
 =head1 属性
 
@@ -62,6 +67,15 @@ L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
 
 サーバープロセスのグループ。
 
+=head2 C<inactivity_timeout>
+
+  my $timeout = $daemon->inactivity_timeout;
+  $daemon     = $daemon->inactivity_timeout(5);
+
+接続がドロップする前に非アクティブでいることができる最大の秒数。
+デフォルトはC<15>です。
+この値をC<0>に設定すると無限に非アクティブでいます。
+
 =head2 C<ioloop>
 
   my $loop = $daemon->ioloop;
@@ -70,14 +84,6 @@ L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
 サーバーのIOのためのイベントループ。
 デフォルトは[[Mojo::IOLoop]]のシングルトン。
 
-=head2 C<keep_alive_timeout>
-
-  my $keep_alive_timeout = $daemon->keep_alive_timeout;
-  $daemon                = $daemon->keep_alive_timeout(15);
-
-キープアライブコネクションのタイムアウト秒。
-デフォルトはC<5>。
-
 =head2 C<listen>
 
   my $listen = $daemon->listen;
@@ -85,6 +91,15 @@ L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
 
 ポートのリストとリッスンのためのファイル。
 デフォルトはC<http://*:3000>。
+
+  # 同時にHTTPとHTTPSの二つのポートでリッスン
+  $daemon->listen(['http://*:3000', 'https://*:4000']);
+
+  # カスタムの証明書とキー
+  $daemon->listen(['https://*:3000:/x/server.crt:/y/server.key']);
+
+  # 認証局
+  $daemon->listen(['https://*:3000:/x/server.crt:/y/server.key:/z/ca.crt']);
 
 =head2 C<max_clients>
 
@@ -123,6 +138,8 @@ L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
 
 WebSocketのアイドルになるまでのタイムアウト秒。
 デフォルトはC<300>。
+この値をC<0>に設定するとWebSocketの接続が
+無限に非アクティブになることを許可します。
 
 =head1 メソッド
 
@@ -147,8 +164,16 @@ WebSocketのアイドルになるまでのタイムアウト秒。
 
 プロセスのためにユーザーとグループを設定します。
 
+=head1 デバッグ
+
+C<MOJO_DAEMON_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>に出力することができます。
+
+  MOJO_DAEMON_DEBUG=1
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/1更新)
 
 =cut
