@@ -13,6 +13,8 @@ Mojo::Path - パス
   use Mojo::Path;
 
   my $path = Mojo::Path->new('/foo/bar%3B/baz.html');
+  shift @{$path->parts};
+  say $path;
 
 =head1 説明
 
@@ -32,7 +34,7 @@ Mojo::Path - パス
 =head2 C<parts>
 
   my $parts = $path->parts;
-  $path     = $path->parts(qw/foo bar baz/);
+  $path     = $path->parts([qw/foo bar baz/]);
 
 パスのパーツ。
 
@@ -55,23 +57,37 @@ Mojo::Path - パス
 
 新しい[[Mojo::Path]]オブジェクトを構築します。
 
-=head2 C<append>
-
-  $path = $path->append(qw/foo bar/);
-
-パーツをパスに追加します。
-
 =head2 C<canonicalize>
 
   $path = $path->canonicalize;
 
 パスを正規化します。
 
+  # "/foo/baz"
+  say Mojo::Path->new('/foo/bar/../baz')->canonicalize;
+
 =head2 C<clone>
 
   my $clone = $path->clone;
 
 パスを複製します。
+
+=head2 C<contains>
+
+  my $success = $path->contains('/foo');
+
+パスが与えられたプレフィックスを含んでいるかどうかチェックします。
+このメソッドは実験的なものなので、警告なしで変更されるかもしれないことに注意してください。
+
+  # 真
+  Mojo::Path->new('/foo/bar')->contains('/');
+  Mojo::Path->new('/foo/bar')->contains('/foo');
+  Mojo::Path->new('/foo/bar')->contains('/foo/bar');
+
+  # 偽
+  Mojo::Path->new('/foo/bar')->contains('/f');
+  Mojo::Path->new('/foo/bar')->contains('/bar');
+  Mojo::Path->new('/foo/bar')->contains('/whatever');
 
 =head2 C<parse>
 
@@ -84,7 +100,6 @@ Mojo::Path - パス
   my $string = $path->to_abs_string;
 
 パスを絶対的な文字列に変換します。
-このメソッドは実験的なので警告なしに変更されるかもしれません。
 
 =head2 C<to_string>
 
@@ -95,5 +110,7 @@ Mojo::Path - パス
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/1更新)
 
 =cut
