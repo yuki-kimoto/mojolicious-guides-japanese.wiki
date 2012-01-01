@@ -27,21 +27,15 @@ Mojo::Parameters - パラメーターのコンテナ
   my $charset = $params->charset;
   $params     = $params->charset('UTF-8');
 
-パラメーターをデコードするために利用されるキャラクターセット
+パラメーターをデコードするために利用されるキャラクターセット。
+デフォルトはC<UTF-8>です。
 
 =head2 C<pair_separator>
 
   my $separator = $params->pair_separator;
   $params       = $params->pair_separator(';');
 
-パラメータのペアのための区切り文字
-
-=head2 C<params>
-
-  my $parameters = $params->params;
-  $params        = $params->params(foo => 'b;ar', baz => 23);
-
-パラメーター。
+パラメータのペアのための区切り文字。
 
 =head1 メソッド
 
@@ -83,6 +77,13 @@ Mojo::Parameters - パラメーターのコンテナ
 
 パラメーターの値をチェックします。
 
+=head2 C<params>
+
+  my $parameters = $params->params;
+  $params        = $params->params([foo => 'b;ar', baz => 23]);
+
+解析されたパラメーター。
+
 =head2 C<parse>
 
   $params = $params->parse('foo=b%3Bar&baz=23');
@@ -107,9 +108,10 @@ Mojo::Parameters - パラメーターのコンテナ
 
 パラメーターを文字列に変換します。
 
-=head1 X<SEE ALSO> 参考
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-=cut
+(2012/1/1更新)
 
+=cut
