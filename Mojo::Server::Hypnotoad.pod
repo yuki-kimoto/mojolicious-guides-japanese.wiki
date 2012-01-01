@@ -13,19 +13,33 @@ Mojo::Server::Hypnotoad - 非同期IOのHTTP 1.1とWebSocketのプリフォー�
   use Mojo::Server::Hypnotoad;
 
   my $toad = Mojo::Server::Hypnotoad->new;
-  $toad->run('myapp.pl', 'hypnotoad.conf');
+  $toad->run('myapp.pl', './hypnotoad.conf');
 
 =head1 説明
 
 [[Mojo::Server::Hypnotoad]]は完全の機能を備えたUNIXに最適化された
 プリフォークの非同期IOのHTTP 1.1とWebSocketの組み込みのサーバーです。
 とてもよく試験されて信頼性のある[[Mojo::Server::Daemon]]の上に
-構築されており、C<IPv6>, C<TLS>, C<Bonjour>, C<epoll>,
-C<kqueue>とホットデプロイメントがサポートされています。
+構築されており、C<IPv6>, C<TLS>, C<Bonjour>, C<libev>とホットデプロイメントがサポートされています。
 
-オプションのモジュールであるL<IO::KQueue>, L<IO::Epoll>, L<IO::Socket::IP>,
+C<hypnotoad>スクリプトを使ってアプリケーションをスタートするためには以下のようにします。
+
+  $ hypnotoad myapp.pl
+  Server available at http://127.0.0.1:8080.
+
+自動的なホットデプロイのために、もう一度まったく同じコマンドを実行することができます。
+
+  $ hypnotoad myapp.pl
+  Starting hot deployment for Hypnotoad server 31841.
+
+[[Mojolicious]]と[[Mojolicious::Lite]]アプリケーションは
+C<production>モードで開始します。
+
+オプションのモジュールであるL<EV>, L<IO::Socket::IP>,
 L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>は
 透過的にサポートされ、インストールされていれば利用されます。
+
+デプロイメントのレシピは[[Mojolicious::Guides::Cookbook]]を見てください。
 
 =head1 シグナル
 
@@ -143,6 +157,13 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 ハートビートのないワーカーが停止するまでの秒数。
 デフォルトはC<2>。
 
+=head2 C<inactivity_timeout>
+
+  inactivity_timeout => 10
+
+接続がドロップするまでに非アクティブでいることができる最大の秒数。
+この値をC<0>に設定すると、永久に非アクティブにしておくことができます。
+
 =head2 C<keep_alive_requests>
 
   keep_alive_requests => 50
@@ -150,17 +171,12 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 接続あたりのキープアライブリクエストの数。
 デフォルトはC<25>。
 
-=head2 C<keep_alive_timeout>
-
-  keep_alive_timeout => 10
-
-接続がアイドルになる秒数。デフォルトはC<5>。
-
 =head2 C<listen>
 
   listen => ['http://*:80']
 
 ポートとリッスンのためのファイルのリスト。デフォルトはC<http://*:8080>。
+[[Mojo::Server::Daemon]]のC<listen>に多くの例があります。
 
 =head2 C<lock_file>
 
@@ -185,10 +201,10 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
 
 =head2 C<upgrade_timeout>
 
-  upgrade_timeout => 15
+  upgrade_timeout => 30
 
 ゼロダウンタイムソフトウェアアップグレードが行われてから
-失敗するまでの秒数。
+失敗するまでの秒数。デフォルトはC<60>秒です。
 
 =head2 C<user>
 
@@ -202,12 +218,14 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
 
 WebSocketの接続がアイドルになるまでの秒数。
 デフォルトはC<300>。
+この値をC<0>にすると接続を永久に非アクティブにしておくことができます。
 
 =head2 C<workers>
 
   workers => 10
 
 ワーカープロセスの数。デフォルトはC<4>。
+経験則では、CPUコアあたり2ワーカープロセスを設定するのがよいでしょう。
 
 =head1 メソッド
 
@@ -221,8 +239,16 @@ WebSocketの接続がアイドルになるまでの秒数。
 
 サーバーを開始します。
 
+=head1 DEBUGGING
+
+C<HYPNOTOAD_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>に出力することができます。
+
+  HYPNOTOAD_DEBUG=1
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/1更新)
 
 =cut
