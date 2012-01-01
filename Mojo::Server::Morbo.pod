@@ -1,0 +1,84 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Server::Morbo - 開発用サーバー
+
+=head1 使い方
+
+  use Mojo::Server::Morbo;
+
+  my $morbo = Mojo::Server::Morbo->new;
+  $morbo->run('./myapp.pl');
+
+=head1 説明
+
+[[Mojo::Server::Morbo]]は完全な機能を備えた自己再起動が可能な非同期I/Oの
+HTTP1.1とWebSocketのサーバーです。よく試験され信頼できる[[Mojo::Server::Daemon]]
+の上に構築されており、C<IPv6>, C<TLS>, C<Bonjour>,
+C<libev>をサポートしています。
+このモジュールは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+
+アプリケーションを開始するには、[[morbo]]スクリプトを使用します。
+
+  $ morbo myapp.pl
+  Server available at http://127.0.0.1:3000.
+
+オプションのモジュールとしてL<EV>, L<IO::Socket::IP>, L<IO::Socket::SSL>,
+L<Net::Rendezvous::Publish>が透過的にサポートされ、インストールされていれば
+自動的に利用されます。
+
+=head1 属性
+
+[[Mojo::Server::Morbo]]は次の属性を実装しています。
+
+=head2 C<listen>
+
+  my $listen = $morbo->listen;
+  $morbo     = $morbo->listen(['http://*:3000']);
+
+ひとつかそれ以上のロケーションのリストをリッスンすることができます。
+デフォルトはC<http://*:3000>です。
+
+=head2 C<watch>
+
+  my $watch = $morbo->watch;
+  $morbo    = $morbo->watch(['/home/sri/myapp']);
+
+変更を監視するファイルとディレクトリ。
+デフォルトは、アプリケーションスクリプトと
+現在のカレントディレクトリの中にあるC<lib>とC<templates>ディレクトリです。
+
+=head1 メソッド
+
+[[Mojo::Server::Morbo]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<check_file>
+
+  $morbo->check_file('script/myapp');
+
+最後のチェックからファイルが修正されているかどうかをチェックします。
+
+=head2 C<run>
+
+  $morbo->run('script/myapp');
+
+サーバーを開始します。
+
+=head1 デバッグ
+
+C<MORBO_DEBUG>環境変数を設定すれば、
+詳細な情報をC<STDERR>に出力することができます。
+
+  MORBO_DEBUG=1
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/1更新)
+
+=cut
