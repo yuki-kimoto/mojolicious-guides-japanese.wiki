@@ -1,0 +1,43 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::JSON::Pointer - JSONポインタ
+
+=head1 使い方
+
+  use Mojo::JSON::Pointer;
+
+  my $p = Mojo::JSON::Pointer->new;
+  say $p->get({foo => [23, 'bar']}, '/foo/1');
+  say 'Contains "/foo".' if $p->contains({foo => [23, 'bar']}, '/foo');
+
+=head1 DESCRIPTION
+
+[[Mojo::JSON::Pointer]]は、L<http://tools.ietf.org/html/draft-pbryan-zyp-json-pointer-02>で
+解説されているJSONポインタの実装です。
+このモジュールは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+
+=head1 メソッド
+
+=head2 C<contains>
+
+  my $success = $p->contains($data, '/foo/1');
+
+データ構造が与えられたJSONポインタで識別できる値を含んでいるかをチェックします。
+
+=head2 C<get>
+
+  my $value = $p->get($data, '/foo/bar');
+
+与えられたJSONポインタによって値を抽出します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/1更新)
+
+=cut
