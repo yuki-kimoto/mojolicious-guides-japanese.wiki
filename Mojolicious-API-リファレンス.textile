@@ -56,6 +56,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::URL]] - URL
 * [[Mojo::Upload]] - アップロードのコンテナ
 * [[Mojo::UserAgent]] - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェント
+* [[Mojo::UserAgent::Transactor]] - ユーザーエージェントトランザクター
 * [[Mojo::Util]] - ポータブルなユーティリティ関数
 * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス 1.11
 * [[Mojolicious::Command::Cgi]] - CGIコマンド
