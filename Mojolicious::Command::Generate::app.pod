@@ -4,23 +4,23 @@
 
 =head1 名前
 
-Mojolicious::Command::Generate::App - アプリケーション生成コマンド
+Mojolicious::Command::Generate::app - アプリケーション生成コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Generate::App;
+  use Mojolicious::Command::Generate::app;
 
-  my $app = Mojolicious::Command::Generate::App->new;
+  my $app = Mojolicious::Command::Generate::app->new;
   $app->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Generate::App]]はアプリケーションのジェネレーターです。
+[[Mojolicious::Command::Generate::app]]はアプリケーションのジェネレーターです。
 
 =head1 属性
 
-[[Mojolicious::Command::Generate::App]]は
-L<Mojo::Command>からすべての属性を継承しており、
+[[Mojolicious::Command::Generate::app]]は
+[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -39,7 +39,7 @@ L<Mojo::Command>からすべての属性を継承しており、
 
 =head1 メソッド
 
-[[Mojolicious::Command::Generate::App]]は
+[[Mojolicious::Command::Generate::app]]は
 [[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
@@ -52,5 +52,7 @@ L<Mojo::Command>からすべての属性を継承しており、
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
