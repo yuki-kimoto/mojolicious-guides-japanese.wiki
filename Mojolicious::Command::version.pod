@@ -4,23 +4,23 @@
 
 =head1 名前
 
-Mojolicious::Command::Version - バージョンコマンド
+Mojolicious::Command::version - バージョンコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Version;
+  use Mojolicious::Command::version;
 
-  my $v = Mojolicious::Command::Version->new;
+  my $v = Mojolicious::Command::version->new;
   $v->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Version]]はインスールされているモジュールのバージョンを
+[[Mojolicious::Command::version]]はインスールされているモジュールのバージョンを
 表示します。
 
 =head1 属性
 
-[[Mojolicious::Command::Version]]は[[Mojo::Command]]からすべての属性を継承しており、
+[[Mojolicious::Command::version]]は[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -39,7 +39,7 @@ Mojolicious::Command::Version - バージョンコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Version]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
+[[Mojolicious::Command::version]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
@@ -51,5 +51,7 @@ Mojolicious::Command::Version - バージョンコマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
