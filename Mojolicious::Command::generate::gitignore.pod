@@ -4,22 +4,22 @@
 
 =head1 名前
 
-Mojolicious::Command::Generate::Gitignore - Gitignore生成コマンド
+Mojolicious::Command::generate::gitignore - Gitignore生成コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Generate::Gitignore;
+  use Mojolicious::Command::generate::gitignore;
 
-  my $gitignore = Mojolicious::Command::Generate::Gitignore->new;
+  my $gitignore = Mojolicious::Command::generate::gitignore->new;
   $gitignore->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Generate::Gitignore]]はC<.gitignore>ジェネレーターです。
+[[Mojolicious::Command::generate::gitignore]]はC<.gitignore>ジェネレーターです。
 
 =head1 属性
 
-[[Mojolicious::Command::Generate::Gitignore]]は
+[[Mojolicious::Command::generate::gitignore]]は
 [[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
@@ -39,7 +39,7 @@ Mojolicious::Command::Generate::Gitignore - Gitignore生成コマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Generate::Gitignore]]は
+[[Mojolicious::Command::generate::gitignore]]は
 [[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
@@ -52,5 +52,7 @@ Mojolicious::Command::Generate::Gitignore - Gitignore生成コマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
