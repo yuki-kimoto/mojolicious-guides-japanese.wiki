@@ -2,26 +2,26 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 Mojolicious::Command::Cgi
+=head1 Mojolicious::Command::cgi
 
 =head1 名前
 
-Mojolicious::Command::Cgi - CGIコマンド
+Mojolicious::Command::cgi - CGIコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::CGI;
+  use Mojolicious::Command::cgi;
 
-  my $cgi = Mojolicious::Command::CGI->new;
+  my $cgi = Mojolicious::Command::cig->new;
   $cgi->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Cgi]]は[[Mojo::Server::CGI]]のコマンドインターフェースです。
+[[Mojolicious::Command::cgi]]は[[Mojo::Server::CGI]]のコマンドインターフェースです。
 
 =head1 属性
 
-[[Mojolicious::Command::Cgi]]は[[Mojo::Command]]からすべての属性を
+[[Mojolicious::Command::cgi]]は[[Mojo::Command]]からすべての属性を
 継承しており、次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -40,7 +40,7 @@ Mojolicious::Command::Cgi - CGIコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Cgi]]は[[Mojo::Command]]のすべてのメソッドを継承しており、
+[[Mojolicious::Command::cgi]]は[[Mojo::Command]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
@@ -52,5 +52,7 @@ Mojolicious::Command::Cgi - CGIコマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
