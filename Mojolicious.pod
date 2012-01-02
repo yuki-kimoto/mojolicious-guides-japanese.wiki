@@ -8,250 +8,29 @@ Mojolicious - 箱の中のウェブ!
 
 =head1 使い方
 
-  # Mojolicious アプリケーション
+  # アプリケーション
   package MyApp;
   use Mojo::Base 'Mojolicious';
 
+  # ルート(Route)
   sub startup {
     my $self = shift;
-
-    # ルート
-    my $r = $self->routes;
-
-    # デフォルトルート
-    $r->route('/:controller/:action/:id')->to('foo#welcome');
+    $self->routes->get('/hello')->to('foo#hello');
   }
 
-  # Mojolicious コントローラ
+  # コントローラー
   package MyApp::Foo;
   use Mojo::Base 'Mojolicious::Controller';
 
-  # 挨拶する
-  sub welcome {
+  # アクション
+  sub hello {
     my $self = shift;
-    $self->render(text => 'Hi there!');
+    $self->render_text('Hello World!');
   }
-
-  # テンプレート (foo/bye.html.ep) からさよならを言う
-  sub bye { shift->render }
 
 =head1 説明
 
-ウェブの初期には L<CGI> と呼ばれる素晴らしい Perl ライブラリがあり、
-多くの人々がそのためだけに Perl を学びました。
-言語について多くを知らずに始めるには十分簡単でしたし、続けるためには
-十分強力で、実際に触って覚えるのはとても楽しいものでした。
-使われていた技術のほとんどは今では時代遅れのものとなっていますが、
-その背後にある考え方はそうではありません。
-[[Mojolicious]] は最新技術を用いてこの考えを実装する新しい試みです。
-
-=head2 特徴
-
-=over 2
-
-=item *
-
-[[Mojolicious::Lite]] を通じて簡易単一ファイルモードをサポートした、驚くべき
-MVC ウェブフレームワーク。
-
-=over 2
-
-RESTful なルート、プラグイン、 Perl 的なテンプレート、セッション管理、
-署名付きクッキー、テストのフレームワーク、静的ファイルサーバ、
-I18N (国際化)、第一級の Unicode サポート、およびあなたが見つけ出す
-さらに多くのものが、強力かつそのまま利用できます。
-
-=back
-
-=item *
-
-隠された魔法や Perl 5.8.7 以外の要求のない、とても綺麗でポータブル、
-かつオブジェクト指向の純粋な Perl API。
-
-=item *
-
-IPv6, TLS, IDNA, Comet (long polling), chunking およびマルチパートを
-サポートした、フルスタックの HTTP 1.1 および WebSocket 
-クライアント/サーバ実装。
-
-=item *
-
-epoll, kqueu, UNIX ドメインソケット、およびホットデプロイメントをサポートした
-組込みの非同期 I/O ウェブサーバ。埋め込みに最適です。
-
-=item *
-
-自動的な CGI, FastCGI および L<PSGI> の検出。
-
-=item *
-
-JSON および CSS3 セレクタを持つ XML/HTML5 パーサのサポート。
-
-=item *
-
-長年の L<Catalyst> 開発の経験に基いた新鮮なコード。
-
-=back
-
-=head2 HTML5 ウェブのためのダクトテープ
-
-難しいことを可能にし、すべてを楽しくする、人間のためのウェブ開発。
-
-  use Mojolicious::Lite;
-
-  # プレーンテキストで応答する簡単なルート
-  get '/hello' => sub { shift->render(text => 'Hello World!') };
-
-  # DATA セクション内のテンプレートへのルート
-  get '/time' => 'clock';
-
-  # JSON レスポンスを送る RESTful ウェブサービス
-  get '/:offset' => sub {
-    my $self   = shift;
-    my $offset = $self->param('offset') || 23;
-    $self->render(json => {list => [0 .. $offset]});
-  };
-
-  # リモートサイトから情報を抽出
-  post '/title' => sub {
-    my $self = shift;
-    my $url  = $self->param('url') || 'http://mojolicio.us';
-    $self->render(text =>
-      $self->ua->get($url)->res->dom->at('head > title')->text);
-  };
-
-  # WebSocket echo サービス
-  websocket '/echo' => sub {
-    my $self = shift;
-    $self->on_message(sub {
-      my ($self, $message) = @_;
-      $self->send_message("echo: $message");
-    });
-  };
-
-  app->start;
-  __DATA__
-
-  @@ clock.html.ep
-  % my ($second, $minute, $hour) = (localtime(time))[0, 1, 2];
-  <%= link_to clock => begin %>
-    The time is <%= $hour %>:<%= $minute %>:<%= $second %>.
-  <% end %>
-
-この例を組込みの開発サーバで実行するには、ただコードをファイルに書き、
-C<perl> でそれを実行するだけです。
-
-  % perl example.pl daemon
-  Server available at http://127.0.0.1:3000.
-
-=head2 成長
-
-上記のような単一ファイルの原型は、よく構成されたアプリケーションへと
-容易に成長させることができます。
-
-  package MyApp;
-  use Mojo::Base 'Mojolicious';
-
-  # アプリケーション起動時に一度実行されます
-  sub startup {
-    my $self = shift;
-    my $r    = $self->routes;
-
-    # "MyApp::Example" コントローラへのルート接頭辞
-    my $example = $r->route('/example')->to('example#');
-
-    # 各アクションのコントローラ接頭辞に接続する GET ルート
-    $example->get('/hello')->to('#hello');
-    $example->get('/time')->to('#clock');
-    $example->get('/:offset')->to('#restful');
-
-    # 全ての一般的な動詞がサポートされます
-    $example->post('/title')->to('#title');
-
-    # そしてさらに沢山
-    $r->websocket('/echo')->to('realtime#echo');
-  }
-
-  1;
-
-特にチーム内で働くとき、より大きなアプリケーションは、
-一旦ルーティング情報がアクションコードから切り離されていると、
-保守がはるかに容易となります。
-
-  package MyApp::Example;
-  use Mojo::Base 'Mojolicious::Controller';
-
-  # プレーンテキスト応答
-  sub hello { shift->render(text => 'Hello World!') }
-
-  # 外部テンプレート "templates/example/clock.html.ep" での表示
-  sub clock { shift->render }
-
-  # JSON レスポンスを送る RESTful ウェブサービス
-  sub restful {
-    my $self   = shift;
-    my $offset = $self->param('offset') || 23;
-    $self->render(json => {list => [0 .. $offset]});
-  }
-
-  # リモートサイトから情報を抽出
-  sub title {
-    my $self = shift;
-    my $url  = $self->param('url') || 'http://mojolicio.us';
-    $self->render(text =>
-      $self->ua->get($url)->res->dom->at('head > title')->text);
-  }
-
-  1;
-
-アプリケーションクラスは唯一ですが、あなたは好きなだけ多くの
-コントローラを持つことができます。
-
-  package MyApp::Realtime;
-  use Mojo::Base 'Mojolicious::Controller';
-
-  # WebSocket echo サービス
-  sub echo {
-    my $self = shift;
-    $self->on_message(sub {
-      my ($self, $message) = @_;
-      $self->send_message("echo: $message");
-    });
-  }
-
-  1;
-
-アクションコードとテンプレートはほとんど正確に同じ状態で残ることができ、
-全てが根底から、この非常にユニークで面白いワークフローのために
-設計されました。
-
-  % my ($second, $minute, $hour) = (localtime(time))[0, 1, 2];
-  <%= link_to clock => begin %>
-    The time is <%= $hour %>:<%= $minute %>:<%= $second %>.
-  <% end %>
-
-=head2 ケーキをどうぞ
-
-疎結合された積み木のうち、好きなものを使用して、残りは単に無視してください。
-
-  .---------------------------------------------------------------.
-  |                                                               |
-  |                .----------------------------------------------'
-  |                | .--------------------------------------------.
-  |   Application  | |              Mojolicious::Lite             |
-  |                | '--------------------------------------------'
-  |                | .--------------------------------------------.
-  |                | |                 Mojolicious                |
-  '----------------' '--------------------------------------------'
-  .---------------------------------------------------------------.
-  |                             Mojo                              |
-  '---------------------------------------------------------------'
-  .-------. .-----------. .--------. .------------. .-------------.
-  |  CGI  | |  FastCGI  | |  PSGI  | |  HTTP 1.1  | |  WebSocket  |
-  '-------' '-----------' '--------' '------------' '-------------'
-
-より多くの文書については、 [[Mojolicious::Guides]] と 
-[[Mojolicious::Lite]] のチュートリアルを参照してください!
+素晴らしいドキュメントである[[Mojolicious::Guides]]を見てください。
 
 =head1 属性
 
@@ -287,21 +66,6 @@ C<development> 以外のモードでは制限されたログ出力となるで�
   sub production_mode {
     my $self = shift;
   }
-
-=head2 C<on_process>
-
-  my $process = $app->on_process;
-  $app        = $app->on_process(sub {...});
-
-リクエストを処理するコールバックで、デフォルトでは C<dispatch> メソッドを
-呼び出します。
-一般的には、これの代わりにプラグインやコントローラが使われるでしょう。
-あなたのツールボックスの大槌と考えてください。
-
-  $app->on_process(sub {
-    my ($self, $c) = @_;
-    $self->dispatch($c);
-  });
 
 =head2 C<plugins>
 
@@ -355,6 +119,8 @@ startup メソッドの中で、アプリケーションに URL のエンドポ�
 
 簡単な署名付きクッキーに基いたセッションで、デフォルトは
 L<Mojolicious::Sessions> オブジェクトです。
+通常はこれは無視してください。
+セッションのデータを利用するための情報としては[[Mojolicious::Controller]]のC<session>を見てください。
 
 =head2 C<static>
 
@@ -369,11 +135,9 @@ L<Mojolicious::Static> オブジェクトです。
   my $types = $app->types;
   $app      = $app->types(Mojolicious::Types->new);
 
-アプリケーションで提供したい内容の型 (訳注: Content-Type) を追跡するのに
-責任を持っており、デフォルトは L<Mojolicious::Types> です。
-新しい型は容易に登録できます。
+ファイル拡張子に関連付けられるMIMEタイプ。
 
-  $app->types->type(twitter => 'text/tweet');
+  $app->types->type(twt => 'text/tweet');
 
 =head1 メソッド
 
@@ -388,6 +152,12 @@ L<Mojolicious::Static> オブジェクトです。
 ホームディレクトリを自動的に検知し、現在の実行モードに基いてロギングを
 準備します。
 レンダラ、静的ディスパッチャ、プラグインのデフォルトセットも準備します。
+
+=head2 C<build_tx>
+
+  my $tx = $app->build_tx;
+
+トランザクションビルダー。デフォルトは[[Mojo::Transaction::HTTP]]オブジェクト。
 
 =head2 C<defaults>
 
@@ -423,13 +193,13 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 コントローラオブジェクトとアプリケーションオブジェクトのメソッドとして、
 また、 C<ep> テンプレートの関数として利用できる新しいヘルパーを追加します。
 
-  # Helper
+  # ヘルパー
   $app->helper(add => sub { $_[1] + $_[2] });
 
-  # Controller/Application
+  # コントローラー/アプリケーション
   my $result = $self->add(2, 3);
 
-  # Template
+  # テンプレート
   <%= add 2, 3 %>
 
 =head2 C<hook>
@@ -438,134 +208,154 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 
 名前付きイベントへのフックを追加することにより [[Mojolicious]] を拡張します。
 
+  # すでにレスポンスコードが定義されていれば、ディスパッチャは実行されない。
+  $app->hook(before_dispatch => sub {
+    my $c = shift;
+    $c->render(text => 'Skipped dispatchers!')
+      if $c->req->url->path->contains('/do_not_dispatch');
+  });
+
 以下のイベントが利用でき、記載された順序で実行されます。
 
 =over 2
 
-=item after_build_tx
+=item B<after_build_tx>
 
 トランザクションが構築された直後、かつ HTTP リクエストが解析される前に
-起動されます。
-ひとつの使用例は、アップロードの進捗バーでしょう。
-(トランザクションとアプリケーションインスタンスが渡されます)
+発行されます。
 
   $app->hook(after_build_tx => sub {
     my ($tx, $app) = @_;
   });
 
-=item before_dispatch
+これはとても強力なフックで簡単には利用されるべきではないでしょう。より進んだ機能としてアップロードの
+進捗バーなどに利用できますが、埋め込まれたアプリケーションでは機能しないということに
+注意してください。
+(トランザクションとアプリケーションのインスタンスが渡されます。)
 
-静的ディスパッチャ、ルートディスパッチャが仕事を開始する直前に起動されます。
-入ってくるリクエストや、その他の前処理タスクを書き換えるのにとても有用です。
-(デフォルトのコントローラインスタンスが渡されます)
+=item B<before_dispatch>
+
+静的ディスパッチャ、ルートディスパッチャが仕事を開始する直前に発行されます。
 
   $app->hook(before_dispatch => sub {
     my $self = shift;
   });
 
-=item after_static_dispatch
-
-静的ファイルが提供されるべきかどうかを静的ディスパッチャが決定した後、
-かつルートディスパッチャが仕事を開始する前に起動されます。
-このフックのコールバックは逆順に実行されます。
+入ってくるリクエストや、その他の前処理タスクを書き換えるのにとても有用です。
 (デフォルトのコントローラインスタンスが渡されます)
 
+=item B<after_static_dispatch>
+
+静的ファイルが提供されるべきかどうかを静的ディスパッチャが決定した後、
+かつルートディスパッチャが仕事を開始する前に発行されます。
+このフックのコールバックは逆順に実行されます。
+
   $app->hook(after_static_dispatch => sub {
-    my $self = shift;
+     my $c = shift;
   });
 
-=item before_render
+ほとんどの場合カスタムディスパッチャーや静的ファイルの応答の後処理で利用されます。
+(デフォルトのコントローラインスタンスが渡されます)
 
-レンダラーがスタッシュをレスポンスに変換したすぐ後に実行される。
-描画する直前にスタッシュを補正するのに便利です。
-現在のコントローラーのインスタンスと引数のハッシュが渡されます。
+=item B<after_dispatch>
 
-  $app->hook(before_render => sub {
-    my ($self, $args) = @_;
-  });
-
-このフックは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
-
-=item after_dispatch
-
-レスポンスが表示された後に起動されます。このフックのコールバックは
+レスポンスが表示された後に発行されます。このフックのコールバックは
 逆順で実行されます。
 このフックは、その動的な性質により、 C<after_static_dispatch> の前に
 起動できることに注意してください。
+
+  $app->hook(after_dispatch => sub {
+    my $c = shift;
+  });
+
 全ての種類の後処理タスクに有用です。
 (現在のコントローラインスタンスが渡されます)
 
-  $app->hook(after_dispatch => sub {
-    my $self = shift;
+=item B<around_dispatch>
+
+C<before_dispatch>の直前に発行され、ディスパッチプロセス全体をラップします。
+ですのえ、チェーンを続けたいときは手動でC<next>フックを進めなければなりません。
+このフックは実験的なものなので、警告なしに変更されるかもしれないことに
+注意してください。
+
+  $app->hook(around_dispatch => sub {
+    my ($next, $c) = @_;
+    $next->();
   });
+
+これはとても強力なフックで簡単には利用されるべきではありません。ツールボックスの中でとても強力なものと考えられます。
+(次のフックに続くクロージャーと現在のコントローラーのインスタンスが渡されます。)
 
 =back
 
 =head2 C<plugin>
 
-  $app->plugin('something');
-  $app->plugin('something', foo => 23);
-  $app->plugin('something', {foo => 23});
-  $app->plugin('Foo::Bar');
-  $app->plugin('Foo::Bar', foo => 23);
-  $app->plugin('Foo::Bar', {foo => 23});
+  $app->plugin('some_thing');
+  $app->plugin('some_thing', foo => 23);
+  $app->plugin('some_thing', {foo => 23});
+  $app->plugin('SomeThing');
+  $app->plugin('SomeThing', foo => 23);
+  $app->plugin('SomeThing', {foo => 23});
+  $app->plugin('MyApp::Plugin::SomeThing');
+  $app->plugin('MyApp::Plugin::SomeThing', foo => 23);
+  $app->plugin('MyApp::Plugin::SomeThing', {foo => 23});
 
-プラグインをロードします。
+[[Mojolicious::Plugins]]のC<register_plugin>を使ってプラグインをロードします。
 
 以下のプラグインが例として [[Mojolicious]] ディストリビューションに
 含まれています。
 
 =over 2
 
-=item L<Mojolicious::Plugin::AgentCondition>
-
-C<User-Agent> ヘッダによるルート条件。
-
-=item L<Mojolicious::Plugin::Charset>
+=item * [[Mojolicious::Plugin::Charset]]
 
 アプリケーションの文字セット (訳注: 文字エンコーディング) を変更。
 
-=item L<Mojolicious::Plugin::Config>
+=item * [[Mojolicious::Plugin::Config]]
 
 Perl 的な設定ファイル。
 
-=item L<Mojolicious::Plugin::DefaultHelpers>
+=item * [[Mojolicious::Plugin::DefaultHelpers]]
 
 汎用のヘルパー集。
 
-=item L<Mojolicious::Plugin::EplRenderer>
+=item * [[Mojolicious::Plugin::EPLRenderer]]
 
 簡素な埋め込み Perl テンプレートのレンダラ。
 
-=item L<Mojolicious::Plugin::EpRenderer>
+=item * [[Mojolicious::Plugin::EPRenderer]]
 
 より洗練された埋め込み Perl テンプレートのレンダラ。
 
-=item L<Mojolicious::Plugin::HeaderCondition>
+=item * [[Mojolicious::Plugin::HeaderCondition]]
 
 全ての種類のヘッダによるルート条件。
 
-=item L<Mojolicious::Plugin::I18n>
+=item * [[Mojolicious::Plugin::I18N]]
 
 国際化のためのヘルパー。
 
-=item L<Mojolicious::Plugin::JsonConfig>
+=item [[Mojolicious::Plugin::JSONConfig]]
 
 JSON 設定ファイル。
 
-=item L<Mojolicious::Plugin::PodRenderer>
+=item * [[Mojolicious::Plugin::Mount]]
+
+Mojoliciousアプリケーション全体のマウント。
+
+=item * [[Mojolicious::Plugin::PODRenderer]]
 
 POD ファイルと文書ブラウザのためのレンダラ。
 
-=item L<Mojolicious::Plugin::PoweredBy>
+=item * [[Mojolicious::Plugin::PoweredBy]]
 
 送信されるレスポンスに C<X-Powered-By> ヘッダを追加します。
 
-=item L<Mojolicious::Plugin::RequestTimer>
+=item * [[Mojolicious::Plugin::RequestTimer]]
 
 時間情報をログに記録。
 
-=item L<Mojolicious::Plugin::TagHelpers>
+=item * [[Mojolicious::Plugin::TagHelpers]]
 
 テンプレート固有のヘルパー集。
 
@@ -589,6 +379,17 @@ POD ファイルと文書ブラウザのためのレンダラ。
   sub startup {
     my $self = shift;
   }
+
+=head1 ヘルパー
+
+上記の属性とメソッドに加えて、Mojoliciousのインスタンスにおいてヘルパーを呼び出すことができます。
+これは[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]からすべての
+ヘルパーを含んでいます。
+アプリケーションのヘルパーはいつでも新しいC<controller_class>インスタンスから呼び出されることに
+注意してください。ですのでそれらは、リクエストやレスポンスやスタッシュを含むコントローラーの状態に依存したり、
+コントローラの状態を変更することはできません。
+
+  $app->log->debug($app->dumper({foo => 'bar'}));
 
 =head1 サポート
 
@@ -624,24 +425,12 @@ L<http://creativecommons.org/licenses/by-sa/3.0>.
 
 =head2 jQuery
 
-  Version 1.5.2
-
-jQuery は、迅速なウェブ開発のため、HTML 文書のトラバース、イベント処理、
-アニメーション、Ajax 相互作用を簡単にする、速く簡潔な JavaScript 
-ライブラリです。
-jQuery は JavaScript の書く方法を変化させるように設計されています。
-
   Copyright 2011, John Resig.
 
-the MIT License の下でライセンスされています。
+MITライセンスの下でライセンスされています。
 L<http://creativecommons.org/licenses/MIT>.
 
 =head2 Prettify.js
-
-  Version 21-Jul-2010
-
-HTML ページ内のソースコード断片をシンタックスハイライトさせるための
-JavaScript モジュールと CSS ファイルです。
 
   Copyright (C) 2006, Google Inc.
 
@@ -653,23 +442,41 @@ L<http://www.apache.org/licenses/LICENSE-2.0>.
 [[Mojolicious]] はメジャーリリースごとにコードネームを持ちます。
 以下は過去に使用されたものです。
 
-1.1, C<Smiling Cat Face With Heart-Shaped Eyes> (u1F63B)
+2.0, Leaf Fluttering In Wind (u1F343)
 
-1.0, C<Snowflake> (u2744)
+1.4, Smiling Face With Sunglasses (u1F60E)
 
-0.999930, C<Hot Beverage> (u2615)
+1.3, Tropical Drink (u1F379)
 
-0.999927, C<Comet> (u2604)
+1.1, Smiling Cat Face With Heart-Shaped Eyes (u1F63B)
 
-0.999920, C<Snowman> (u2603)
+1.0, Snowflake (u2744)
+
+0.999930, Hot Beverage (u2615)
+
+0.999927, Comet (u2604)
+
+0.999920, Snowman (u2603)
 
 =head1 著者
 
 Sebastian Riedel, C<sri@cpan.org>.
 
-=head1 名誉退職したコア開発者
+=head1 コア開発者
 
-コアチームから退職したメンバー。私たちはあなたの貢献に心から感謝します。
+コアチームの現在のメンバーです。アルファベット順です。
+
+=over 2
+
+Abhijit Menon-Sen, ams@cpan.org
+
+Glen Hinkle, tempire@cpan.org
+
+Marcus Ramberg, mramberg@cpan.org
+
+=back
+
+=head1 クレジット
 
 =over 2
 
@@ -683,11 +490,11 @@ Viacheslav Tykhanovskyi, C<vti@cpan.org>.
 
 =over 2
 
-Abhijit Menon-Sen
-
 Adam Kennedy
 
 Adriano Ferreira
+
+Al Newkirk
 
 Alex Salimon
 
@@ -696,6 +503,8 @@ Alexey Likhatskiy
 Anatoly Sharifulin
 
 Andre Vieth
+
+Andreas Jaekel
 
 Andrew Fresh
 
@@ -711,6 +520,12 @@ Ask Bjoern Hansen
 
 Audrey Tang
 
+Ben van Staveren
+
+Benjamin Erhart
+
+Bernhard Graf
+
 Breno G. de Oliveira
 
 Brian Duggan
@@ -724,6 +539,8 @@ Charlie Brady
 Chas. J. Owens IV
 
 Christian Hansen
+
+chromatic
 
 Curt Tilmes
 
@@ -741,9 +558,9 @@ Eugene Toropov
 
 Gisle Aas
 
-Glen Hinkle
-
 Graham Barr
+
+Henry Tang
 
 Hideki Yamamura
 
@@ -754,6 +571,8 @@ Jan Jona Javorsek
 Jaroslav Muhin
 
 Jesse Vincent
+
+Johannes Plunien
 
 John Kingsley
 
@@ -769,9 +588,9 @@ Lars Balker Rasmussen
 
 Leon Brocard
 
-Maik Fischer
+Magnus Holm
 
-Marcus Ramberg
+Maik Fischer
 
 Mark Stosberg
 
@@ -781,11 +600,17 @@ Maksym Komar
 
 Maxim Vuets
 
+Michael Harris
+
 Mirko Westermeier
 
 Mons Anderson
 
 Moritz Lenz
+
+Neil Watkiss
+
+Nils Diewald
 
 Oleg Zhelo
 
@@ -807,6 +632,10 @@ Randal Schwartz
 
 Robert Hicks
 
+Robin Lee
+
+Roland Lammel
+
 Ryan Jendoubi
 
 Sascha Kiefer
@@ -815,11 +644,17 @@ Sergey Zasenko
 
 Simon Bertrang
 
+Simone Tampieri
+
 Shu Cho
+
+Skye Shaw
 
 Stanis Trendelenburg
 
 Tatsuhiko Miyagawa
+
+Terrence Brannon
 
 The Perl Foundation
 
@@ -831,7 +666,13 @@ Ulrich Kautz
 
 Uwe Voelker
 
+Viacheslav Tykhanovskyi
+
 Victor Engmark
+
+Viliam Pucik
+
+Wes Cravens
 
 Yaroslav Korshak
 
@@ -843,7 +684,7 @@ Zak B. Elep
 
 =head1 著作権とライセンス
 
-Copyright (C) 2008-2011, Sebastian Riedel.
+Copyright (C) 2008-2012, Sebastian Riedel.
 
 This program is free software, you can redistribute it and/or modify it under
 the terms of the Artistic License version 2.0.
