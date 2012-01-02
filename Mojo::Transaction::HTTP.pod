@@ -12,56 +12,50 @@ Mojo::Transaction::HTTP - HTTP 1.1のトランザクションのコンテナ
 
   my $tx = Mojo::Transaction::HTTP->new;
 
-  my $req = $tx->req;
-  my $res = $tx->res;
-
-  my $keep_alive = $tx->keep_alive;
-
 =head1 説明
 
 [[Mojo::Transaction::HTTP]]はRFC 2616で説明されている
 HTTP 1.1のトランザクションのコンテナです。
+
+=head1 イベント 
+
+[[Mojo::Transaction::HTTP]]は[[Mojo::Transaction]]からすべてのイベントを継承しており、
+次の新しいイベントを放射することができます。
+
+=head2 C<request>
+
+  $tx->on(request => sub {
+    my $tx = shift;
+    ...
+  });
+
+リクエストが準備され、処理可能になったときに放射されます。
+
+  $tx->on(request => sub {
+    my $tx = shift;
+    $tx->res->headers->header('X-Bender', 'Bite my shiny metal ass!');
+  });
+
+=head2 C<upgrade>
+
+  $tx->on(upgrade => sub {
+    my ($tx, $ws) = @_;
+    ...
+  });
+
+トランザクションが[[Mojo::Transaction::WebSocket]]にアップグレードされたときに放射されます。
+このイベントは実験的なものなので警告なしに変更されるかもしれないことに注意してください。
+
+  $tx->on(upgrade => sub {
+    my ($tx, $ws) = @_;
+    $ws->res->headers->header('X-Bender', 'Bite my shiny metal ass!');
+  });
 
 =head1 属性
 
 [[Mojo::Transaction::HTTP]]は[[Mojo::Transaction]]から
 すべての属性を継承しており、次の新しい属性を
 実装しています。
-
-=head2 C<keep_alive>
-
-  my $keep_alive = $tx->keep_alive;
-  $tx            = $tx->keep_alive(1);
-
-接続がキープアライブかどうか。
-
-=head2 C<on_handler>
-
-  my $cb = $tx->on_handler;
-  $tx    = $tx->on_handler(sub {...});
-
-ハンドラのコールバック。
-
-=head2 C<on_upgrade>
-
-  my $cb = $tx->on_upgrade;
-  $tx    = $tx->on_upgrade(sub {...});
-
-WebSocketアップグレードのコールバック。
-
-=head2 C<req>
-
-  my $req = $tx->req;
-  $tx     = $tx->req(Mojo::Message::Request->new);
-
-HTTP 1.1リクエスト。デフォルトは[[Mojo::Message::Request]]オブジェクト。
-
-=head2 C<res>
-
-  my $res = $tx->res;
-  $tx     = $tx->res(Mojo::Message::Response->new);
-
-HTTP 1.1レスポンス。デフォルトは[[Mojo::Message::Response]]オブジェクト。
 
 =head1 メソッド
 
@@ -79,6 +73,12 @@ HTTP 1.1レスポンス。デフォルトは[[Mojo::Message::Response]]オブジ
   my $chunk = $tx->client_write;
 
 クライアントのデータを書き込みます。
+
+keep_alive
+
+  my $success = $tx->keep_alive;
+
+接続がキープアライブかどうかをチェックします。
 
 =head2 C<server_leftovers>
 
@@ -102,5 +102,7 @@ HTTP 1.1レスポンス。デフォルトは[[Mojo::Message::Response]]オブジ
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
