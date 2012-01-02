@@ -4,23 +4,23 @@
 
 =head1 名前
 
-Mojolicious::Command::Psgi - PSGIコマンド
+Mojolicious::Command::psgi - PSGIコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Psgi;
+  use Mojolicious::Command::psgi;
 
-  my $psgi = Mojolicious::Command::Psgi->new;
+  my $psgi = Mojolicious::Command::psgi->new;
   my $app = $psgi->run;
 
 =head1 説明
 
-[[Mojolicious::Command::Psgi]]は
+[[Mojolicious::Command::psgi]]は
 [[Mojo::Server::PSGI]]のコマンドインターフェースです。
 
 =head1 属性
 
-[[Mojolicious::Command::Psgi]]は[[Mojo::Command]]
+[[Mojolicious::Command::psgi]]は[[Mojo::Command]]
 からすべての属性を
 継承しており、次の新しい属性を実装しています。
 
@@ -40,7 +40,7 @@ Mojolicious::Command::Psgi - PSGIコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Psgi]]は[[Mojo::Command]]
+[[Mojolicious::Command::psgi]]は[[Mojo::Command]]
 のすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
 
@@ -53,5 +53,7 @@ Mojolicious::Command::Psgi - PSGIコマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
