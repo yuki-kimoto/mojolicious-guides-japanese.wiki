@@ -59,22 +59,23 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojo::UserAgent::Transactor]] - ユーザーエージェントトランザクター
 * [[Mojo::Util]] - ポータブルなユーティリティ関数
 * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス 1.11
-* [[Mojolicious::Command::Cgi]] - CGIコマンド
-* [[Mojolicious::Command::Daemon]] - デーモンコマンド
-* [[Mojolicious::Command::Eval]] - Evalコマンド
-* [[Mojolicious::Command::Fastcgi]] - FastCGIコマンド
-* [[Mojolicious::Command::Generate]] - 生成コマンド
-* [[Mojolicious::Command::Generate::App]] - アプリケーション生成コマンド
-* [[Mojolicious::Command::Generate::Gitignore]] - Gitignore生成コマンド
-* [[Mojolicious::Command::Generate::Hypnotoad]] - Hypnotoad生成コマンド
-* [[Mojolicious::Command::Generate::LiteApp]] - Lite App生成コマンド
-* [[Mojolicious::Command::Generate::Makefile]] - Makefile生成コマンド
-* [[Mojolicious::Command::Get]] - Getコマンド
-* [[Mojolicious::Command::Inflate]] - Inflateコマンド
-* [[Mojolicious::Command::Psgi]] - PSGIコマンド
-* [[Mojolicious::Command::Routes]] - ルート(Routes)コマンド
-* [[Mojolicious::Command::Test]] - 試験コマンド
-* [[Mojolicious::Command::Version]] - バージョンコマンド
+* [[Mojolicious::Command::cgi]] - CGIコマンド
+* [[Mojolicious::Command::daemon]] - デーモンコマンド
+* [[Mojolicious::Command::eval]] - Evalコマンド
+* [[Mojolicious::Command::fastcgi]] - FastCGIコマンド
+* [[Mojolicious::Command::generate]] - 生成コマンド
+* [[Mojolicious::Command::generate::app]] - アプリケーション生成コマンド
+* [[Mojolicious::Command::generate::gitignore]] - Gitignore生成コマンド
+* [[Mojolicious::Command::generate::hypnotoad]] - Hypnotoad生成コマンド
+* [[Mojolicious::Command::generate::lite_app]] - Lite App生成コマンド
+* [[Mojolicious::Command::generate::makefile]] - Makefile生成コマンド
+* [[Mojolicious::Command::generate::plugin]] - プラグイン生成コマンド
+* [[Mojolicious::Command::get]] - Getコマンド
+* [[Mojolicious::Command::inflate]] - Inflateコマンド
+* [[Mojolicious::Command::psgi]] - PSGIコマンド
+* [[Mojolicious::Command::routes]] - ルート(Routes)コマンド
+* [[Mojolicious::Command::test]] - 試験コマンド
+* [[Mojolicious::Command::version]] - バージョンコマンド
 * [[Mojolicious::Commands]] - コマンド
 * [[Mojolicious::Controller]] - コントローラーの基底クラス
 * [[Mojolicious::Lite]] - マイクロウェブフレームワーク
