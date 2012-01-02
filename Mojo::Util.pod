@@ -198,5 +198,7 @@ XML エスケープします。これは C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'>
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
+(2012/1/2更新)
+
 =cut
 
