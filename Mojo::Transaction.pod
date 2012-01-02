@@ -14,30 +14,48 @@ Mojo::Transaction - トランザクションの基底クラス
 
 [[Mojo::Transaction]]はトランザクションのための抽象基底クラスです。
 
-=head1 属性
+=head1 イベント 
 
-[[Mojo::Transaction]]は次の属性を実装しています。
+[[Mojo::Transaction]]は次のイベントを放射します。
 
 =head2 C<connection>
 
-  my $connection = $tx->connection;
-  $tx            = $tx->connection($connection);
+  $tx->on(connection => sub {
+    my ($tx, $connection) = @_;
+    ...
+  });
 
-接続の識別子かソケット。
+接続がトランザクションに割り当てられたときに放射されます。
+このイベントは実験的なものなので警告なしに変更されるかもしれないことに注意してください。
 
-=head2 C<keep_alive>
+=head2 C<finish>
 
-  my $keep_alive = $tx->keep_alive;
-  $tx            = $tx->keep_alive(1);
+  $tx->on(finish => sub {
+    my $tx = shift;
+    ...
+  });
 
-接続がキープアライブかどうか。
+トランザクションが終了したときに放射されます。
+
+=head2 C<resume>
+
+  $tx->on(resume => sub {
+    my $tx = shift;
+    ...
+  });
+
+トランザクションが再開されたときに放射されます。
+
+=head1 属性
+
+[[Mojo::Transaction]]は次の属性を実装しています。
 
 =head2 C<kept_alive>
 
   my $kept_alive = $tx->kept_alive;
   $tx            = $tx->kept_alive(1);
 
-接続がケプトアライブ(kept alive)かどうか。
+接続がケプトアライブ(kept alive)になっている。
 
 =head2 C<local_address>
 
@@ -52,24 +70,6 @@ Mojo::Transaction - トランザクションの基底クラス
   $tx            = $tx->local_port($port);
 
 ローカルインターフェースのポート。
-
-=head2 C<on_finish>
-
-  my $cb = $tx->on_finish;
-  $tx    = $tx->on_finish(sub {...});
-
-トランザクションが終了したときに実行されるコールバック。
-
-  $tx->on_finish(sub {
-    my $self = shift;
-  });
-
-=head2 C<on_resume>
-
-  my $cb = $tx->on_resume;
-  $tx    = $tx->on_resume(sub {...});
-
-トランザクションが再開されたときにいつでも呼び出されるコールバック。
 
 =head2 C<previous>
 
@@ -93,10 +93,28 @@ Mojo::Transaction - トランザクションの基底クラス
 
 リモートインターフェースのポート。
 
+=head2 C<req>
+
+  my $req = $tx->req;
+
+トランザクションのリクエスト。デフォルトは[[Mojo::Message::Request]]オブジェクト。
+
+=head2 C<res>
+
+  my $res = $tx->res;
+
+トランザクションのレスポンス。デフォルトは[[Mojo::Message::Response]]オブジェクト。
+
 =head1 メソッド
 
-[[Mojo::Transaction]]は[[Mojo::Base]]からすべてのメソッドを実装しており、
+[[Mojo::Transaction]]は[[Mojo::EventEmitter]]からすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
+
+=head2 C<client_close>
+
+  $tx->client_close;
+
+トランザクションが閉じられた。
 
 =head2 C<client_read>
 
@@ -110,6 +128,13 @@ Mojo::Transaction - トランザクションの基底クラス
 
 クライアントのデータを書き込みます。
 
+=head2 C<connection>
+
+  my $connection = $tx->connection;
+  $tx            = $tx->connection($connection);
+
+コネクションの識別子あるいはソケット。
+
 =head2 C<error>
 
   my $message          = $message->error;
@@ -117,9 +142,9 @@ Mojo::Transaction - トランザクションの基底クラス
 
 パーサーのエラーとコード。
 
-=head2 C<is_done>
+=head2 C<is_finished>
 
-  my $done = $tx->is_done;
+  my $success = $tx->is_finished;
 
 トランザクションが終了したかどうかをチェックします。
 
@@ -134,18 +159,6 @@ Mojo::Transaction - トランザクションの基底クラス
   my $writing = $tx->is_writing;
 
 トランザクションが書き込み中かどうかをチェックします。
-
-=head2 C<req>
-
-  my $req = $tx->req;
-
-トランザクションのリクエスト。通常は[[Mojo::Message::Request]]オブジェクト。
-
-=head2 C<res>
-
-  my $res = $tx->res;
-
-トランザクションのレスポンス。通常は[[Mojo::Message::Response]]オブジェクト。
 
 =head2 C<resume>
 
@@ -199,5 +212,7 @@ Mojo::Transaction - トランザクションの基底クラス
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
