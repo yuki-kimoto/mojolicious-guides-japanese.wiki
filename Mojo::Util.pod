@@ -10,68 +10,71 @@ Mojo::Util - ポータブルなユーティリティ関数
 
   use Mojo::Util qw/url_escape url_unescape/;
 
+  use Mojo::Util qw/url_escape url_unescape/;
+
   my $string = 'test=23';
-  url_escape $string;
-  url_unescape $string;
+  my $escaped = url_escape $string;
+  say url_unescape $escaped;
 
 =head1 X<DESCRIPTION> 説明
 
 [[Mojo::Util]] は [[Mojo]] にポータブルなユーティリティ関数を提供します。
-このモジュールは B<実験的> であり、警告なしに変更されるかもしれないことに
-注意してください!
 
-=head1 FUNCTIONS
+=head1 関数
 
 [[Mojo::Util]] は以下の関数を実装します。
 
 =head2 C<b64_decode>
 
-  b64_decode $string;
+  my $string = b64_decode $b64;
 
-その場で (in-place) Base64 デコードします。
-(訳注: 上記例では C<$string> 自体の値が変更されます。以下同じ)
+Base64 デコードします。
 
 =head2 C<b64_encode>
 
-  b64_encode $string;
+  my $b64 = b64_encode $string;
 
-その場で Base64 エンコードします。
+Base64 エンコードします。
 
 =head2 C<camelize>
 
-  camelize $string;
+  my $camelcase = camelize $snakecase;
 
-その場で文字列をキャメライズします。
+スネークケースの文字列をキャメルケースの文字列へ変換します。
+C<->はC<::>に変換されます。
 
-  foo_bar -> FooBar
+  foo_bar     -> FooBar
+  foo_bar-baz -> FooBar::Baz
 
 =head2 C<decamelize>
 
-  decamelize $string;
+  my $snakecase = decamelize $camelcase;
 
-その場で文字列をデキャメライズします。
+キャメルケースの文字列をスネークケースの文字列へ変換します。
+C<::>はC<->に変換されます。
 
-  FooBar -> foo_bar
+  FooBar      -> foo_bar
+  FooBar::Baz -> foo_bar-baz
 
 =head2 C<decode>
 
-  decode 'UTF-8', $octets;
+  my $chars = decode 'UTF-8', $bytes;
 
-その場でオクテットデータをデコードします。
+オクテットデータをデコードします。
 (訳注: バイトデータから Perl 内部文字列への変換)
 
 =head2 C<encode>
 
-  encode 'UTF-8', $chars;
+  my $bytes = encode 'UTF-8', $chars;
 
-その場で文字列をエンコードします。
+文字列をエンコードします。
 (訳注: Perl 内部文字列からバイトデータへの変換)
 
 =head2 C<get_line>
 
-  my $line = get_line $chunk;
+  my $line = get_line \$string;
 
-チャンクから1行を抽出するか、または undef を返します。
+文字列から完全な1行を抽出するか、または undef を返します。
 行は C<0x0d 0x0a> または C<0x0a> で終わると期待されます。
 
 =head2 C<hmac_md5_sum>
@@ -85,20 +88,18 @@ Mojo::Util - ポータブルなユーティリティ関数
   my $checksum = hmac_sha1_sum $string, $secret;
 
 文字列の HMAC-SHA1 チェックサムを生成します。
-C<SHA1> のサポートには Perl 5.10 または L<Digest::SHA> が必要であることに
-注意してください。
 
 =head2 C<html_escape>
 
-  html_escape $string;
+  my $escaped = html_escape $string;
 
-その場で文字列を HTML エスケープします。
+文字列を HTML エスケープします。
 
 =head2 C<html_unescape>
 
-  html_unescape $string;
+  my $string = html_unescape $escaped;
 
-その場で文字列を HTML アンエスケープします。
+文字列を HTML アンエスケープします。
 
 =head2 C<md5_bytes>
 
@@ -114,81 +115,83 @@ MD5 チェックサムを生成します。
 
 =head2 C<punycode_decode>
 
-  punycode_decode $string;
+  my $string = punycode_decode $punycode;
 
-その場で Punycode デコード (RFC 3492 に記載) します。
+Punycode デコードします。
 
 =head2 C<punycode_encode>
 
-  punycode_encode $string;
+  my $punycode = punycode_encode $string;
 
-その場で Punycode エンコード (RFC 3492 に記載) します。
+Punycodeエンコードします。
 
 =head2 C<quote>
 
-  quote $string;
+  my $quoted = quote $string;
 
-その場で文字列をクォートします。
+文字列をクォートします。
 (訳注: 文字列中の C<">, C<\> はエスケープされます)
 
 =head2 C<qp_decode>
 
-  qp_decode $string;
+  my $string = qp_decode $qp;
 
-その場で Quoted Printable 文字列のデコードを行います。
+Quoted Printable 文字列のデコードを行います。
 
 =head2 C<qp_encode>
 
-  qp_encode $string;
+  my $qp = qp_encode $string;
 
-その場で Quoted Printable 文字列へのエンコードを行います。
+Quoted Printable 文字列へのエンコードを行います。
+
+=head2 C<secure_compare>
+
+  my $success = secure_compare $string1, $string2;
+
+タイミングアタックを防ぐための定数時間比較アルゴリズム。
 
 =head2 C<sha1_bytes>
 
   my $checksum = sha1_bytes $string;
 
 バイナリ SHA1 チェックサムを生成します。
-C<SHA1> のサポートには Perl 5.10 または L<Digest::SHA> が必要であることに
-注意してください。
 
 =head2 C<sha1_sum>
 
   my $checksum = sha1_sum $string;
 
 SHA1 チェックサムを生成します。
-C<SHA1> のサポートには Perl 5.10 または L<Digest::SHA> が必要であることに
-注意してください。
 
 =head2 C<trim>
 
-  trim $string;
+  my $trimmed = trim $string;
 
-文字列の両端にある空白文字をその場で除去します。
+文字列の両端にある空白文字を除去します。
 
 =head2 C<unquote>
 
-  unquote $string;
+  my $string = unquote $quoted;
 
-その場で文字列をアンクォートします。
+文字列をアンクォートします。
 
 =head2 C<url_escape>
 
-  url_escape $string;
-  url_escape $string, 'A-Za-z0-9\-\.\_\~';
+  my $escaped = url_escape $string;
+  my $escaped = url_escape $string, 'A-Za-z0-9\-\.\_\~';
 
-その場で文字列を URL エスケープします。
+文字列を URL エスケープします。
 
 =head2 C<url_unescape>
 
-  url_unescape $string;
+  my $string = url_unescape $escaped;
 
-その場で文字列を URL アンエスケープします。
+文字列を URL アンエスケープします。
 
 =head2 C<xml_escape>
 
-  xml_escape $string;
+  my $escaped = xml_escape $string;
 
-その場で XML エスケープします。これは C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'> 
+XML エスケープします。これは C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'> 
 の文字のみをエスケープする、 C<html_escape> のはるかに速いバージョンです。
 
 =head1 X<SEE ALSO> 参考
