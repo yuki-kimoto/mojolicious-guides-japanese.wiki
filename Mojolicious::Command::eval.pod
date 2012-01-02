@@ -13,12 +13,11 @@ Mojolicious::Command::eval - Evalコマンド
 
 =head1 説明
 
-L<Mojolicious::Command::eval>はアプリケーションのコードを実行します。
-このモジュールは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+[[Mojolicious::Command::eval]]はアプリケーションのコードを実行します。
 
 =head1 属性
 
-L<Mojolicious::Command::eval>はL<Mojo::Command>からすべての属性を継承しており、
+[[Mojolicious::Command::eval]]は[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -35,9 +34,9 @@ L<Mojolicious::Command::eval>はL<Mojo::Command>からすべての属性を継�
 
 このコマンドの使用情報。ヘルプの表示に利用されます。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojolicious::Command::eval>はL<Mojo::Command>からすべてのメソッドを継承しており、
+[[Mojolicious::Command::eval]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
