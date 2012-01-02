@@ -1,25 +1,24 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
 
-Mojolicious::Command::Eval - Evalコマンド
+Mojolicious::Command::eval - Evalコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Eval;
+  use Mojolicious::Command::eval;
 
-  my $eval = Mojolicious::Command::Eval->new;
+  my $eval = Mojolicious::Command::eval->new;
   $eval->run;
 
 =head1 説明
 
-L<Mojolicious::Command::Eval>はアプリケーションのコードを実行します。
+L<Mojolicious::Command::eval>はアプリケーションのコードを実行します。
 このモジュールは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
 
 =head1 属性
 
-L<Mojolicious::Command::Eval>はL<Mojo::Command>からすべての属性を継承しており、
+L<Mojolicious::Command::eval>はL<Mojo::Command>からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -38,7 +37,7 @@ L<Mojolicious::Command::Eval>はL<Mojo::Command>からすべての属性を継�
 
 =head1 METHODS
 
-L<Mojolicious::Command::Eval>はL<Mojo::Command>からすべてのメソッドを継承しており、
+L<Mojolicious::Command::eval>はL<Mojo::Command>からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
@@ -51,6 +50,6 @@ L<Mojolicious::Command::Eval>はL<Mojo::Command>からすべてのメソッド�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/6/3更新)
+(2012/1/2更新)
 
 =cut
