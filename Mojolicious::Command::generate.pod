@@ -4,22 +4,22 @@
 
 =head1 名前
 
-Mojolicious::Command::Generate - 生成コマンド
+Mojolicious::Command::generate - 生成コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Generate;
+  use Mojolicious::Command::generate;
 
-  my $generator = Mojolicious::Command::Generate->new;
+  my $generator = Mojolicious::Command::generate->new;
   $generator->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Generate]]は利用可能なジェネレータを一覧表示します。
+[[Mojolicious::Command::generate]]は利用可能なジェネレータを一覧表示します。
 
 =head1 ATTRIBUTES
 
-[[Mojolicious::Command::Generate]]は
+[[Mojolicious::Command::generate]]は
 [[Mojolicious::Commands]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
@@ -50,17 +50,19 @@ Mojolicious::Command::Generate - 生成コマンド
   $generator     = $generator->namespaces(['Mojo::Command::Generate']);
 
 利用可能なジェネレーターコマンドを検索するための
-名前空間。デフォルトは[[Mojolicious::Command::Generate]]と
+名前空間。デフォルトは[[Mojolicious::Command::generate]]と
 Mojo::Command::Generateです。
 
 =head1 メソッド
 
-[[Mojolicious::Command::Generate]]
+[[Mojolicious::Command::generate]]
 [[Mojolicious::Commands]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
