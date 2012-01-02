@@ -4,22 +4,22 @@
 
 =head1 名前
 
-Mojolicious::Command::Routes - ルートコマンド
+Mojolicious::Command::routes - ルートコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Routes;
+  use Mojolicious::Command::routes;
 
-  my $routes = Mojolicious::Command::Routes->new;
+  my $routes = Mojolicious::Command::routes->new;
   $routes->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Routes]]はすべてのアプリケーションのルートを出力します。
+[[Mojolicious::Command::routes]]はすべてのアプリケーションのルートを出力します。
 
 =head1 属性
 
-[[Mojolicious::Command::Routes]]は[[Mojo::Command]]からすべての属性を継承しており、
+[[Mojolicious::Command::routes]]は[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -38,7 +38,7 @@ Mojolicious::Command::Routes - ルートコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Routes]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
+[[Mojolicious::Command::routes]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
@@ -50,5 +50,7 @@ Mojolicious::Command::Routes - ルートコマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
