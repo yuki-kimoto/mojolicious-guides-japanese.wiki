@@ -1,26 +1,25 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
 
 =head1 名前
 
-Mojolicious::Command::Inflate - Inflateコマンド
+Mojolicious::Command::inflate - Inflateコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Inflate;
+  use Mojolicious::Command::inflate;
 
-  my $inflate = Mojolicious::Command::Inflate->new;
+  my $inflate = Mojolicious::Command::inflate->new;
   $inflate->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Inflate]]は埋め込みのテンプレートをファイルに出力します。
+[[Mojolicious::Command::inflate]]は埋め込みのテンプレートをファイルに出力します。
 
 =head1 属性
 
-[[Mojolicious::Command::Inflate]]は
+[[Mojolicious::Command::inflate]]は
 [[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
@@ -40,7 +39,7 @@ Mojolicious::Command::Inflate - Inflateコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Inflate]]はL<Mojo::Command>からすべてのメソッドを継承しており、
+[[Mojolicious::Command::inflate]]はL<Mojo::Command>からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
@@ -52,5 +51,7 @@ Mojolicious::Command::Inflate - Inflateコマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
