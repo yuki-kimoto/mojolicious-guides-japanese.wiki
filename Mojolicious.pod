@@ -1,55 +1,12 @@
 =encoding utf8
 
-=for comment
-2011-04-15 更新
-
 [[Mojolicious API リファレンス]]
-
-=for original
-=head1 NAME
 
 =head1 名前
 
-=for original
-Mojolicious - The Web In A Box!
-
 Mojolicious - 箱の中のウェブ!
 
-=for original
-=head1 SYNOPSIS
-
 =head1 使い方
-
-=begin original
-
-  # Mojolicious application
-  package MyApp;
-  use Mojo::Base 'Mojolicious';
-
-  sub startup {
-    my $self = shift;
-
-    # Routes
-    my $r = $self->routes;
-
-    # Default route
-    $r->route('/:controller/:action/:id')->to('foo#welcome');
-  }
-
-  # Mojolicious controller
-  package MyApp::Foo;
-  use Mojo::Base 'Mojolicious::Controller';
-
-  # Say hello
-  sub welcome {
-    my $self = shift;
-    $self->render(text => 'Hi there!');
-  }
-
-  # Say goodbye from a template (foo/bye.html.ep)
-  sub bye { shift->render }
-
-=end original
 
   # Mojolicious アプリケーション
   package MyApp;
@@ -78,20 +35,7 @@ Mojolicious - 箱の中のウェブ!
   # テンプレート (foo/bye.html.ep) からさよならを言う
   sub bye { shift->render }
 
-=for original
-=head1 DESCRIPTION
-
 =head1 説明
-
-=for original
-Back in the early days of the web there was this wonderful Perl library
-called L<CGI>, many people only learned Perl because of it.
-It was simple enough to get started without knowing much about the language
-and powerful enough to keep you going, learning by doing was much fun.
-While most of the techniques used are outdated now, the idea behind it is
-not.
-L<Mojolicious> is a new attempt at implementing this idea using state of the
-art technology.
 
 ウェブの初期には L<CGI> と呼ばれる素晴らしい Perl ライブラリがあり、
 多くの人々がそのためだけに Perl を学びました。
@@ -101,28 +45,16 @@ art technology.
 その背後にある考え方はそうではありません。
 [[Mojolicious]] は最新技術を用いてこの考えを実装する新しい試みです。
 
-=for original
-=head2 Features
-
 =head2 特徴
 
 =over 2
 
 =item *
 
-=for original
-An amazing MVC web framework supporting a simplified single file mode through
-L<Mojolicious::Lite>.
-
 [[Mojolicious::Lite]] を通じて簡易単一ファイルモードをサポートした、驚くべき
 MVC ウェブフレームワーク。
 
 =over 2
-
-=for original
-Powerful out of the box with RESTful routes, plugins, Perl-ish templates,
-session management, signed cookies, testing framework, static file server,
-I18N, first class unicode support and much more for you to discover.
 
 RESTful なルート、プラグイン、 Perl 的なテンプレート、セッション管理、
 署名付きクッキー、テストのフレームワーク、静的ファイルサーバ、
@@ -133,18 +65,10 @@ I18N (国際化)、第一級の Unicode サポート、およびあなたが見�
 
 =item *
 
-=for original
-Very clean, portable and Object Oriented pure Perl API without any hidden
-magic and no requirements besides Perl 5.8.7.
-
 隠された魔法や Perl 5.8.7 以外の要求のない、とても綺麗でポータブル、
 かつオブジェクト指向の純粋な Perl API。
 
 =item *
-
-=for original
-Full stack HTTP 1.1 and WebSocket client/server implementation with IPv6,
-TLS, Bonjour, IDNA, Comet (long polling), chunking and multipart support.
 
 IPv6, TLS, IDNA, Comet (long polling), chunking およびマルチパートを
 サポートした、フルスタックの HTTP 1.1 および WebSocket 
@@ -152,90 +76,26 @@ IPv6, TLS, IDNA, Comet (long polling), chunking およびマルチパートを
 
 =item *
 
-=for original
-Builtin async IO web server supporting epoll, kqueue, UNIX domain sockets and
-hot deployment, perfect for embedding.
-
 epoll, kqueu, UNIX ドメインソケット、およびホットデプロイメントをサポートした
 組込みの非同期 I/O ウェブサーバ。埋め込みに最適です。
 
 =item *
 
-=for original
-Automatic CGI, FastCGI and L<PSGI> detection.
-
 自動的な CGI, FastCGI および L<PSGI> の検出。
 
 =item *
-
-=for original
-JSON and XML/HTML5 parser with CSS3 selector support.
 
 JSON および CSS3 セレクタを持つ XML/HTML5 パーサのサポート。
 
 =item *
 
-=for original
-Fresh code based upon years of experience developing L<Catalyst>.
-
 長年の L<Catalyst> 開発の経験に基いた新鮮なコード。
 
 =back
 
-=for original
-=head2 Duct Tape For The HTML5 Web
-
 =head2 HTML5 ウェブのためのダクトテープ
 
-=for original
-Web development for humans, making hard things possible and everything fun.
-
 難しいことを可能にし、すべてを楽しくする、人間のためのウェブ開発。
-
-=begin original
-
-  use Mojolicious::Lite;
-
-  # Simple route with plain text response
-  get '/hello' => sub { shift->render(text => 'Hello World!') };
-
-  # Route to template in DATA section
-  get '/time' => 'clock';
-
-  # RESTful web service sending JSON responses
-  get '/:offset' => sub {
-    my $self   = shift;
-    my $offset = $self->param('offset') || 23;
-    $self->render(json => {list => [0 .. $offset]});
-  };
-
-  # Scrape information from remote sites
-  post '/title' => sub {
-    my $self = shift;
-    my $url  = $self->param('url') || 'http://mojolicio.us';
-    $self->render(text =>
-      $self->ua->get($url)->res->dom->at('head > title')->text);
-  };
-
-  # WebSocket echo service
-  websocket '/echo' => sub {
-    my $self = shift;
-    $self->on_message(sub {
-      my ($self, $message) = @_;
-      $self->send_message("echo: $message");
-    });
-  };
-
-  app->start;
-  __DATA__
-
-  @@ clock.html.ep
-  % my ($second, $minute, $hour) = (localtime(time))[0, 1, 2];
-  <%= link_to clock => begin %>
-    The time is <%= $hour %>:<%= $minute %>:<%= $second %>.
-  <% end %>
-
-=end original
 
   use Mojolicious::Lite;
 
@@ -278,56 +138,16 @@ Web development for humans, making hard things possible and everything fun.
     The time is <%= $hour %>:<%= $minute %>:<%= $second %>.
   <% end %>
 
-=for original
-To run this example with the built in development server just put the code
-into a file and execute it with C<perl>.
-
 この例を組込みの開発サーバで実行するには、ただコードをファイルに書き、
 C<perl> でそれを実行するだけです。
 
   % perl example.pl daemon
   Server available at http://127.0.0.1:3000.
 
-=for original
-=head2 Growing
-
 =head2 成長
-
-=for original
-Single file prototypes like the one above can easily grow into well
-structured applications.
 
 上記のような単一ファイルの原型は、よく構成されたアプリケーションへと
 容易に成長させることができます。
-
-=begin original
-
-  package MyApp;
-  use Mojo::Base 'Mojolicious';
-
-  # Runs once on application startup
-  sub startup {
-    my $self = shift;
-    my $r    = $self->routes;
-
-    # Route prefix for "MyApp::Example" controller
-    my $example = $r->route('/example')->to('example#');
-
-    # GET routes connecting the controller prefix with actions
-    $example->get('/hello')->to('#hello');
-    $example->get('/time')->to('#clock');
-    $example->get('/:offset')->to('#restful');
-
-    # All common verbs are supported
-    $example->post('/title')->to('#title');
-
-    # And much more
-    $r->websocket('/echo')->to('realtime#echo');
-  }
-
-  1;
-
-=end original
 
   package MyApp;
   use Mojo::Base 'Mojolicious';
@@ -354,43 +174,9 @@ structured applications.
 
   1;
 
-=for original
-Bigger applications are a lot easier to maintain once routing information has
-been separated from action code, especially when working in teams.
-
 特にチーム内で働くとき、より大きなアプリケーションは、
 一旦ルーティング情報がアクションコードから切り離されていると、
 保守がはるかに容易となります。
-
-=begin original
-
-  package MyApp::Example;
-  use Mojo::Base 'Mojolicious::Controller';
-
-  # Plain text response
-  sub hello { shift->render(text => 'Hello World!') }
-
-  # Render external template "templates/example/clock.html.ep"
-  sub clock { shift->render }
-
-  # RESTful web service sending JSON responses
-  sub restful {
-    my $self   = shift;
-    my $offset = $self->param('offset') || 23;
-    $self->render(json => {list => [0 .. $offset]});
-  }
-
-  # Scrape information from remote sites
-  sub title {
-    my $self = shift;
-    my $url  = $self->param('url') || 'http://mojolicio.us';
-    $self->render(text =>
-      $self->ua->get($url)->res->dom->at('head > title')->text);
-  }
-
-  1;
-
-=end original
 
   package MyApp::Example;
   use Mojo::Base 'Mojolicious::Controller';
@@ -418,30 +204,8 @@ been separated from action code, especially when working in teams.
 
   1;
 
-=for original
-While the application class is unique, you can have as many controllers as
-you like.
-
 アプリケーションクラスは唯一ですが、あなたは好きなだけ多くの
 コントローラを持つことができます。
-
-=begin original
-
-  package MyApp::Realtime;
-  use Mojo::Base 'Mojolicious::Controller';
-
-  # WebSocket echo service
-  sub echo {
-    my $self = shift;
-    $self->on_message(sub {
-      my ($self, $message) = @_;
-      $self->send_message("echo: $message");
-    });
-  }
-
-  1;
-
-=end original
 
   package MyApp::Realtime;
   use Mojo::Base 'Mojolicious::Controller';
@@ -457,10 +221,6 @@ you like.
 
   1;
 
-=for original
-Action code and templates can stay almost exactly the same, everything was
-designed from the ground up for this very unique and fun workflow.
-
 アクションコードとテンプレートはほとんど正確に同じ状態で残ることができ、
 全てが根底から、この非常にユニークで面白いワークフローのために
 設計されました。
@@ -470,13 +230,7 @@ designed from the ground up for this very unique and fun workflow.
     The time is <%= $hour %>:<%= $minute %>:<%= $second %>.
   <% end %>
 
-=for original
-=head2 Have Some Cake
-
 =head2 ケーキをどうぞ
-
-=for original
-Loosely coupled building blocks, use what you like and just ignore the rest.
 
 疎結合された積み木のうち、好きなものを使用して、残りは単に無視してください。
 
@@ -496,21 +250,10 @@ Loosely coupled building blocks, use what you like and just ignore the rest.
   |  CGI  | |  FastCGI  | |  PSGI  | |  HTTP 1.1  | |  WebSocket  |
   '-------' '-----------' '--------' '------------' '-------------'
 
-=for original
-For more documentation see L<Mojolicious::Guides> and the tutorial in
-L<Mojolicious::Lite>!
-
 より多くの文書については、 [[Mojolicious::Guides]] と 
 [[Mojolicious::Lite]] のチュートリアルを参照してください!
 
-=for original
-=head1 ATTRIBUTES
-
 =head1 属性
-
-=for original
-L<Mojolicious> inherits all attributes from L<Mojo> and implements the
-following new ones.
 
 [[Mojolicious]] は [[Mojo]] から全ての属性を継承しており、 以下の新しい
 属性を実装しています。
@@ -520,10 +263,6 @@ following new ones.
   my $class = $app->controller_class;
   $app      = $app->controller_class('Mojolicious::Controller');
 
-=for original
-Class to be used for the default controller, defaults to
-L<Mojolicious::Controller>.
-
 デフォルトのコントローラーとして利用されるクラスで、
 デフォルトは [[Mojolicious::Controller]] です。
 
@@ -532,21 +271,10 @@ L<Mojolicious::Controller>.
   my $mode = $app->mode;
   $app     = $app->mode('production');
 
-=for original
-The operating mode for your application.
-It defaults to the value of the environment variable C<MOJO_MODE> or
-C<development>.
-Mojo will name the log file after the current mode and modes other than
-C<development> will result in limited log output.
-
 あなたのアプリケーションの動作モード。
 デフォルトは、環境変数 C<MOJO_MODE> の値、または C<development> です。
 Mojo は現在のモードを元にしてログファイルに名前をつけ、
 C<development> 以外のモードでは制限されたログ出力となるでしょう。
-
-=for original
-If you want to add per mode logic to your application, you can add a sub
-to your application named C<$mode_mode>.
 
 アプリケーションにモードごとのロジックを追加したいのであれば、
 アプリケーションに C<$mode_mode> という名前のサブルーチンを加えることが
@@ -565,11 +293,6 @@ to your application named C<$mode_mode>.
   my $process = $app->on_process;
   $app        = $app->on_process(sub {...});
 
-=for original
-Request processing callback, defaults to calling the C<dispatch> method.
-Generally you will use a plugin or controller instead of this, consider it
-the sledgehammer in your toolbox.
-
 リクエストを処理するコールバックで、デフォルトでは C<dispatch> メソッドを
 呼び出します。
 一般的には、これの代わりにプラグインやコントローラが使われるでしょう。
@@ -585,11 +308,6 @@ the sledgehammer in your toolbox.
   my $plugins = $app->plugins;
   $app        = $app->plugins(Mojolicious::Plugins->new);
 
-=for original
-The plugin loader, by default a L<Mojolicious::Plugins> object.
-You can usually leave this alone, see L<Mojolicious::Plugin> if you want to
-write a plugin.
-
 プラグインローダ。デフォルトは L<Mojolicious::Plugins> オブジェクトです。
 通常はこれを気にしなくても構いません。プラグインを書きたいのであれば、
 L<Mojolicious::Plugin> を参照してください。
@@ -598,12 +316,6 @@ L<Mojolicious::Plugin> を参照してください。
 
   my $renderer = $app->renderer;
   $app         = $app->renderer(Mojolicious::Renderer->new);
-
-=for original
-Used in your application to render content, by default a
-L<Mojolicious::Renderer> object.
-The two main renderer plugins L<Mojolicious::Plugin::EpRenderer> and
-L<Mojolicious::Plugin::EplRenderer> contain more specific information.
 
 アプリケーションで内容を表示するのに使用され、デフォルトは
 L<Mojolicious::Renderer> オブジェクトです。
@@ -614,11 +326,6 @@ L<Mojolicious::Renderer> オブジェクトです。
 
   my $routes = $app->routes;
   $app       = $app->routes(Mojolicious::Routes->new);
-
-=for original
-The routes dispatcher, by default a L<Mojolicious::Routes> object.
-You use this in your startup method to define the url endpoints for your
-application.
 
 ルートディスパッチャ。デフォルトは L<Mojolicious::Routes> オブジェクトです。
 startup メソッドの中で、アプリケーションに URL のエンドポイントを
@@ -636,12 +343,6 @@ startup メソッドの中で、アプリケーションに URL のエンドポ�
   my $secret = $app->secret;
   $app       = $app->secret('passw0rd');
 
-=for original
-A secret passphrase used for signed cookies and the like, defaults to the
-application name which is not very secure, so you should change it!!!
-As long as you are using the unsecure default there will be debug messages in
-the log file reminding you to change your passphrase.
-
 署名付きクッキーなどに使われる秘密のパスフレーズで、それほど安全ではない
 アプリケーション名をデフォルトとします。ですので、変更すべきです!!!
 安全でないデフォルトを使用している限り、ログファイルには、パスフレーズを
@@ -652,10 +353,6 @@ the log file reminding you to change your passphrase.
   my $sessions = $app->sessions;
   $app         = $app->sessions(Mojolicious::Sessions->new);
 
-=for original
-Simple singed cookie based sessions, by default a L<Mojolicious::Sessions>
-object.
-
 簡単な署名付きクッキーに基いたセッションで、デフォルトは
 L<Mojolicious::Sessions> オブジェクトです。
 
@@ -663,10 +360,6 @@ L<Mojolicious::Sessions> オブジェクトです。
 
   my $static = $app->static;
   $app       = $app->static(Mojolicious::Static->new);
-
-=for original
-For serving static assets from your C<public> directory, by default a
-L<Mojolicious::Static> object.
 
 C<public> ディレクトリから静的資源を提供するためのもので、デフォルトは
 L<Mojolicious::Static> オブジェクトです。
@@ -676,25 +369,13 @@ L<Mojolicious::Static> オブジェクトです。
   my $types = $app->types;
   $app      = $app->types(Mojolicious::Types->new);
 
-=for original
-Responsible for tracking the types of content you want to serve in your
-application, by default a L<Mojolicious::Types> object.
-You can easily register new types.
-
 アプリケーションで提供したい内容の型 (訳注: Content-Type) を追跡するのに
 責任を持っており、デフォルトは L<Mojolicious::Types> です。
 新しい型は容易に登録できます。
 
   $app->types->type(twitter => 'text/tweet');
 
-=for original
-=head1 METHODS
-
 =head1 メソッド
-
-=for original
-L<Mojolicious> inherits all methods from L<Mojo> and implements the following
-new ones.
 
 [[Mojolicious]] は [[Mojo]] から全てのメソッドを継承しており、以下の新しい
 メソッドを実装しています。
@@ -702,12 +383,6 @@ new ones.
 =head2 C<new>
 
   my $app = Mojolicious->new;
-
-=for original
-Construct a new L<Mojolicious> application.
-Will automatically detect your home directory and set up logging based on
-your current operating mode.
-Also sets up the renderer, static dispatcher and a default set of plugins.
 
 新しい [[Mojolicious]] アプリケーションを構築します。
 ホームディレクトリを自動的に検知し、現在の実行モードに基いてロギングを
@@ -721,9 +396,6 @@ Also sets up the renderer, static dispatcher and a default set of plugins.
   $app         = $app->defaults({foo => 'bar'});
   $app         = $app->defaults(foo => 'bar');
 
-=for original
-Default values for the stash, assigned for every new request.
-
 新しいリクエストごとに割当てられる、スタッシュのデフォルト値です。
 
   $app->defaults->{foo} = 'bar';
@@ -734,11 +406,6 @@ Default values for the stash, assigned for every new request.
 
   $app->dispatch($c);
 
-=for original
-The heart of every Mojolicious application, calls the static and routes
-dispatchers for every request and passes them a L<Mojolicious::Controller>
-object.
-
 Mojolicious アプリケーションの心臓部で、リクエストごとに静的ディスパッチャ、
 ルートディスパッチャを呼び出し、それらに [[Mojolicious::Controller]]
 オブジェクトを渡します。
@@ -747,18 +414,11 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 
   $tx = $app->handler($tx);
 
-=for original
-Sets up the default controller and calls process for every request.
-
 デフォルトコントローラを準備し、リクエストごとの処理を呼び出します。
 
 =head2 C<helper>
 
   $app->helper(foo => sub {...});
-
-=for original
-Add a new helper that will be available as a method of the controller object
-and the application object, as well as a function in C<ep> templates.
 
 コントローラオブジェクトとアプリケーションオブジェクトのメソッドとして、
 また、 C<ep> テンプレートの関数として利用できる新しいヘルパーを追加します。
@@ -776,25 +436,13 @@ and the application object, as well as a function in C<ep> templates.
 
   $app->hook(after_dispatch => sub {...});
 
-=for original
-Extend L<Mojolicious> by adding hooks to named events.
-
 名前付きイベントへのフックを追加することにより [[Mojolicious]] を拡張します。
-
-=for original
-The following events are available and run in the listed order.
 
 以下のイベントが利用でき、記載された順序で実行されます。
 
 =over 2
 
 =item after_build_tx
-
-=for original
-Triggered right after the transaction is built and before the HTTP request
-gets parsed.
-One use case would be upload progress bars.
-(Passed the transaction and application instances)
 
 トランザクションが構築された直後、かつ HTTP リクエストが解析される前に
 起動されます。
@@ -807,11 +455,6 @@ One use case would be upload progress bars.
 
 =item before_dispatch
 
-=for original
-Triggered right before the static and routes dispatchers start their work.
-Very useful for rewriting incoming requests and other preprocessing tasks.
-(Passed the default controller instance)
-
 静的ディスパッチャ、ルートディスパッチャが仕事を開始する直前に起動されます。
 入ってくるリクエストや、その他の前処理タスクを書き換えるのにとても有用です。
 (デフォルトのコントローラインスタンスが渡されます)
@@ -821,13 +464,6 @@ Very useful for rewriting incoming requests and other preprocessing tasks.
   });
 
 =item after_static_dispatch
-
-=for original
-Triggered after the static dispatcher determined if a static file should be
-served and before the routes dispatcher starts its work, the callbacks of
-this hook run in reverse order.
-Mostly used for custom dispatchers and postprocessing static file responses.
-(Passed the default controller instance)
 
 静的ファイルが提供されるべきかどうかを静的ディスパッチャが決定した後、
 かつルートディスパッチャが仕事を開始する前に起動されます。
@@ -852,14 +488,6 @@ Mostly used for custom dispatchers and postprocessing static file responses.
 
 =item after_dispatch
 
-=for original
-Triggered after a response has been rendered, the callbacks of this hook run
-in reverse order.
-Note that this hook can trigger before C<after_static_dispatch> due to its
-dynamic nature.
-Useful for all kinds of postprocessing tasks.
-(Passed the current controller instance)
-
 レスポンスが表示された後に起動されます。このフックのコールバックは
 逆順で実行されます。
 このフックは、その動的な性質により、 C<after_static_dispatch> の前に
@@ -882,14 +510,7 @@ Useful for all kinds of postprocessing tasks.
   $app->plugin('Foo::Bar', foo => 23);
   $app->plugin('Foo::Bar', {foo => 23});
 
-=for original
-Load a plugin.
-
 プラグインをロードします。
-
-=for original
-The following plugins are included in the L<Mojolicious> distribution as
-examples.
 
 以下のプラグインが例として [[Mojolicious]] ディストリビューションに
 含まれています。
@@ -898,92 +519,53 @@ examples.
 
 =item L<Mojolicious::Plugin::AgentCondition>
 
-=for original
-Route condition for C<User-Agent> headers.
-
 C<User-Agent> ヘッダによるルート条件。
 
 =item L<Mojolicious::Plugin::Charset>
-
-=for original
-Change the application charset.
 
 アプリケーションの文字セット (訳注: 文字エンコーディング) を変更。
 
 =item L<Mojolicious::Plugin::Config>
 
-=for original
-Perl-ish configuration files.
-
 Perl 的な設定ファイル。
 
 =item L<Mojolicious::Plugin::DefaultHelpers>
-
-=for original
-General purpose helper collection.
 
 汎用のヘルパー集。
 
 =item L<Mojolicious::Plugin::EplRenderer>
 
-=for original
-Renderer for plain embedded Perl templates.
-
 簡素な埋め込み Perl テンプレートのレンダラ。
 
 =item L<Mojolicious::Plugin::EpRenderer>
-
-=for original
-Renderer for more sophisiticated embedded Perl templates.
 
 より洗練された埋め込み Perl テンプレートのレンダラ。
 
 =item L<Mojolicious::Plugin::HeaderCondition>
 
-=for original
-Route condition for all kinds of headers.
-
 全ての種類のヘッダによるルート条件。
 
 =item L<Mojolicious::Plugin::I18n>
-
-=for original
-Internationalization helpers.
 
 国際化のためのヘルパー。
 
 =item L<Mojolicious::Plugin::JsonConfig>
 
-=for original
-JSON configuration files.
-
 JSON 設定ファイル。
 
 =item L<Mojolicious::Plugin::PodRenderer>
-
-=for original
-Renderer for POD files and documentation browser.
 
 POD ファイルと文書ブラウザのためのレンダラ。
 
 =item L<Mojolicious::Plugin::PoweredBy>
 
-=for original
-Add an C<X-Powered-By> header to outgoing responses.
-
 送信されるレスポンスに C<X-Powered-By> ヘッダを追加します。
 
 =item L<Mojolicious::Plugin::RequestTimer>
 
-=for original
-Log timing information.
-
 時間情報をログに記録。
 
 =item L<Mojolicious::Plugin::TagHelpers>
-
-=for original
-Template specific helper collection.
 
 テンプレート固有のヘルパー集。
 
@@ -994,20 +576,12 @@ Template specific helper collection.
   Mojolicious->start;
   Mojolicious->start('daemon');
 
-=for original
-Start the L<Mojolicious::Commands> command line interface for your
-application.
-
 アプリケーションのために [[Mojolicious::Commands]] による
 コマンドラインインターフェースを開始します。
 
 =head2 C<startup>
 
   $app->startup;
-
-=for original
-This is your main hook into the application, it will be called at application
-startup.
 
 これはアプリケーションにおけるあなたの主要フックです。アプリケーション開始時に
 呼び出されます。
@@ -1016,13 +590,7 @@ startup.
     my $self = shift;
   }
 
-=for original
-=head1 SUPPORT
-
 =head1 サポート
-
-=for original
-=head2 Web
 
 =head2 ウェブ
 
@@ -1032,36 +600,17 @@ startup.
 
   #mojo on irc.perl.org
 
-=for original
-=head2 Mailing-List
-
 =head2 メーリングリスト
 
   http://groups.google.com/group/mojolicious
 
-=for original
-=head1 DEVELOPMENT
-
 =head1 開発
-
-=for original
-=head2 Repository
 
 =head2 リポジトリ
 
   http://github.com/kraih/mojo
 
-=for original
-=head1 BUNDLED FILES
-
 =head1 付属ファイル
-
-=for original
-L<Mojolicious> ships with a few popular static files bundled in the C<public>
-directory.
-
-=for comment
-以下は意訳です。
 
 [[Mojolicious]] には少しの一般的な静的ファイルが C<public> ディレクトリ内に
 付属されています。
@@ -1070,21 +619,12 @@ directory.
 
   Copyright (C) 2010-2011, Sebastian Riedel.
 
-=for original
-Licensed under the CC-SA License, Version 3.0
-L<http://creativecommons.org/licenses/by-sa/3.0>.
-
 the CC-SA License, Version 3.0 の下でライセンスされています。
 L<http://creativecommons.org/licenses/by-sa/3.0>.
 
 =head2 jQuery
 
   Version 1.5.2
-
-=for original
-jQuery is a fast and concise JavaScript Library that simplifies HTML document
-traversing, event handling, animating, and Ajax interactions for rapid web
-development. jQuery is designed to change the way that you write JavaScript.
 
 jQuery は、迅速なウェブ開発のため、HTML 文書のトラバース、イベント処理、
 アニメーション、Ajax 相互作用を簡単にする、速く簡潔な JavaScript 
@@ -1093,9 +633,6 @@ jQuery は JavaScript の書く方法を変化させるように設計されて�
 
   Copyright 2011, John Resig.
 
-=for original
-Licensed under the MIT License, L<http://creativecommons.org/licenses/MIT>.
-
 the MIT License の下でライセンスされています。
 L<http://creativecommons.org/licenses/MIT>.
 
@@ -1103,30 +640,15 @@ L<http://creativecommons.org/licenses/MIT>.
 
   Version 21-Jul-2010
 
-=for original
-A Javascript module and CSS file that allows syntax highlighting of source
-code snippets in an html page.
-
 HTML ページ内のソースコード断片をシンタックスハイライトさせるための
 JavaScript モジュールと CSS ファイルです。
 
   Copyright (C) 2006, Google Inc.
 
-=for original
-Licensed under the Apache License, Version 2.0
-L<http://www.apache.org/licenses/LICENSE-2.0>.
-
 the Apache License, Version 2.0 の下でライセンスされています。
 L<http://www.apache.org/licenses/LICENSE-2.0>.
 
-=for original
-=head1 CODE NAMES
-
 =head1 コードネーム
-
-=for original
-Every major release of L<Mojolicious> has a code name, these are the ones
-that have been used in the past.
 
 [[Mojolicious]] はメジャーリリースごとにコードネームを持ちます。
 以下は過去に使用されたものです。
@@ -1141,20 +663,11 @@ that have been used in the past.
 
 0.999920, C<Snowman> (u2603)
 
-=for original
-=head1 AUTHOR
-
 =head1 著者
 
 Sebastian Riedel, C<sri@cpan.org>.
 
-=for original
-=head1 CORE DEVELOPERS EMERITUS
-
 =head1 名誉退職したコア開発者
-
-=for original
-Retired members of the core team, we thank you dearly for your service.
 
 コアチームから退職したメンバー。私たちはあなたの貢献に心から感謝します。
 
@@ -1164,13 +677,7 @@ Viacheslav Tykhanovskyi, C<vti@cpan.org>.
 
 =back
 
-=for original
-=head1 CREDITS
-
 =head1 謝辞
-
-=for original
-In alphabetical order.
 
 アルファベット順に。
 
@@ -1333,9 +840,6 @@ Yuki Kimoto
 Zak B. Elep
 
 =back
-
-=for original
-=head1 COPYRIGHT AND LICENSE
 
 =head1 著作権とライセンス
 
