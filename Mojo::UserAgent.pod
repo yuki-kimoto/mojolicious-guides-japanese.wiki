@@ -1,131 +1,74 @@
 =encoding utf8
 
-=for comment
-2011-04-15 更新
-
 [[Mojolicious API リファレンス]]
-
-=for original
-=head1 NAME
 
 =head1 名前
 
-=for original
-Mojo::UserAgent - Async IO HTTP 1.1 And WebSocket User Agent
-
 Mojo::UserAgent - 非同期 I/O の HTTP 1.1 と WebSocket のユーザーエージェント
-
-=for original
-=head1 SYNOPSIS
 
 =head1 使い方
 
-=begin original
-
   use Mojo::UserAgent;
   my $ua = Mojo::UserAgent->new;
 
-  # Grab the latest Mojolicious release :)
-  my $latest = 'http://latest.mojolicio.us';
-  print $ua->max_redirects(3)->get($latest)->res->body;
+  # ユニコードのスノーマンにハローを言う
+  say $ua->get('www.☃.net?hello=there')->res->body;
 
-  # Quick JSON request
-  my $trends = 'http://search.twitter.com/trends.json';
-  print $ua->get($trends)->res->json->{trends}->[0]->{name};
+  # ベーシック認証によるすばやいJSON APIリクエスト
+  say $ua->get('https://sri:s3cret@search.twitter.com/search.json?q=perl')
+    ->res->json('/results/0/text');
 
-  # Extract data from HTML and XML resources
-  print $ua->get('mojolicio.us')->res->dom->at('title')->text;
+  # HTMLとXMLのリソースからデータを抽出する
+  say $ua->get('mojolicio.us')->res->dom->html->head->title->text;
 
-  # Scrape the latest headlines from a news site
-  my $news = 'http://digg.com';
-  $ua->max_redirects(3);
-  $ua->get($news)->res->dom('h3 > a.story-title')->each(sub {
-    print shift->text . "\n";
-  });
+  # 新しいサイトから最近のヘッドラインをスクレイピングする
+  $ua->max_redirects(5)->get('www.reddit.com/r/perl/')
+    ->res->dom('p.title > a.title')->each(sub { say $_->text });
 
-  # Form post with exception handling
-  my $cpan   = 'http://search.cpan.org/search';
-  my $search = {q => 'mojo'};
-  my $tx     = $ua->post_form($cpan => $search);
-  if (my $res = $tx->success) { print $res->body }
+  # 例外つきのフォームPOST
+  my $tx = $ua->post_form('search.cpan.org/search' => {q => 'mojo'});
+  if (my $res = $tx->success) { say $res->body }
   else {
     my ($message, $code) = $tx->error;
-    print "Error: $message";
+    say "Error: $message";
   }
 
-  # TLS certificate authentication
-  $ua->cert('tls.crt')->key('tls.key')->get('https://mojolicio.us');
+  # コンテンツつきのPUTリクエスト
+  my $tx = $ua->put(
+    'mojolicio.us' => {'Content-Type' => 'text/plain'} => 'Hello World!');
 
-  # Websocket request
-  $ua->websocket('ws://websockets.org:8787' => sub {
-    my $tx = pop;
-    $tx->on_finish(sub { Mojo::IOLoop->stop });
-    $tx->on_message(sub {
-      my ($tx, $message) = @_;
-      print "$message\n";
-      $tx->finish;
+  # 最近のMojoliciousのリリースをってとってくる
+  $ua->max_redirects(5)->get('latest.mojolicio.us')
+    ->res->content->asset->move_to('/Users/sri/mojo.tar.gz');
+
+  # 並列のリクエスト
+  my $delay = Mojo::IOLoop->delay;
+  for my $url ('mojolicio.us', 'cpan.org') {
+    $delay->begin;
+    $ua->get($url => sub {
+      my ($ua, $tx) = @_;
+      $delay->end($tx->res->dom->at('title')->text);
     });
-    $tx->send_message('hi there!');
-  });
-  Mojo::IOLoop->start;
-
-=end original
-
-  use Mojo::UserAgent;
-  my $ua = Mojo::UserAgent->new;
-
-  # 最新のMojoliciousのリリースを素早く手に入れよう :)
-  my $latest = 'http://latest.mojolicio.us';
-  print $ua->max_redirects(3)->get($latest)->res->body;
-
-  # すばやいJSONリクエスト
-  my $trends = 'http://search.twitter.com/trends.json';
-  print $ua->get($trends)->res->json->{trends}->[0]->{name};
-
-  # HTMLやXMLのリソースからデータを抽出
-  print $ua->get('mojolicio.us')->res->dom->at('title')->text;
-
-  # 新しいサイトからヘッドラインを抽出
-  my $news = 'http://digg.com';
-  $ua->max_redirects(3);
-  $ua->get($news)->res->dom('h3 > a.story-title')->each(sub {
-    print shift->text . "\n";
-  });
-
-  # 例外処理を伴ったフォームのポスト
-  my $cpan   = 'http://search.cpan.org/search';
-  my $search = {q => 'mojo'};
-  my $tx     = $ua->post_form($cpan => $search);
-  if (my $res = $tx->success) { print $res->body }
-  else {
-    my ($message, $code) = $tx->error;
-    print "Error: $message";
   }
+  my @titles = $delay->wait;
 
   # TLS証明書による認証
-  $ua->cert('tls.crt')->key('tls.key')->get('https://mojolicio.us');
+  my $tx = $ua->cert('tls.crt')->key('tls.key')->get('https://mojolicio.us');
 
-  # WebSocket リクエスト
+  # WebSocketリクエスト
   $ua->websocket('ws://websockets.org:8787' => sub {
-    my $tx = pop;
-    $tx->on_finish(sub { Mojo::IOLoop->stop });
-    $tx->on_message(sub {
+    my ($ua, $tx) = @_;
+    $tx->on(finish  => sub { Mojo::IOLoop->stop });
+    $tx->on(message => sub {
       my ($tx, $message) = @_;
-      print "$message\n";
+      say $message;
       $tx->finish;
     });
     $tx->send_message('hi there!');
   });
   Mojo::IOLoop->start;
 
-=for original
-=head1 DESCRIPTION
-
 =head1 説明
-
-=for original
-L<Mojo::UserAgent> is a full featured async io HTTP 1.1 and WebSocket user
-agent with C<IPv6>, C<TLS>, C<epoll> and C<kqueue> support.
 
 [[Mojo::UserAgent]] は完全な特徴を備えた非同期 I/O の HTTP 1.1 と
 WebSocket のユーザーエージェントです。
@@ -138,13 +81,7 @@ L<IO::Socket::SSL> are supported transparently and used if installed.
 L<IO::Socket::SSL> がもしインストールされているなら、
 透過的にサポートされます。
 
-=for original
-=head1 ATTRIBUTES
-
 =head1 属性
-
-=for original
-L<Mojo::UserAgent> implements the following attributes.
 
 [[Mojo::UserAgent]] は以下の属性を実装しています。
 
@@ -152,10 +89,6 @@ L<Mojo::UserAgent> implements the following attributes.
 
   my $app = $ua->app;
   $ua     = $ua->app(MyApp->new);
-
-=for original
-A Mojo application to associate this user agent with.
-If set, local requests will be processed in this application.
 
 このユーザーエージェントに関連付けられている Mojo アプリケーション。
 もし設定されていれば、ローカルリクエストはこのアプリケーションの中で
@@ -166,19 +99,12 @@ If set, local requests will be processed in this application.
   my $cert = $ua->cert;
   $ua      = $ua->cert('tls.crt');
 
-=for original
-Path to TLS certificate file, defaults to the value of C<MOJO_CERT_FILE>.
-
 TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の値です。
 
 =head2 C<cookie_jar>
 
   my $cookie_jar = $ua->cookie_jar;
   $ua            = $ua->cookie_jar(Mojo::CookieJar->new);
-
-=for original
-Cookie jar to use for this user agents requests, by default a
-L<Mojo::CookieJar> object.
 
 このユーザーエージェントのリクエストのためのクッキージャー。
 デフォルトは [[Mojo::CookieJar]] オブジェクトです。
@@ -188,9 +114,6 @@ L<Mojo::CookieJar> object.
   my $proxy = $ua->http_proxy;
   $ua       = $ua->http_proxy('http://sri:secret@127.0.0.1:8080');
 
-=for original
-Proxy server to use for HTTP and WebSocket requests.
-
 HTTP と WebSocket のリクエストのために利用されるプロキシサーバ。
 
 =head2 C<https_proxy>
@@ -198,19 +121,12 @@ HTTP と WebSocket のリクエストのために利用されるプロキシサ�
   my $proxy = $ua->https_proxy;
   $ua       = $ua->https_proxy('http://sri:secret@127.0.0.1:8080');
 
-=for original
-Proxy server to use for HTTPS and WebSocket requests.
-
 HTTPS と WebSocket のリクエストのために利用されるプロキシサーバ。
 
 =head2 C<ioloop>
 
   my $loop = $ua->ioloop;
   $ua      = $ua->ioloop(Mojo::IOLoop->new);
-
-=for original
-Loop object to use for blocking io operations, by default a L<Mojo::IOLoop>
-object will be used.
 
 I/O 処理のために利用されるループオブジェクト。デフォルトは [[Mojo::IOLoop]]
 オブジェクトが利用されます。
@@ -220,9 +136,6 @@ I/O 処理のために利用されるループオブジェクト。デフォル�
   my $keep_alive_timeout = $ua->keep_alive_timeout;
   $ua                    = $ua->keep_alive_timeout(15);
 
-=for original
-Timeout in seconds for keep alive between requests, defaults to C<15>.
-
 リクエストの間のキープアライブのためのタイムアウトの秒数。
 デフォルトは C<15> です。
 
@@ -231,19 +144,12 @@ Timeout in seconds for keep alive between requests, defaults to C<15>.
   my $key = $ua->key;
   $ua     = $ua->key('tls.crt');
 
-=for original
-Path to TLS key file, defaults to the value of C<MOJO_KEY_FILE>.
-
 TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE> の値です。
 
 =head2 C<log>
 
   my $log = $ua->log;
   $ua     = $ua->log(Mojo::Log->new);
-
-=for original
-A L<Mojo::Log> object used for logging, by default the application log will
-be used.
 
 ロギングのための [[Mojo::Log]] オブジェクト。デフォルトでは、
 アプリケーションのログが利用されます。
@@ -253,10 +159,6 @@ be used.
   my $max_connections = $ua->max_connections;
   $ua                 = $ua->max_connections(5);
 
-=for original
-Maximum number of keep alive connections that the user agent will retain
-before it starts closing the oldest cached ones, defaults to C<5>.
-
 ユーザーエージェントが、最も古いキャッシュされた接続を閉じ始めるまでに
 保有するキープアライブ接続の最大数。デフォルトは C<5>。
 
@@ -264,10 +166,6 @@ before it starts closing the oldest cached ones, defaults to C<5>.
 
   my $max_redirects = $ua->max_redirects;
   $ua               = $ua->max_redirects(3);
-
-=for original
-Maximum number of redirects the user agent will follow before it fails,
-defaults to the value of C<MOJO_MAX_REDIRECTS> or C<0>.
 
 ユーザーエージェントが、失敗する前までに辿るリダイレクトの最大数。
 デフォルトは C<MOJO_MAX_REDIRECTS> の値、または C<0> です。
@@ -277,19 +175,12 @@ defaults to the value of C<MOJO_MAX_REDIRECTS> or C<0>.
   my $name = $ua->name;
   $ua      = $ua->name('Mojolicious');
 
-=for original
-Value for C<User-Agent> request header, defaults to C<Mojolicious (Perl)>.
-
 C<User-Agent> リクエストヘッダの値。デフォルトは C<Mojolicious (Perl)>。
 
 =head2 C<no_proxy>
 
   my $no_proxy = $ua->no_proxy;
   $ua          = $ua->no_proxy(['localhost', 'intranet.mojolicio.us']);
-
-=for original
-Domains that don't require a proxy server to be used.
-Note that this attribute is EXPERIMENTAL and might change without warning!
 
 プロキシサーバの使用を必要としないドメイン。
 この属性は B<実験的> であり、警告なしに変更されるかもしれないことに
@@ -299,11 +190,6 @@ Note that this attribute is EXPERIMENTAL and might change without warning!
 
   my $cb = $ua->on_start;
   $ua    = $ua->on_start(sub {...});
-
-=for original
-Callback to be invoked whenever a new transaction is about to start, this
-includes automatically prepared proxy C<CONNECT> requests and followed
-redirects.
 
 新しいトランザクションが開始しようとするときにいつでも実行される
 コールバック。これは自動的に準備されたプロキシの C<CONNECT>
@@ -319,16 +205,9 @@ redirects.
   my $websocket_timeout = $ua->websocket_timeout;
   $ua                   = $ua->websocket_timeout(300);
 
-=for original
-Timeout in seconds for WebSockets to be idle, defaults to C<300>.
-
 WebSocket がアイドルになるまでのタイムアウトの秒数。デフォルトは C<300>。
 
 =head1 METHODS
-
-=for original
-L<Mojo::UserAgent> inherits all methods from L<Mojo::Base> and implements the
-following new ones.
 
 [[Mojo::UserAgent]] は [[Mojo::Base]] のすべてのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
@@ -365,9 +244,6 @@ following new ones.
     {myzip => {file => $asset, filename => 'foo.zip'}}
   );
 
-=for original
-Versatile L<Mojo::Transaction::HTTP> builder for forms.
-
 フォームのための用途の広い [[Mojo::Transaction::HTTP]] ビルダー。
 
   my $tx = $ua->build_form_tx('http://kraih.com/foo' => {test => 123});
@@ -383,24 +259,7 @@ Versatile L<Mojo::Transaction::HTTP> builder for forms.
     POST => 'http://kraih.com' => {{Accept => '*/*'} => 'Hi!'
   );
 
-=for original
-Versatile general purpose L<Mojo::Transaction::HTTP> builder.
-
 用途の広い一般的な目的の [[Mojo::Transaction::HTTP]] ビルダー。
-
-=begin original
-
-  # Streaming response
-  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
-  $tx->res->body(sub { print $_[1] });
-  $ua->start($tx);
-
-  # Custom socket
-  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
-  $tx->connection($socket);
-  $ua->start($tx);
-
-=end original
 
   # ストリーミングのレスポンス
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
@@ -416,11 +275,6 @@ Versatile general purpose L<Mojo::Transaction::HTTP> builder.
 
   my $tx = $ua->build_websocket_tx('ws://localhost:3000');
 
-=for original
-Versatile L<Mojo::Transaction::HTTP> builder for WebSocket handshakes.
-An upgrade to L<Mojo::Transaction::WebSocket> will happen automatically after
-a successful handshake is performed.
-
 WebSocket ハンドシェイクのための用途の広い [[Mojo::Transaction::HTTP]]
 ビルダー。
 [[Mojo::Transaction::WebSocket]] へのアップグレードは、ハンドシェイクの実行が
@@ -431,10 +285,6 @@ WebSocket ハンドシェイクのための用途の広い [[Mojo::Transaction::
   my $tx = $ua->delete('http://kraih.com');
   my $tx = $ua->delete('http://kraih.com' => {Accept => '*/*'};
   my $tx = $ua->delete('http://kraih.com' => {Accept => '*/*'} => 'Hi!');
-
-=for original
-Perform blocking HTTP C<DELETE> request.
-You can also append a callback to perform requests non-blocking.
 
 ブロッキング HTTP C<DELETE> リクエストを実行します。
 非ブロッキングなリクエストを実行するため、コールバックを追加することも
@@ -450,10 +300,6 @@ You can also append a callback to perform requests non-blocking.
 
   $ua = $ua->detect_proxy;
 
-=for original
-Check environment variables C<HTTP_PROXY>, C<http_proxy>, C<HTTPS_PROXY>,
-C<https_proxy>, C<NO_PROXY> and C<no_proxy> for proxy information.
-
 プロキシ情報のために C<HTTP_PROXY>, C<http_proxy>, C<HTTPS_PROXY>,
 C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
 
@@ -462,10 +308,6 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   my $tx = $ua->get('http://kraih.com');
   my $tx = $ua->get('http://kraih.com' => {Accept => '*/*'});
   my $tx = $ua->get('http://kraih.com' => {Accept => '*/*'} => 'Hi!');
-
-=for original
-Perform blocking HTTP C<GET> request.
-You can also append a callback to perform requests non-blocking.
 
 ブロッキング HTTP C<GET> リクエストを実行します。
 非ブロッキングなリクエストを実行するため、コールバックを追加することも
@@ -483,10 +325,6 @@ You can also append a callback to perform requests non-blocking.
   my $tx = $ua->head('http://kraih.com' => {Accept => '*/*'});
   my $tx = $ua->head('http://kraih.com' => {Accept => '*/*'} => 'Hi!');
 
-=for original
-Perform blocking HTTP C<HEAD> request.
-You can also append a callback to perform requests non-blocking.
-
 ブロッキング HTTP C<HEAD> リクエストを実行します。
 非ブロッキングなリクエストを実行するため、コールバックを追加することも
 できます。
@@ -501,10 +339,6 @@ You can also append a callback to perform requests non-blocking.
 
   my $need_proxy = $ua->need_proxy('intranet.mojolicio.us');
 
-=for original
-Check if request for domain would use a proxy server.
-Note that this method is EXPERIMENTAL and might change without warning!
-
 ドメインへのリクエストがプロキシサーバーを使用するかどうかをチェックします。
 このメソッドは B<実験的> であり、警告なしに変更されるかもしれないことに
 注意してください!
@@ -514,10 +348,6 @@ Note that this method is EXPERIMENTAL and might change without warning!
   my $tx = $ua->post('http://kraih.com');
   my $tx = $ua->post('http://kraih.com' => {Accept => '*/*'});
   my $tx = $ua->post('http://kraih.com' => {Accept => '*/*'} => 'Hi!');
-
-=for original
-Perform blocking HTTP C<POST> request.
-You can also append a callback to perform requests non-blocking.
 
 ブロッキング HTTP C<POST> リクエストを実行します。
 非ブロッキングなリクエストを実行するため、コールバックを追加することも
@@ -561,10 +391,6 @@ You can also append a callback to perform requests non-blocking.
     {myzip => {file => $asset, filename => 'foo.zip'}}
   );
 
-=for original
-Perform blocking HTTP C<POST> request with form data.
-You can also append a callback to perform requests non-blocking.
-
 フォームデータを含んだブロッキング HTTP C<POST> リクエストを実行します。
 非ブロッキングなリクエストを実行するため、コールバックを追加することも
 できます。
@@ -581,10 +407,6 @@ You can also append a callback to perform requests non-blocking.
   my $tx = $ua->put('http://kraih.com' => {Accept => '*/*'});
   my $tx = $ua->put('http://kraih.com' => {Accept => '*/*'} => 'Hi!');
 
-=for original
-Perform blocking HTTP C<PUT> request.
-You can also append a callback to perform requests non-blocking.
-
 ブロッキング HTTP C<PUT> リクエストを実行します。
 非ブロッキングなリクエストを実行するため、コールバックを追加することも
 できます。
@@ -598,10 +420,6 @@ You can also append a callback to perform requests non-blocking.
 =head2 C<start>
 
   $ua = $ua->start($tx);
-
-=for original
-Process blocking transaction.
-You can also append a callback to perform transactions non-blocking.
 
 ブロッキングトランザクションを処理します。
 非ブロッキングトランザクションを実行するため、コールバックを追加することも
@@ -618,10 +436,6 @@ You can also append a callback to perform transactions non-blocking.
   my $port = $ua->test_server;
   my $port = $ua->test_server('https');
 
-=for original
-Starts a test server for C<app> if necessary and returns the port number.
-Note that this method is EXPERIMENTAL and might change without warning!
-
 必要ならば C<app> のためのテストサーバーを開始し、ポート番号を返却します。
 このメソッドは B<実験的> であり、警告なしに変更されるかもしれないことに
 注意してください!
@@ -632,9 +446,6 @@ Note that this method is EXPERIMENTAL and might change without warning!
   $ua->websocket(
     'ws://localhost:3000' => {'User-Agent' => 'Agent 1.0'} => sub {...}
   );
-
-=for original
-Open a non-blocking WebSocket connection with transparent handshake.
 
 透過的なハンドシェイクを使って、非ブロッキングな WebSocket の接続を
 開始します。
@@ -647,13 +458,7 @@ Open a non-blocking WebSocket connection with transparent handshake.
   });
   Mojo::IOLoop->start;
 
-=for original
-=head1 SEE ALSO
-
 =head1 参考
-
-=for original
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
