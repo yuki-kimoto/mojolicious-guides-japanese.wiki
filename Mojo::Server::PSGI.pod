@@ -12,23 +12,26 @@ Mojo::Server::PSGI - PSGIサーバー
 
   use Mojo::Server::PSGI;
 
-  my $psgi = Mojo::Server::PSGI->new;
-  $psgi->on_handler(sub {
-    my ($self, $tx) = @_;
+  use Mojo::Server::PSGI;
 
-    # リクエスト
+  my $psgi = Mojo::Server::PSGI->new;
+  $psgi->unsubscribe('request');
+  $psgi->on(request => sub {
+    my ($psgi, $tx) = @_;
+
+    # Request
     my $method = $tx->req->method;
     my $path   = $tx->req->url->path;
 
-    # レスポンス
+    # Response
     $tx->res->code(200);
     $tx->res->headers->content_type('text/plain');
     $tx->res->body("$method request for $path!");
 
-    # トランザクションの再開
+    # Resume transaction
     $tx->resume;
   });
-  my $app  = sub { $psgi->run(@_) };
+  my $app = sub { $psgi->run(@_) };
 
 =head1 説明
 
@@ -53,5 +56,7 @@ PSGIを開始します。
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
