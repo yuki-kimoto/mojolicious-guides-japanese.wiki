@@ -4,23 +4,23 @@
 
 =head1 名前
 
-Mojolicious::Command::Daemon - デーモンコマンド
+Mojolicious::Command::daemon - デーモンコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Daemon;
+  use Mojolicious::Command::daemon;
 
-  my $daemon = Mojolicious::Command::Daemon->new;
+  my $daemon = Mojolicious::Command::daemon->new;
   $daemon->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Daemon]]は[[Mojo::Server::Daemon]]
+[[Mojolicious::Command::daemon]]は[[Mojo::Server::Daemon]]
 のコマンドインターフェースです。
 
 =head1 属性
 
-[[Mojolicious::Command::Daemon]]は[[Mojo::Command]]からすべての属性を
+[[Mojolicious::Command::daemon]]は[[Mojo::Command]]からすべての属性を
 継承しており、次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -39,7 +39,7 @@ Mojolicious::Command::Daemon - デーモンコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Daemon]]は[[Mojo::Command>]]からすべてのメソッドを継承しており、
+[[Mojolicious::Command::daemon]]は[[Mojo::Command>]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
@@ -51,5 +51,7 @@ Mojolicious::Command::Daemon - デーモンコマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
