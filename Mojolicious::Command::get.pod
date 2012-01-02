@@ -4,22 +4,22 @@
 
 =head1 名前
 
-Mojolicious::Command::Get - Getコマンド
+Mojolicious::Command::get - Getコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Get;
+  use Mojolicious::Command::get;
 
-  my $get = Mojolicious::Command::Get->new;
+  my $get = Mojolicious::Command::get->new;
   $get->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Get]]は[[Mojo::UserAgent]]のコマンドインターフェースです。
+[[Mojolicious::Command::get]]は[[Mojo::UserAgent]]のコマンドインターフェースです。
 
 =head1 属性
 
-[[Mojolicious::Command::Get]]は[[Mojo::Command]]からすべての属性を継承しており、
+[[Mojolicious::Command::get]]は[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -38,7 +38,7 @@ Mojolicious::Command::Get - Getコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Get]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
+[[Mojolicious::Command::get]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
@@ -50,5 +50,7 @@ Mojolicious::Command::Get - Getコマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
