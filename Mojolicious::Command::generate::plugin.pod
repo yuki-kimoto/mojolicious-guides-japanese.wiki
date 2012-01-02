@@ -1,0 +1,56 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojolicious::Command::generate::plugin - プラグイン生成コマンド
+
+=head1 使い方
+
+  use Mojolicious::Command::generate::plugin;
+
+  my $plugin = Mojolicious::Command::generate::plugin->new;
+  $plugin->run(@ARGV);
+
+=head1 説明
+
+[[Mojolicious::Command::generate::plugin]]はプラグインのジェネレーターです。
+
+=head1 属性
+
+[[Mojolicious::Command::generate::plugin]]はすべての属性を
+[[Mojo::Command]]から継承しており次の新しい属性を実装しています。
+
+=head2 C<description>
+
+  my $description = $plugin->description;
+  $plugin         = $plugin->description('Foo!');
+
+このコマンドの短い説明です。コマンドリストで利用されます。
+
+=head2 C<usage>
+
+  my $usage = $plugin->usage;
+  $plugin   = $plugin->usage('Foo!');
+
+このコマンドの使い方の情報です。ヘルプ画面で利用されます。
+
+=head1 メソッド
+
+[[Mojolicious::Command::generate::plugin]]はすべてのメソッドを
+[[Mojo::Command]]から継承しており、次の新しいメソッドを継承しています。
+
+=head2 C<run>
+
+  $plugin->run(@ARGV);
+
+このコマンドを実行します。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
+
+=cut
