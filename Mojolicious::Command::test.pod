@@ -4,22 +4,22 @@
 
 =head1 名前
 
-Mojolicious::Command::Test - 試験コマンド
+Mojolicious::Command::test - 試験コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Test;
+  use Mojolicious::Command::test;
 
-  my $test = Mojolicious::Command::Test->new;
+  my $test = Mojolicious::Command::test->new;
   $test->run(@ARGV);
 
 =head1 説明
 
-[[Mojolicious::Command::Test]]はテストスクリプトです。
+[[Mojolicious::Command::test]]はテストスクリプトです。
 
 =head1 属性
 
-[[Mojolicious::Command::Test]]は[[Mojo::Command]]からすべての属性を継承しており、
+[[Mojolicious::Command::test]]は[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
 =head2 C<description>
@@ -38,7 +38,7 @@ Mojolicious::Command::Test - 試験コマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::Test]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
+[[Mojolicious::Command::test]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<run>
@@ -50,5 +50,7 @@ Mojolicious::Command::Test - 試験コマンド
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
