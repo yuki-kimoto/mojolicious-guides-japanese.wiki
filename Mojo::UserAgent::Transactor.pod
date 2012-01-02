@@ -1,0 +1,131 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::UserAgent::Transactor - ユーザーエージェントトランザクター
+
+=head1 使い方
+
+  use Mojo::UserAgent::Transactor;
+
+  my $t  = Mojo::UserAgent::Transactor->new;
+  my $tx = $t->tx(GET => 'http://mojolicio.us');
+
+=head1 説明
+
+[[Mojo::UserAgent::Transactor]]は[[Mojo::UserAgent]]のための
+トランザクションの構築と処理のためのフレームワークです。
+このモジュールは実験的なものなので警告なしに変更されるかもしれないことに注意してください。
+
+=head1 メソッド
+
+[[Mojo::UserAgent::Transactor]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<form>
+
+  my $tx = $t->form('http://kraih.com/foo' => {test => 123});
+  my $tx = $t->form(
+    'http://kraih.com/foo',
+    'UTF-8',
+    {test => 123}
+  );
+  my $tx = $t->form(
+    'http://kraih.com/foo',
+    {test => 123},
+    {Accept => '*/*'}
+  );
+  my $tx = $t->form(
+    'http://kraih.com/foo',
+    'UTF-8',
+    {test => 123},
+    {Accept => '*/*'}
+  );
+  my $tx = $t->form(
+    'http://kraih.com/foo',
+    {mytext => {file => '/foo/bar.txt'}}
+  );
+  my $tx = $t->form(
+    'http://kraih.com/foo',
+    {mytext => {content => 'lalala'}}
+  );
+  my $tx = $t->form(
+    'http://kraih.com/foo',
+    {myzip => {file => $asset, filename => 'foo.zip'}}
+  );
+
+フォームリクエストのための多機能の[[Mojo::Transaction::HTTP]]ビルダー。
+
+  my $tx = $t->form('http://kraih.com/foo' => {test => 123});
+  $tx->res->body(sub { say $_[1] });
+  $ua->start($tx);
+
+"application/x-www-form-urlencoded"の代わりに
+"multipart/form-data"コンテントタイプが自動的に利用されますが、
+必要なときには手動でヘッダーを強制することができます。
+
+  my $tx = $t->form(
+    'http://kraih.com/foo',
+    {test => 123},
+    {'Content-Type' => 'multipart/form-data'}
+  );
+
+=head2 C<peer>
+
+  my ($scheme, $host, $port) = $t->peer($tx);
+
+トランザクションの実際のあて先。
+
+=head2 C<proxy_connect>
+
+  my $tx = $t->proxy_connect($old);
+
+可能であればトランザクションのために[[Mojo::Transaction::HTTP]]プロキシ接続のリクエスト
+を構築します。
+
+=head2 C<redirect>
+
+  my $tx = $t->redirect($old);
+
+可能であればC<301>, C<302>, C<303>
+,C<307>リダイレクトレスポンスのための
+[[Mojo::Transaction::HTTP]]追跡リクエストを構築します。
+
+=head2 C<tx>
+
+  my $tx = $t->tx(GET  => 'mojolicio.us');
+  my $tx = $t->tx(POST => 'http://mojolicio.us');
+  my $tx = $t->tx(GET  => 'http://kraih.com' => {Accept => '*/*'});
+  my $tx = $t->tx(PUT  => 'http://kraih.com' => 'Hi!');
+  my $tx = $t->tx(POST => 'http://kraih.com' => {Accept => '*/*'} => 'Hi!');
+
+リクエストのための多用途の一般的な目的の[[Mojo::Transaction::HTTP]]ビルダー
+
+  # レスポンスのストリーミング
+  my $tx = $t->tx(GET => 'http://mojolicio.us');
+  $tx->res->body(sub { say $_[1] });
+  $ua->start($tx);
+
+  # カスタムソケット
+  my $tx = $t->tx(GET => 'http://mojolicio.us');
+  $tx->connection($sock);
+  $ua->start($tx);
+
+=head2 C<websocket>
+
+  my $tx = $t->websocket('ws://localhost:3000');
+  my $tx =
+    $t->websocket('ws://localhost:3000' => {'User-Agent' => 'Agent 1.0'});
+
+WebSocketハンドシェイクリクエストのための
+多用途の[[Mojo::Transaction::WebSocket]]のビルダー。
+
+=head1 参考
+
+L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
+
+=cut
