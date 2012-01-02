@@ -16,13 +16,13 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
   my $url = Mojo::URL->new(
     'http://sri:foobar@kraih.com:3000/foo/bar?foo=bar#23'
   );
-  print $url->scheme;
-  print $url->userinfo;
-  print $url->host;
-  print $url->port;
-  print $url->path;
-  print $url->query;
-  print $url->fragment;
+  say $url->scheme;
+  say $url->userinfo;
+  say $url->host;
+  say $url->port;
+  say $url->path;
+  say $url->query;
+  say $url->fragment;
 
   # 構築
   my $url = Mojo::URL->new;
@@ -34,7 +34,7 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
   $url->path('baz');
   $url->query->param(foo => 'bar');
   $url->fragment(23);
-  print "$url";
+  say $url;
 
 =head1 説明
 
@@ -124,25 +124,14 @@ URLを複製します。
 
 punycode形式のこのURLのホストの部分。
 
+  # "xn--da5b0n.net"
+  say Mojo::URL->new('http://☃.net')->ihost;
+
 =head2 C<is_abs>
 
   my $is_abs = $url->is_abs;
 
 絶対 URL であるかどうかのチェック。
-
-=head2 C<is_ipv4>
-
-  my $is_ipv4 = $url->is_ipv4;
-
-C<host>がC<IPv4>アドレスかどうかのチェック。
-このメソッドは実験的なので、警告なしに変更されるかもしれません。
-
-=head2 C<is_ipv6>
-
-  my $is_ipv6 = $url->is_ipv6;
-
-C<host>がC<IPv6>アドレスかどうかのチェック。
-このメソッドは実験的なので、警告なしに変更されるかもしれません。
 
 =head2 C<parse>
 
@@ -160,12 +149,11 @@ URLの解析。
 このURLのパスの部分。相対パスを渡すと、既存のパスに追加されるでしょう。
 デフォルトは、[[Mojo::Path]]オブジェクトです。
 
-訳注: 相対パスを渡した場合の動作は、以下の通りとなります。
-これは、ブラウザが相対 URL のリンクを解決する際の動作と同様です。
+  # "http://mojolicio.us/Mojo/DOM"
+  say Mojo::URL->new('http://mojolicio.us/perldoc')->path('/Mojo/DOM');
 
-  my $url = Mojo::URL->new('http://example.jp/a/b');
-  $url->path('x/y');
-  print $url;  # http://example.jp/a/x/y
+  # "http://mojolicio.us/perldoc/Mojo/DOM"
+  say Mojo::URL->new('http://mojolicio.us/perldoc')->path('Mojo/DOM');
 
 =head2 C<query>
 
@@ -177,6 +165,18 @@ URLの解析。
 
 このURLのクエリの部分。
 デフォルトは[[Mojo::Parameters]]オブジェクトです。
+
+  # "2"
+  say Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query->param('b');
+
+  # "http://mojolicio.us?a=2&c=3"
+  say Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query(a => 2, c => 3);
+
+  # "http://mojolicio.us?a=2&b=2&c=3"
+  say Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query([a => 2, c => 3]);
+
+  # "http://mojolicio.us?a=1&b=2&a=2&c=3"
+  say Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query({a => 2, c => 3});
 
 =head2 C<to_abs>
 
@@ -201,5 +201,7 @@ URLを文字列に変換します。
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
