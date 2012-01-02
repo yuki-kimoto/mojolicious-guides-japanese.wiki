@@ -18,7 +18,7 @@ Mojo::Template - Perlらしいテンプレート!
     <body>Time: <%= localtime(time) %></body>
   </html>
   EOF
-  print $output;
+  say $output;
 
   # より複雑なもの
   my $output = $mt->render(<<'EOF', 23, 'foo bar');
@@ -30,7 +30,7 @@ Mojo::Template - Perlらしいテンプレート!
   * some text <%= $i++ %>
   % }
   EOF
-  print $output;
+  say $output;
 
 =head1 説明
 
@@ -40,30 +40,36 @@ Mojo::Template - Perlらしいテンプレート!
 設定ファイルの前処理のように、ヒアドキュメントとそれに似たようなことから
 テキストを生成できます。
 
-  <% インラインPerl %>
-  <%= Perlの文。結果に置き換えられる。 %>
-  <%== Perlの文。XMLエスケープされた結果に置き換えられる。 %>
+  <% Perlのコード %>
+  <%= Perlの実行文。結果に置き換えられる。 %>
+  <%== Perlの実行文。XMLエスケープされた結果に置き換えられる。 %>
+  <%% "<%"に置換される。テンプレートを生成するのに便利
   <%# コメント。デバッグに便利 %>
-  % Perlの行
-  %= Perlの文でできた行, 結果に置き換えられる
-  %== Perlの文でできた行。XMLエスケープされた結果に置き換えられる。
-  %# コメントの行。デバックに便利。
+  % Perlのコードでできた行。"<% line =%>"と同じ
+  %= Perlの実行文でできた行, "<%= line %>"と同じ
+  %== Perlの実行文でできた行。"<%== line %>"と同じ
+  %# コメントの行。"<%# line =%>"と同じ
+  %% "%"に置換される。テンプレートを生成するのに便利
+
+=head2 C<自動的なエスケープ処理>
 
 自動的なエスケープの処理はC<auto_escape>属性を使って反転させるこことができます。
 これはたとえば[[Mojolicious]]のC<.ep>テンプレートのデフォルトです。
 
   <%= Perlの文。XMLエスケープされた結果に置き換えられる。 %>
   <%== Perlの文。結果に置き換えられる。 %>
-  %= Perlの文でできた行。XMLエスケープされた結果に置き換えられる。
-  %== Perlの文でできた行, 結果に置き換えられる
 
 [[Mojo::ByteStream]]オブジェクトはいつでも自動的なエスケープの対象外になります。
 
   <%= b('<div>excluded!</div>') %>
 
+=head2 C<空白のトリミング>
+
 特別な終了タグを使うと、タグの周囲の空白文字は取り除かれます。
 
   <%= この式の周囲の空白文字は取り除かれます。 =%>
+
+=head2 C<ブロック>
 
 後で再利用するためにC<begin>とC<end>キーワードを使って、
 テンプレートブロック全体をキャプチャすることができます。
@@ -75,6 +81,8 @@ Mojo::Template - Perlらしいテンプレート!
   <%= $block->('Baerbel') %>
   <%= $block->('Wolfgang') %>
 
+=head2 C<インデント>
+
 Perlの行においても自由にインデントすることができます。
 
   % my $block = begin
@@ -84,6 +92,8 @@ Perlの行においても自由にインデントすることができます。
   %= $block->('Baerbel')
   %= $block->('Wolfgang')
 
+=head2 C<引数>
+
 [[Mojo::Template]]テンプレートはPerlのサブルーチン(実際には内部的なPerlのサブルーチンにコンパイルrされる)の用に機能します。
 つまり引数は簡単にC<@_>を使ってアクセスできるということを意味します。
 
@@ -91,34 +101,26 @@ Perlの行においても自由にインデントすることができます。
   % my $x = shift;
   test 123 <%= $foo %>
 
-[[Mojo::Template]]タグをエスケープすることはできないということに
-注意してください。必要であれはそれらを置き換えることができます。
+=head2 C<さらなるエスケープ処理>
 
-  my $mt = Mojo::Template->new;
-  $mt->line_start('@@');
-  $mt->tag_start('[@@');
-  $mt->tag_end('@@]');
-  $mt->expression_mark('&');
-  $mt->escape_mark('&');
-  my $output = $mt->render(<<'EOF', 23);
-  @@ my $i = shift;
-  <% no code just text [@@&& $i @@]
-  EOF
+テンプレートを生成するために、エスケープされたタグや行を利用することができます。
 
-バックスラッシュをエスケープできるケースがひとつだけあり、
-それはテンプレートの行の最後の改行です。
+  %% my $number = <%= 20 + 3 %>;
+  The number is <%%= $number %>
+
+新しい行はバックスラッシュでエスケープすることができます。
 
   This is <%= 23 * 3 %> a\
   single line
 
-ある変な理由のために改行の前におかれたバックスラッシュを絶対に
-必要とするならば、もうひとつのバックスラッシュでバックスラッシュを
-エスケープすることができます。
+新しい行の前のバックスラッシュはもうひとつのバックスラッシュをエスケープします。
 
   % use Data::Dumper;
   This will\\
   result <%=  Dumper {foo => 'bar'} %>\\
   in multiple lines
+
+=head2 C<例外>
 
 テンプレートは内部的にはPerlのコードにコンパイルされるので、
 デバックは少しトリッキーになります。
@@ -131,6 +133,8 @@ Perlの行においても自由にインデントすることができます。
   4: % my $i = 2; xx
   5: %= $i * 2
   6: </body>
+
+=head2 C<キャッシュ>
 
 [[Mojo::Template]]は自身ではキャッシングをサポートしませんが、
 簡単にそのラッパーを構築することができます。
@@ -239,13 +243,21 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   % $foo = 23;
 
+=head2 C<name>
+
+  my $name = $mt->name;
+  $mt      = $mt->name('foo.mt');
+
+現在の処理中のテンプレートの名前。デフォルトC<template>です。
+この属性は実験的なものなので警告なしに変更されるかもしれないことに注意してください。
+
 =head2 C<namespace>
 
   my $namespace = $mt->namespace;
   $mt           = $mt->namespace('main');
 
 テンプレートをコンパイルするために利用されrう名前空間。
-デフォルトは[[Mojo::Template::Context]]。
+デフォルトは[[ Mojo::Template::SandBox]]。
 
 =head2 C<prepend>
 
@@ -253,6 +265,16 @@ Perlのコードをコンパイルされたテンプレートに追加します�
   $mt      = $mt->prepend('my $self = shift;');
 
 Perlのコードをコンパイルされたテンプレートの前に挿入します。
+
+=head2 C<replace_mark>
+
+  my $replace_mark = $mt->replace_mark;
+  $mt              = $mt->replace_mark('%');
+
+タグと行の開始をエスケープするために利用される文字。
+デフォルトはC<%>。
+
+  <%% my $foo = 23; %>
 
 =head2 C<tag_start>
 
@@ -305,7 +327,7 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 
   my $mt = Mojo::Template->new;
 
-新しい[[Mojo::Template]]オブジェクトを構築します。>
+新しい[[Mojo::Template]]オブジェクトを構築します。
 
 =head2 C<build>
 
@@ -342,7 +364,7 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 =head2 C<render_file>
 
   my $output = $mt->render_file($template_file);
-  my $output = $mt->render_file($template_file, @arguments);
+  my $output = $mt->render_file($template_file, @args);
 
 テンプレートファイルを描画します。
 
@@ -350,7 +372,7 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 
   my $exception = $mt->render_file_to_file($template_file, $output_file);
   my $exception = $mt->render_file_to_file(
-    $template_file, $output_file, @arguments
+    $template_file, $output_file, @args
   );
 
 テンプレートファイルを指定したファイルに描画します。
@@ -359,7 +381,7 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 
   my $exception = $mt->render_to_file($template, $output_file);
   my $exception = $mt->render_to_file(
-    $template, $output_file, @arguments
+    $template, $output_file, @args
   );
 
 テンプレートを指定したファイルに描画します。
@@ -367,5 +389,7 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/1更新)
 
 =cut
