@@ -62,7 +62,6 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Command::cgi]] - CGIコマンド
 * [[Mojolicious::Command::daemon]] - デーモンコマンド
 * [[Mojolicious::Command::eval]] - Evalコマンド
-* [[Mojolicious::Command::fastcgi]] - FastCGIコマンド
 * [[Mojolicious::Command::generate]] - 生成コマンド
 * [[Mojolicious::Command::generate::app]] - アプリケーション生成コマンド
 * [[Mojolicious::Command::generate::gitignore]] - Gitignore生成コマンド
