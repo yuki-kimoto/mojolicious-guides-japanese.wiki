@@ -4,22 +4,22 @@
 
 =head1 名前
 
-Mojolicious::Command::Generate::Makefile - Makefile生成コマンド
+Mojolicious::Command::Generate::makefile - Makefile生成コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Generate::Makefile;
+  use Mojolicious::Command::Generate::makefile;
 
-  my $makefile = Mojolicious::Command::Generate::Makefile->new;
+  my $makefile = Mojolicious::Command::Generate::makefile->new;
   $makefile->run(@ARGV);
 
 =head1 説明
 
-L<Mojolicious::Command::Generate::Makefile>はmakefileのジェネレーターです。
+L<Mojolicious::Command::Generate::makefile>はmakefileのジェネレーターです。
 
 =head1 属性
 
-[[Mojolicious::Command::Generate::Makefile]]は
+[[Mojolicious::Command::Generate::makefile]]は
 [[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
@@ -39,7 +39,7 @@ L<Mojolicious::Command::Generate::Makefile>はmakefileのジェネレーター�
 
 =head1 メソッド
 
-[[Mojolicious::Command::Generate::Makefile]]は
+[[Mojolicious::Command::Generate::makefile]]は
 [[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
@@ -52,5 +52,7 @@ L<Mojolicious::Command::Generate::Makefile>はmakefileのジェネレーター�
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
