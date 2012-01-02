@@ -10,11 +10,48 @@ Mojo::Transaction::WebSocket - WebSocketのトランザクションのコンテ�
 
   use Mojo::Transaction::WebSocket;
 
+  my $ws = Mojo::Transaction::WebSocket->new;
+
 =head1 説明
 
 [[Mojo::Transaction::WebSocket]]はC<The WebSocket protocol>
 で説明されているWebSocketのトランザクションのコンテナです。
 このモジュールは実験的なもので、警告なしに変更されるかもしれません。
+
+EVENTS 
+
+[[Mojo::Transaction::WebSocket]]は[[Mojo::Transaction]]からすべてのイベントを継承しており、
+次の新しいイベントを放出します。
+
+=head2 C<frame>
+
+  $ws->on(frame => sub {
+    my ($ws, $frame) = @_;
+    ...
+  });
+
+WebSocketのフレームが到達したときに放射されます。
+
+  $ws->on(frame => sub {
+    my ($ws, $frame) = @_;
+    say 'Fin: ',     $frame->[0];
+    say 'Type: ',    $frame->[1];
+    say 'Payload: ', $frame->[2];
+  });
+
+=head2 C<message>
+
+  $ws->on(message => sub {
+    my ($ws, $message) = @_;
+    ...
+  });
+
+WebSocketのメッセージが到達したときに放射されます。
+
+  $ws->on(message => sub {
+    my ($ws, $message) = @_;
+    say "Message: $message";
+  });
 
 =head1 属性
 
@@ -26,24 +63,34 @@ Mojo::Transaction::WebSocket - WebSocketのトランザクションのコンテ�
   my $handshake = $ws->handshake;
   $ws           = $ws->handshake(Mojo::Transaction::HTTP->new);
 
-オリジナルのハンドシェイクのトランザクション
+オリジナルのハンドシェイクのトランザクション。デフォルトは[[Mojo::Transaction::HTTP]]オブジェクトです。
 
-=head2 C<on_message>
+=head2 C<masked>
 
-  my $cb = $ws->on_message;
-  $ws    = $ws->on_message(sub {...});
+  my $masked = $ws->masked;
+  $ws        = $ws->masked(1);
 
-ひとつづつデコードされたメッセージを受け取るコールバック。
+XOR暗号文とランダムな32ビットのキーを持った外に出てゆくフレームのマスク。
 
-  $ws->on_message(sub {
-    my ($self, $message) = @_;
-  });
+=head2 C<max_websocket_size>
+
+  my $size = $ws->max_websocket_size;
+  $ws      = $ws->max_websocket_size(1024);
+
+WebSocketメッセージの最大バイトサイズ。
+デフォルトは<MOJO_MAX_WEBSOCKET_SIZE>かC<262144>。
 
 =head1 メソッド
 
 [[Mojo::Transaction::WebSocket]]は[[Mojo::Transaction]]
 のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
+
+build_frame
+
+  my $bytes = $ws->build_frame($fin, $op, $payload);
+
+WebSocketのフレームを構築します。
 
 =head2 C<client_challenge>
 
@@ -52,39 +99,35 @@ Mojo::Transaction::WebSocket - WebSocketのトランザクションのコンテ�
 WebSocketハンドシェイクのチャレンジをチェックします。
 クライアントのみによって利用されます。
 
-=head2 C<client_close>
+=head2 C<client_handshake>
 
-  $ws = $ws->client_close;
+  $ws->client_handshake;
 
-コネクションがクローズされている。
-クライアントのみによって利用されます。
+WebSocketハンドシェイク。
 
 =head2 C<client_handshake>
 
   $ws = $ws->client_handshake;
 
 WebSocketハンドシェイク。
-クライアントのみによって利用されます。
 
 =head2 C<client_read>
 
   $ws = $ws->client_read($data);
 
 生のWebSocketのデータを読み込みます。
-クライアントのみによって利用されます。
 
 =head2 C<client_write>
 
   my $chunk = $ws->client_write;
 
 書き込むための生のWebSocketのデータ、
-クライアントのみによって利用されます。
 
 =head2 C<connection>
 
   my $connection = $ws->connection;
 
-このWebsocketが利用する接続。
+[[Mojo::Transaction]]のC<connection>のエイリアス。
 
 =head2 C<finish>
 
@@ -102,75 +145,90 @@ WebSocketの接続を緩やかに終了する。
 
   my $local_address = $ws->local_address;
 
-このWebSocketのローカルアドレス。
+[[Mojo::Transaction]]のC<local_address>のエイリアス。
 
 =head2 C<local_port>
 
   my $local_port = $ws->local_port;
 
-このWebSocketのローカルポート。
+[[Mojo::Transaction]]のC<local_port>のエイリアス。
+
+=head2 C<parse_frame>
+
+  my $frame = $ws->parse_frame(\$bytes);
+
+WebSocketのフレームを解析します。
 
 =head2 C<remote_address>
 
   my $remote_address = $ws->remote_address;
 
-このWebSocketのリモートアドレス。
+[[Mojo::Transaction]]のC<remote_address>のエイリアス。
 
 =head2 C<remote_port>
 
   my $remote_port = $ws->remote_port;
 
-このWebSocketのリモートポート。
+[[Mojo::Transaction]]のC<remote_port>のエイリアス。
 
 =head2 C<req>
 
   my $req = $ws->req;
 
-オリジナルのハンドシェイクのリクエスト。
+[[Mojo::Transaction]]のC<req>のエイリアス。
 
 =head2 C<res>
 
   my $req = $ws->res;
 
-オリジナルのハンドシェイクのレスポンス。
+[[Mojo::Transaction]]のC<res>のエイリアス。
 
 =head2 C<resume>
 
   $ws = $ws->resume;
 
-トランザクションを再開します。
+[[Mojo::Transaction]]のC<resume>のエイリアス。
+
+=head2 C<send_frame>
+
+  $ws->send_frame($fin, $op, $payload);
+  $ws->send_frame($fin, $op, $payload, sub {...});
+
+WebSocketを通して非同期なひとつのフレームを送信します。
+デフォルトの排出コールバックはすべてのデータが書き込まれたときに一度だけ実行されます。
 
 =head2 C<send_message>
 
+  $ws->send_message([binary => $bytes]);
+  $ws->send_message([text   => $bytes]);
   $ws->send_message('Hi there!');
   $ws->send_message('Hi there!', sub {...});
 
-WebSocketを通してメッセージを送信します。
-透過的にエンコーディングとフレーミングが行われます。
+WebSocketを通して非同期にメッセージを送信します。
+デフォルトの排出コールバックはすべてのデータが書き込まれたときに一度だけ実行されます。
 
 =head2 C<server_handshake>
 
   $ws = $ws->server_handshake;
 
 WebSocketのハンドシェイク。
-サーバーのみで利用されます。
 
 =head2 C<server_read>
 
   $ws = $ws->server_read($data);
 
 生のWebSocketのデータを読み込みます。
-サーバーのみによって利用されます。
 
 =head2 C<server_write>
 
   my $chunk = $ws->server_write;
 
 書き込むための生のWebSocketのデータ。
-サーバーのみによって利用されます。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/2更新)
 
 =cut
