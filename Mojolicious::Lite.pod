@@ -32,7 +32,7 @@ Mojolicious::Lite - 小さなリアルタイムWebフレームワーク
 
 =head2 Hello World!
 
-小さな「Hellow World」アプリケーションは次のようです。[[Mojolicous::Lite]]が読み込まれたときに、L<strict>とL<warnings>とPerl 5.10の機能が自動的に有効になり、少しの関数がインポートされます。あなたのスクリプトは完全な機能を備えたWebアプリケーションになります。
+小さな「Hellow World」アプリケーションは次のようです。[[Mojolicious::Lite]]が読み込まれたときに、L<strict>とL<warnings>とPerl 5.10の機能が自動的に有効になり、少しの関数がインポートされます。あなたのスクリプトは完全な機能を備えたWebアプリケーションになります。
 
   #!/usr/bin/env perl
   use Mojolicious::Lite;
