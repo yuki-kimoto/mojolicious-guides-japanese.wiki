@@ -27,10 +27,11 @@ Mojolicious::Plugin - プラグイン基底クラス
   $plugin->register;
 
 このメソッドはスタートアップ時に[[Mojolicious::Plugins]]から呼び出されます。アプリケーションにフックするために、あなたのプラグインはこのメソッドを使用する必要があります。
-例えば、ハンドラとヘルパーをレンダラーに追加するか、[[Mojolicious::Plugins]]のC<add_hooks>メソッドを使用するかによって、リクエストフローにフックします。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
