@@ -2,13 +2,13 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 Mojolicious::Plugin::JsonConfig
+=head1 Mojolicious::Plugin::JSONConfig
 
-=head1 X<NAME> 名前
+=head1 名前
 
-Mojolicious::Plugin::JsonConfig - JSONコンフィグプラグイン
+Mojolicious::Plugin::JSONConfig - JSONコンフィグプラグイン
 
-=head1 X<SYNOPSIS> 使い方
+=head1 使い方
 
   # myapp.json
   {
@@ -17,41 +17,46 @@ Mojolicious::Plugin::JsonConfig - JSONコンフィグプラグイン
   }
 
   # Mojolicious
-  my $config = $self->plugin('json_config');
+  my $config = $self->plugin('JSONConfig');
 
   # Mojolicious::Lite
-  my $config = plugin 'json_config';
+  my $config = plugin 'JSONConfig';
 
   # Reads myapp.json by default and puts the parsed version into the stash
   my $config = $self->stash('config');
 
   # Everything can be customized with options
-  my $config = plugin json_config => {
+  my $config = plugin JSONConfig => {
     file      => '/etc/myapp.conf',
     stash_key => 'conf'
   };
 
-=head1 X<DESCRIPTION> 説明
+=head1 説明
 
-[[Mojolicious::Plugin::JsonConfig]]は[[Mojo::Template]]でその入力を前処理するJSONコンフィグプラグインです。
+[[Mojolicious::Plugin::JSONConfig]]は[[Mojo::Template]]でその入力を前処理するJSONコンフィグプラグインです。
 アプリケーションオブジェクトはC<$app>あるいはC<app>ヘルパーを通してアクセスされます。
 通常のコンフィグファイルであるC<myapp.json>は、C<myapp.$mode.json>のようにモードを指定することによって拡張することができます。
 
-=head1 X<OPTIONS> オプション
+=head1 オプション
 
-[[Mojolicious::Plugin::JsonConfig]]は[[Mojolicious::Plugin::Config]]と同じオプションを
+[[Mojolicious::Plugin::JSONConfig]]は[[Mojolicious::Plugin::Config]]と同じオプションを
 受け取り、次の新しいオプションがあります。
 
 =head2 C<template>
 
   # Mojolicious::Lite
-  plugin json_config => {template => {line_start => '.'}};
+  plugin JSONConfig => {template => {line_start => '.'}};
 
 テンプレートオプション
 
+=head1 ヘルパー
+
+[[Mojolicious::Plugin::JSONConfig]]は[[Mojolicious::Plugin::Config]]から
+すべてのヘルパーを継承しています。
+
 =head1 メソッド
 
-[[Mojolicious::Plugin::JsonConfig]]>は
+[[Mojolicious::Plugin::JSONConfig]]>は
 [[Mojolicious::Plugin::Config]]のすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
 
@@ -87,8 +92,10 @@ C<render>でコンテンツを処理し、[[Mojo::JSON]]で解析します。
     return $content;
   }
 
-=head1 X<SEE ALSO> 参考
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
