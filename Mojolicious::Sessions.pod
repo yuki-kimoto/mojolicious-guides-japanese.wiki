@@ -10,10 +10,13 @@ Mojolicious::Sessions - 暗号化されたクッキーに基づくセッショ�
 
   use Mojolicious::Sessions;
 
+  my $sessions = Mojolicious::Sessions->new;
+
 =head1 説明
 
 [[Mojolicious::Sessions]]はとても簡単な暗号化クッキーに基づくセッションの実装です。
-すべてのデータはクライアント側に保存されますが、署名によって
+すべてのデータは[[Mojo::JSON]]によってシリアライズされ、
+クライアント側に保存されますが、署名によって
 望まない変更を防ぐことができます。
 
 =head1 属性
@@ -51,6 +54,15 @@ Mojolicious::Sessions - 暗号化されたクッキーに基づくセッショ�
 今から有効期限に至るまでのセッションの秒数。
 デフォルトはC<3600>。
 毎回のリクエストで有効期限のタイムアウトはリフレッシュされます。
+この値をC<0>に設定すると、ブラウザーのウインドウが閉じられるまでセッションを永続化することができますが、
+セキュリティの問題を引き起こすかもしれません。
+より調節するには、セッションのC<expires>の値を利用して、有効期限の日付を特定の時間にエポック秒で指定してください。
+
+  # 今から一週間後
+  $c->session(expires => time + 604800);
+
+  # とてもとても過去に設定
+  $c->session(expires => 1);
 
 =head2 C<secure>
 
@@ -80,5 +92,7 @@ Mojolicious::Sessions - 暗号化されたクッキーに基づくセッショ�
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
