@@ -13,45 +13,56 @@ L<http://twitter.com/kraih> や L<http://github.com/kraih/mojo>
 をフォローするか、C<irc.perl.org> 内の公式 IRC チャンネル C<#mojo> 
 に参加してください。
 
+=head1 Perlを学ぶ
+
+もしあなたがPerlが初めてばなら、すばやい学習のために
+L<Learn Perl in 2 hours 30 minutes|http://qntm.org/files/perl/perl.html> for
+を見るか、
+多くのフォーマットで自由に利用できるL<Modern Perl|http://onyxneon.com/books/modern_perl/>という本
+をおすすめします。
+両方は素晴らしい言語の入門になっています。
+さらなる本やドキュメントについては、
+L<learn.perl.org|http://learn.perl.org/>
+を見てください。
+
 =head1 チュートリアル
 
 Mojolicious でウェブアプリケーションの開発を始める本当に早く楽しい方法は
-[[Mojolicious::Lite]] のチュートリアルにあります。一見してみるべきです。
+[[Mojolicious::Lite]] のチュートリアルにあります。
+このチュートリアルで学ぶほとんどすべてのことは、普通の[[Mojolicious]]アプリケーション
+で利用することができ、ガイドを読む前に学習するためのものになっています。
+絶対に見るべきです。
 
 =head1 ガイド
 
-=for comment
-以下、=item と [[link]] を併記すると表示が乱れるため、
-意図的に =item を外しています。
-
 =over 2
 
-[[Mojolicious::Guides::Routing]]
+=item * [[Mojolicious::Guides::Routing]]
 
 簡単で楽しい [[Mojolicious]] ルータへの入門。
 
-[[Mojolicious::Guides::Rendering]]
+=item * [[Mojolicious::Guides::Rendering]]
 
 [[Mojolicious]] レンダラでの内容生成。
 
-[[Mojolicious::Guides::Growing]]
+=item * [[Mojolicious::Guides::Growing]]
 
 ゼロからの [[Mojolicious::Lite]] の原型の開始、そしてそれを
 良く構造化された L<Mojolicious> アプリケーションへ育てること。
 
-[[Mojolicious::Guides::Cookbook]]
+=item * [[Mojolicious::Guides::Cookbook]]
 
 [[Mojolicious]] での料理、あらゆる風味のためのレシピ。
 
-[[Mojolicious::Guides::Cheatsheet]]
+=item * [[Mojolicious::Guides::Cheatsheet]]
 
 簡潔で万能なリファレンス。
 
-[[Mojolicious::Guides::FAQ]]
+=item * [[Mojolicious::Guides::FAQ]]
 
 よくある質問と正しい回答。
 
-[[Mojolicious::Guides::CodingGuidelines]]
+=item * [[Mojolicious::Guides::CodingGuidelines]]
 
 コーディングガイドラインと使命記述書。開発者と貢献者は必読!
 
@@ -65,50 +76,50 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 =over 2
 
-[[Mojo::UserAgent]]
+=item * [[Mojo::UserAgent]]
 
 完全な機能を備えた非同期 I/O HTTP 1.1 および WebSocket ユーザエージェント。
 
-[[Mojo::DOM]]
+=item * [[Mojo::DOM]]
 
 とても楽しい、CSS3 セレクタをサポートした最小限の XML/HTML5 DOM パーサ。
 
-[[Mojo::JSON]]
+=item * [[Mojo::JSON]]
 
 正しく動作する最小限の JSON 実装。
 
-[[Mojo::Server::Daemon]]
+=item * [[Mojo::Server::Daemon]]
 
 高度にポータブルな非同期 I/O HTTP 1.1 および WebSocket サーバ。
 開発とテストには申し分ありません。
 
-[[Mojo::Server::Hypnotoad]]
+=item * [[Mojo::Server::Hypnotoad]]
 
 完全な機能を備え、UNIXに最適化された、
 プレフォーキング非同期 I/O HTTP 1.1 および WebSocket サーバ。
 停止時間なしでのソフトウェア更新(ホットデプロイメント)をサポートします。
 
-[[Mojo::Server::CGI]], [[Mojo::Server::FastCGI]], [[Mojo::Server::PSGI]]
+=item * [[Mojo::Server::CGI]], [[Mojo::Server::FastCGI]], [[Mojo::Server::PSGI]]
 
 そのままで CGI, FastCGI, PSGI を透過的にサポート。
 
-[[Mojo::Template]]
+=item * [[Mojo::Template]]
 
 とても Perl 的、かつ最小限のテンプレートシステム。
 
-[[Mojo::ByteStream]]
+=item * [[Mojo::ByteStream]]
 
 無数の、ポータブルかつとても便利なバイトストリーム操作手段。
 
-[[Mojolicious::Commands]]
+=item * [[Mojolicious::Commands]]
 
 プラガブルなコマンドラインシステム、かつ C<mojo> スクリプトの背骨。
 
-[[Test::Mojo]]
+=item * [[Test::Mojo]]
 
 ウェブアプリケーションのためのテスト駆動開発ツールキット。
 
-[[ojo]]
+=item * [[ojo]]
 
 上記全ての利用をワンライナーでお楽しみ下さい。
 
@@ -118,5 +129,7 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 多くの異なる作者による、多くの文書と例を Mojolicious wiki
 (L<http://github.com/kraih/mojo/wiki>) で見つけることができます。
+
+(2012/1/3更新)
 
 =cut
