@@ -9,10 +9,10 @@ Mojolicious::Plugin::Charset - 文字セットプラグイン
 =head1 使い方
 
   # Mojolicious
-  $self->plugin(charset => {charset => 'Shift_JIS'});
+  $self->plugin(Charset => {charset => 'Shift_JIS'});
 
   # Mojolicious::Lite
-  plugin charset => {charset => 'Shift_JIS'};
+  plugin Charset => {charset => 'Shift_JIS'};
 
 =head1 説明
 
@@ -26,11 +26,11 @@ Mojolicious::Plugin::Charset - 文字セットプラグイン
 =head2 C<charset>
 
   # Mojolicious::Lite
-  plugin charset => {charset => 'Shift_JIS'};
+  plugin Charset => {charset => 'Shift_JIS'};
 
 アプリケーションの文字セット。
 
-=head1 METHODS
+=head1 メソッド
 
 [[Mojolicious::Plugin::Charset]]は
 [[Mojolicious::Plugin]]からすべてのメソッドを継承しており、
@@ -45,5 +45,7 @@ Mojolicious::Plugin::Charset - 文字セットプラグイン
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
