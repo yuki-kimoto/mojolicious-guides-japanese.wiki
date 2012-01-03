@@ -1,9 +1,6 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
-
-=head1 Mojolicious::Plugin::HeaderCondition
 
 =head1 名前
 
@@ -12,37 +9,51 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
 =head1 使い方
 
   # Mojolicious
-  $self->plugin('header_condition');
-
-  # Must match all of these headers
-  $self->routes->route('/:controller/:action')->over(headers => {
-    X-Secret-Header => 'Foo',
-    Referer => qr/^https?:\/\/example\.com\//
-  })->to('foo#bar');
+  $self->plugin('HeaderCondition');
+  $self->routes->route('/:controller/:action')
+    ->over(headers => {Referer => qr/example\.com/});
 
   # Mojolicious::Lite
-  plugin 'header_condition';
-  get '/' => (headers => {'Referer' => qr/^https?:\/\/example\.com\//})
-    => sub {...};
+  plugin 'HeaderCondition';
+  get '/' => (headers => {Referer => qr/example\.com/}) => sub {...};
+
+  # All headers need to match
+  $self->routes->route('/:controller/:action')->over(headers => {
+    'X-Secret-Header' => 'Foo',
+    Referer => qr/example\.com/
+  });
+
+  # The "agent" condition is a shortcut for the "User-Agent" header
+  get '/' => (agent => qr/Firefox/) => sub {...};
+
+  # The "host" condition is a shortcut for the detected host
+  # (usually the "Host" or "X-Forwarded-Host" header)
+  get '/' => (host => qr/mojolicio\.us/) => sub {...};
 
 =head1 説明
 
-[[Mojolicous::Plugin::HeaderCondition]]はヘッダーを元にしたのためのルート条件です。
+[[Mojolicious::Plugin::HeaderCondition]]はルートに基づいた
+ユーザーエージェントのルートの条件です。
+これはコアのプラグインで
+いつでも有効になっており、そのコードは新しいプラグインを構築する
+ことを学ぶための良いサンプルです。
 
 =head1 メソッド
 
-[[Mojolicious::Plugin::HeaderCondition]]は
-[[Mojolicious::Plugin]]からすべてのメソッドを継承しており、
+[[Mojolicious::Plugin::HeaderCondition]]は[[Mojolicious::Plugin]]
+からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<register>
 
   $plugin->register;
 
-[[Mojolicious]]アプリケーションの条件を登録します。
+[[Mojolicious]]アプリケーションに条件を登録します。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
