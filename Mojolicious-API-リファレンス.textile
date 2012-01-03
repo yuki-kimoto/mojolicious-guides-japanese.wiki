@@ -79,15 +79,15 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Controller]] - コントローラーの基底クラス
 * [[Mojolicious::Lite]] - マイクロウェブフレームワーク
 * [[Mojolicious::Plugin]] - プラグイン基底クラス
-* [[Mojolicious::Plugin::Config]] - コンフィグプラグイン
 * [[Mojolicious::Plugin::Charset]] - 文字セットプラグイン
+* [[Mojolicious::Plugin::Config]] - コンフィグプラグイン
 * [[Mojolicious::Plugin::DefaultHelpers]] - デフォルトヘルパープラグイン
-* [[Mojolicious::Plugin::EpRenderer]] - EP描画プラグイン
-* [[Mojolicious::Plugin::EplRenderer]] - EPL描画プラグイン
+* [[Mojolicious::Plugin::EPLRenderer]] - EPL描画プラグイン
+* [[Mojolicious::Plugin::EPRenderer]] - EP描画プラグイン
 * [[Mojolicious::Plugin::HeaderCondition]] - ヘッダー条件プラグイン
 * [[Mojolicious::Plugin::I18n]] - 国際化プラグイン
-* [[Mojolicious::Plugin::JsonConfig]] - JSONコンフィグプラグイン
-* [[Mojolicious::Plugin::PodRenderer]] - PODレンダラープラグイン
+* [[Mojolicious::Plugin::JSONConfig]] - JSONコンフィグプラグイン
+* [[Mojolicious::Plugin::PODRenderer]] - PODレンダラープラグイン
 * [[Mojolicious::Plugin::PoweredBy]] - Powered Byプラグイン
 * [[Mojolicious::Plugin::RequestTimer]] - リクエストタイマープラグイン
 * [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
