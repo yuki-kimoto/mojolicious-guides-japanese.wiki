@@ -4,19 +4,19 @@
 
 =head1 名前
 
-Mojolicious::Plugin::EplRenderer - EPLレンダラプラグイン
+Mojolicious::Plugin::EPLRenderer - EPLレンダラプラグイン
 
 =head1 使い方
 
   # Mojolicious
-  $self->plugin('epl_renderer');
+  $self->plugin('EPLRenderer');
 
   # Mojolicious::Lite
-  plugin 'epl_renderer';
+  plugin 'EPLRenderer';
 
 =head1 説明
 
-[[Mojolicious::Plugin::EplRenderer]]はC<epl>テンプレートのレンダラです。
+[[Mojolicious::Plugin::EPLRenderer]]はC<epl>テンプレートのレンダラです。
 C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
 これはコアのプラグインで、いつでも有効になっており、
 そのコードは新しいプラグインを構築する
@@ -24,7 +24,7 @@ C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
 
 =head1 メソッド
 
-[[Mojolicious::Plugin::EplRenderer]]は
+[[Mojolicious::Plugin::EPLRenderer]]は
 [[Mojolicious::Plugin]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
@@ -37,5 +37,7 @@ C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
