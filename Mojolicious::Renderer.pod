@@ -9,7 +9,6 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
 =head1 使い方
 
   use Mojolicious::Renderer;
-
   my $renderer = Mojolicious::Renderer->new;
 
 =head1 説明
@@ -35,8 +34,8 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
   my $default = $renderer->default_format;
   $renderer   = $renderer->default_format('html');
 
-C<format>がスタッシュに設定されていない場合の描画のためのデフォルトのフォーマット
-レンダラはコンテンツのMIMEタイプを検索するために[[Mojolicious::Types]]を利用します。
+C<format>がスタッシュに設定されていない場合の描画のためのデフォルトのフォーマット。
+レンダラはコンテンツのMIMEタイプを検索するために[[Mojolicious]]のC<types>を使用します。
 
 =head2 C<default_handler>
 
@@ -51,12 +50,12 @@ C<format>がスタッシュに設定されていない場合の描画のため�
 
 =item epl
 
-[[Mojolicious::Plugin::EplRenderer]]によって処理される
+[[Mojolicious::Plugin::EPLRenderer]]によって処理される
 C<Embedded Perl Lite> 
 
 =item ep
 
-[[Mojolicious::Plugin::EpRenderer]]によって処理される
+[[Mojolicious::Plugin::EPRenderer]]によって処理される
 C<Embedded Perl>
 
 =back
@@ -67,6 +66,7 @@ C<Embedded Perl>
   $renderer   = $renderer->default_template_class('main');
 
 レンダラはC<DATA>のテンプレートを探すためにこのクラスを使用します。
+デフォルトはC<main>です。
 
 =head2 C<detect_templates>
 
@@ -128,7 +128,7 @@ C<Embedded Perl>
   $renderer = $renderer->add_handler(epl => sub { ... });
     
 レンダラに新しいハンドラを追加します。
-サンプルのレンダラとして[[Mojolicious::Plugin::EpRenderer]]
+サンプルのレンダラとして[[Mojolicious::Plugin::EPRenderer]]
 を見てください。
 
 =head2 C<add_helper>
@@ -136,7 +136,7 @@ C<Embedded Perl>
   $renderer = $renderer->add_helper(url_for => sub { ... });
 
 新しいヘルパーをレンダラに登録します。
-サンプルのヘルパーについては[[Mojolicious::Plugin::EpRenderer]]を見てください。
+サンプルのヘルパーについては[[Mojolicious::Plugin::EPRenderer]]を見てください。
 
 =head2 C<get_data_template>
 
@@ -147,7 +147,7 @@ C<Embedded Perl>
     template_class => 'main'
   }, 'foo.html.ep');
 
-名前を指定してC<DATA>セクションのテンプレートを取得します。
+名前を指定してC<DATA>テンプレートを取得します。
 通常はハンドラで利用されます。
 
 =head2 C<render>
@@ -158,9 +158,9 @@ C<Embedded Perl>
 Mojoのレンダラのひとつを通して出力を描画します。
 このレンダラはいくつかの設定を必要とします。
 C<template>やC<text>/C<json>と同様に
-少なくともデフォルトのC<format>とデフォルトのC<handler>を持っているいる必要があります。
+少なくともデフォルトのC<format>とデフォルトのC<handler>を持っている必要があります。
 よりユーザーフレンドリーなインターフェースについては
-[[Mojolicious::Controller]]を見てください。
+[[Mojolicious::Controller]]のC<render>を見てください。
 
 =head2 C<template_name>
 
@@ -170,7 +170,7 @@ C<template>やC<text>/C<json>と同様に
     handler  => 'epl'
   });
 
-C<template>, C<format>, C<handler>のオプションのハッシュに基づいて
+C<template>, C<format>, C<handler>を持つオプションのハッシュに基づいて
 テンプレート名を構築します。
 
 =head2 C<template_path>
@@ -181,11 +181,13 @@ C<template>, C<format>, C<handler>のオプションのハッシュに基づい�
     handler  => 'epl'
   });
 
-C<template>, C<format>, C<handler>のオプションのハッシュに基づいて、
+C<template>, C<format>, C<handler>を持つオプションのハッシュに基づいて、
 テンプレートのフルパスを構築します。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
