@@ -21,20 +21,20 @@ Mojolicious::Guides::Cookbook - クックブック
 含んでいます。これは通常、開発時に利用されますが、小から中規模の
 アプリケーションであれば、十分に堅固で速いです。
 
-  % ./script/myapp daemon
+  $ ./script/myapp daemon
   Server available at http://127.0.0.1:3000.
 
 多くの設定オプションがあり、Perl が実行できるすべてのプラットフォームで
 実行できることが知られています。
 
-  % ./script/myapp help daemon
+  $ ./script/myapp help daemon
   ...List of available options...
 
 もうひとつの大きな利点は、そのままで TLS と WebSoket をサポートして
 いることです。
 
-  % ./script/myapp daemon --listen https://*:3000
-  Server available at https://*:3000.
+  $ ./script/myapp daemon --listen https://*:3000
+  Server available at https://127.0.0.1:3000.
 
 テスト目的のための開発証明書が適切に組み込まれているので、うまく動きます。
 
@@ -54,8 +54,8 @@ Mojolicious::Guides::Cookbook - クックブック
 これは、通常の組込みウェブサーバに基いていますが、
 そのままの状態で明確に製品環境のために最適化されています。
 
-  % hypnotoad script/myapp
-  Server available at http://*:8080.
+  $ hypnotoad script/myapp
+  Server available at http://127.0.0.1:8080.
 
 設定ファイルは、最大限のカスタマイズ可能性のため、
 単純な Perl スクリプトです。
@@ -69,7 +69,15 @@ Mojolicious::Guides::Cookbook - クックブック
 することなく、ただ C<USR2> シグナルを送るだけで [[Mojolicious]] や 
 Perl、システムライブラリでさえ更新できることを意味しています。
 
-  % kill -s 'USR2' `cat hypnotoad.pid`
+  $ hypnotoad script/myapp
+  Starting hot deployment for Hypnotoad server 31841.
+
+リバースプロキシーの後ろでC<Hypnotoad>を使っている場合は、プロキシのサーポートを有効にしたい
+かもしれません。[[Mojolicious]]はC<X-Forwarded-For>, C<X-Forwarded-Host>, C<X-Forwarded-HTTPS>
+を自動的に検知します。
+
+  # hypnotoad.conf
+  {proxy => 1};
 
 =head2 Nginx
 
@@ -85,35 +93,37 @@ Perl、システムライブラリでさえ更新できることを意味して�
     location / {
       proxy_read_timeout 300;
       proxy_pass http://myapp;
-      proxy_set_header Host $http_host;
+      proxy_set_header Host $host;
       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-HTTPS 0;
     }
   }
 
-また、あなたのプロキシが、アプリケーションとは物理的に異なるマシンにあり、
-それが自動的に検知されないのならば、あなたは C<hypnotoad> で
-リバースプロキシのサポートを可能にしたいと思うかもしれません。
+=head2 Apache/mod_proxy
 
-  # hypnotoad.conf
-  {proxy => 1};
+もうひとつのよいリバースプロキシはApacheのC<mod_proxy>でしょう。
+設定は上記のNginxにとてもよく似ています。
+
+  <VirtualHost *:80>
+    ServerName localhost
+    <Proxy *>
+      Order deny,allow
+      Allow from all
+    </Proxy>
+    ProxyRequests Off
+    ProxyPreserveHost On
+    ProxyPass / http://localhost:8080 keepalive=On
+    ProxyPassReverse / http://localhost:8080/
+    RequestHeader set X-Forwarded-HTTPS "0"
+  </VirtualHost>
 
 =head2 Apache/CGI
 
-C<CGI> はそのままでサポートされており、あなたの [[Mojolicious]] 
+C<CGI>がサポートされており、あなたの [[Mojolicious]] 
 アプリケーションは C<CGI> スクリプトとして実行されていることを
 自動的に検知します。
 
   ScriptAlias / /home/sri/myapp/script/myapp
-
-=head2 Apache/FastCGI
-
-C<FastCGI> もまた、そのままでサポートされており、あなたの [[Mojolicious]] 
-アプリケーションは C<FastCGI> スクリプトとして実行されていることを
-自動的に検知します。
-
-  FastCgiIpcDir /home/sri/myapp
-  FastCgiServer /home/sri/myapp/script/myapp -processes 1
-  Alias / /home/sri/myapp/script/myapp/
 
 =head2 PSGI/Plack
 
@@ -124,7 +134,7 @@ L<PSGI> と L<Plack> は Python の WSGI と Ruby の Rack に触発されてい
 [[Mojolicious]] アプリケーションは、 L<Plack> でデプロイするのが
 とてつもなく簡単です。
 
-  % plackup ./script/myapp
+  $ plackup ./script/myapp
   HTTP::Server::PSGI: Accepting connections at http://0:5000/
 
 L<Plack> は、あなたが C<FCGI>, C<SCGI>, C<mod_perl> などから
@@ -132,7 +142,7 @@ L<Plack> は、あなたが C<FCGI>, C<SCGI>, C<mod_perl> などから
 必ずアプリケーションのホームディレクトリから C<plackup> を実行してください。
 そうでないとライブラリが見つからないかもしれません。
 
-  % plackup ./script/myapp -s FCGI -l /tmp/myapp.sock
+  $ plackup ./script/myapp -s FCGI -l /tmp/myapp.sock
 
 C<plackup> はスクリプトをロードするのに奇妙なトリックを使っているため、
 [[Mojolicious]] がアプリケーションのホームディレクトリを常に検知できるとは
@@ -140,7 +150,7 @@ C<plackup> はスクリプトをロードするのに奇妙なトリックを使
 同じ理由で、C<app-E<gt>start> はアプリケーションのスクリプトの中の
 最後の Perl の文である必要があります。
 
-  % MOJO_HOME=/home/sri/myapp plackup ./script/myapp
+  $ MOJO_HOME=/home/sri/myapp plackup ./script/myapp
   HTTP::Server::PSGI: Accepting connections at http://0:5000/
 
 いくつかのサーバのアダプタは C<.psgi> ファイルを要求するかもしれません。
@@ -148,27 +158,33 @@ C<plackup> はスクリプトをロードするのに奇妙なトリックを使
 よいだけです。なぜならスクリプトは C<PLACK_ENV> 環境変数の存在を検知すると
 自動的にそのように振舞うからです。
 
-=head2 Apache/mod_perl (PSGI/Plack)
+=head2 Plackミドルウェア
 
-C<mod_perl> は C<plackup> なしで利用できる C<PSGI> アダプタの良い例です。
-[[Mojolicious]] の L<PSGI> の検知のために、 C<PALCK_ENV> 環境変数の設定が
-必要なことに注意してください。
+C<myapp.fcgi>などのラッパースクリプトは、デプロイメントとアプリケーションロジックを
+分離するのにとてもよい方法です。
 
-  <VirtualHost *:80>
-    ServerName localhost
-    DocumentRoot /home/sri/myapp/public
+  #!/usr/bin/env plackup -s FCGI
+  use Plack::Builder;
 
-    <Perl>
-      $ENV{PLACK_ENV} = 'production';
-      $ENV{MOJO_HOME} = '/home/sri/myapp';
-    </Perl>
+  builder {
+    enable 'Deflater';
+    require 'myapp.pl';
+  };
 
-    <Location /myapp>
-      SetHandler perl-script
-      PerlHandler Plack::Handler::Apache2
-      PerlSetVar psgi_app /home/sri/myapp/script/myapp
-    </Location>
-  </VirtualHost>
+けれども、アプリケーションの中でミドルウェアを使うこともできます。
+
+  use Mojolicious::Lite;
+  use Plack::Builder;
+
+  get '/welcome' => sub {
+    my $self = shift;
+    $self->render(text => 'Hello Mojo!');
+  };
+
+  builder {
+    enable 'Deflater';
+    app->start;
+  };
 
 =head2 書き換え
 
@@ -184,6 +200,178 @@ C<before_dispatch> フックを使用できます。
     $self->req->url->base->scheme('https')
       if $self->req->headers->header('X-Forwarded-Protocol') eq 'https';
   });
+
+=head2 埋め込み
+
+次から次へ、設定ファイル、データベース接続、他のスクリプトの中のヘルパーなどの[[Mojolicious]]アプリケーションのパーツを再利用したくなるかもしれません。
+次のようなモックサーバーで、それらを埋め込むことができます。
+
+  use Mojo::Server;
+
+  # モックサーバーでアプリケーションをロード
+  my $server = Mojo::Server->new;
+  my $app = $server->load_app('./myapp.pl');
+
+  # 完全に初期化されたアプリケーションにアクセス
+  say $app->static->root;
+
+外部のイベントループのような外部の環境に、[[Mojolicious]]アプリケーションを埋め込むために、
+組み込みのWebサーバーを利用することもできます。
+
+  use Mojolicious::Lite;
+  use Mojo::Server::Daemon;
+
+  # 通常のアクション
+  get '/' => sub {
+    my $self = shift;
+    $self->render(text => 'Hello World!');
+  };
+
+  # カスタムのdaemonでアプリケーションに接続
+  my $daemon =
+    Mojo::Server::Daemon->new(app => app, listen => ['http://*:8080']);
+  $daemon->prepare_ioloop;
+
+  # 外部の環境から"one_tick"を繰り返し呼び出す
+  $daemon->ioloop->one_tick while 1;
+
+REAL-TIME WEB 
+
+The real-time web is a collection of technologies that include Comet (long-polling), EventSource and WebSockets, which allow content to be pushed to consumers as soon as it is generated, instead of relying on the more traditional pull model.
+
+=head1 WebSocket
+
+WebSocketプロトコルは、サーバーとクライアントの間での、双方向でレイテンシーの低いコミュニケーションチャンネルです。
+メッセージの受け取りは、トランザクションのC<message>イベントを購読するだけなのでとても簡単です。
+これらのすべてはイベントベースなので、長いブロックはするべきではありません。
+
+  use Mojolicious::Lite;
+
+  # ブラウザー側でのテンプレート
+  get '/' => 'index';
+
+  # WebSocketエコーサービス
+  websocket '/echo' => sub {
+    my $self = shift;
+
+    # 接続された
+    $self->app->log->debug('WebSocket connected.');
+
+    # メッセージがやってくる
+    $self->on(message => sub {
+      my ($self, $message) = @_;
+      $self->send_message("echo: $message");
+    });
+
+    # 接続を閉じる
+    $self->on(finish => sub {
+      my $self = shift;
+      $self->app->log->debug('WebSocket disconnected.');
+    });
+  };
+
+  app->start;
+  __DATA__
+
+  @@ index.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head><title>Echo</title></head>
+    <body>
+      <script>
+        var ws = new WebSocket('<%= url_for('echo')->to_abs %>');
+
+        // Incoming messages
+        ws.onmessage = function(event) {
+          document.body.innerHTML += event.data + '<br/>';
+        };
+
+        // Outgoing messages
+        window.setInterval(function() {
+          ws.send('Hello Mojo!');
+        }, 1000);
+      </script>
+    </body>
+  </html>
+
+C<finish>イベントはWebSocketの接続が閉じられた直後に放出されます。
+
+=head2 WebSocketの試験
+
+WebSocketの接続の上でのメッセージのやり取りは動的なものですが、
+しばしば予測可能なものです。
+これはむしろうれしいことで、[[Test::Mojo]]のAPIが利用できます。
+
+  use Test::More tests => 4;
+  use Test::Mojo;
+
+  # アプリケーションの取り込み
+  use FindBin;
+  require "$FindBin::Bin/../echo.pl";
+
+  # エコーWebサーバーの試験
+  my $t = Test::Mojo->new;
+  $t->websocket_ok('/echo')->send_message_ok('Hello Mojo!')
+    ->message_is('echo: Hello Mojo!')->finish_ok;
+
+=head2 イベントソース
+
+HTML5のイベントソースはロングポーリングの特別な形式で、
+サーバーからクライアントへDOMイベントを直接送信することができます。
+これは一方行なので、クライアントからサーバーへのデータの送信は、
+Ajaxリクエストを使う必要があります。
+しかしながら、利点は、HTTPプロトコルを透過的に再利用しているので、
+低レベルのインフラしか必要としないことです。
+
+  use Mojolicious::Lite;
+
+  # ブラウザサイドのコードによるテンプレート
+  get '/' => 'index';
+
+  # ログメッセージのためのイベントソース
+  get '/events' => sub {
+    my $self = shift;
+
+    # 接続のタイムアウトを少し増加させる
+    Mojo::IOLoop->stream($self->tx->connection)->timeout(300);
+
+    # コンテントタイプの変更
+    $self->res->headers->content_type('text/event-stream');
+
+    # "message"イベントを購読紙、"log"イベントをブラウザに送る
+    my $cb = $self->app->log->on(message => sub {
+      my ($log, $level, $message) = @_;
+      $self->write("event:log\ndata: [$level] $message\n\n");
+    });
+
+    # 終わったら、"message"イベントを購読するのを再びやめる
+    $self->on(finish => sub {
+      my $self = shift;
+      $self->app->log->unsubscribe(message => $cb);
+    });
+  };
+
+  app->start;
+  __DATA__
+
+  @@ index.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head><title>LiveLog</title></head>
+    <body>
+      <script>
+        var events = new EventSource('<%= url_for 'events' %>');
+
+        // Subscribe to "log" event
+        events.addEventListener('log', function(event) {
+          document.body.innerHTML += event.data + '<br/>';
+        }, false);
+      </script>
+    </body>
+  </html>
+
+C<message>イベントは、新しいログメッセージ毎に放出され、
+C<finish>イベントはトランザクションが終了したときに放出されます。
 
 =head1 ユーザーエージェント
 
@@ -202,11 +390,11 @@ C<before_dispatch> フックを使用できます。
   my $tx = $ua->get('mojolicio.us/perldoc');
 
   # タイトルを抽出
-  print 'Title: ', $tx->res->dom->at('head > title')->text, "\n";
+  say 'Title: ', $tx->res->dom->at('head > title')->text;
 
   # 見出しを抽出
   $tx->res->dom('h1, h2, h3')->each(sub {
-    print 'Header: ', shift->all_text, "\n";
+    say 'Heading: ', shift->all_text;
   });
 
 特に、あなたの [[Mojolicious]] アプリケーションの単体テストでは、
@@ -214,10 +402,10 @@ C<before_dispatch> フックを使用できます。
 
 =head2 JSON ウェブサービス
 
-最近のほとんどのウェブサービスは、 JSON データ交換フォーマットに
-基いています。
-それが正に、 [[Mojolicious]] に、おそらく最速の pure-Perl 実装である
-[[Mojo::JSON]] が組み込まれている理由です。
+最近のほとんどのウェブサービスは、 JSON データ交換フォーマットを
+ベースにしています。
+それで、[[Mojolicious]] には、おそらく最速の pure-Perl 実装である
+[[Mojo::JSON]] が組み込まれています。
 
   # 新しいユーザーエージェント
   my $ua = Mojo::UserAgent->new;
@@ -233,9 +421,9 @@ C<before_dispatch> フックを使用できます。
     my $user = $tweet->{from_user};
 
     # 両方を表示
-    my $result = "$text --$user\n\n";
+    my $result = "$text --$user";
     utf8::encode $result;
-    print $result;
+    say $result;
   }
 
 =head2 基本認証
@@ -243,7 +431,7 @@ C<before_dispatch> フックを使用できます。
 ユーザ名とパスワードを URL に追加するだけです。
 
   my $ua = Mojo::UserAgent->new;
-  print $ua->get('https://sri:secret@mojolicio.us/hideout')->res->body;
+  say $ua->get('https://sri:secret@mojolicio.us/hideout')->res->body;
 
 =head2 追加リクエストを装飾
 
@@ -256,15 +444,14 @@ C<on_start> コールバックは、トランザクションが初期化され�
   my $ua = Mojo::UserAgent->new(max_redirects => 10);
 
   # 各リクエストに気の利いたヘッダを追加
-  $ua->on_start(sub {
-    my $tx = pop;
+  $ua->on(start => sub {
+    my ($ua, $tx) = @_;
     $tx->req->headers->header('X-Bender' => 'Bite my shiny metal ass!');
-    print 'Request: ', $tx->req->url->clone->to_abs, "\n";
+    say 'Request: ', $tx->req->url->clone->to_abs;
   });
 
   # リダイレクトされるであろうリクエスト
-  print 'Title: ',
-    $ua->get('google.com')->res->dom->at('head > title')->text, "\n";
+  say 'Title: ', $ua->get('google.com')->res->dom->at('head > title')->text;
 
 これはプロキシへの C<CONNECT> リクエストに対してでさえも動作します。
 
@@ -274,23 +461,35 @@ C<on_start> コールバックは、トランザクションが初期化され�
 受け取るのは実に扱いにくい場合がありますが、
 [[Mojo::UserAgent]] はそれを本当に簡単にします。
 
+  # 通常のトランザクションを構築
   my $ua = Mojo::UserAgent->new;
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
-  $tx->res->body(sub { print $_[1] });
+
+  # デフォルトのコンテントパーサーを無効にするために
+  $tx->res->content->unsubscribe('read')->on(read => sub {
+    my ($content, $chunk) = @_;
+    say "Streaming: $chunk";
+  });
+
+  # トランザクションの処理
   $ua->start($tx);
 
-C<body> コールバックは受け取られたそれぞれのデータのチャンク(塊)に
-対して呼ばれ、必要であれば C<chunked> エンコーディングさえ透過的に
-扱われるでしょう。
+C<read>イベントはデータの断片の到着毎に放出されます。
+必要であればチャンクドエンコーディングは透過的に扱われるでしょう。
 
 =head2 ストリーミングリクエスト
 
 ストリーミングリクエストを送るのもほとんど同じくらい簡単です。
 
-  my $ua      = Mojo::UserAgent->new;
-  my $tx      = $ua->build_tx(GET => 'http://mojolicio.us');
+  # 通常のトランザクションを構築
+  my $ua = Mojo::UserAgent->new;
+  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
+
+  # コンテンツの準備
   my $content = 'Hello world!';
   $tx->req->headers->content_length(length $content);
+
+  # 排出コールバックで直接書き込みを開始
   my $drain;
   $drain = sub {
     my $req   = shift;
@@ -298,16 +497,15 @@ C<body> コールバックは受け取られたそれぞれのデータのチャ
     $drain    = undef unless length $content;
     $req->write($chunk, $drain);
   };
-  $drain->($tx->req);
+  $tx->req->$drain;
+
+  # トランザクションの処理
   $ua->start($tx);
 
-=for original
-The drain callback passed to C<write> will be invoked whenever the entire
-previous chunk has been written to the kernel send buffer.
-
-C<write> に渡された drain (排出) コールバックは、前の全体のチャンクが
-カーネル送信バッファに書かれたときはいつも呼び出されるでしょう。
-I<(この段落の訳の修正を希望します)>
+The drain callback passed to write will be invoked whenever the entire previous chunk has actually been written.
+書き込みのために渡された排出コールバックは、
+前のチャンクの全部が実際に書き込まれるたびに、
+呼び出されます。
 
 =head2 大きなファイルのダウンロード
 
@@ -336,7 +534,7 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
   $ua->post_form('mojolicio.us/upload',
     {image => {file => '/Users/sri/hello.png'}});
 
-そしてもう一度、メモリ使用量を心配する必要はなく、すべてのデータが
+メモリ使用量を心配する必要はなく、すべてのデータが
 ファイルから直接ストリーミングされるでしょう。
 
   # PUT 経由でファイルをアップロード
@@ -346,16 +544,16 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
   $tx->req->content->asset($asset);
   $ua->start($tx);
 
-=head2 非ブロッキング
+=head2 非同期
 
-[[Mojo::UserAgent]] は根底から非ブロッキングになるように設計されており、
-全てのブロッキング API はただの簡単で便利なラッパーです。
+[[Mojo::UserAgent]] は根底から非同期になるように設計されており、
+全ての非同期API はただの簡単で便利なラッパーです。
 特に、ウェブクローリングのような待ち時間が大きな処理では、
 同時に多くの並列接続をアクティブに保つことができるので、
 これは非常に便利です。
 
   # FIFO キュー
-  my @urls = qw/google.com/;
+  my @urls = ('google.com');
 
   # 5つまでのリダイレクトを追跡するユーザーエージェント
   my $ua = Mojo::UserAgent->new(max_redirects => 5);
@@ -371,16 +569,16 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
 
     # コールバックの追加により、非ブロッキングに取得
     $ua->get($url => sub {
-      my $tx = pop;
+      my ($ua, $tx) = @_;
 
       # URL を抽出
-      print "[$id] $url\n";
+      say "[$id] $url";
       $tx->res->dom('a[href]')->each(sub {
+        my $e = shift;
 
-        # 絶対 URL を構築
-        my $url = Mojo::URL->new(shift->attrs->{href});
-        $url    = $url->base($tx->req->url)->to_abs;
-        print " -> $url\n";
+        # 絶対URLを構築
+        my $url = Mojo::URL->new($e->{href})->to_abs($tx->req->url);
+        say " -> $url";
 
         # キューに追加
         push @urls, $url;
@@ -399,57 +597,124 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
 
 あなたは [[Mojo::IOLoop]] イベントループを完全に制御できます。
 
-=head2 コマンド行
+=head2 並列のブロッキングリクエスト
+
+複数のノンブロッキングリクエストを同期させるために、
+[[Mojo::IOLoop]]のディレイを使うことによって、
+ブロッキングの振る舞いをエミュレートすることができます。
+
+  # 同期のノンブロッキングリクエストと結果のキャプチャ
+  my $ua    = Mojo::UserAgent->new;
+  my $delay = Mojo::IOLoop->delay;
+  $ua->get('http://mojolicio.us'         => $delay->begin);
+  $ua->get('http://mojolicio.us/perldoc' => $delay->begin);
+  my ($tx, $tx2) = $delay->wait;
+
+結果のトランザクションは、ランダムな順であることに注目してください。
+
+=head2 コマンドライン
 
 コマンド行から膨大な HTML ファイルをチェックするのが嫌ではありませんか?
 それを変えようとする C<mojo get> コマンドに感謝。
-[[Mojo::DOM]] からの CSS3 セレクタで実際に重要な部分だけを選ぶことができます。
+[[Mojo::DOM]] のCSS3 セレクタと[[Mojo::JSON::Pointer]]のJSONポインター
+で実際に重要な部分だけを選ぶことができます。
 
-  % mojo get http://mojolicio.us 'head > title'
-  ...
+  $ mojo get http://mojolicio.us 'head > title'
 
 全ての id 属性のリストについてはどうですか?
 
-  % mojo get http://mojolicio.us '*' attr id
-  ...
+  $ mojo get http://mojolicio.us '*' attr id
 
 または、全ての見出しタグのテキスト内容については?
 
-  % mojo get http://mojolicio.us 'h1, h2, h3' text
-  ...
+  $ mojo get http://mojolicio.us 'h1, h2, h3' text
 
 おそらく三番目の見出しのテキストは?
 
-  % mojo get http://mojolicio.us 'h1, h2, h3' 3 text
-  ...
+  $ mojo get http://mojolicio.us 'h1, h2, h3' 3 text
 
 入れ子の子要素からも全てのテキストを抽出できます。
 
-  % mojo get http://mojolicio.us '#mojobar' all
-  ...
+  $ mojo get http://mojolicio.us '#mojobar' all
 
 リクエストをカスタマイズすることもできます。
 
-  % mojo get --method post --content 'Hello!' http://mojolicio.us
-  ...
-  % mojo get --header 'X-Bender: Bite my shiny metal ass!' http://google.com
-  ...
+  $ mojo get --method POST --content 'Hello!' http://mojolicio.us
+  $ mojo get --header 'X-Bender: Bite my shiny metal ass!' http://google.com
 
 リダイレクトを辿り、全ての (HTTP) ヘッダメッセージを見ることができます。
 
-  % mojo get --redirect --verbose http://reddit.com 'head > title'
-  ...
+  $ mojo get --redirect --verbose http://reddit.com 'head > title'
+
+JSONデータ構造から本当に必要な情報を抽出できます。
+
+  $ mojo get http://search.twitter.com/search.json /error
 
 これはあなたのアプリケーションをテストするための非常に貴重な
 ツールかもしれません。
 
-  % ./myapp.pl get /welcome 'head > title'
-  ...
+  $ ./myapp.pl get /welcome 'head > title'
 
 =head1 ハック
 
 頻繁には使わないかもしれませんが、いつか役に立つかもしれないハックを
 お楽しみ下さい。
+
+=head2 速い試験
+
+C<make test>を最後まで待つのは嫌いじゃないですか?
+新しいPerlのバージョンであれば、
+C<HARNESS_OPTIONS>環境変数を
+設定することで、複数のCPUコアを使って、試験を並列に行うことができます。
+
+  $ HARNESS_OPTIONS=j9 make test
+  ...
+C<j9>を設定すると、9のテストを同時に実行することができます。
+たとえば、[[Mojolicious]]の試験はデュアルコアのラップトップで3倍早く終了します。
+
+=head2 Mojoliciousにコマンドを追加
+
+おそらくこれまで、[[Mojolicious::Commands]]で説明されている組み込みの多くのコマンドを使って
+きたのではないでしょうか。
+でも、新しいコマンドを追加して、自動的にコマンドラインインターフェースに
+加えることができるんです。
+
+  package Mojolicious::Command::spy;
+  use Mojo::Base 'Mojo::Command';
+
+  sub run {
+    my ($self, $whatever) = @_;
+
+    # Leak secret passphrase
+    if ($whatever eq 'secret') {
+      my $secret = $self->app->secret;
+      say qq/The secret of this application is "$secret"./;
+    }
+  }
+
+  1;
+
+[[Mojo::Command]]における多くの便利なメソッドと属性は
+オーバーライドすることが可能です。
+
+  $ mojo spy secret
+  The secret of this application is "Mojolicious::Lite".
+
+  $ ./myapp.pl spy secret
+  The secret of this application is "secret".
+
+=head2 アプリケーションの上でコードを実行する
+
+[[Mojolicious]]アプリケーションの上で、すばやいワンライナーを実行することについて考えたことがありますか。
+C<eval>コマンドでそれを実行することができ、アプリケーションのインスタンス自体には
+C<app>でアクセスできます。
+
+  $ mojo generate lite_app
+  $ ./myapp.pl eval 'say app->static->root'
+
+C<verbose>オプションで、自動的に戻り値をC<STDOUT>に出力させることができます。
+
+  $ ./myapp.pl eval -v 'app->static->root'
 
 =head2 あなたのアプリケーションをインストール可能に
 
@@ -457,11 +722,10 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
 これまで考えたことはありますか? 
 それは実際、あなたが考えるよりはるかに簡単です。
 
-  % mojo generate app
-  ...
-  % cd my_mojolicious_app
-  % mv public lib/MyMojoliciousApp/
-  % mv templates lib/MyMojoliciousApp/
+  $ mojo generate app
+  $ cd my_mojolicious_app
+  $ mv public lib/MyMojoliciousApp/
+  $ mv templates lib/MyMojoliciousApp/
 
 トリックは、モジュールを自動的にインストールできるように、
 C<public>, C<templates> ディレクトリを移動することにあります。
@@ -488,7 +752,7 @@ C<public>, C<templates> ディレクトリを移動することにあります�
     # インストール可能な "templates" ディレクトリへ切替
     $self->renderer->root($self->home->rel_dir('templates'));
 
-    $self->plugin('pod_renderer');
+    $self->plugin('PODRenderer');
 
     my $r = $self->routes;
     $r->route('/welcome')->to('example#welcome');
@@ -499,16 +763,16 @@ C<public>, C<templates> ディレクトリを移動することにあります�
 これが本当にすべてであり、今、あなたのアプリケーションは、他のいかなる
 CPAN モジュールのようにもパッケージすることができます。
 
-  % ./script/my_mojolicious_app generate makefile
-  ...
-  % perl Makefile.PL
-  ...
-  % make test
-  ...
-  % make manifest
-  ...
-  % make dist
-  ...
+  $ ./script/my_mojolicious_app generate makefile
+  $ perl Makefile.PL
+  $ make test
+  $ make manifest
+  $ make dist
+
+もしPAUSEアカウント(http://pause.perl.org)を持っていれば、
+アップロードすることもできます。
+
+  $ mojo cpanify -u USER -p PASS MyMojoliciousApp-0.01.tar.gz
 
 =head2 Hello World
 
@@ -534,32 +798,6 @@ C<Hello World> アプリケーションです。
 そして、 [[Mojolicious::Commands]] からの全てのコマンドを使うことができます。
 
   perl -Mojo -e'a({text => "Hello World!"})->start' get -v /
-
-=head2 Mojolicious を最新に保つ
-
-この美味しいワンライナーはあなたの [[Mojolicious]] をできるだけ新鮮に
-保つでしょう。
-
-  sudo -s 'mojo get -r cpanmin.us | perl - http://latest.mojolicio.us'
-
-=head2 jQuery (コンテンツ配信網)
-
-最近の [[Mojolicious]] は jQuery が同梱されたバージョンで出荷します。
-この jQuery は、時々オフラインで使用されるかもしれないアプリケーションの
-ための予備として、容易に使用できます。
-
-  <%= javascript
-    'http://ajax.googleapis.com/ajax/libs/jquery/1.4/jquery.min.js' %>
-  <%= javascript begin %>
-    if (typeof jQuery == 'undefined') {
-      var e = document.createElement('script');
-      e.src = '/js/jquery.js';
-      e.type = 'text/javascript';
-      document.getElementsByTagName("head")[0].appendChild(e);
-    }
-  <% end %>
-
-=head1 さらに
 
 あなたは今 [[Mojolicious::Guides]] を読み続けるか、
 より多くの著者による、さらに多くのドキュメントとサンプルを含む
