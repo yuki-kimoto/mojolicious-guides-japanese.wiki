@@ -235,9 +235,10 @@ C<before_dispatch> フックを使用できます。
   # 外部の環境から"one_tick"を繰り返し呼び出す
   $daemon->ioloop->one_tick while 1;
 
-REAL-TIME WEB 
+=head1 リアルタイムWeb
 
-The real-time web is a collection of technologies that include Comet (long-polling), EventSource and WebSockets, which allow content to be pushed to consumers as soon as it is generated, instead of relying on the more traditional pull model.
+リアルタイムWebはComet(ロングポーリング), イベントソース、WebSocketを含むテクノロジーの集合のことです。
+伝統的なプルモデルを頼りにする代わりに、コンテンツを生成してすぐに、消費者にプッシュすることができます。
 
 =head1 WebSocket
 
@@ -436,8 +437,8 @@ C<finish>イベントはトランザクションが終了したときに放出�
 =head2 追加リクエストを装飾
 
 [[Mojo::UserAgent]] は自動的にリダイレクトを辿ることができ、
-C<on_start> コールバックは、トランザクションが初期化された後と
-接続がそれらに関連する前に、それぞれのトランザクションへの
+C<start>イベントによって、トランザクションが初期化された後、
+接続がそれらに関連づけられる前に、それぞれのトランザクションへの
 直接アクセスを可能にします。
 
   # 10 までのリダイレクトを追跡するユーザーエージェント
@@ -502,7 +503,6 @@ C<read>イベントはデータの断片の到着毎に放出されます。
   # トランザクションの処理
   $ua->start($tx);
 
-The drain callback passed to write will be invoked whenever the entire previous chunk has actually been written.
 書き込みのために渡された排出コールバックは、
 前のチャンクの全部が実際に書き込まれるたびに、
 呼び出されます。
@@ -668,7 +668,7 @@ C<HARNESS_OPTIONS>環境変数を
 設定することで、複数のCPUコアを使って、試験を並列に行うことができます。
 
   $ HARNESS_OPTIONS=j9 make test
-  ...
+
 C<j9>を設定すると、9のテストを同時に実行することができます。
 たとえば、[[Mojolicious]]の試験はデュアルコアのラップトップで3倍早く終了します。
 
