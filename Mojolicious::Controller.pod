@@ -81,7 +81,7 @@ WebSocketコネクションを緩やかに終了させます。
 
   my $cb = $c->on(finish => sub {...});
 
-Subscribe to events of C<tx>のイベントを購読します。
+ C<tx>のイベントを購読します。
 C<tx>は通常、[[Mojo::Transaction::HTTP]]か[[Mojo::Transaction::WebSocket]]オブジェクトです。
 
   # トランザクションが終了したときに放出される
