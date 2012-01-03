@@ -476,91 +476,51 @@ MIMEタイプのマッピンは、[[Mojolicious]]のC<types>によって、拡�
 
   app->start;
 
-=head2 状態
+=head2 条件
 
-agentのような「状態(conditions)」を使用すればより強力なルートを構築することができます。
+[[Mojolicious::Plugin::HeaderCondition]]からC<agent>やC<host>のような条件
+を使用すればより強力なルートを構築することができます。
 
-    # /foo
-    get '/foo' => (agent => qr/Firefox/) => sub {
-        shift->render(
-            text => 'Congratulations, you are using a cool browser!');
-    }
+  # /foo (Firefox)
+  get '/foo' => (agent => qr/Firefox/) => sub {
+    my $self = shift;
+    $self->render(text => 'Congratulations, you are using a cool browser.');
+  };
 
-    # /foo
-    get '/foo' => (agent => qr/Internet Explorer/) => sub {
-        shift->render(
-            text => 'Dude, you really need to upgrade to Firefox!');
-    }
+  # /foo (Internet Explorer)
+  get '/foo' => (agent => qr/Internet Explorer/) => sub {
+    my $self = shift;
+    $self->render(text => 'Dude, you really need to upgrade to Firefox.');
+  };
 
-
+  # http://mojolicio.us/bar
+  get '/bar' => (host => 'mojolicio.us') => sub {
+    my $self = shift;
+    $self->render(text => 'Hello Mojolicious.');
+  };
 
 =head2 セッション
 
-セッションの基礎となる署名つき(signed)クッキーは、それを使用し始めてすぐに活用できます。flash()は、stash()と異なり、次のリクエストで利用する値を保存するために利用されます。(stash()は現在のリクエストのためのものです。) これはredirect_toと組み合わせて使用するととても便利です。
+セッションの基礎となる署名つき(signed)クッキーは、それを使用し始めてすぐに活用できます。
 
   use Mojolicious::Lite;
 
-  get '/login' => sub {
+  get '/counter' => sub {
     my $self = shift;
-    my $name = $self->param('name') || '';
-    my $pass = $self->param('pass') || '';
-    return $self->render unless $name eq 'sebastian' && $pass eq '1234';
-    $self->session(name => $name);
-    $self->flash(message => 'Thanks for logging in!');
-    $self->redirect_to('index');
-  } => 'login';
-
-  get '/' => sub {
-    my $self = shift;
-    return $self->redirect_to('login') unless $self->session('name');
-    $self->render;
-  } => 'index';
-
-  get '/logout' => sub {
-    my $self = shift;
-    $self->session(expires => 1);
-    $self->redirect_to('index');
-  } => 'logout';
+    $self->session->{counter}++;
+  };
 
   app->start;
   __DATA__
 
-  @@ layouts/default.html.ep
-  <!doctype html><html>
-    <head><title><%= title %></title></head>
-    <body><%= content %></body>
-  </html>
-
-  @@ login.html.ep
-  % layout 'default';
-  % title 'Login';
-  <%= form_for login => begin %>
-    <% if (param 'name') { %>
-      <b>Wrong name or password, please try again.</b><br>
-    <% } %>
-    Name:<br>
-    <%= text_field 'name' %><br>
-    Password:<br>
-    <%= password_field 'pass' %><br>
-    <%= submit_button 'Login' %>
-  <% end %>
-
-  @@ index.html.ep
-  % layout 'default';
-  % title 'Welcome';
-  <% if (my $message = flash 'message' ) { %>
-    <b><%= $message %></b><br>
-  <% } %>
-  Welcome <%= session 'name' %>!<br>
-  <%= link_to logout => begin %>
-    Logout
-  <% end %>
+  @@ counter.html.ep
+  Counter: <%= session 'counter' %>
 
 =head2 シークレット(Secret)
 
-署名付き(signed)クッキーを本当にセキュアなものにするためにカスタマイズしたsecretを必ず設定してください。
+署名付き(signed)クッキーを本当にセキュアなものにするためにカスタマイズしたC<secret>を必ず設定してください。
 
-    app->secret('My secret passphrase here!');
+  app->secret('My secret passphrase here');
 
 =head2 ファイルアップロード
 
@@ -573,6 +533,12 @@ C<250KB>を超えるすべてのファイルは自動的に一時ファイルに
 
   any '/upload' => sub {
     my $self = shift;
+
+    # Check file size
+    return $self->render(text => 'File is too big.', status => 200)
+      if $self->req->is_limit_exceeded;
+
+    # Process uploaded file
     if (my $example = $self->req->upload('example')) {
       my $size = $example->size;
       my $name = $example->filename;
@@ -584,21 +550,22 @@ C<250KB>を超えるすべてのファイルは自動的に一時ファイルに
   __DATA__
 
   @@ upload.html.ep
-  <!doctype html><html>
+  <!DOCTYPE html>
+  <html>
     <head><title>Upload</title></head>
     <body>
-      <%= form_for upload =>
-            (method => 'post', enctype => 'multipart/form-data') => begin %>
-        <%= file_field 'example' %>
-        <%= submit_button 'Upload' %>
-      <% end %>
+      % my @attrs = (method => 'POST', enctype => 'multipart/form-data');
+      %= form_for upload => @attrs => begin
+        %= file_field 'example'
+        %= submit_button 'Upload'
+      % end
     </body>
   </html>
 
 とても巨大なファイルのアップロードから守るために、
 デフォルトでC<5MB>のグローバルな制限があります。To protect you from excessively large これはC<MOJO_MAX_MESSAGE_SIZE>環境変数で変更することができます。
 
-  # Increase limit to 1GB
+  # 制限を1GBに増やす
   $ENV{MOJO_MAX_MESSAGE_SIZE} = 1073741824;
 
 =head2 ユーザーエージェント
@@ -617,7 +584,7 @@ WebSocketアプリケーションはこれまでに見たこともないくら�
 
   websocket '/echo' => sub {
     my $self = shift;
-    $self->on_message(sub {
+    $self->on(message => sub {
       my ($self, $message) = @_;
       $self->send_message("echo: $message");
     });
@@ -625,33 +592,33 @@ WebSocketアプリケーションはこれまでに見たこともないくら�
 
 =head2 外部テンプレート
 
-外部テンプレートはtemplatesディレクトリの中からレンダラ(renderer)によって検索されます。
+外部テンプレートはC<templates>ディレクトリの中からレンダラーによって検索されます。
 
-    # /external
-    any '/external' => sub {
-        my $self = shift;
+  # /external
+  any '/external' => sub {
+    my $self = shift;
 
-        # templates/foo/bar.html.ep
-        $self->render('foo/bar');
-    };
+    # templates/foo/bar.html.ep
+    $self->render('foo/bar');
+  };
 
 =head2 静的ファイル
 
-静的ファイルは、もし存在すれば、自動的にDATAセクション(Base 64でエンコードされたデータも可能)かpublicディレクトリからサーブされます。
+静的ファイルは、もし存在すれば、自動的にC<DATA>セクション(Base 64でエンコードされたデータも可能)かC<public>ディレクトリからサーブされます。
 
-    @@ something.js
-    alert('hello!');
+  @@ something.js
+  alert('hello!');
 
-    @@ test.txt (base64)
-    dGVzdCAxMjMKbGFsYWxh
+  @@ test.txt (base64)
+  dGVzdCAxMjMKbGFsYWxh
 
-    % mkdir public
-    % mv something.js public/something.js
+  $ mkdir public
+  $ mv something.js public/something.js
 
 =head2 試験
 
-アプリケーションのテストをするのはとても簡単です。tディレクトリを作成して
-t/funky.tのように普通のPerlの単体テストを書くだけです。
+アプリケーションのテストをするのはとても簡単です。C<t>ディレクトリを作成して
+普通のPerlの単体テストを書くだけです。
 
   use Test::More tests => 3;
   use Test::Mojo;
@@ -660,11 +627,11 @@ t/funky.tのように普通のPerlの単体テストを書くだけです。
   require "$FindBin::Bin/../myapp.pl";
 
   my $t = Test::Mojo->new;
-  $t->get_ok('/')->status_is(200)->content_like(qr/Funky!/);
+  $t->get_ok('/')->status_is(200)->content_like(qr/Funky/);
 
-testコマンドを使ってすべての単体テストを実行できます。
+C<test>コマンドを使ってすべての単体テストを実行できます。
 
-    % ./myapp.pl test
+  $ ./myapp.pl test
 
 テストでノイズを少なくするためにテストファイルの中でアプリケーションのログレベルを直接変更することができます。
 
@@ -674,18 +641,18 @@ testコマンドを使ってすべての単体テストを実行できます。
 
 後に製品としてセットアップするときにデバッグメッセージを無効にするために、Mojoliciousのモードを変更することができます。デフォルトのモードはC<development>です。
 
-  % ./myapp.pl --mode production
+  $ ./myapp.pl --mode production
 
 =head2 ロギング
 
-ログメッセージはlogディレクトリが存在すれば、自動的にlog/$mode.logファイルに書き込まれます。
+ログメッセージはC<log>ディレクトリが存在すれば、自動的にC<log/$mode.log>ファイルに書き込まれます。
 
-    % mkdir log
+  $ mkdir log
 
 Mojoliciousのインスタンスをさらにコントロールするために直接アクセスすることができます。
 
   app->log->level('error');
-  app->routes->route('/foo/:bar')->via('get')->to(cb => sub {
+  app->routes->route('/foo/:bar')->via('GET')->to(cb => sub {
     my $self = shift;
     $self->app->log->debug('Got a request for "Hello Mojo!".');
     $self->render(text => 'Hello Mojo!');
@@ -698,21 +665,27 @@ Mojoliciousのインスタンスをさらにコントロールするために直
   package MyApp::Foo;
   use Mojo::Base 'Mojolicious::Controller';
 
-  sub index { shift->render(text => 'It works!') }
+  sub index {
+    my $self = shift;
+    $self->render(text => 'It works.');
+  }
 
   package main;
   use Mojolicious::Lite;
 
-  get '/bar' => sub { shift->render(text => 'This too!') };
+  get '/bar' => sub {
+    my $self = shift;
+    $self->render(text => 'This too.');
+  };
 
   app->routes->namespace('MyApp');
-  app->routes->route('/foo/:action')->via('get')->to('foo#index');
+  app->routes->route('/foo/:action')->via('GET')->to('foo#index');
 
   app->start;
 
 完全なMojoliciousサンプルを生成するためのヘルパーコマンドがあります。そのコマンドを実行してみればMojolicious::LiteアプリケーションとMojoliciousアプリケーションが驚くほど似ていることを発見するでしょう。両方は約99%同じコードを共有しているので、ここで学んだことほとんどすべてはそこ(Mojoliciousアプリケーション)に適用できるでしょう。
 
-    % mojo generate app
+  $ mojo generate app
 
 =head2 さらに
 
@@ -735,7 +708,7 @@ L<Mojolicious::Lite>は次の関数を実装しています。
 
   my $app = app;
 
-L<Mojolicious::Lite>アプリケーションです。
+[[Mojolicious::Lite]]アプリケーションです。
 
 =head2 C<del>
 
@@ -751,41 +724,29 @@ C<DELETE>リクエストにだけマッチするルートを生成します。
 C<GET>リクエストにだけマッチするルートを生成します。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
+=head2 C<group>
+
+  group {...};
+
+新しいルートのグループを開始します。
+
 =head2 C<helper>
 
   helper foo => sub {...};
 
-コントローラーオブジェクトとアプリケーションオブジェクトのメソッドとして利用でき、
-C<ep>テンプレートの中で関数として利用できる新しいヘルパーを利用可能にします。
-
-  # Helper
-  helper add => sub { $_[1] + $_[2] };
-
-  # Controller/Application
-  my $result = $self->add(2, 3);
-
-  # Template
-  <%= add 2, 3 %>
-
-この関数は実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+[[Mojolicious]]のC<helper>のエイリアスです。
 
 =head2 C<hook>
 
   hook after_dispatch => sub {...};
 
-名前のついたイベントへのフックを追加します。利用可能なすべてのイベントの一覧については[[Mojolicious]]を見てください。
-この関数は実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
+[[Mojolicious]]のC<hook>のエイリアスです。
 
 =head2 C<plugin>
 
-  plugin 'something';
-  plugin 'something', foo => 23;
-  plugin 'something', {foo => 23};
-  plugin 'Foo::Bar';
-  plugin 'Foo::Bar', foo => 23;
-  plugin 'Foo::Bar', {foo => 23};
+  plugin 'SomeThing';
 
-プラグインをロードします。すべての含まれているサンプルプラグインの一覧については[[Mojolicious]]を見てください。
+[[Mojolicious]]のC<plugin>のエイリアスです。
 
 =head2 C<post>
 
@@ -824,4 +785,6 @@ C<WebSocket>ハンドシェイクにだけマッチするルートを生成し�
 
 [[Mojolicious::Lite]]は[[Mojolicious]]からすべてのメソッドを継承しています。
 
-(2011/6/3更新)
+(2012/1/3更新)
+
+=cut
