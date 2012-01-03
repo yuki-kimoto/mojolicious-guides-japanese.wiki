@@ -12,22 +12,16 @@ Mojolicious::Plugins - プラグイン
 
   use Mojolicious::Plugins;
 
+  my $plugins = Mojolicious::Plugins->new;
+  $plugins->load_plugin('Config');
+
 =head1 説明
 
 [[Mojolicious::Plugins]]は、[[Mojolicious]]のプラグインマネージャです。
-あなたのアプリケーションで、プラグインをロードするためにこのモジュールを使います。
-独自のプラグインを実装するときは、[[Mojolicious::Plugin]]と下記のC<add_hook>メソッドを見てください。
 
 =head1 属性
 
 [[Mojolicious::Plugins]]は、以下の属性を実装しています。
-
-=head2 C<hooks>
-
-  my $hooks = $plugins->hooks;
-  $plugins  = $plugins->hooks({foo => [sub {...}]});
-
-ロードされたプラグインが登録したフックを、すべて保持しているハッシュリファレンス。
 
 =head2 C<namespaces>
 
@@ -37,52 +31,61 @@ Mojolicious::Plugins - プラグイン
 プラグインをロードするときに見る名前空間。
 特定のアプリケーションプラグインをロードするために、名前空間を追加することができます。
 
+  push @{$plugins->namespaces}, 'MyApp::Plugins';
+
 =head1 メソッド
 
-[[Mojolicious::Plugins]]は、[[Mojo::Base]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugins]]は、[[Mojo::EventEmitter]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
-=head2 C<add_hook>
+=head2 C<emit_chain>
 
-  $plugins = $plugins->add_hook(event => sub {...});
+  $plugins = $plugins->emit_chain('foo');
+  $plugins = $plugins->emit_chain(foo => 123);
 
-イベントにフックする。
-あなたのアプリケーションからC<run_hook>とC<run_hook_reverse>を呼び出すことによって、独自のイベントを追加することもできます。
+チェーンされたフックイベントを放出します。
+このメソッドは実験的なもので警告なしに変更されるかもしれないことに注意してください。
+
+=head2 C<emit_hook>
+
+  $plugins = $plugins->emit_hook('foo');
+  $plugins = $plugins->emit_hook(foo => 123);
+
+フックイベントを放射します。
+
+=head2 C<emit_hook_reverse>
+
+  $plugins = $plugins->emit_hook_reverse('foo');
+  $plugins = $plugins->emit_hook_reverse(foo => 123);
+
+逆順でフックイベントを放射します。
 
 =head2 C<load_plugin>
 
-  my $plugin = $plugins->load_plugin('something');
-  my $plugin = $plugins->load_plugin('Foo::Bar');
+  my $plugin = $plugins->load_plugin('some_thing');
+  my $plugin = $plugins->load_plugin('SomeThing');
+  my $plugin = $plugins->load_plugin('MyApp::Plugin::SomeThing');
 
 設定された名前空間かモジュールのフルネームから、プラグインをロードします。
 
 =head2 C<register_plugin>
 
-  $plugins->register_plugin('something', $app);
-  $plugins->register_plugin('something', $app, foo => 23);
-  $plugins->register_plugin('something', $app, {foo => 23});
-  $plugins->register_plugin('Foo::Bar', $app);
-  $plugins->register_plugin('Foo::Bar', $app, foo => 23);
-  $plugins->register_plugin('Foo::Bar', $app, {foo => 23});
+  $plugins->register_plugin('some_thing', $app);
+  $plugins->register_plugin('some_thing', $app, foo => 23);
+  $plugins->register_plugin('some_thing', $app, {foo => 23});
+  $plugins->register_plugin('SomeThing', $app);
+  $plugins->register_plugin('SomeThing', $app, foo => 23);
+  $plugins->register_plugin('SomeThing', $app, {foo => 23});
+  $plugins->register_plugin('MyApp::Plugin::SomeThing', $app);
+  $plugins->register_plugin('MyApp::Plugin::SomeThing', $app, foo => 23);
+  $plugins->register_plugin('MyApp::Plugin::SomeThing', $app, {foo => 23});
 
 設定された名前空間かモジュールのフルネームからプラグインをロードし、C<register>を実行します。
 オプションの引数は、C<register>に渡されます。
 
-=head2 C<run_hook>
-
-  $plugins = $plugins->run_hook('foo');
-  $plugins = $plugins->run_hook(foo => 123);
-
-フックを実行します。
-
-=head2 C<run_hook_reverse>
-
-  $plugins = $plugins->run_hook_reverse('foo');
-  $plugins = $plugins->run_hook_reverse(foo => 123);
-
-逆順にフックを実行します。
-
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
