@@ -16,13 +16,13 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 
 すべてのMojolicious開発者が知っておくべきエッセンス
 
-=head2 レンダラ(Renderer)
+=head2 レンダラ
 
 レンダラはスタッシュのデータを、複数のテンプレートシステムとデータエンコードモジュールを活用して、実際のレスポンスに変換する小さなブラックボックスです。
 
-  {text => 'Hello!'}                 -> 200 OK, text/plain, 'Hello!'
+  {text => 'Hello.'}                 -> 200 OK, text/html, 'Hello.'
   {json => {x => 3}}                 -> 200 OK, application/json, '{"x":3}'
-  {text => 'Oops!', status => '410'} -> 410 Gone, text/plain, 'Oops!'
+  {text => 'Oops.', status => '410'} -> 410 Gone, text/html, 'Oops.'
 
 開発者かルート(routes)によって与えられる情報が十分なものであれば、テンプレートは自動的に検知されます。テンプレート名は「名前.フォーマット.ハンドラ(name.format.handler)」の組み合わせに従うものと期待します。デフォルトの名前(name)は「コントローラ/アクション名(controller/action)」かルート名、フォーマットは「html」、ハンドラは「ep」です。
 
@@ -30,7 +30,7 @@ Mojoliciousのレンダラを使ってコンテンツを生成
   {name => 'foo', format => 'txt'}          -> 'foo.txt.ep'
   {name => 'foo', handler => 'epl'}         -> 'foo.html.epl'
 
-すべてのテンプレートは、アプリケーションのtemplatesディレクトリかmainクラスのDATAセクションにあるべきです。
+すべてのテンプレートは、アプリケーションのC<templates>ディレクトリかC<main>クラスのC<DATA>セクションにあるべきです。
 
   __DATA__
   @@ time.html.ep
@@ -46,32 +46,38 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 
 =head2 埋め込みのPerl(Embedded Perl)
 
-Mojoliciousは、埋め込みのPerl(略してep)と呼ばれる最小限のとても強力なテンプレートシステムを備えています。特別なタグや行開始文字の小さなセットを使って、Perlのコードを実際のコンテンツに埋め込むことができます。
+[[Mojolicious]]は、埋め込みのPerl(略してC<ep>)と呼ばれる最小限のとても強力なテンプレートシステムを備えています。特別なタグや行開始文字の小さなセットを使って、Perlのコードを実際のコンテンツに埋め込むことができます。
 
-  <% Inline Perl %>
+  <% Perl code %>
   <%= Perl expression, replaced with XML escaped result %>
-  <%== Perl expression, replaced with raw result %>
+  <%== Perl expression, replaced with result %>
   <%# Comment, useful for debugging %>
-  % Perl line
-  %= Perl expression line, replaced with XML escaped result
-  %== Perl expression line, replaced with raw result
-  %# Comment line, useful for debugging
+  <%% Replaced with "<%", useful for generating templates %>
+  % Perl code line, treated as "<% line =%>"
+  %= Perl expression line, treated as "<%= line %>"
+  %== Perl expression line, treated as "<%== line %>"
+  %# Comment line, treated as "<%# line =%>"
+  %% Replaced with "%", useful for generating templates
 
 もっとも簡単な形式はPerlコードを挿入するのに利用されます。タグ(Inline Perl)と行(Perl line)はかなり多くの面で同じように機能しますが、状況次第で一方のほうが普通は見やすいでしょう。
 
   <% my $i = 10; %>
-  Text before.
-  <% for my $j (1 .. $i) { %>
-      <%= $j %>
-  <% } %>
-  Text after.
+  <ul>
+    <% for my $j (1 .. $i) { %>
+      <li>
+        <%= $j %>
+      </li>
+    <% } %>
+  </ul>
 
   % my $i = 10;
-  Text before.
-  % for my $j (1 .. $i) {
-      %= $j
-  % }
-  Text after.
+  <ul>
+    % for my $j (1 .. $i) {
+      <li>
+        %= $j
+      </li>
+    % }
+  </ul>
 
 式(Perl expression)を使って、実際のコードの結果を挿入することができます。アプリケーションに対するXSS攻撃を防ぐために、デフォルトでは「>」「<」「&」「'」「"」はエスケープされます。セミコロンはすべての式に自動的に追加されます。
 
@@ -88,47 +94,37 @@ Mojo::ByteStreamオブジェクトだけが自動的なエスケープの対象�
       <%= $foo =%>
   <% } %>
 
-コメントタグとコメント行はデバッグの目的のために、コードを無効にするのにとても役立ちます。
+名前の中に無効な文字を持たないスタッシュの値は、テンプレートの中で自動的に通常の変数に、コントローラインスタンスはC<$self>として初期化されます。
 
-  % my $foo = 'lalala';
-  <%# if ($foo) { %>
-      <%= $foo =%>
-  <%# } %>
+  $self->stash(name => 'tester');
 
-名前の中に無効な文字を持たないスタッシュの値は、テンプレートの中で自動的に通常の変数に、コントローラインスタンスは$selfとして初期化されます。
+  Hello <%= $name %> from <%= $self->tx->remote_address %>.
 
-  $r->route('/foo/:name')
-    ->to(controller => 'foo', action => 'bar', name => 'tester');
+たくさんのヘルパー関数が利用可能ですが、後ほど紹介します。
 
-  Hello <%= $name %>.
-
-名前からルートを特定して、URLを生成してくれるurl_forなどの組み込みのヘルパー関数もたくさんあります。
-
-  $r->route('/foo/:name')->to('foo#bar')->name('some_route');
-
-  <%= url_for 'some_route' %>
+  <%= dumper {foo => 'bar'} %>
 
 =head1 基礎
 
-すべてのMojolicious開発者が知っておくべきもっとも良く利用される機能
+すべての[[Mojolicious]]開発者が知っておくべきもっとも良く利用される機能
 
 =head2 自動的な描画
 
-レンダラはコントローラのrenderメソッドを呼ぶことで手動で開始されますが、ルートディスパッチャがその仕事を終えた後に、何も描画されなければ自動的に呼ばれるので、通常は必ず必要というわけではありません。
+レンダラはコントローラのC<render>メソッドを呼ぶことで手動で開始されますが、ルートディスパッチャがその仕事を終えた後に、何も描画されなければ自動的に呼ばれるので、通常は必ず必要というわけではありません。
 
 これは実際の処理を指定しないで、ルートがテンプレートのみを指し示すことができるということを意味します。
 
   $self->render;
 
-けれども大きなひとつの違いがあります。renderを手動で呼ぶことによって、テンプレートが現在のコントローラインスタンスを使用しており、アプリケーションクラスのcontroller_class属性の中で、指定されたデフォルトのコントローラを使用していないということを保証できます。
+けれども大きなひとつの違いがあります。C<render>を手動で呼ぶことによって、テンプレートが現在のコントローラインスタンスを使用しており、アプリケーションクラスのC<controller_class>属性の中で、指定されたデフォルトのコントローラを使用していないということを保証できます。
 
-=head2 テンプレートの描画(template)
+=head2 テンプレートの描画(C<template>)
 
 レンダラはいつも正しいテンプレートを検知しようとしますが、スタッシュのtemplateの値を使って指定したテンプレートを描画することもできます。
 
   $self->render(template => 'foo');
 
-指定したフォーマットやハンドラを選択することも同様に簡単です。
+指定したC<format>やC<handler>を選択することも同様に簡単です。
 
   $self->render(template => 'foo', format => 'txt', handler => 'epl');
 
@@ -136,55 +132,55 @@ Mojo::ByteStreamオブジェクトだけが自動的なエスケープの対象�
 
   $self->render('foo');
 
-renderの呼び出しに渡されたすべての値は、一時的にスタッシュに保存され、いったん描画が終了した後にリセットされます。
+C<render>の呼び出しに渡されたすべての値は、一時的にスタッシュに保存され、いったん描画が終了した後にリセットされます。
 
-=head2 インラインテンプレートの描画
+=head2 インラインテンプレートの描画(C<inline>)
 
 epのようないくつかのレンダラではテンプレートをインラインで渡すことが可能です。
 
   $self->render(inline => 'The result is <%= 1 + 1%>!');
 
-自動的な検知はパスに依存するので、handlerを与える必要があるかもしれません。
+自動的な検知はパスに依存するので、C<handler>を与える必要があるかもしれません。
 
   $self->render(inline => "<%= shift->param('foo') %>", handler => 'epl');
 
-=head2 テキストの描画(text)
+=head2 テキストの描画(C<text>)
 
-プレーンテキストはスタッシュのtextの値で描画することができます。文字は自動的にバイトにエンコードされます。
+プレーンテキストはスタッシュのC<text>の値で描画することができます。文字は自動的にバイトにエンコードされます。
 
   $self->render(text => 'Hello Wörld!');
 
-=head2 データの描画(data)
+=head2 データの描画(C<data>)
 
-生のバイトはスタッシュのdataの値によって描画することができます。エンコーディングは実行されません。
+生のバイトはスタッシュのC<data>の値によって描画することができます。エンコーディングは実行されません。
 
   $self->render(data => $octets);
 
-=head2 JSONの描画(json)
+=head2 JSONの描画(C<json>)
 
-スタッシュのjsonの値によって、Perlのデータ構造を、直接JSONにエンコードしてレンダラに渡すことができます。
+スタッシュのC<json>の値によって、Perlのデータ構造を、直接JSONにエンコードしてレンダラに渡すことができます。
 
   $self->render(json => {foo => [1, 'test', 3]});
 
-=head2 部分的な描画(partial)
+=head2 部分的な描画(C<partial>)
 
-eメールを生成する場合など、ときどき描画された結果にアクセスしたいことがあるでしょう。これはスタッシュのpartialの値を使うことによって可能です。
+eメールを生成する場合など、ときどき描画された結果にアクセスしたいことがあるでしょう。これはスタッシュのC<partial>の値を使うことによって可能です。
 
   my $html = $self->render('mail', partial => 1);
 
-=head2 ステータスコード(status)
+=head2 ステータスコード(C<status>)
 
-レスポンスのステータスコードを、スタッシュのstatusの値によって変更できます。
+レスポンスのステータスコードを、スタッシュのC<status>の値によって変更できます。
 
   $self->render(text => 'Oops!', status => 500);
 
-=head2 コンテントタイプ(format)
+=head2 コンテントタイプ(C<format>)
 
-レスポンスのContent-Typeヘッダは、実際にはスタッシュのformatの値に対応するMIMEタイプが元になっています。
+レスポンスのC<Content-Type>ヘッダは、実際にはスタッシュのC<format>の値に対応するMIMEタイプが元になっています。
 
   $self->render(text => 'Hello!', format => 'txt');
 
-この対応は簡単に拡張したり、変更したりすることができます。
+この対応は、[[Mojolicious]]のC<types>を使って、簡単に拡張したり、変更したりすることができます。
 
   # アプリケーション
   package MyApp;
@@ -201,27 +197,73 @@ eメールを生成する場合など、ときどき描画された結果にア�
 
 =head2 スタッシュデータ
 
-データは、どのようなPerlのネイティブなデータ型のものであれ、stashを通してテンプレートに渡すことができます。
+データは、どのようなPerlのネイティブなデータ型のものであれ、C<stash>を通してテンプレートに渡すことができます。
 
   $self->stash(author => 'Sebastian');
   $self->stash(frameworks => [qw/Catalyst Mojolicious/]);
   $self->stash(examples => {tweetylicious => 'a microblogging app'});
 
-  <%= $author %>
-  <%= $frameworks->[1] %>
-  <%= $examples->{tweetylicious} %>
+  %= $author
+  %= $frameworks->[1]
+  %= $examples->{tweetylicious}
 
 [以下の]すべてはPerlの制御構造なので、うまく動きます。
 
-  <% for my $framework (@$frameworks) { %>
-      <%= $framework %> was written by <%= $author %>.
-  <% } %>
+  % for my $framework (@$frameworks) {
+    <%= $framework %> was written by <%= $author %>.
+  % }
 
-  <% while (my ($app, $description) = each %$examples) { %>
-      <%= $app %> is a <%= $description %>.
-  <% } %>
+  % while (my ($app, $description) = each %$examples) {
+    <%= $app %> is a <%= $description %>.
+  % }
 
-=head2 ヘルパー(Helpers)
+=head2 コンテントネゴシエーション
+
+異なる表現のリソースの表現や本当のC<RESTful>なコンテントネゴーシエーションの必要のために、 C<render>の代わりにC<respond_to>を使用することもできます。
+
+  # /hello (Accept: application/json) -> "json"
+  # /hello (Accept: text/xml)         -> "xml"
+  # /hello.json                       -> "json"
+  # /hello.xml                        -> "xml"
+  # /hello?format=json                -> "json"
+  # /hello?format=xml                 -> "xml"
+  $self->respond_to(
+    json => {json => {hello => 'world'}},
+    xml  => {text => '<hello>world</hello>'}
+  );
+
+C<Accept>リクエストヘッダ、スタッシュのC<format>値、GET/POSTパラメーターのC<format>の値から、
+利用可能な最もよい表現が自動的に選択されます。
+
+  $self->respond_to(
+    json => {json => {hello => 'world'}},
+    html => sub {
+      $self->content_for(head => '<meta name="author" content="sri" />');
+      $self->render(template => 'hello', message => 'world')
+    }
+  );
+
+複雑すぎてひとつのC<render>の呼び出しに含めることが難しい表現のためにコールバックが利用可能です。
+
+  # /hello (Accept: application/json) -> "json"
+  # /hello (Accept: text/html)        -> "html"
+  # /hello (Accept: image/png)        -> "any"
+  # /hello.json                       -> "json"
+  # /hello.html                       -> "html"
+  # /hello.png                        -> "any"
+  # /hello?format=json                -> "json"
+  # /hello?format=html                -> "html"
+  # /hello?format=png                 -> "any"
+  $self->respond_to(
+    json => {json => {hello => 'world'}},
+    html => {template => 'hello', message => 'world'},
+    any  => {text => '', status => 204}
+  );
+
+実行可能な表現が見つからなかった場合は、C<any>によるフォールバックが行われるか、
+空のC<204>レスポンスが自動的に描画されます。
+
+=head2 ヘルパー
 
 ヘルパーはレンダラの中に蓄えられた小さな関数です。
 
@@ -229,19 +271,19 @@ eメールを生成する場合など、ときどき描画された結果にア�
 
   my $serialized = $self->dumper([1, 2, 3]);
 
-dumperヘルパーは渡されたすべてのデータ構造をシリアライズするために、Data::Dumperを使用しています。デバッグするのにとても便利です。dumperのようなより一般的なdefault_helperと、テンプレート固有でほとんどの場合HTMLタグを生成するのに利用されるtag_helperの間に区別を設けています。
+C<dumper>ヘルパーは渡されたすべてのデータ構造をシリアライズするために、l<Data::Dumper>を使用しています。デバッグするのにとても便利です。C<dumper>のようなより一般的なC<default_helper>と、テンプレート固有でほとんどの場合HTMLタグを生成するのに利用されるC<tag_helper>の間に区別を設けています。
 
-  <%= script '/script.js' %>
+  %= javascript '/script.js'
 
-  <%= script begin %>
-      var a = 'b';
-  <% end %>
+  %= javascript begin
+    var a = 'b';
+  % end
 
-Mojolicious::Plugin::DefaultHelpersとMojolicious::Plugin::TagHelpersのプラグインはそれらのすべてを含んでいます。
+[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]のプラグインはそれらのすべてを含んでいます。
 
-=head2 レイアウト(Layouts)
+=head2 レイアウト
 
-ほとんどいつもepテンプレートを使うとき、生成されたコンテンツをHTMLの雛形の中に包みたいと思うでしょう。レイアウトのおかげでものすごくささいなことです。
+ほとんどいつもC<ep>テンプレートを使うとき、生成されたコンテンツをHTMLの雛形の中に包みたいと思うでしょう。レイアウトのおかげでものすごくささいなことです。
 
   @@ foo/bar.html.ep
   % layout 'mylayout';
@@ -253,7 +295,7 @@ Mojolicious::Plugin::DefaultHelpersとMojolicious::Plugin::TagHelpersのプラ�
       <body><%= content %></body>
   </html>
 
-layoutヘルパーで適切なレイアウトを選択して、現在のテンプレートの結果をcontentヘルパーで置換するだけです。普通のスタッシュの値をlayoutヘルパーに渡すこともできます。
+C<layout>ヘルパーで適切なレイアウトを選択して、現在のテンプレートの結果をC<content>ヘルパーで置換するだけです。普通のスタッシュの値をC<layout>ヘルパーに渡すこともできます。
 
   @@ foo/bar.html.ep
   % layout 'mylayout', title => 'Hi there!';
@@ -265,9 +307,14 @@ layoutヘルパーで適切なレイアウトを選択して、現在のテン�
       <body><%= content %></body>
   </html>
 
+C<layout>ヘルパーを使う代わりに、スタッシュのC<layout>の値か
+C<layout>引数を使ってrenderを呼び出すこともできます。
+
+  $self->render(template => 'mytemplate', layout => 'mylayout');
+
 =head2 部分的なテンプレートの取り込み
 
-ほとんどのヘルパーと同様に、includeヘルパーはあなたの生活を少し簡単にするためのショートカットです。
+ほとんどのヘルパーと同様に、C<include>ヘルパーはあなたの生活を少し簡単にするためのショートカットです。
 
   @@ foo/bar.html.ep
   <!doctype html><html>
@@ -278,23 +325,27 @@ layoutヘルパーで適切なレイアウトを選択して、現在のテン�
   @@ header.html.ep
   <head><title>Howdy!</title></head>
 
-includeの代わりにpartial引数を持ったrenderを単に呼ぶこともできます。
+C<include>の代わりにC<partial>引数を持ったC<render>を単に呼ぶこともできます。
 
   @@ foo/bar.html.ep
-  <!doctype html><html>
-      <%= $self->render('header', partial => 1) %>
-      <body>Bar!</body>
+  <!DOCTYPE html>
+  <html>
+    %= $self->render('header', partial => 1)
+    <body>Bar</body>
   </html>
 
   @@ header.html.ep
-  <head><title>Howdy!</title></head>
+  <head><title>Howdy</title></head>
 
-もちろんスタッシュの値を渡すこともできます。
+けれども、ひとつの小さな違いがふたつの間にはあります。
+もしC<include>のためにスタッシュの値が渡されたならば、
+自動的にローカライズされ、部分的なテンプレートの中でだけ利用可能になります。
 
   @@ foo/bar.html.ep
-  <!doctype html><html>
-      <%= include 'header', title => 'Hello!' %>
-      <body>Bar!</body>
+  <!DOCTYPE html>
+  <html>
+    %= include 'header', title => 'Hello'
+    <body>Bar</body>
   </html>
 
   @@ header.html.ep
@@ -305,8 +356,8 @@ includeの代わりにpartial引数を持ったrenderを単に呼ぶこともで
 繰り返すのがどうしても楽しくないなら、epテンプレートの中で、通常のPerlの関数によく似た働きをする再利用可能なテンプレートブロックを構築することができます。
 
   <% my $block = begin %>
-      <% my $name = shift; %>
-      Hello <%= $name %>.
+    <% my $name = shift; %>
+    Hello <%= $name %>.
   <% end %>
   <%= $block->('Sebastian') %>
   <%= $block->('Sara') %>
@@ -314,169 +365,88 @@ includeの代わりにpartial引数を持ったrenderを単に呼ぶこともで
 ブロックはいつも「begin」と「end」キーワードで区切られます。
 
   % my $block = begin
-      % my $name = shift;
-      Hello <%= $name %>.
+    % my $name = shift;
+    Hello <%= $name %>.
   % end
   % for (1 .. 10) {
-      %= $block->('Sebastian')
+    %= $block->('Sebastian')
   % }
 
 Perlコードへの自然な変換は次のようになるでしょう。
 
   my $output = '';
   my $block  = sub {
-      my $name   = shift;
-      my $output = '';
-      $output .= "Hello $name.";
-      return $output;
+    my $name   = shift;
+    my $output = '';
+    $output .= "Hello $name.";
+    return $output;
   }
   for (1 .. 10) {
-      $output .= $block->('Sebastian');
+    $output .= $block->('Sebastian');
   }
   print $output;
 
-=head2 コンテントブロック(content blocks)
+=head2 コンテントブロック
 
-ブロックとcontentヘルパーはレイアウトテンプレートセクション全体を渡すことにも利用されます。
+ブロックとC< content_for>ヘルパーはレイアウトテンプレートセクション全体を渡すことにも利用されます。
 
- @@ foo/bar.html.ep
- % layout 'mylayout';
- <% content header => begin %>
-     <title>MyApp!</title>
- <% end %>
- Hello World!
+  @@ foo/bar.html.ep
+  % layout 'mylayout';
+  % content_for header => begin
+    <meta http-equiv="Content-Type" content="text/html">
+  % end
+  <div>Hello World!</div>
+  % content_for header => begin
+    <meta http-equiv="Pragma" content="no-cache">
+  % end
 
- @@ layouts/mylayout.html.ep
- <!doctype html><html>
-     <head><%= content 'header' %></head>
-     <body><%= content %></body>
- </html>
+  @@ layouts/mylayout.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head><%= content_for 'header' %></head>
+    <body><%= content %></body>
+  </html>
 
-=head2 テンプレートの継承(Template Inheritance)
+=head2 テンプレートの継承
 
-さらに一歩上に進んでレイアウトの概念を継承して、contentヘルパーを通常のテンプレートのテンプレートセクション全体をオーバーロードするのに利用することができます。layoutヘルパーとextendsヘルパーの違いは、継承されたテンプレートはC<layouts/>というプレフィックスがつかないことです。
+さらに一歩上に進んでレイアウトの概念を継承して、子テンプレートがオーバーライド可能な名前のついたコンテンツブロック
+でスケルトンテンプレートを構築することができます。
 
   @@ first.html.ep
-  %# "<div>First header!First footer!</div>"
-  <div>
-  <%= content header => begin %>
-      First header!
-  <% end %>
-  <%= content footer => begin %>
-      First footer!
-  <% end %>
-  </div>
+  <!DOCTYPE html>
+  <html>
+    <head><title>Hello</title></head>
+    <body>
+      %= content header => begin
+        Default header
+      % end
+      <div>Hello World!</div>
+      %= content footer => begin
+        Default footer
+      % end
+    </body>
+  </html>
 
   @@ second.html.ep
-  %# "<div>Second header!First footer!</div>"
   % extends 'first';
-  <% content header => begin %>
-      Second header!
-  <% end %>
-
-  @@ third.html.ep
-  %# "<div>Second header!Third footer!</div>"
-  % extends 'second';
-  <% content footer => begin %>
-      Third footer!
-  <% end %>
+  % content header => begin
+    New header
+  % end
 
 この連鎖を進めれば、とてもハイレベルなテンプレートの再利用が可能になります。
 
 =head2 テンプレートブロックの保存
 
-コンパイルされたテンプレートはいつもメモリの中のキャッシュになっていますが、さらに一歩進んで、memorize()ヘルパーを使うことによって、テンプレートブロックが一回以上実行されるのを防ぐことができます。
+コンパイルされたテンプレートはいつもメモリの中のキャッシュになっていますが、さらに一歩進んで、C<memorize>ヘルパーを使うことによって、テンプレートブロックが一回以上実行されるのを防ぐことができます。
 
-  <%= memorize begin %>
-      This template was compiled at <%= localtime time %>.
-  <% end %>
-
-=head2 モードに応じたC<exception>とC<not_found>テンプレート
-
-組み込みのC<exception>とC<not_found>のテンプレートは開発の間は
-とても便利ですが、製品版においては、ユーザーに
-アプリケーションとより関連のあるものを見せたいと思うことが
-ほとんどでしょう。
-そのために[[Mojolicious]]は、組み込みのデフォルトのテンプレートに
-フォールバックする前に、いつもC<exception.$mode.html.*>
-かC<not_found.$mode.html.*>を描画しようとします。
-
-@@ exception.production.html.ep
-<!doctype html><html>
-  <head><title>Server Error</title></head>
-  <body>Something bad happened!</body>
-</html>
-
-@@ not_found.production.html.ep
-<!doctype html><html>
-  <head><title>Page Not Found</title></head>
-  <body>Page does not seem to exist.</body>
-</html>
-
-=head1 応用的な機能
-
-利用頻度は小さいが、より強力な機能。
-
-=head2 エンコーディング
-
-ファイルに保存されたテンプレートは、デフォルトではUTF-8であると期待されますが、簡単に変更することができます。
-
-  # アプリケーション
-  package MyApp;
-  use base 'Mojolicious';
-
-  sub startup {
-      my $self = shift;
-
-      # 異なるエンコーディング
-      $self->renderer->encoding('koi8-r');
-  }
-
-  1;
-
-DATAセクションからのすべてのテンプレートは、必ずPerlスクリプトのエンコーディングになりますので、必要に応じてutf8プラグマを使用するのを忘れないようにしてください。
-
-=head2 Base64エンコードデータファイル
-
-画像のようにBase64でエンコードされた静的ファイルは、テンプレートと同じように、簡単にアプリケーションのDATAセクションに保存することができます。
-
-  @@ favicon.ico (base64)
-  ...base64 encoded image...
-
-=head2 DATAテンプレートのインフレート(Inflating DATA Templates)
-
-DATAセクションよりもファイルに保存されたテンプレートが推奨されます。これによりユーザが後でカスタマイズできるように、アプリケーションの中にテンプレートのデフォルトセットを含めることができます。inflateコマンドは、DATAセクションからすべてのテンプレートをtemplatesディレクトリの中に、実際のファイルとして書き出します。
-
-  % ./myapp.pl inflate
-  ...
-
-=head2 テンプレートの文法のカスタマイズ
-
-ep_rendererプラグインをカスタム設定でロードすることにより、テンプレートの文法全部を簡単に変更することがえきます。
-
-  use Mojolicious::Lite;
-
-  plugin ep_renderer => {
-      name     => 'mustache',
-      template => {
-          tag_start => '{{',
-          tag_end   => '}}'
-      }
-  };
-
-  get '/' => 'index';
-
-  app->start;
-  __DATA__
-
-  @@ index.html.mustache
-  Hello {{= $name }}.
-
-[[Mojo::Template]]は利用できるすべてのオプションを含んでいます。
+  %= memorize begin
+    This template was compiled at <%= localtime time %>.
+  % end
 
 =head2 ヘルパーの追加
 
-ヘルパーの追加と再定義はとても簡単で、それをとてもたくさんの場所で利用することができます。
+ヘルパーの追加と再定義はとても簡単です。
+ほとんとすべての場所で利用することができます。
 
   use Mojolicious::Lite;
 
@@ -486,8 +456,8 @@ ep_rendererプラグインをカスタム設定でロードすることにより
   };
 
   get '/' => sub {
-      my $self = shift;
-      $self->debug('action');
+    my $self = shift;
+    $self->debug('action');
   } => 'index';
 
   app->start;
@@ -496,9 +466,11 @@ ep_rendererプラグインをカスタム設定でロードすることにより
   @@ index.html.ep
   % debug 'template';
 
-ヘルパーは最後の引数としてテンプレートブロックを受け取ることもできます。これはたとえばタグヘルパーやフィルタを使うときにとてもうれしいでしょう。
+ヘルパーは最後の引数としてテンプレートブロックを受け取ることが可能です。
+たとえば、タグヘルパーとフィルターではとてもうれしいものとなります。
 
   use Mojolicious::Lite;
+  use Mojo::ByteStream;
 
   helper trim_newline => sub {
     my ($self, $block) = @_;
@@ -513,11 +485,161 @@ ep_rendererプラグインをカスタム設定でロードすることにより
   __DATA__
 
   @@ index.html.ep
-  <%= trim_newline begin %>
-      Some text.
-      <%= 1 + 1 %>
-      More text.
-  <% end %>
+  %= trim_newline begin
+    Some text.
+    %= 1 + 1
+    More text.
+  % end
+
+ヘルパーの結果は、予想していないダブルエスケープを防ぐために、[[Mojo::ByteStream]]オブジェクトにラッピングされます。
+
+=head2 ヘルパープラグイン
+
+いくつかのヘルパーは、複数のアプリケーションの間で共有できると便利です。
+プラグインを作るのはとても簡単です。
+
+  package Mojolicious::Plugin::DebugHelper;
+  use Mojo::Base 'Mojolicious::Plugin';
+
+  sub register {
+    my ($self, $app) = @_;
+    $app->helper(debug => sub {
+      my ($self, $string) = @_;
+      $self->app->log->debug($string);
+    });
+  }
+
+  1;
+
+C<register>メソッドは、プラグインがロードされるときに呼び出されます。
+
+  use Mojolicious::Lite;
+
+  plugin 'DebugHelper';
+
+  get '/' => sub {
+    my $self = shift;
+    $self->debug('It works.');
+    $self->render_text('Hello.');
+  };
+
+  app->start;
+
+完全なCPAN互換のプラグインディストリビューションのためのCPANスケルトンを自動的に
+生成することができます。
+
+  $ mojo generate plugin DebugHelper
+
+もしPAUSEアカウントを持っていれば(http://pause.perl.org),
+少しのコマンドでCPANにリリースすることができます。
+
+  $ perl Makefile.PL
+  $ make test
+  $ make manifest
+  $ make dist
+  $ mojo cpanify -u USER -p PASS Mojolicious-Plugin-DebugHelper-0.01.tar.gz
+
+=head2 モードに応じたC<exception>とC<not_found>テンプレート
+
+組み込みのC<exception>とC<not_found>のテンプレートは開発の間は
+とても便利ですが、製品版においては、ユーザーに
+アプリケーションとより関連のあるものを見せたいと思うことが
+ほとんどでしょう。
+そのために[[Mojolicious]]は、組み込みのデフォルトのテンプレートに
+フォールバックする前に、いつもC<exception.$mode.html.*>
+かC<not_found.$mode.html.*>を描画しようとします。
+
+  @@ not_found.production.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head><title>Page Not Found</title></head>
+    <body>Page does not seem to exist.</body>
+  </html>
+
+=head1 応用的な機能
+
+利用頻度は小さいが、より強力な機能。
+
+=head2 チャンク化されたトランスファーエンコーディング
+
+とても動的なコンテンツのために、レスポンスのC<Content-Length>が前もって、わからないかもしれません。
+そのような場合は、C<chunked Transfer-Encoding>が便利でしょう。
+一般的な用途として、HTMLドキュメントのC<head>セクションを、ブラウザに前もって送信し、
+イメージやスタイルシートの参照の事前ロードをスピードアップさせることができます。
+
+  $self->write_chunk('<html><head><title>Example</title></head>', sub {
+    my $self = shift;
+    $self->finish('<body>Example</body></html>');
+  });
+
+オプションの排出コールバックは、プロセスが継続する前に、すべての前のチャンクが書きこまれることを保証します。
+空のチャンクかC<finish>の呼び出しが、ストリームの終端を示します。
+
+  29
+  <html><head><title>Example</title></head>
+  1b
+  <body>Example</body></html>
+  0
+
+ロングコネクションタイムアウトとの組み合わせは特にComet(ロングポーリング)で便利でしょう。
+いくつかのSebサーバーの制限のために、すべての環境では、完璧には動作しないかもしれません。
+
+=head2 エンコーディング
+
+ファイルに保存されたテンプレートは、デフォルトではC<UTF-8>であると期待されますが、簡単に変更することができます。
+
+  # アプリケーション
+  package MyApp;
+  use base 'Mojolicious';
+
+  sub startup {
+      my $self = shift;
+
+      # 異なるエンコーディング
+      $self->renderer->encoding('koi8-r');
+  }
+
+  1;
+
+C<DATA>セクションからのすべてのテンプレートは、必ずPerlスクリプトのエンコーディングになりますので、必要に応じてL<utf8>プラグマを使用するのを忘れないようにしてください。
+
+=head2 Base64エンコードデータファイル
+
+画像のようにBase64でエンコードされた静的ファイルは、テンプレートと同じように、簡単にアプリケーションのC<DATA>セクションに保存することができます。
+
+  @@ favicon.ico (base64)
+  ...base64 encoded image...
+
+=head2 DATAテンプレートのインフレート
+
+C<DATA>セクションよりもファイルに保存されたテンプレートが推奨されます。これによりユーザが後でカスタマイズできるように、アプリケーションの中にテンプレートのデフォルトセットを含めることができます。C<inflate>コマンドは、C<DATA>セクションからすべてのテンプレートをC<templates>ディレクトリの中に、実際のファイルとして書き出します。
+
+  % ./myapp.pl inflate
+  ...
+
+=head2 テンプレートの文法のカスタマイズ
+
+EPRendererプラグインをカスタム設定でロードすることにより、テンプレートの文法全部を簡単に変更することがえきます。
+
+  use Mojolicious::Lite;
+
+  plugin EPRenderer => {
+    name     => 'mustache',
+    template => {
+      tag_start => '{{',
+      tag_end   => '}}'
+    }
+  };
+
+  get '/' => 'index';
+
+  app->start;
+  __DATA__
+
+  @@ index.html.mustache
+  Hello {{= $name }}.
+
+[[Mojo::Template]]は利用できるすべてのオプションを含んでいます。
 
 =head2 お気に入りのテンプレートシステムの追加
 
@@ -526,24 +648,30 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
   use Mojolicious::Lite;
 
   app->renderer->add_handler(
-      mine => sub {
-          my ($r, $c, $output, $options) = @_;
+    mine => sub {
+      my ($r, $c, $output, $options) = @_;
 
-          # 相対的なテンプレートパスの生成
-          my $name = $r->template_name($options);
+      # One time use inline template
+      my $inline = $options->{inline};
 
-          # DATAセクションの適切なテンプレートを探そうとする
-          my $content = $r->get_data_template($options, $name);
+      # Generate relative template path
+      my $name = $r->template_name($options);
 
-          # 絶対的なテンプレートパスの生成
-          my $path = $r->template_path($options);
+      # Try to find appropriate template in DATA section
+      my $content = $r->get_data_template($options, $name);
 
-          # この部分はあなたのテンプレートシステムのためのものです。
-          ...
+      # Generate absolute template path
+      my $path = $r->template_path($options);
 
-          # 描画の結果をレンダラーに返す。
-          $$output = 'The rendered result!';
-      }
+      # This part is up to you and your template system :)
+      ...
+
+      # Pass the rendered result back to the renderer
+      $$output = 'The rendered result';
+
+      # Return true if rendering succeeded and false if it didn't
+      return 1;
+    }
   );
 
   get '/' => 'index';
@@ -556,6 +684,6 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
 
 ほとんどのテンプレートシステムはDATAセクションの中のテンプレートをサポートしていないので、レンダラはそれを支援するためのメソッドを提供しています。
 
-(2011/6/6更新)
+(2012/1/3更新)
 
 =cut
