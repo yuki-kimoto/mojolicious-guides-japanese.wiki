@@ -1,0 +1,145 @@
+=encoding utf8
+
+=head1 Mojoliciousドキュメント 日本語訳
+
+Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。どなたでも翻訳に参加することができますので、ぜひご協力お願いします。[[翻訳はGithubにある最新版|https://github.com/kraih/mojo]]にあわせるようにします。何かあれば kimoto.yuki@gmail.com までお願いします。
+
+=head1 Mojoliciousとは
+
+ウェブの初期にはCGIと呼ばれるPerlの素晴らしいライブラリがありました。そのためだけにPerlを学んだ人も多くいます。言語について多くのことを知らずに始めるには十分簡単でしたし、あなたを前進させるには十分強力で、やりながら学習するにはとても面白いものでした。使われていた技術は今では時代遅れのものとなっていますが、その背後にある考え方はそうではありません。Mojoliciousは最先端技術を使って、この考え方を実装する新しい試みです。([[README]]より)
+
+=head1 特徴
+
+=over 2
+
+=item *
+
+素晴らしいMVCのWebフレームワーク。[[Mojolicious::Lite]]を通じて簡略した単一ファイルモードをサポート。
+
+=over 2
+
+強力なツールを同梱。レストフルなルート(routes)、Perlスタイルのテンプレート、セッション管理、署名つき(signed)クッキー、テストフレームワーク、静的ファイルサーバ、I18N、最上のUnicodeサポート。その他探せばもっと見つかります。
+
+=back
+
+=item *
+
+とてもクリーンで、ポータブルで、オブジェクト指向の純粋なPerl API(隠れた魔術は使われていません)。必要な要件はPerl 5.10.1以上であることだけ。
+(でうが5.12以上をおすすめします。インストールされていれば、オプショナルなCPANモジュールが、より高度な機能を提供するために利用されるでしょう。)
+
+=item *
+
+フルスタックのHTTP 1.1とWebSocketを実装したクライアントとサーバの実装。IPv6、TLS, Bonjour, IDNA, Comet (long polling),チャンキング(chunking)、マルチパート(multipart)をサポート。
+
+=item *
+
+組み込みの非同期IOとプリフォークサーバ。libev、ホットデプロイメント。これらすべてが完全に埋め込まれています。
+
+=item *
+
+自動的なCGIとL<PSGI>の検知。
+
+=item *
+
+JSONとCSS3セレクタを持つXML/HTML5パーサをサポート。
+
+=item *
+
+Catalystを開発した長年の経験の上に構築された新鮮なコード 
+
+=back
+
+([[README]]より)
+
+=head1 インストール
+
+必要なのはワンライナーだけです。1分以内で大丈夫です。
+
+  $ sudo sh -c "curl -L cpanmin.us | perl - Mojolicious"
+
+([[README]]より)
+
+=head1 はじめよう
+
+以下の3行が完全なWebアプリケーションです。
+
+  use Mojolicious::Lite;
+
+  get '/' => {text => 'Hello World!'};
+
+  app->start;
+
+このサンプルを組み込みの開発Webサーバーで実行するには、
+コードをファイルに記述して、それをC<morbo>で開始するだけです。
+
+  $ morbo hello.pl
+  Server available at http://127.0.0.1:3000.
+
+  $ curl http://127.0.0.1:3000/
+  Hello World!
+
+([[README]]より)
+
+=head1 チュートリアル
+
+Mojolicious でウェブアプリケーションの開発を始める本当に早く楽しい方法は
+[[Mojolicious::Lite]] のチュートリアルにあります。
+このチュートリアルで学ぶほとんどすべてのことは、普通の[[Mojolicious]]アプリケーション
+で利用することができ、ガイドを読む前に学習するためのものになっています。
+絶対に見るべきです。
+
+=head1 Mojoliciousガイド
+
+=over 2
+
+=item * [[Mojolicious::Guides::Routing]]
+
+簡単で楽しい [[Mojolicious]] ルータへの入門。
+
+=item * [[Mojolicious::Guides::Rendering]]
+
+[[Mojolicious]] レンダラでの内容生成。
+
+=item * [[Mojolicious::Guides::Growing]]
+
+ゼロからの [[Mojolicious::Lite]] の原型の開始、そしてそれを
+良く構造化された L<Mojolicious> アプリケーションへ育てること。
+
+=item * [[Mojolicious::Guides::Cookbook]]
+
+[[Mojolicious]] での料理、あらゆる風味のためのレシピ。
+
+=item * [[Mojolicious::Guides::Cheatsheet]]
+
+簡潔で万能なリファレンス。
+
+=item * [[Mojolicious::Guides::FAQ]]
+
+よくある質問と正しい回答。
+
+=item * [[Mojolicious::Guides::CodingGuidelines]]
+
+コーディングガイドラインと使命記述書。開発者と貢献者は必読!
+
+=back
+
+([[Mojolicious::Guides]]より)
+
+=head2 Mojolicious API リファレンス
+
+[[Mojolicious API リファレンス]] - Mojoliciousのメソッドの一覧
+
+=head2 Mojolicious Wiki
+
+[[Mojolicious Wiki|https://github.com/kraih/mojo/wiki]] - ユーザーによるさらに多くの情報
+
+=head2 Mojoliciousの開発場所
+
+[[Github|http://github.com/kraih/mojo]] - Mojoliciousの開発リポジトリ
+
+=head2 Mojoliciousの最近の主な変更点
+
+[[最近の主な変更点]] - 機能追加や変更点などの情報
+
+=cut
+
