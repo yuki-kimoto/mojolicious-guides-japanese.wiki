@@ -11,10 +11,10 @@ Mojolicious::Plugin::RequestTimer - リクエストタイマープラグイン
 =head1 使い方
 
   # Mojolicious
-  $self->plugin('request_timer');
+  $self->plugin('RequestTimer');
 
   # Mojolicious::Lite
-  plugin 'request_timer';
+  plugin 'RequestTimer';
 
 =head1 説明
 
@@ -34,5 +34,7 @@ Mojolicious::Plugin::RequestTimer - リクエストタイマープラグイン
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
