@@ -178,6 +178,8 @@
 
 =item * [[Mojolicious::Plugin::JSONConfig]] - JSONコンフィグプラグイン
 
+=item * [[Mojolicious::Plugin::Mount]] - アプリケーションマウントプラグイン
+
 =item * [[Mojolicious::Plugin::PODRenderer]] - PODレンダラープラグイン
 
 =item * [[Mojolicious::Plugin::PoweredBy]] - Powered Byプラグイン
