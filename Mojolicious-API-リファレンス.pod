@@ -97,6 +97,7 @@
 =item * [[Mojo::Server::Daemon]] - 非同期IOのHTTP 1.1とWebSocketのサーバー
 
 =item * [[Mojo::Server::Hypnotoad]] - 非同期IOのHTTP 1.1とWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
+
 =item * [[Mojo::Server::Morbo]] - 開発用サーバー
 
 =item * [[Mojo::Server::PSGI]] - PSGIサーバー
