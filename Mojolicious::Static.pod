@@ -1,46 +1,23 @@
 =encoding utf8
 
-=for comment
-2011-04-15 更新
-
 [[Mojolicious API リファレンス]]
-
-=for original
-=head1 NAME
 
 =head1 名前
 
-=for original
-Mojolicious::Static - Serve Static Files
-
 Mojolicious::Static - 静的ファイルを提供
-
-=for original
-=head1 SYNOPSIS
 
 =head1 使い方
 
   use Mojolicious::Static;
 
-=for original
-=head1 DESCRIPTION
+  my $static = Mojolicious::Static->new;
 
 =head1 説明
-
-=for original
-L<Mojolicious::Static> is a dispatcher for static files with C<Range> and
-C<If-Modified-Since> support.
 
 [[Mojolicious::Static]] は、 C<Range> と C<If-Modified-Since> をサポートした
 静的ファイルへのディスパッチャです。
 
-=for original
-=head1 ATTRIBUTES
-
 =head1 属性
-
-=for original
-L<Mojolicious::Static> implements the following attributes.
 
 [[Mojolicious::Static]] は以下の属性を実装しています。
 
@@ -49,9 +26,6 @@ L<Mojolicious::Static> implements the following attributes.
   my $class = $static->default_static_class;
   $static   = $static->default_static_class('main');
 
-=for original
-The dispatcher will use this class to look for files in the C<DATA> section.
-
 ディスパッチャは C<DATA> の中のファイルを探すためにこのクラスを使うでしょう。
 
 =head2 C<root>
@@ -59,19 +33,9 @@ The dispatcher will use this class to look for files in the C<DATA> section.
   my $root = $static->root;
   $static  = $static->root('/foo/bar/files');
 
-=for original
-Directory to serve static files from.
-
 静的ファイルの提供元となるディレクトリ。
 
-=for original
-=head1 METHODS
-
 =head1 メソッド
-
-=for original
-L<Mojolicious::Static> inherits all methods from L<Mojo::Base>
-and implements the following ones.
 
 [[Mojolicious::Static]] は [[Mojo::Base]] から全てのメソッドを
 継承しており、以下の新しいメソッドを実装しています。
@@ -80,28 +44,18 @@ and implements the following ones.
 
   my $success = $static->dispatch($c);
 
-=for original
-Dispatch a L<Mojolicious::Controller> object.
-
 [[Mojolicious::Controller]] オブジェクトをディスパッチします。
 
 =head2 C<serve>
 
   my $success = $static->serve($c, 'foo/bar.html');
 
-=for original
-Serve a specific file.
-
 指定したファイルを提供します。
-
-=for original
-=head1 SEE ALSO
 
 =head1 参考
 
-=for original
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
-
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
