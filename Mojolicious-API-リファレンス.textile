@@ -85,7 +85,7 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Plugin::EPLRenderer]] - EPL描画プラグイン
 * [[Mojolicious::Plugin::EPRenderer]] - EP描画プラグイン
 * [[Mojolicious::Plugin::HeaderCondition]] - ヘッダー条件プラグイン
-* [[Mojolicious::Plugin::I18n]] - 国際化プラグイン
+* [[Mojolicious::Plugin::I18N]] - 国際化プラグイン
 * [[Mojolicious::Plugin::JSONConfig]] - JSONコンフィグプラグイン
 * [[Mojolicious::Plugin::PODRenderer]] - PODレンダラープラグイン
 * [[Mojolicious::Plugin::PoweredBy]] - Powered Byプラグイン
