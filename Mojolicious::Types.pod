@@ -12,6 +12,8 @@ Mojolicious::Types - MIMEタイプ
 
   use Mojolicious::Types;
 
+  my $types = Mojolicious::Types->new;
+
 =head1 説明
 
 [[Mojolicious::Types]]はMIMタイプのコンテナです。
@@ -32,6 +34,14 @@ MIMEタイプのリスト
 [[Mojolicious::Types]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 C<detect>
+
+  my $extensions = $types->detect('application/json;q=9');
+
+C<Accept>ヘッダーからファイルの拡張子を検知します。
+このメソッドは実験的なものなので、
+警告なしに変更されるかもしれません。
+
 =head2 C<type>
 
   my $type = $types->type('png');
@@ -42,5 +52,7 @@ MIMEタイプのリスト
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
