@@ -1,71 +1,129 @@
 =encoding utf8
 
-(README前半の内容は[[トップページ|Home]]に記載されています。)
+[[トップページ|Home]]
+
+ウェブの初期にはCGIと呼ばれるPerlの素晴らしいライブラリがありました。そのためだけにPerlを学んだ人も多くいます。言語について多くのことを知らずに始めるには十分簡単でしたし、あなたを前進させるには十分強力で、やりながら学習するにはとても面白いものでした。使われていた技術は今では時代遅れのものとなっていますが、その背後にある考え方はそうではありません。Mojoliciousは最先端技術を使って、この考え方を実装する新しい試みです。
+
+=head2 特徴
+
+=over 2
+
+=item *
+
+素晴らしいMVCのWebフレームワーク。[[Mojolicious::Lite]]を通じて簡略した単一ファイルモードをサポート。
+
+=over 2
+
+強力なツールを同梱。レストフルなルート(routes)、Perlスタイルのテンプレート、セッション管理、署名つき(signed)クッキー、テストフレームワーク、静的ファイルサーバ、I18N、最上のUnicodeサポート。その他探せばもっと見つかります。
+
+=back
+
+=item *
+
+とてもクリーンで、ポータブルで、オブジェクト指向の純粋なPerl API(隠れた魔術は使われていません)。必要な要件はPerl 5.10.1以上であることだけ。
+(でうが5.12以上をおすすめします。インストールされていれば、オプショナルなCPANモジュールが、より高度な機能を提供するために利用されるでしょう。)
+
+=item *
+
+フルスタックのHTTP 1.1とWebSocketを実装したクライアントとサーバの実装。IPv6、TLS, Bonjour, IDNA, Comet (long polling),チャンキング(chunking)、マルチパート(multipart)をサポート。
+
+=item *
+
+組み込みの非同期IOとプリフォークサーバ。libev、ホットデプロイメント。これらすべてが完全に埋め込まれています。
+
+=item *
+
+自動的なCGIとL<PSGI>の検知。
+
+=item *
+
+JSONとCSS3セレクタを持つXML/HTML5パーサをサポート。
+
+=item *
+
+Catalystを開発した長年の経験の上に構築された新鮮なコード 
+
+=back
+
+=head2 インストール
+
+必要なのはワンライナーだけです。1分以内で大丈夫です。
+
+  $ sudo sh -c "curl -L cpanmin.us | perl - Mojolicious"
+
+=head2 はじめよう
+
+以下の3行が完全なWebアプリケーションです。
+
+  use Mojolicious::Lite;
+
+  get '/' => {text => 'Hello World!'};
+
+  app->start;
+
+このサンプルを組み込みの開発Webサーバーで実行するには、
+コードをファイルに記述して、それをC<morbo>で開始するだけです。
+
+  $ morbo hello.pl
+  Server available at http://127.0.0.1:3000.
+
+  $ curl http://127.0.0.1:3000/
+  Hello World!
 
 =head2 HTML5 Webのためのダクトテープ
 
 人のためのWeb開発、難しいことを可能に、すべてのことを楽しく。
 
-    use Mojolicious::Lite;
+  use Mojolicious::Lite;
 
-    # Simple route with plain text response
-    get '/hello' => sub { shift->render(text => 'Hello World!') };
+  # Simple plain text response
+  get '/' => {text => 'Hello World!'};
 
-    # Route to template in DATA section
-    get '/time' => 'clock';
+  # Route associating "/time" with template in DATA section
+  get '/time' => 'clock';
 
-    # RESTful web service sending JSON responses
-    get '/:offset' => sub {
-      my $self   = shift;
-      my $offset = $self->param('offset') || 23;
-      $self->render(json => {list => [0 .. $offset]});
-    };
+  # RESTful web service with JSON and text representation
+  get '/list/:offset' => sub {
+    my $self    = shift;
+    my $numbers = [0 .. $self->param('offset')];
+    $self->respond_to(
+      json => {json => $numbers},
+      txt  => {text => join(',', @$numbers)}
+    );
+  };
 
-    # Scrape information from remote sites
-    post '/title' => sub {
-      my $self = shift;
-      my $url  = $self->param('url') || 'http://mojolicio.us';
-      $self->render(text =>
-        $self->client->get($url)->res->dom->at('head > title')->text);
-    };
+  # Scrape information from remote sites
+  post '/title' => sub {
+    my $self = shift;
+    my $url  = $self->param('url') || 'http://mojolicio.us';
+    $self->render_text(
+      $self->ua->get($url)->res->dom->html->head->title->text);
+  };
 
-    # WebSocket echo service
-    websocket '/echo' => sub {
-      my $self = shift;
-      $self->on_message(sub {
-        my ($self, $message) = @_;
-        $self->send_message("echo: $message");
-      });
-    };
+  # WebSocket echo service
+  websocket '/echo' => sub {
+    my $self = shift;
+    $self->on(message => sub {
+      my ($self, $message) = @_;
+      $self->send_message("echo: $message");
+    });
+  };
 
-    app->start;
-    __DATA__
+  app->start;
+  __DATA__
 
-    @@ clock.html.ep
-    % my ($second, $minute, $hour) = (localtime(time))[0, 1, 2];
-    <%= link_to clock => begin %>
-      The time is <%= $hour %>:<%= $minute %>:<%= $second %>.
-    <% end %>
+  @@ clock.html.ep
+  % use Time::Piece;
+  % my $now = localtime;
+  The time is <%= $now->hms %>.
+
+このような単一ファイルのプロトタイプは、よく構成されたアプリケーションに成長
+させるのも簡単です。
+
+=head2 もっと知るには
 
 よりフレンドリーなドキュメントは「perldoc Mojolicious::Guides」や「perldoc Mojolicious::Lite」で。
 
-=head2 ケーキ
+(2012/1/3更新)
 
-    .---------------------------------------------------------------.
-    |                             Fun!                              |
-    '---------------------------------------------------------------'
-    .---------------------------------------------------------------.
-    |                                                               |
-    |                .----------------------------------------------'
-    |                | .--------------------------------------------.
-    |   Application  | |              Mojolicious::Lite             |
-    |                | '--------------------------------------------'
-    |                | .--------------------------------------------.
-    |                | |                 Mojolicious                |
-    '----------------' '--------------------------------------------'
-    .---------------------------------------------------------------.
-    |                             Mojo                              |
-    '---------------------------------------------------------------'
-    .-------. .-----------. .--------. .------------. .-------------.
-    |  CGI  | |  FastCGI  | |  PSGI  | |  HTTP 1.1  | |  WebSocket  |
-    '-------' '-----------' '--------' '------------' '-------------'
+=cut
