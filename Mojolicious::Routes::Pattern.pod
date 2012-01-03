@@ -10,12 +10,19 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
   use Mojolicious::Routes::Pattern;
 
+  # Create pattern
+  my $pattern = Mojolicious::Routes::Pattern->new('/test/:name');
+
+  # Match routes
+  my $result  = $pattern->match('/test/sebastian');
+  say $result->{name};
+
 =head1 説明
 
 [[Mojolicious::Routes::Pattern]]はパスのマッチに利用されるルートパターンの
 ためのコンテナです。
 
-=head1 ATTRIBUTES
+=head1 属性
 
 [[Mojolicious::Routes::Pattern]]は次の属性を実装しています。
 
@@ -25,6 +32,15 @@ Mojolicious::Routes::Pattern - ルートのパターン
   $pattern     = $pattern->defaults({foo => 'bar'});
 
 デフォルトのパラメーター。
+
+=head2 C<format>
+
+  my $regex = $pattern->format;
+  $pattern  = $pattern->format($regex);
+
+フォーマットマッチングのためのコンパイルされた正規表現。
+デフォルトはC<\.([^/]+)$>です。
+この属性は実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
 
 =head2 C<pattern>
 
@@ -133,11 +149,14 @@ Mojolicious::Routes::Pattern - ルートのパターン
 =head2 C<shape_match>
 
   my $result = $pattern->shape_match(\$path);
+  my $result = $pattern->shape_match(\$path, $detect);
 
 パスに対してパターンをマッチし、マッチした部分を取り除きます。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
