@@ -24,118 +24,111 @@ Mojolicious::Commands - コマンド
 
 =head2 C<help>
 
-  mojo
-  mojo help
+  $ mojo
+  $ mojo help
 
 短い説明と共に利用できるコマンドを一覧表示します。
 
-  mojo help <command>
+  $ mojo help <command>
 
 短い説明とともにコマンドの利用できるオプションを一覧表示します。
 
 =head2 C<cgi>
 
-  mojo cgi
-  script/myapp cgi
+  $ mojo cgi
+  $ script/myapp cgi
 
 CGIをバックエンドにしてアプリケーションを開始します。
 
 =head2 C<daemon>
 
-  mojo daemon
-  script/myapp daemon
+  $ mojo daemon
+  $ script/myapp daemon
 
 スタンドアロンのHTTP 1.1サーバーをバックエンドにして
 アプリケーションを開始します。
 
 =head2 C<eval>
 
-  mojo eval 'print app->home'
-  script/myapp eval 'print app->home'
+  $ mojo eval 'say app->home'
+  $ script/myapp eval 'say app->home'
 
 アプリケーションのコードを実行します。
 
-=head2 C<fastcgi>
-
-  mojo fastcgi
-  script/myapp fastcgi
-
-FastCGIをバックエンドにしてアプリケーションを開始します。
-
 =head2 C<generate>
 
-  mojo generate
-  mojo generate help
+  $ mojo generate
+  $ mojo generate help
 
 短い説明と共に利用できる生成コマンドをを一覧表示します。
 
-  mojo generate help <generator>
+  $ mojo generate help <generator>
 
 短い説明と共に生成コマンドの利用できるオプションを一覧表示します。
 
 =head2 C<generate app>
 
-  mojo generate app <AppName>
+  $ mojo generate app <AppName>
 
 完全な機能を備えた[[Mojolicious]]アプリケーションのために
 アプリケーションのディレクトリ構造を生成します。
 
 =head2 C<generate gitignore>
 
-  mojo generate gitignore
+  $ mojo generate gitignore
 
 C<.gitignore>ファイルを生成します。
 
 =head2 C<generate hypnotoad>
 
-  mojo generate hypnotoad
+  $ mojo generate hypnotoad
 
 C<hypnotoad.conf>を生成します。
 
 =head2 C<generate lite_app>
 
-  mojo generate lite_app
+  $ mojo generate lite_app
 
 完全な機能を備えた[[Mojolicious::Lite]]アプリケーションを生成します。
 
 =head2 C<generate makefile>
 
-  mojo generate makefile
+  $ mojo generate makefile
 
 アプリケーションのためにC<Makefile.PL>ファイルを生成します。
 
 =head2 C<get>
 
-  mojo get http://mojolicio.us
-  script/myapp get /foo
+  $ mojo get http://mojolicio.us
+  $ script/myapp get /foo
 
 リモートホストあるいはローカルアプリケーションにGETリクエストを実行します。
 
 =head2 C<inflate>
 
-  myapp.pl inflate
+  $ myapp.pl inflate
 
 C<DATA>セクションの埋め込まみファイルを
 本当のファイルに変換します。
 
 =head2 C<routes>
 
-  myapp.pl routes
-  script/myapp routes
+  $ myapp.pl routes
+  $ script/myapp routes
 
 アプリケーションのルートを一覧表示します。
 
 =head2 C<test>
 
-  mojo test
-  script/myapp test
-  script/myapp test t/foo.t
+  $ mojo test
+  $ script/myapp test
+  $ script/myapp test t/foo.t
 
 C<t>ディレクトリで試験を実行します。
 
 =head2 C<version>
 
-  mojo version
+  $ mojo version
 
 インストールされているコアあるいはオプショナルなモジュールのバージョン情報
 を一覧表示します。デバッグのときにとても便利です。
@@ -168,5 +161,7 @@ C<t>ディレクトリで試験を実行します。
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
