@@ -77,7 +77,7 @@ WebSocketコネクションを緩やかに終了させます。
   $c->flash(message => 'User created successfully!');
   $c->redirect_to('show_user', id => 23);
 
-on
+=head2 C<on>
 
   my $cb = $c->on(finish => sub {...});
 
