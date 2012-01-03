@@ -31,35 +31,22 @@ Mojolicious::Controller - コントローラーの基底クラス
 =head2 C<match>
 
   my $m = $c->match;
+  $c    = $c->match(Mojolicious::Routes::Match->new);
 
 現在のリクエストのルートの結果を含んでいる[[Mojolicious::Routes::Match]]オブジェクト。
 
 =head2 C<tx>
 
   my $tx = $c->tx;
+  $c     = $c->tx(Mojo::Transaction::HTTP->new);
 
-現在実行されているトランザクション。デフォルトは
-[[Mojo::Transaction::HTTP]]オブジェクトです。
+現在実行されているトランザクション。通常は
+[[Mojo::Transaction::HTTP]]か[[Mojo::Transaction::WebSocket]]オブジェクトです。
 
 =head1 メソッド
 
 [[Mojolicious::Controller]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 C<client>
-
-  my $client = $c->client;
-    
-現在の環境で準備された[[Mojo::Client]]オブジェクト。
-
-  my $tx = $c->client->get('http://mojolicio.us');
-
-  $c->client->post_form('http://kraih.com/login' => {user => 'mojo'});
-
-  $c->client->get('http://mojolicio.us' => sub {
-    my $client = shift;
-    $c->render_data($client->res->body);
-  })->start;
 
 =head2 C<cookie>
 
@@ -70,43 +57,43 @@ Mojolicious::Controller - コントローラーの基底クラス
 
 リクエストのクッキーの値にアクセスし、新しいレスポンスのクッキーを生成します。
 
+  my $foo = $c->cookie('foo')->value;
+
 =head2 C<finish>
 
   $c->finish;
+  $c->finish('Bye!');
 
 WebSocketコネクションを緩やかに終了させます。
 
 =head2 C<flash>
 
-  my $flash = $c->flash;
   my $foo   = $c->flash('foo');
   $c        = $c->flash({foo => 'bar'});
   $c        = $c->flash(foo => 'bar');
 
 次のリクエストまで存続するデータストレージ。これはセッションに保存されます。
 
-  $c->flash->{foo} = 'bar';
-  my $foo = $c->flash->{foo};
-  delete $c->flash->{foo};
+  $c->flash(message => 'User created successfully!');
+  $c->redirect_to('show_user', id => 23);
 
-=head2 C<on_finish>
+on
 
-  $c->on_finish(sub {...});
+  my $cb = $c->on(finish => sub {...});
 
-トランザクションが終了した場合のシグナルをうけたときのコールバック。
+Subscribe to events of C<tx>のイベントを購読します。
+C<tx>は通常、[[Mojo::Transaction::HTTP]]か[[Mojo::Transaction::WebSocket]]オブジェクトです。
 
-  $c->on_finish(sub {
-    my $self = shift;
+  # トランザクションが終了したときに放出される
+  $c->on(finish => sub {
+    my $c = shift;
+    say 'We are done!';
   });
 
-=head2 C<on_message>
-
-  $c = $c->on_message(sub {...});
-
-WebSocketを通じてメッセージを受け取る。現在のWebSocketコネクションが進行中の場合にのみ機能します。
-
-  $c->on_message(sub {
-    my ($self, $message) = @_;
+  # WebScoketのメッセージが到着したときに放出される
+  $c->on(message => sub {
+    my ($c, $message) = @_;
+    say "Message: $message";
   });
 
 =head2 C<param>
@@ -116,7 +103,13 @@ WebSocketを通じてメッセージを受け取る。現在のWebSocketコネ�
   my @foo   = $c->param('foo');
   $c        = $c->param(foo => 'ba;r');
 
-リクエストのパラメータとルートのキャプチャ。
+GET/POSTパラメーターと予約されているスタッシュの値以外のルートキャプチャにアクセスします。
+
+  # GETパラメーターだけ
+  my $foo = $c->req->url->query->param('foo');
+
+  # GETとPOSTパラメーターだけ
+  my $foo = $c->req->param('foo');
 
 =head2 C<redirect_to>
 
@@ -125,7 +118,14 @@ WebSocketを通じてメッセージを受け取る。現在のWebSocketコネ�
   $c = $c->redirect_to('/path');
   $c = $c->redirect_to('http://127.0.0.1/foo/bar');
 
-C<302>リダイレクトレスポンスを準備します。
+C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ引数を受け取ります。
+
+  # 条件付のリダイレクト
+  return $c->redirect_to('login') unless $c->session('user');
+
+  # 永続的な移動
+  $c->res->code(301);
+  $c->redirect_to('some_route');
 
 =head2 C<render>
 
@@ -146,6 +146,16 @@ C<302>リダイレクトレスポンスを準備します。
 オプションのオプショナルなテンプレート名によってハッシュと一緒に呼ぶことができます。
 オプショナルなテンプレート名を前におくことも可能です。
 
+=head2 C<render_content>
+
+  my $output = $c->render_content;
+  my $output = $c->render_content('content');
+  my $output = $c->render_content(content => 'Hello world!');
+  my $output = $c->render_content(content => sub { 'Hello world!' });
+
+部分的に描画されるテンプレートを包含することができます。これはレンダラーのC<layout>と
+C<extends>の機能で利用されます。
+
 =head2 C<render_data>
 
   $c->render_data($bits);
@@ -160,16 +170,6 @@ C<302>リダイレクトレスポンスを準備します。
 
 例外テンプレートC<exception.html.$handler>を描画し、レスポンスのステータス
 コードをC<500>に設定します。
-
-=head2 C<render_content>
-
-  my $output = $c->render_content;
-  my $output = $c->render_content('content');
-  my $output = $c->render_content(content => 'Hello world!');
-  my $output = $c->render_content(content => sub { 'Hello world!' });
-
-部分的に描画されるテンプレートを含むことができます。これはレンダラーのC<layout>と
-C<extends>の機能で利用されます。
 
 =head2 C<render_json>
 
@@ -186,7 +186,7 @@ C<extends>の機能で利用されます。
 とても便利でしょう。。
 
   $c->render_later;
-  Mojo::IOLoop->singleton->timer(2 => sub {
+  Mojo::IOLoop->timer(2 => sub {
     $c->render(text => 'Delayed by 2 seconds!');
   });
 
@@ -244,13 +244,31 @@ C<$c-E<gt>tx-E<gt>req>のエイリアスです。
 C<$c-E<gt>tx-E<gt>res>のエイリアスです。
 通常は[[Mojo::Message::Response]]オブジェクトを指します。
 
+=head2 C<respond_to>
+
+  $c->respond_to(
+    json => sub {...},
+    xml  => {text => 'hello!'},
+    any  => sub {...}
+  );
+
+C<Accept>リクエストヘッダー、C<format>のスタッシュの値、C<format>のGET/POSTパラメーターから、自動的に可能である最適なリソースの表現を選択します。デフォルトで空のC<204>レスポンスを描画します。
+
+  $c->respond_to(
+    json => sub { $c->render_json({just => 'works'}) },
+    xml  => {text => '<just>works</just>'},
+    any  => {data => '', status => 204}
+  );
+
 =head2 C<send_message>
 
   $c = $c->send_message('Hi there!');
   $c = $c->send_message('Hi there!', sub {...});
 
-WebSocketを通してメッセージを送信します。現在のWebSocketのコネクションが進行中の場合だけ
-機能します。
+WebSocketを通して非同期にメッセージを送信します。
+オプションの排出コールバックは、データがすべて書き込まれた場合に
+一度だけ実行されます。
+このメソッドは実験的なものなので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<session>
 
@@ -259,7 +277,8 @@ WebSocketを通してメッセージを送信します。現在のWebSocketの�
   $c          = $c->session({foo => 'bar'});
   $c          = $c->session(foo => 'bar');
 
-持続的なデータストレージ。デフォルトでは暗号化されたクッキーに保存されます。
+持続的なデータストレージ。
+暗号化クッキーの中に、JSON形式でシリアライズされ保存されます。
 クッキーは一般的に4096バイトのデータに制限されることに注意してください。
 
   $c->session->{foo} = 'bar';
@@ -284,21 +303,57 @@ WebSocketを通してメッセージを送信します。現在のWebSocketの�
   $c        = $c->stash({foo => 'bar'});
   $c        = $c->stash(foo => 'bar');
 
-持続的ではないデータのストレージと交換。
+持続的ではないデータの保存と入れ替え。
+アプリケーションのデフォルトの値は[[Mojolicious]]のC<defaults>で設定可能です。
 
   $c->stash->{foo} = 'bar';
   my $foo = $c->stash->{foo};
   delete $c->stash->{foo};
 
+=head2 C<ua>
+
+  my $ua = $c->ua;
+
+C<$c-E<gt>app-E<gt>ua>のエイリアス。通常は[[Mojo::UserAgent]]オブジェクトを指します。
+
+  # 同期
+  my $tx = $c->ua->get('http://mojolicio.us');
+  my $tx = $c->ua->post_form('http://kraih.com/login' => {user => 'mojo'});
+
+  # 非同期
+  $c->ua->get('http://mojolicio.us' => sub {
+    my ($ua, $tx) = @_;
+    $c->render_data($tx->res->body);
+  });
+
+  # 並列の非同期
+  my $delay = Mojo::IOLoop->delay(sub {
+    my ($delay, @titles) = @_;
+    $c->render_json(\@titles);
+  });
+  for my $url ('http://mojolicio.us', 'https://metacpan.org') {
+    $delay->begin;
+    $c->ua->get($url => sub {
+      my ($ua, $tx) = @_;
+      $delay->end($tx->res->dom->html->head->title->text);
+    });
+  }
+
 =head2 C<url_for>
 
   my $url = $c->url_for;
-  my $url = $c->url_for(controller => 'bar', action => 'baz');
-  my $url = $c->url_for('named', controller => 'bar', action => 'baz');
+  my $url = $c->url_for(name => 'sebastian');
+  my $url = $c->url_for('test', name => 'sebastian');
   my $url = $c->url_for('/perldoc');
   my $url = $c->url_for('http://mojolicio.us/perldoc');
 
-ルートやパスやURLのためにベースを持ったポータブルな[[Mojo::URL]]オブジェクトを生成します。
+ルートやパスやURLのためにベース(URL)を持ったポータブルな[[Mojo::URL]]オブジェクトを生成します。
+
+  # "/perldoc" (アプリケーションが"/"の下にデプロイされた場合)
+  say $c->url_for('/perldoc');
+
+  # "/myapp/perldoc" (アプリケーションが"/myapp"の下にデプロイされた場合)
+  say $c->url_for('/perldoc');
 
 =head2 C<write>
 
@@ -307,13 +362,30 @@ WebSocketを通してメッセージを送信します。現在のWebSocketの�
   $c->write(sub {...});
   $c->write('Hello!', sub {...});
 
-対応するC<Content-Length>のチャンクサイズにマッチする動的なコンテンツを書き込みます。
-オプションの廃水のためのコールバックは、すべてのデータがカーネル送信バッファか同様のものに書き込まれるとすぐに、
-呼び出されます。
+対応するC<Content-Length>のチャンクサイズにマッチする動的なコンテンツを非同期に書き込みます。
+オプションの排出コールバックは、すべてのデータが書き込まれた後に一度だけ実行されます。
 
+  # 接続をキープアライブに保つ(Content-Lengthヘッダーをつける)
   $c->res->headers->content_length(6);
-  $c->write('Hel');
-  $c->write('lo!');
+  $c->write('Hel', sub {
+    my $c = shift;
+    $c->write('lo!')
+  });
+
+  # 終了したときに接続を閉じる(Content-Lengthヘッダーをつけない)
+  $c->write('Hel', sub {
+    my $c = shift;
+    $c->write('lo!', sub {
+      my $c = shift;
+      $c->finish;
+    });
+  });
+
+コメット(ロングポーリング)をするためには、コネクションタイムアウトの値
+(デフォルトで15秒)を増やす必要があるかもしれません。
+
+  # 現在のコネクションのタイムアウトを300秒に増やす
+  Mojo::IOLoop->stream($c->tx->connection)->timeout(300);
 
 =head2 C<write_chunk>
 
@@ -322,25 +394,40 @@ WebSocketを通してメッセージを送信します。現在のWebSocketの�
   $c->write_chunk(sub {...});
   $c->write_chunk('Hello!', sub {...});
 
-C<chunked> C<Transfer-Encoding>と共に、動的にコンテンツのチャンクサイズを書き込みます。
-C<Content-Length>ヘッダーは必要ではありません。
-オプションの廃水のためのコールバックは、すべてのデータがカーネル送信バッファか同様のものに書き込まれるとすぐに、
-呼び出されます。
+C<chunked>トランスファーエンコードで、動的なコンテンツを非同期に書き込みます。
+オプションの排出コールバックは、すべてのデータが書き込まれた後に一度だけ実行されます。
 
-  $c->write_chunk('Hel');
-  $c->write_chunk('lo!');
-  $c->write_chunk('');
+  $c->write_chunk('He', sub {
+    my $c = shift;
+    $c->write_chunk('ll', sub {
+      my $c = shift;
+      $c->finish('o!');
+    });
+  });
 
-空のチャンクはｽﾄﾘｰﾑの最後を示します。
+ストリームの終わりには、いつでもC<finish>を呼ぶことができます。
 
-  3
-  Hel
-  3
-  lo!
+  2
+  He
+  2
+  ll
+  2
+  o!
   0
 
-=head1 X<See also> 参考
+=head2 ヘルパー
+
+上記の属性とメソッドに加えて、[[Mojolicious::Controller]]のインスタンスで、ヘルパーを呼ぶことができます。
+これは[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]の
+すべてのヘルパーを含んでいます。
+
+  $c->layout('green');
+  $c->title('Welcome!');
+
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
