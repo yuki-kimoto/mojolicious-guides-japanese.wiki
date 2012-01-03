@@ -50,7 +50,7 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
 =head1 説明
 
-[[Mojolicious::Routes]]は有名なルートパターンのとても協力な実装で、
+[[Mojolicious::Routes]]は有名なルートパターンのとても強力な実装で、
 [[Mojolicious]] Webフレームワークの中心です。
 より多くのことを知りたいなら、[[Mojolicious::Guides::Routing]]を見てください。
 
@@ -140,8 +140,8 @@ C<over>で利用されます。
   my $partial = $r->partial;
   $r          = $r->partial('path');
 
-ルートは特定の終端を持っていない。部分的な名前で文字列がキャプチャされている
-ことを覚えておくためのもの。
+ルートは特定の終端を持っていない。C<path>において、
+残されている文字列がキャプチャされるでしょう。
 
 =head2 C<pattern>
 
@@ -211,9 +211,9 @@ C<over>で利用されます。
 
 ネストされたルートとしてこのルートに新しいブリッジを追加します。
 
-=head2 C<del>
+=head2 C<delete>
 
-  my $del = $route->del('/:foo' => sub {...});
+  my $del = $route->delete('/:foo' => sub {...});
 
 C<DELETE>リクエストにだけマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
@@ -385,7 +385,8 @@ C<PUT>リクエストのみにマッチするルートを生成します。
   $r          = $r->via(qw/get post/);
   $r          = $r->via([qw/get post/]);
 
-C<method>条件をルートに追加します。
+このルートが処理するのを許可する制限されたHTTPメソッド。
+デフォルトでは何の制限もありません。
 
 =head2 C<waypoint>
 
@@ -403,8 +404,22 @@ C<WebSocket>ハンドシェイクにだけマッチするルートを生成し�
 このメソッドは実験的なもので、警告なしに変更されるかもしれないことに
 注意してください。
 
+=head1 ショートカット
+
+上記の属性やメソッドに加えて、[[Mojolicious::Routes]]のインスタンスからショートカットを呼ぶこともできます。
+
+  $r->add_shortcut(firefox => sub {
+    my ($r, $path) = @_;
+    $r->get($path, agent => qr/Firefox/);
+  });
+
+  $r->firefox('/welcome')->to('firefox#welcome');
+  $r->firefox('/bye')->to('firefox#bye);
+
 =head1 参照
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
