@@ -1,0 +1,223 @@
+=encoding utf8
+
+[[Mojoliciousガイド|Home]]
+
+=head1 Mojolicious API リファレンス 日本語訳
+
+=head2 モジュール
+
+=over 2
+
+=item * [[Mojo]] - ザ・ボックス
+
+=item * [[Mojo::Asset]] - 資源ベースクラス
+
+=item * [[Mojo::Asset::File]] - ファイル資源 
+
+=item * [[Mojo::Asset::Memory]] - インメモリー資源 
+
+=item * [[Mojo::Base]] - Mojoプロジェクトのための小さなベースクラス 
+
+=item * [[Mojo::ByteStream]] - バイトストリーム
+
+=item * [[Mojo::Cache]] - 素朴なインメモリーキャッシュ 
+
+=item * [[Mojo::Collection]] - コレクション
+
+=item * [[Mojo::Command]] - コマンドの基底クラス 
+
+=item * [[Mojo::Content]] - HTTP 1.1のコンテントの基底クラス 
+
+=item * [[Mojo::Content::MultiPart]] - HTTP 1.1 MultiPart Content Container 
+
+=item * [[Mojo::Content::Single]] - HTTP 1.1コンテントのコンテナ 
+
+=item * [[Mojo::Cookie]] - HTTP 1.1クッキーの基底クラス 
+
+=item * [[Mojo::Cookie::Request]] - HTTP 1.1リクエストのクッキーのコンテナ 
+
+=item * [[Mojo::Cookie::Response]] - HTTP 1.1レスポンスのクッキーのコンテナ 
+
+=item * [[Mojo::CookieJar]] - HTTP 1.1ユーザーエージェントのためのクッキージャー 
+
+=item * [[Mojo::DOM]] - CSS3セレクタを利用できる小さなXML/HTML5のDOMパーサー
+
+=item * [[Mojo::DOM::CSS]] - CSS3セレクタエンジン
+
+=item * [[Mojo::DOM::HTML]] - HTML5/XMLエンジン
+
+=item * [[Mojo::Date]] - HTTP 1.1の日付のコンテナ
+
+=item * [[Mojo::EventEmitter]] - イベント放射体の基底クラス
+
+=item * [[Mojo::Exception]] - 状況つきの例外
+
+=item * [[Mojo::Headers]] - ヘッダー 
+
+=item * [[Mojo::HelloWorld]] - Hello World! 
+
+=item * [[Mojo::Home]] - Mojoにおけるプロジェクトのルートディレクトリの検知とアクセス
+
+=item * [[Mojo::IOLoop]] - 非同期TCPクライアントとサーバのための小さな装置
+
+=item * [[Mojo::IOLoop::Client]] - 非同期のTCPクライアント
+
+=item * [[Mojo::IOLoop::Delay]] - イベントの同期
+
+=item * [[Mojo::IOLoop::Server]] - 非同期のTCPサーバー
+
+=item * [[Mojo::IOLoop::Stream]] - 非同期のI/Oストリーム
+
+=item * [[Mojo::IOWatcher]] - 非同期のI/Oウォッチャー
+
+=item * [[Mojo::IOWatcher::EV]] - EV 非同期のI/Oウォッチャー
+
+=item * [[Mojo::JSON]] - 小さなJSON
+
+=item * [[Mojo::JSON::Pointer]] - JSONポインタ
+
+=item * [[Mojo::Loader]] - ローダー 
+
+=item * [[Mojo::Log]] - Mojoのためのシンプルなロガー
+
+=item * [[Mojo::Message]] - HTTP 1.1 メッセージの基底クラス
+
+=item * [[Mojo::Message::Request]] - HTTP 1.1リクエストのコンテナ
+
+=item * [[Mojo::Message::Response]] - HTTP 1.1レスポンスのコンテナ
+
+=item * [[Mojo::Parameters]] - パラメーターのコンテナ
+
+=item * [[Mojo::Path]] - パス
+
+=item * [[Mojo::Server]] - HTTPサーバーの基底クラス
+
+=item * [[Mojo::Server::CGI]] - CGIサーバー
+
+=item * [[Mojo::Server::Daemon]] - 非同期IOのHTTP 1.1とWebSocketのサーバー
+
+=item * [[Mojo::Server::Hypnotoad]] - 非同期IOのHTTP 1.1とWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
+=item * [[Mojo::Server::Morbo]] - 開発用サーバー
+
+=item * [[Mojo::Server::PSGI]] - PSGIサーバー
+
+=item * [[Mojo::Template]] - Perl的なテンプレート
+
+=item * [[Mojo::Transaction]] - トランザクションの基底クラス
+
+=item * [[Mojo::Transaction::HTTP]] - HTTP 1.1トランザクションのコンテナ
+
+=item * [[Mojo::Transaction::WebSocket]] - WebSocketトランザクションのコンテナ
+
+=item * [[Mojo::URL]] - URL
+
+=item * [[Mojo::Upload]] - アップロードのコンテナ
+
+=item * [[Mojo::UserAgent]] - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェント
+
+=item * [[Mojo::UserAgent::Transactor]] - ユーザーエージェントトランザクター
+
+=item * [[Mojo::Util]] - ポータブルなユーティリティ関数
+
+=item * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス 1.11
+
+=item * [[Mojolicious::Command::cgi]] - CGIコマンド
+
+=item * [[Mojolicious::Command::daemon]] - デーモンコマンド
+
+=item * [[Mojolicious::Command::eval]] - Evalコマンド
+
+=item * [[Mojolicious::Command::generate]] - 生成コマンド
+
+=item * [[Mojolicious::Command::generate::app]] - アプリケーション生成コマンド
+
+=item * [[Mojolicious::Command::generate::gitignore]] - Gitignore生成コマンド
+
+=item * [[Mojolicious::Command::generate::hypnotoad]] - Hypnotoad生成コマンド
+
+=item * [[Mojolicious::Command::generate::lite_app]] - Lite App生成コマンド
+
+=item * [[Mojolicious::Command::generate::makefile]] - Makefile生成コマンド
+
+=item * [[Mojolicious::Command::generate::plugin]] - プラグイン生成コマンド
+
+=item * [[Mojolicious::Command::get]] - Getコマンド
+
+=item * [[Mojolicious::Command::inflate]] - Inflateコマンド
+
+=item * [[Mojolicious::Command::psgi]] - PSGIコマンド
+
+=item * [[Mojolicious::Command::routes]] - ルート(Routes)コマンド
+
+=item * [[Mojolicious::Command::test]] - 試験コマンド
+
+=item * [[Mojolicious::Command::version]] - バージョンコマンド
+
+=item * [[Mojolicious::Commands]] - コマンド
+
+=item * [[Mojolicious::Controller]] - コントローラーの基底クラス
+
+=item * [[Mojolicious::Lite]] - マイクロウェブフレームワーク
+
+=item * [[Mojolicious::Plugin]] - プラグイン基底クラス
+
+=item * [[Mojolicious::Plugin::Charset]] - 文字セットプラグイン
+
+=item * [[Mojolicious::Plugin::Config]] - コンフィグプラグイン
+
+=item * [[Mojolicious::Plugin::DefaultHelpers]] - デフォルトヘルパープラグイン
+
+=item * [[Mojolicious::Plugin::EPLRenderer]] - EPL描画プラグイン
+
+=item * [[Mojolicious::Plugin::EPRenderer]] - EP描画プラグイン
+
+=item * [[Mojolicious::Plugin::HeaderCondition]] - ヘッダー条件プラグイン
+
+=item * [[Mojolicious::Plugin::I18N]] - 国際化プラグイン
+
+=item * [[Mojolicious::Plugin::JSONConfig]] - JSONコンフィグプラグイン
+
+=item * [[Mojolicious::Plugin::PODRenderer]] - PODレンダラープラグイン
+
+=item * [[Mojolicious::Plugin::PoweredBy]] - Powered Byプラグイン
+
+=item * [[Mojolicious::Plugin::RequestTimer]] - リクエストタイマープラグイン
+
+=item * [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
+
+=item * [[Mojolicious::Plugins]] - プラグイン
+
+=item * [[Mojolicious::Renderer]] - MIMEタイプに基づく描画
+
+=item * [[Mojolicious::Routes]] - いつもルート(Routes)によって行き先を発見する
+
+=item * [[Mojolicious::Routes::Match]] - ルート(Routes)の訪問
+
+=item * [[Mojolicious::Routes::Pattern]] - ルート(Routes)のパターン
+
+=item * [[Mojolicious::Sessions]] - 暗号化クッキーに基づくセッション
+
+=item * [[Mojolicious::Static]] - スタティックファイルのサーバー
+
+=item * [[Mojolicious::Types]] - MIMEタイプ
+
+=item * [[Test::Mojo]] - Mojoの試験
+
+=item * [[ojo]] - Mojoを使った楽しいワンライナー
+
+=back
+
+=head2 スクリプト
+
+=over 2
+
+=item * [[mojo|mojo(スクリプト)]]
+
+=item * [[hypnotoad]]
+
+=item * [[morbo]]
+
+=back
+
+　　　　 　  　　　    
+(2011/11/1ごろまでのAPIの変更をすべて反映)
