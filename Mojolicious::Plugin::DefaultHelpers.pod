@@ -1,4 +1,3 @@
-
 =encoding utf8
 
 [[Mojolicious API リファレンス]]
@@ -10,10 +9,10 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
 =head1 使い方
 
   # Mojolicious
-  $self->plugin('default_helpers');
+  $self->plugin('DefaultHelpers');
 
   # Mojolicious::Lite
-  plugin 'default_helpers';
+  plugin 'DefaultHelpers';
 
 =head1 説明
 
@@ -25,112 +24,115 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
 
 =head1 ヘルパー
 
+=head2 C<app>
+
+  %= app->secret
+
+[[Mojolicious::Controller]]のC<app>のエイリアスです。
+
 =head2 C<content>
 
-  <%= content %>
+  %= content
 
 コンテンツをレイアウトのテンプレートに挿入します。
 
 =head2 C<content_for>
 
-  <% content_for foo => begin %>
+  % content_for foo => begin
     test
-  <% end %>
-  <%= content_for 'foo' %>
+  % end
+  %= content_for 'foo'
 
 コンテンツを名前のついたバッファに追加し、またそれを読み出します。
 
-  <% content_for message => begin %>
+  % content_for message => begin
     Hello
-  <% end %>
-  <% content_for message => begin %>
+  % end
+  % content_for message => begin
     world!
-  <% end %>
-  <%= content_for 'message' %>
+  % end
+  %= content_for 'message'
 
 =head2 C<dumper>
 
-  <%= dumper $foo %>
+  %= dumper $foo
 
-[[Data::Dumper]]を使ってPerlのデータ構造をダンプします。
+L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
 
 =head2 C<extends>
 
-  <% extends 'foo'; %>
+  % extends 'foo';
 
 テンプレートを拡張します。
 
 =head2 C<flash>
 
-  <%= flash 'foo' %>
+  %= flash 'foo'
 
-フラッシュ(flash)の値にアクセスします。
+[[Mojolicious::Controller]]のC<flash>のエイリアス。
 
 =head2 C<include>
 
-  <%= include 'menubar' %>
-  <%= include 'menubar', format => 'txt' %>
+  %= include 'menubar'
+  %= include 'menubar', format => 'txt'
 
 部分的なテンプレートを取り込みます。
+すべての引数は自動的にローカライズされ、部分的なテンプレートの中でだけ利用可能です。
 
 =head2 C<layout>
 
-  <% layout 'green'; %>
+  % layout 'green';
 
 このテンプレートをレイアウトを使って描画します。
 
 =head2 C<memorize>
 
-  <%= memorize begin %>
-    <%= time %>
-  <% end %>
-  <%= memorize {expires => time + 1} => begin %>
-    <%= time %>
-  <% end %>
-  <%= memorize foo => begin %>
-    <%= time %>
-  <% end %>
-  <%= memorize foo => {expires => time + 1} => begin %>
-    <%= time %>
-  <% end %>
+  %= memorize begin
+    %= time
+  % end
+  %= memorize {expires => time + 1} => begin
+    %= time
+  % end
+  %= memorize foo => begin
+    %= time
+  % end
+  %= memorize foo => {expires => time + 1} => begin
+    %= time
+  % end
 
 ブロックの結果をメモリに記憶させ、未来の実行を阻止します。
 
 =head2 C<param>
 
-  <%= param 'foo' %>
+  %= param 'foo'
 
-GET/POSTパラメータとルートのキャプチャにアクセスします。
+[[Mojolicious::Controller]]のC<param>のエイリアス。
 
 =head2 C<session>
 
-  <%= session 'foo' %>
+  %= session 'foo'
 
-セッションの値にアクセスします。
+[[Mojolicious::Controller]]のC<session>のエイリアス。
 
 =head2 C<stash>
 
-  <%= stash 'foo' %>
-  <% stash foo => 'bar'; %>
+  %= stash 'foo'
+  % stash foo => 'bar';
 
-スタッシュの値にアクセスします。
+[[Mojolicious::Controller]]のC<stash>のエイリアス。
 
 =head2 C<title>
 
-  <% title 'Welcome!'; %>
-  <%= title %>
+  % title 'Welcome!';
+  %= title
 
 ページタイトル。
 
 =head2 C<url_for>
 
-  <%= url_for %>
-  <%= url_for controller => 'bar', action => 'baz' %>
-  <%= url_for 'named', controller => 'bar', action => 'baz' %>
-  <%= url_for '/perldoc' %>
-  <%= url_for 'http://mojolicio.us/perldoc' %>
+  %= url_for 'named', controller => 'bar', action => 'baz'
 
-ルート、パス、あるいはURLに基づいてポータブルな[[Mojo::URL]]オブジェクトを構築します。
+[[Mojolicious::Controller]]のC<url_for>のエイリアス。
 
 =head1 メソッド
 
@@ -147,5 +149,7 @@ L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/1/3更新)
 
 =cut
