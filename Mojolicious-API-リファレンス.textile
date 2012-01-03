@@ -79,7 +79,6 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Mojolicious::Controller]] - コントローラーの基底クラス
 * [[Mojolicious::Lite]] - マイクロウェブフレームワーク
 * [[Mojolicious::Plugin]] - プラグイン基底クラス
-* [[Mojolicious::Plugin::AgentCondition]] - エージェント条件プラグイン
 * [[Mojolicious::Plugin::Config]] - コンフィグプラグイン
 * [[Mojolicious::Plugin::Charset]] - 文字セットプラグイン
 * [[Mojolicious::Plugin::DefaultHelpers]] - デフォルトヘルパープラグイン
@@ -103,6 +102,4 @@ h1. Mojolicious API リファレンス 日本語訳
 * [[Test::Mojo]] - Mojoの試験
 * [[ojo]] - Mojoを使った楽しいワンライナー
 　　　　 　  　　　    
-(初回訳出 2011年3月ごろ)
-(2011/6/3までのAPIの変更をすべて反映)
-
+(2011/11/1ごろまでのAPIの変更をすべて反映)
