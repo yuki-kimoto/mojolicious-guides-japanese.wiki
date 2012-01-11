@@ -335,7 +335,7 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
 =head2 フォーマット
 
-　ルートの末尾にあるC<.html>やC<.txt>などのファイルの拡張子は自動的に検知されスタッシュのC<format>に保存されます。
+ルートの末尾にあるC<.html>やC<.txt>などのファイルの拡張子は自動的に検知されスタッシュのC<format>に保存されます。
 
   # /foo      -> {controller => 'foo', action => 'bar'}
   # /foo.html -> {controller => 'foo', action => 'bar', format => 'html'}
