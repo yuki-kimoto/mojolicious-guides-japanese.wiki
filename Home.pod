@@ -2,7 +2,7 @@
 
 =head1 Mojoliciousドキュメント 日本語訳
 
-Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。どなたでも翻訳に参加することができますので、ぜひご協力お願いします。[[翻訳はGithubにある最新版|https://github.com/kraih/mojo]]にあわせるようにします。何かわからないことなどあれば[Mojolicious日本ユーザーグループのメーリングリスト|https://groups.google.com/group/mojolicious_ja]で質問を受け付けています。
+Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。どなたでも翻訳に参加することができますので、ぜひご協力お願いします。[[翻訳はGithubにある最新版|https://github.com/kraih/mojo]]にあわせるようにします。何かわからないことなどあれば、[[Mojolicious日本ユーザーグループ|https://groups.google.com/group/mojolicious_ja]]のメーリングリスト質問を受け付けています。
 
 =head1 Mojoliciousとは
 
