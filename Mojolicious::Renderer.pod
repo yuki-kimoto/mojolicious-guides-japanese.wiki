@@ -29,6 +29,14 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
 レンダラのキャッシュ。デフォルトは[[Mojo::Cache]]オブジェクトです。
 この属性は実験的なもので、警告なしに変更されるかもしれません。
 
+=head2 C<classes>
+
+  my $classes = $renderer->classes;
+  $renderer   = $renderer->classes(['main']);
+
+C<DATA> セクションに記述されたテンプレートを探すためのクラス。
+先頭にあるクラスから順に探します。デフォルトは C<main> です。
+
 =head2 C<default_format>
 
   my $default = $renderer->default_format;
@@ -62,19 +70,13 @@ C<Embedded Perl>
 
 =head2 C<default_template_class>
 
+B<廃止予定>です。C<classes> を使用してください。
+
   my $default = $renderer->default_template_class;
   $renderer   = $renderer->default_template_class('main');
 
 レンダラはC<DATA>のテンプレートを探すためにこのクラスを使用します。
 デフォルトはC<main>です。
-
-=head2 C<detect_templates>
-
-  my $detect = $renderer->detect_templates;
-  $renderer  = $renderer->detect_templates(1);
-
-テンプレートの自動検知。レンダラは正しいテンプレートと
-レンダラを自動的に選択しようとします。
 
 =head2 C<encoding>
 
@@ -98,14 +100,19 @@ C<Embedded Perl>
 
 ヘルパーを登録します。
 
-=head2 C<layout_prefix>
+=head2 C<paths>
 
-  my $prefix = $renderer->layout_prefix;
-  $renderer  = $renderer->layout_prefix('layouts');
+  my $paths = $renderer->paths;
+  $renderer = $renderer->paths(['/foo/bar/templates']);
 
-レイアウトを探すディレクトリ。デフォルトはC<layouts>。
+テンプレートを探すディレクトリ。先頭にあるディレクトリから順に探します。
+
+  # 別の templates ディレクトリを追加
+  push @{$renderer->paths}, '/foo/bar/templates';
 
 =head2 C<root>
+
+B<廃止予定>です。C<paths> を使用してください。
 
   my $root  = $renderer->root;
   $renderer = $renderer->root('/foo/bar/templates');
