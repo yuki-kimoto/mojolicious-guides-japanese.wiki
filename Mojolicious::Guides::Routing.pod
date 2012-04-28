@@ -103,14 +103,14 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
 =head2 リラックスプレースホルダー
 
-リラックスプレースホルダーは、上記のふたつのプレースホルダーに似ていますが、常に括弧「()」が必要で、「/」を除いたすべての文字にマッチする点が異なります。
+リラックスプレースホルダーは、上記のふたつのプレースホルダーに似ていますが、「/」を除いたすべての文字にマッチする点が異なります。
 
-  /hello              -> /(.name)/hello -> undef
-  /sebastian/23/hello -> /(.name)/hello -> undef
-  /sebastian.23/hello -> /(.name)/hello -> {name => 'sebastian.23'}
-  /sebastian/hello    -> /(.name)/hello -> {name => 'sebastian'}
-  /sebastian23/hello  -> /(.name)/hello -> {name => 'sebastian23'}
-  /sebastian 23/hello -> /(.name)/hello -> {name => 'sebastian 23'}
+  /hello              -> /#name/hello -> undef
+  /sebastian/23/hello -> /#name/hello -> undef
+  /sebastian.23/hello -> /#name/hello -> {name => 'sebastian.23'}
+  /sebastian/hello    -> /#name/hello -> {name => 'sebastian'}
+  /sebastian23/hello  -> /#name/hello -> {name => 'sebastian23'}
+  /sebastian 23/hello -> /#name/hello -> {name => 'sebastian 23'}
 
 =head1 基礎
 
