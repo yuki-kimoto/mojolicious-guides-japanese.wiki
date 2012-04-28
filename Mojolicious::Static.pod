@@ -23,12 +23,37 @@ Mojolicious::Static - 静的ファイルを提供
 
 =head2 C<default_static_class>
 
+B<廃止予定>です。C<classes> を使用してください。
+
   my $class = $static->default_static_class;
   $static   = $static->default_static_class('main');
 
 ディスパッチャは C<DATA> の中のファイルを探すためにこのクラスを使うでしょう。
 
+=head2 C<classes>
+
+  my $classes = $static->classes;
+  $static     = $static->classes(['main']);
+
+C<DATA> セクションにある静的ファイルを探すためのクラス。
+先頭にあるクラスから順に探します。デフォルトは C<main> です。
+
+  # DATA セクションに静的ファイルが記述された別のクラスを追加
+  push @{$static->classes}, 'Mojolicious::Plugin::Fun';
+
+=head2 C<paths>
+
+  my $paths = $static->paths;
+  $static   = $static->paths(['/foo/bar/public']);
+
+静的ファイルを提供するディレクトリ。静的ファイルは、先頭にあるディレクトリから順に探します。
+
+  # 別の public ディレクトリを追加
+  push @{$static->paths}, '/foo/bar/public';
+
 =head2 C<root>
+
+B<廃止予定>です。C<paths> を使用してください。
 
   my $root = $static->root;
   $static  = $static->root('/foo/bar/files');
