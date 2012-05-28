@@ -40,7 +40,7 @@ Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラ�
 
 =head1 メソッド
 
-[[Mojo::Asset]]は[[Mojo::Base]]のすべてのメソッドを継承し、
+[[Mojo::Asset]]は[[ Mojo::EventEmitter]]のすべてのメソッドを継承し、
 次の新しいメソッドを実装しています。
 
 =head2 C<add_chunk>
@@ -48,18 +48,21 @@ Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラ�
   $asset = $asset->add_chunk('foo bar baz');
 
 データのチャンクを資源に追加します。
+サブクラスでオーバーロードされます。
 
 =head2 C<contains>
 
   my $position = $asset->contains('bar');
 
 資源が、指定した文字列を含んでいるかをチェックします。
+サブクラスでオーバーロードされます。
 
 =head2 C<get_chunk>
 
   my $chunk = $asset->get_chunk($offset);
 
 指定した位置から始まる、データのチャンクを取得します。
+サブクラスでオーバーロードされます。
 
 =head2 C<is_file>
 
@@ -72,23 +75,26 @@ Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラ�
   $asset = $asset->move_to('/foo/bar/baz.txt');
 
 資源データを指定したファイルに移動します。
+サブクラスでオーバーロードされます。
 
 =head2 C<size>
 
   my $size = $asset->size;
 
 資源データのバイトサイズです。
+サブクラスでオーバーロードされます。
 
 =head2 C<slurp>
 
   my $string = $file->slurp;
 
 一度にすべての資源データを読み込みます。
+サブクラスでオーバーロードされます。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/11/7 更新)
+(2012/5/28 更新)
 
 =cut
