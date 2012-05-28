@@ -26,13 +26,6 @@ Mojo::Cookie::Response - HTTP 1.1レスポンスのクッキーのコンテナ
 [[Mojo::Cookie::Response]]は[[Mojo::Cookie]]のすべての属性を
 継承しており、次の新しいメソッドを実装しています。
 
-=head2 C<comment>
-
-  my $comment = $cookie->comment;
-  $cookie     = $cookie->comment('test 123');
-
-クッキーのコメント。
-
 =head2 C<domain>
 
   my $domain = $cookie->domain;
@@ -54,12 +47,12 @@ HTTPのみフラグ
 
 クッキーの最大保持秒。
 
-=head2 C<port>
+=head2 C<path>
 
-  my $port = $cookie->port;
-  $cookie  = $cookie->port('80 8080');
+  my $path = $cookie->path;
+  $cookie  = $cookie->path('/test');
 
-クッキーのポート。
+クッキーパス。
 
 =head2 C<secure>
 
@@ -94,8 +87,8 @@ HTTPのみフラグ
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/6更新)
+(2012/5/28更新)
 
 =cut
