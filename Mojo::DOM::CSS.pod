@@ -43,27 +43,17 @@ An element of type C<E>.
 
 =head2 C<E[foo]>
 
-=for original
-An C<E> element with a C<foo> attribute.
-
 C<foo> 属性を持つ C<E> 要素。
 
   my $links = $dom->find('a[href]');
 
 =head2 C<E[foo="bar"]>
 
-=for original
-An C<E> element whose C<foo> attribute value is exactly equal to C<bar>.
-
 C<foo> 属性を持ち、その値が正に C<bar> と等しい C<E> 要素。
 
   my $fields = $dom->find('input[name="foo"]');
 
 =head2 C<E[foo~="bar"]>
-
-=for original
-An C<E> element whose C<foo> attribute value is a list of
-whitespace-separated values, one of which is exactly equal to C<bar>.
 
 C<foo> 属性の値が、空白文字で区切られた幾つかの値であり、
 その内のひとつが正に C<bar> と等しい C<E> 要素。
@@ -72,19 +62,11 @@ C<foo> 属性の値が、空白文字で区切られた幾つかの値であり�
 
 =head2 C<E[foo^="bar"]>
 
-=for original
-An C<E> element whose C<foo> attribute value begins exactly with the string
-C<bar>.
-
 C<foo> 属性の値が正に文字列 C<bar> で始まる C<E> 要素。
 
   my $fields = $dom->find('input[name^="f"]');
 
 =head2 C<E[foo$="bar"]>
-
-=for original
-An C<E> element whose C<foo> attribute value ends exactly with the string
-C<bar>.
 
 C<foo> 属性の値が正に文字列 C<bar> で終わる C<E> 要素。
 
@@ -92,27 +74,17 @@ C<foo> 属性の値が正に文字列 C<bar> で終わる C<E> 要素。
 
 =head2 C<E[foo*="bar"]>
 
-=for original
-An C<E> element whose C<foo> attribute value contains the substring C<bar>.
-
 C<foo> 属性の値が文字列 C<bar> を含んでいる C<E> 要素。
 
   my $fields = $dom->find('input[name*="fo"]');
 
 =head2 C<E:root>
 
-=for original
-An C<E> element, root of the document.
-
 文書のルートである C<E> 要素。
 
   my $root = $dom->at(':root');
 
 =head2 C<E:checked>
-
-=for original
-A user interface element C<E> which is checked (for instance a radio-button
-or checkbox).
 
 チェックされたユーザインターフェース要素である C<E> 要素
 (例えば、ラジオボタンやチェックボックス)。
@@ -121,17 +93,11 @@ or checkbox).
 
 =head2 C<E:empty>
 
-=for original
-An C<E> element that has no children (including text nodes).
-
 (テキストノードを含む)子を持たない C<E> 要素。
 
   my $empty = $dom->find(':empty');
 
 =head2 C<E:nth-child(n)>
-
-=for original
-An C<E> element, the C<n-th> child of its parent.
 
 その親に対して C<n> 番目の子である C<E> 要素。
 
@@ -142,9 +108,6 @@ An C<E> element, the C<n-th> child of its parent.
 
 =head2 C<E:nth-last-child(n)>
 
-=for original
-An C<E> element, the C<n-th> child of its parent, counting from the last one.
-
 その親に対して、最後の子から数え始めて C<n> 番目の子である C<E> 要素。
 
   my $third    = $dom->at('div:nth-last-child(3)');
@@ -153,9 +116,6 @@ An C<E> element, the C<n-th> child of its parent, counting from the last one.
   my $bottom3  = $dom->find('div:nth-last-child(-n+3)');
 
 =head2 C<E:nth-of-type(n)>
-
-=for original
-An C<E> element, the C<n-th> sibling of its type.
 
 同じ要素名を持つ兄弟要素のうちの C<n> 番目である C<E> 要素。
 
@@ -166,9 +126,6 @@ An C<E> element, the C<n-th> sibling of its type.
 
 =head2 C<E:nth-last-of-type(n)>
 
-=for original
-An C<E> element, the C<n-th> sibling of its type, counting from the last one.
-
 同じ要素名を持つ兄弟要素のうち、最後のものから数え始めて C<n> 番目である C<E> 要素。
 
   my $third    = $dom->at('div:nth-last-of-type(3)');
@@ -178,17 +135,11 @@ An C<E> element, the C<n-th> sibling of its type, counting from the last one.
 
 =head2 C<E:first-child>
 
-=for original
-An C<E> element, first child of its parent.
-
 その親の最初の子である C<E> 要素。
 
   my $first = $dom->at('div p:first-child');
 
 =head2 C<E:last-child>
-
-=for original
-An C<E> element, last child of its parent.
 
 その親の最後の子である C<E> 要素。
 
@@ -196,17 +147,11 @@ An C<E> element, last child of its parent.
 
 =head2 C<E:first-of-type>
 
-=for original
-An C<E> element, first sibling of its type.
-
 同じ要素名を持つ兄弟要素のうちの、最初の C<E> 要素。
 
   my $first = $dom->at('div p:first-of-type');
 
 =head2 C<E:last-of-type>
-
-=for original
-An C<E> element, last sibling of its type.
 
 同じ要素名を持つ兄弟要素のうちの、最後の C<E> 要素。
 
@@ -214,17 +159,11 @@ An C<E> element, last sibling of its type.
 
 =head2 C<E:only-child>
 
-=for original
-An C<E> element, only child of its parent.
-
 その親の唯一の子である C<E> 要素。
 
   my $lonely = $dom->at('div p:only-child');
 
 =head2 C<E:only-of-type>
-
-=for original
-An C<E> element, only sibling of its type.
 
 他に同じ要素名の兄弟を持たない C<E> 要素。
 
@@ -234,9 +173,6 @@ An C<E> element, only sibling of its type.
 
   my $warning = $dom->at('div.warning');
 
-=for original
-An C<E> element whose class is "warning".
-
 class が "warning" である C<E> 要素。
 (訳注: class 属性は、空白文字で区切られた複数の値を持つことができ、
 上記例ではそれらの値の一つが "warning" である C<div> 要素が選択されます)
@@ -245,15 +181,9 @@ class が "warning" である C<E> 要素。
 
   my $foo = $dom->at('div#foo');
 
-=for original
-An C<E> element with C<ID> equal to "myid".
-
 C<ID> が "myid" に等しい C<E> 要素。
 
 =head2 C<E:not(s)>
-
-=for original
-An C<E> element that does not match simple selector C<s>.
 
 単純セレクタ C<s> にマッチしない C<E> 要素。
 
@@ -261,17 +191,11 @@ An C<E> element that does not match simple selector C<s>.
 
 =head2 C<E F>
 
-=for original
-An C<F> element descendant of an C<E> element.
-
 C<E> 要素の子孫である C<F> 要素。
 
   my $headlines = $dom->find('div h1');
 
 =head2 C<E E<gt> F>
-
-=for original
-An C<F> element child of an C<E> element.
 
 C<E> 要素の子である C<F> 要素。
 
@@ -279,17 +203,11 @@ C<E> 要素の子である C<F> 要素。
 
 =head2 C<E + F>
 
-=for original
-An C<F> element immediately preceded by an C<E> element.
-
 直前に C<E> 要素がある C<F> 要素。
 
   my $second = $dom->find('h1 + h2');
 
 =head2 C<E ~ F>
-
-=for original
-An C<F> element preceded by an C<E> element.
 
 前に C<E> 要素がある C<F> 要素。
 
@@ -297,17 +215,11 @@ An C<F> element preceded by an C<E> element.
 
 =head2 C<E, F, G>
 
-=for original
-Elements of type C<E>, C<F> and C<G>.
-
 要素名が C<E> または C<F> または C<G> である要素。
 
   my $headlines = $dom->find('h1, h2, h3');
 
 =head2 C<E[foo=bar][bar=baz]>
-
-=for original
-An C<E> element whose attributes match all following attribute selectors.
 
 その属性が、後続の全ての属性セレクタにマッチする C<E> 要素。
 
@@ -337,8 +249,8 @@ C<tree>に対してCSS3セレクタを実行します。
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/7更新)
+(2012/5/28更新)
 
 =cut
