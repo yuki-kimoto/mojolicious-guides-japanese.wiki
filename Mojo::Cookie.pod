@@ -25,13 +25,6 @@ Mojo::Cookie - HTTP 1.1クッキーの基底クラス
 
 クッキー名。
 
-=head2 C<path>
-
-  my $path = $cookie->path;
-  $cookie  = $cookie->path('/test');
-
-クッキーのパス。
-
 =head2 C<value>
 
   my $value = $cookie->value;
@@ -39,17 +32,17 @@ Mojo::Cookie - HTTP 1.1クッキーの基底クラス
 
 クッキーの値。
 
-=head2 C<version>
-
-  my $version = $cookie->version;
-  $cookie     = $cookie->version(1);
-
-クッキーのバージョン
-
 =head1 メソッド
 
 [[Mojo::Cookie]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
+
+=head2 C<parse>
+
+  my $cookies = $cookie->parse($string);
+
+クッキーを解析します。
+サブクラスでオーバーロードされます。
 
 =head2 C<to_string>
 
@@ -59,7 +52,8 @@ Mojo::Cookie - HTTP 1.1クッキーの基底クラス
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/6更新)
+(2012/5/28更新)
+
 =cut
