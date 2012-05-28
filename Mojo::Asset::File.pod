@@ -10,13 +10,17 @@ Mojo::Asset::File - HTTP1.1のためのファイルストレージ
 
 =head1 使い方
 
-  use Mojo::Asset::File;
+ use Mojo::Asset::File;
 
+  # 一時ファイル
   my $file = Mojo::Asset::File->new;
   $file->add_chunk('foo bar baz');
+  say 'File contains "bar"' if $file->contains('bar') >= 0;
   say $file->slurp;
 
-  my $file = Mojo::Asset::File->new(path => '/foo/bar/baz.txt');
+  # 存在するファイル
+  my $file = Mojo::Asset::File->new(path => '/home/sri/foo.txt');
+  $file->move_to('/yada.txt');
   say $file->slurp;
 
 =head1 説明
@@ -47,14 +51,15 @@ Mojo::Asset::File - HTTP1.1のためのファイルストレージ
   my $path = $asset->path;
   $asset   = $asset->path('/foo/bar/baz.txt');
 
-実際のファイルパス。
+C<handle>を生成するためのファイルパス。必要であれば自動的に生成されます。
 
 =head2 C<tmpdir>
 
   my $tmpdir = $asset->tmpdir;
   $asset     = $asset->tmpdir('/tmp');
 
-一時ディレクトリ。
+C<path>を生成するために使われる一時ディレクトリ。デフォルトは、
+C<MOJO_TMPDIR>環境変数の値か、自動的な検知です。
 
 =head1 メソッド
 
@@ -87,7 +92,7 @@ Mojo::Asset::File - HTTP1.1のためのファイルストレージ
 
 =head2 C<move_to>
 
-  $asset = $asset->move_to('/foo/bar/baz.txt');
+   $file = $file->move_to('/home/sri/bar.txt');
 
 資源データを指定したファイルに移動します。
 
@@ -107,6 +112,6 @@ Mojo::Asset::File - HTTP1.1のためのファイルストレージ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/11/7 更新)
+(2012/5/28 更新)
 
 =cut
