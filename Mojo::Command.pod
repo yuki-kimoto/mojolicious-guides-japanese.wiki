@@ -10,8 +10,8 @@ Mojo::Command - コマンド基底クラス
 
 =head1 使い方
 
-  # キャメルケースのコマンド名
-  package Mojo::Command::Mycommand;
+  # 小文字のコマンド名
+  package Mojolicious::Command::mycommand;
 
   # サブクラス
   use Mojo::Base 'Mojo::Command';
@@ -20,16 +20,14 @@ Mojo::Command - コマンド基底クラス
   use Getopt::Long 'GetOptions';
 
   # 短い説明
-  has description => <<'EOF';
-  My first Mojo command.
-  EOF
+  has description => "My first Mojo command.\n";
 
   # 短い使用方法のメッセージ
   has usage => <<"EOF";
   usage: $0 mycommand [OPTIONS]
 
   These options are available:
-    --something   Does something.
+    -s, --something   Does something.
   EOF
 
   # <ここには適切なフューチュラマの引用を>
@@ -60,12 +58,12 @@ Mojo::Command - コマンド基底クラス
 
 コマンドの短い説明。コマンドリストで利用されます。
 
-=head2 C<hint>
+=head2 C<quiet>
 
-  my $hint  = $commands->hint;
-  $commands = $commands->hint('Foo!');
+  my $quiet = $command->quiet;
+  $command  = $command->quiet(1);
 
-利用できるコマンドがリストされた後の短いヒントの表示。
+コマンドの出力の制限。
 
 =head2 C<message>
 
@@ -74,12 +72,12 @@ Mojo::Command - コマンド基底クラス
 
 利用できるコマンドがリストされる前の短い使用方法のメッセージ
 
-=head2 C<namespaces>
+=head2 C<usage>
 
-  my $namespaces = $commands->namespaces;
-  $commands      = $commands->namespaces(['Mojolicious::Commands']);
+  my $usage = $command->usage;
+  $command  = $command->usage('Foo!');
 
-利用できるコマンドを探す名前空間。デフォルトは[[Mojo::Command]]。
+コマンドの使用方法の情報。ヘルプ画面で利用されます。
 
 =head2 C<quiet>
 
@@ -104,7 +102,10 @@ Mojo::Command - コマンド基底クラス
 
   my $app = $command->app;
 
-現在のアクティブなアプリケーション。デフォルトはL<Mojo::HelloWorld>オブジェクトです。
+現在のアクティブなアプリケーション。
+
+  # 内部を見る
+  say "Template path: $_" for @{$command->app->renderer->paths};
 
 =head2 C<chmod_file>
 
@@ -213,13 +214,6 @@ Mojo::Command - コマンド基底クラス
 
 コマンドをロードし、実行します。
 
-=head2 C<start>
-
-  Mojo::Command->start;
-  Mojo::Command->start(@ARGV);
-
-コマンドラインインターフェースを開始します。
-
 =head2 C<write_file>
 
   $command = $command->write_file('/foo/bar.txt', 'Hello World!');
@@ -234,8 +228,8 @@ Mojo::Command - コマンド基底クラス
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/11/30更新)
+(2011/5/28更新)
 
 =cut
