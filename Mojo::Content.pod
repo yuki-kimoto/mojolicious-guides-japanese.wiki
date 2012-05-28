@@ -20,13 +20,27 @@ Mojo::Content - HTTP 1.1コンテンツの基底クラス
 
 [[Mojo::Content]]は次のイベントを発生させます。
 
+=head2 C<drain>
+
+  $content->on(drain => sub {
+    my ($content, $offset) = @_;
+    ...
+  });
+
+すべてのデータが書き込まれたときに一度だけ発行される。
+
+  $content->on(drain => sub {
+    my $content = shift;
+    $content->write_chunk(time);
+  });
+
 =head2 C<body>
 
   $content->on(body => sub {
     my $content = shift;
   });
 
-すべてのヘッダーが解析され、ボディが始まったときに一度だけ発行されます。このイベントは実験的なもので、警告なしに変更される可能性があることに注意してください。
+すべてのヘッダーが解析され、ボディが始まったときに一度だけ発行されます。
 
   $content->on(body => sub {
     my $content = shift;
@@ -37,6 +51,7 @@ Mojo::Content - HTTP 1.1コンテンツの基底クラス
 
   $content->on(read => sub {
     my ($content, $chunk) = @_;
+    ...
   });
 
 新しいコンテンツのチャンクが到着したときに発行されます。
@@ -71,7 +86,7 @@ Mojo::Content - HTTP 1.1コンテンツの基底クラス
   $content = $content->max_leftover_size(1024);
 
 パイプライン化されたHPPリクエストのためのバッファの最大バイトサイズ。デフォルトはC<MOJO_MAX_LEFTOVER_SIZE>の値か、
-262144です。この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。
+262144です。
 
 =head2 C<relaxed>
 
@@ -102,7 +117,6 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
   my $boundary = $content->boundary;
 
 コンテントタイプヘッダからマルチパート境界を抽出します。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<build_body>
 
@@ -120,15 +134,13 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
   my $charset = $content->charset;
 
-コンテントタイプヘッダからキャラクターセットを抽出します。
-このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
+コンテントタイプ(C<Content-Type>)ヘッダからキャラクターセットを抽出します。
 
 =head2 C<clone>
 
   my $clone = $content->clone;
 
 可能であればコンテンツを複製します。
-このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
 
 =head2 C<generate_body_chunk>
 
@@ -171,7 +183,6 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
   my $success = $content->is_dynamic;
 
 コンテンツが動的なものになるかどうかをチェックします。
-このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
 
 =head2 C<is_finished>
 
@@ -228,7 +239,6 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
   my $bytes = $content->progress;
 
 すでにメッセージのコンテンツから受け取ったバイト数。
-このメソッドは実験的なものなので、警告なしに変更されるかもしれません。
 
 =head2 C<write>
 
@@ -252,6 +262,6 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/1更新)
+(2012/5/28更新)
 
 =cut
