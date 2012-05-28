@@ -15,7 +15,7 @@ Mojo::Base - Mojoプロジェクトのための最小限の基底クラス
 
   has 'mouse';
   has paws => 4;
-  has [qw/ears eyes/] => 2;
+  has [qw(ears eyes)] => 2;
 
   package Tiger;
   use Mojo::Base 'Cat';
@@ -23,10 +23,11 @@ Mojo::Base - Mojoプロジェクトのための最小限の基底クラス
   has stripes => 42;
 
   package main;
+  use Mojo::Base -strict;
 
   my $mew = Cat->new(mouse => 'Mickey');
   say $mew->paws;
-  say $mew->paws(5)->paws;
+  say $mew->paws(5)->ears(4)->paws;
 
   my $rawr = Tiger->new(stripes => 23);
   say $rawr->ears * $rawr->stripes;
@@ -107,10 +108,17 @@ L<Mojo::Base>は次のメソッドを実装しています。
 この値は、定数かサブルーチンのリファレンスでなければなりません。
 サブルーチンのリファレンスは、設定された値が存在しないならば、アクセッサの読み込み時に実行されます。
 
+=head1 デバッグ
+
+C<MOJO_BASE_DEBUG>環境変数を追加の詳細メッセージ情報をC<STDERR>に出力するために
+設定することができます。
+
+  MOJO_BASE_DEBUG=1
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/11/30更新)
+(2012/5/28更新)
 
 =cut
