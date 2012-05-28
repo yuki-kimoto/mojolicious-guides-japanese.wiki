@@ -33,7 +33,6 @@ HTTP 1.1マルチパートコンテンツのための
     my ($multi, $single) = @_;
   });
 
-
 Emitted when a new 新たしい[[Mojo::Content::Single]]の部分が開始するときに、発行されます。
 このイベントは実験的なものなので、警告なしに変更されることがあることに注意してください。
 
@@ -50,9 +49,11 @@ Emitted when a new 新たしい[[Mojo::Content::Single]]の部分が開始する
 
 =head2 C<parts>
 
-  my $parts = $content->parts;
+  my $parts = $multi->parts;
+  $multi    = $multi->parts([]);
 
 このマルチパートコンテンツの中に埋め込まれたコンテンツのパーツ。
+通常は[[Mojo::Content::Single]]です。
 
 =head1 メソッド
 
@@ -89,7 +90,6 @@ Emitted when a new 新たしい[[Mojo::Content::Single]]の部分が開始する
   my $clone = $multi->clone;
 
 可能であればコンテンツを複製します。
-このメソッドは実験的なものなので、警告なしに変更されることがあることに注意してください。
 
 =head2 C<get_body_chunk>
 
@@ -97,10 +97,16 @@ Emitted when a new 新たしい[[Mojo::Content::Single]]の部分が開始する
 
 特定の位置から始まるコンテンツの断片を取得します。
 
+=head2 C<is_multipart>
+
+  my $true = $multi->is_multipart;
+
+常に真になります。
+
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/1更新)
+(2012/5/28更新)
 
 =cut
