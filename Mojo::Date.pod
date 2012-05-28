@@ -69,6 +69,6 @@ HTTP 1.1 メッセージのために適切に日付を描画します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/8更新)
+(2012/5/28更新)
 
 =cut
