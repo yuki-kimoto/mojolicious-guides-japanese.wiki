@@ -38,7 +38,7 @@ Mojo::Home - Mojoプロジェクトのルートディレクトリの検知とア
 =head2 C<new>
 
   my $home = Mojo::Home->new;
-  my $home = Mojo::Home->new('/foo/bar');
+  my $home = Mojo::Home->new('/home/sri/myapp');
 
 新しい[[Mojo::Home]]オブジェクトを構築します。
 
@@ -62,16 +62,17 @@ C<lib>ディレクトリのパス。
 
 ディレクトリとサブディレクトリを再帰的にたどって、すべてのファイルをリストします。
 
+  $home->rel_file($home->list_files('templates/layouts')->[1]);
+
 =head2 C<mojo_lib_dir>
 
   my $path = $home->mojo_lib_dir;
 
 Mojoliciousがインストールされているlibディレクトリのパス。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<parse>
 
-  $home = $home->parse('/foo/bar');
+  $home = $home->parse('/home/sri/myapp');
 
 パスを解析します。
 
@@ -92,7 +93,8 @@ Mojoliciousがインストールされているlibディレクトリのパス。
   my $string = $home->slurp_rel_file('foo/bar.html');
 
 ファイルのすべてのデータを一度に読み込みます。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
+
+  my $content = $home->slurp_rel_file($home->list_files('public')->[1]);
 
 =head2 C<to_string>
 
@@ -103,8 +105,8 @@ Mojoliciousがインストールされているlibディレクトリのパス。
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/9更新)
+(2012/5/28更新)
 
 =cut
