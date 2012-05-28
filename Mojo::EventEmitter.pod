@@ -4,14 +4,14 @@
 
 =head1 名前
 
-Mojo::EventEmitter - イベント放射体の基底クラス
+Mojo::EventEmitter - イベントエミッターの基底クラス
 
 =head1 使い方
 
   package Cat;
   use Mojo::Base 'Mojo::EventEmitter';
 
-  # イベントの放射
+  # イベントの発行
   sub poke {
     my $self = shift;
     $self->emit(roar => 3);
@@ -29,7 +29,7 @@ Mojo::EventEmitter - イベント放射体の基底クラス
 
 =head1 説明
 
-[[Mojo::EventEmitter]]はイベント放射オブジェクトのためのシンプルな基底クラスです。
+[[Mojo::EventEmitter]]はイベント発行オブジェクトのためのシンプルな基底クラスです。
 
 =head1 メソッド
 
@@ -41,15 +41,14 @@ Mojo::EventEmitter - イベント放射体の基底クラス
   $e = $e->emit('foo');
   $e = $e->emit('foo', 123);
 
-イベントを放射する。
+イベントを発行します。
 
 =head2 C<emit_safe>
 
   $e = $e->emit_safe('foo');
   $e = $e->emit_safe('foo', 123);
 
-安全にイベントを放射し、失敗した場合はC<error>イベントを放射します。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
+安全にイベントを発行し、失敗した場合はC<error>イベントを発行します。
 
 =head2 C<has_subscribers>
 
@@ -81,7 +80,7 @@ Mojo::EventEmitter - イベント放射体の基底クラス
 
   my $subscribers = $e->subscribers('foo');
 
-イベントのすべての購読者
+イベントのすべての購読者。
 
   $e->unsubscribe(foo => $e->subscribers('foo')->[-1]);
 
@@ -101,8 +100,8 @@ C<MOJO_EVENTEMITTER_DEBUG>環境変数を設定すれば、
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/8更新)
+(2012/5/28更新)
 
 =cut
