@@ -2,11 +2,11 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 X<NAME> 名前
+=head1 名前
 
 Mojo::Headers - ヘッダ
 
-=head1 X<SYNOPSIS> 使い方
+=head1 使い方
 
   use Mojo::Headers;
 
@@ -14,7 +14,7 @@ Mojo::Headers - ヘッダ
   $headers->content_type('text/plain');
   $headers->parse("Content-Type: text/html\n\n");
 
-=head1 X<DESCRIPTION> 説明
+=head1 説明
 
 [[Mojo::Headers]] は HTTP ヘッダのコンテナ、およびパーサです。
 
@@ -28,9 +28,8 @@ Mojo::Headers - ヘッダ
   $headers = $headers->max_line_size(1024);
 
 最大ラインバイトサイズ。デフォルトはC<MOJO_MAX_LINE_SIZE>の値か、C<10240>です。
-この属性は実験的なものなので、警告なしに変更される可能性があることに注意してください。
 
-=head1 X<METHODS> メソッド
+=head1 メソッド
 
 [[Mojo::Headers]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
@@ -79,7 +78,6 @@ C<Cache-Control>ヘッダへのショートカット。
 =head2 C<clone>
 
 ヘッダを複製します。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<connection>
 
@@ -143,7 +141,6 @@ C<Date> ヘッダへのショートカット。
   $headers = $headers->dnt(1);
 
 C<DNT> (Do Not Track)ヘッダへのショートカット。
-このメソッドは実験的なので、警告なしに変更されるかもしれないことに注意してください。
 
 =head2 C<etag>
 
@@ -151,7 +148,6 @@ C<DNT> (Do Not Track)ヘッダへのショートカット。
   $headers = $headers->etag('abc321');
 
 C<ETag>ヘッダのショートカット。
-このメソッドは実験的なもので、警告なしに変更される可能性があるので注意してください。
 
 =head2 C<expect>
 
@@ -218,7 +214,6 @@ C<If-Modified-Since> ヘッダへのショートカット。
   my $success = $headers->is_limit_exceeded;
 
 ヘッダがC<max_line_size>を超えたかどうかをチェックします。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<last_modified>
 
@@ -400,17 +395,10 @@ C<User-Agent> ヘッダへのショートカット。
 
 C<WWW-Authenticate> ヘッダへのショートカット。
 
-=head2 C<x_forwarded_for>
-
-  my $x_forwarded_for = $headers->x_forwarded_for;
-  $headers            = $headers->x_forwarded_for('127.0.0.1');
-
-C<X-Forwarded-For>ヘッダへのショートカット。
-
 =head1 X<SEE ALSO> 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2011/12/8更新)
+(2012/5/28更新)
 
 =cut
