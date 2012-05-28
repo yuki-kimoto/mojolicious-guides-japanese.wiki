@@ -20,10 +20,36 @@ Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
 
 [[Mojo::Asset::Memory]]はHTTP1.1コンテンツのためのメモリストレージのバックエンドです。
 
-=head1 ATTRIBUTES
+=head1 イベント
+
+[[Mojo::Asset::Memory]]は次のイベントを発行します。
+
+=head2 C<upgrade>
+
+  $mem->on(upgrade => sub {
+    my ($mem, $file) = @_;
+    ...
+  });
+
+[[Mojo::Asset::File]]オブジェクトにアップグレードするときに発行されます。
+
+  $mem->on(upgrade => sub {
+    my ($mem, $file) = @_;
+    $file->tmpdir('/tmp');
+  });
+
+=head1 属性
 
 [[Mojo::Asset::Memory]]は[[Mojo::Asset]]のすべての属性を継承しており、
 次の新しい属性を実装しています。
+
+=head2 C<auto_upgrade>
+
+  my $upgrade = $mem->auto_upgrade;
+  $mem        = $mem->auto_upgrade(1);
+
+コンテンツのサイズがC<max_memory_size>の限界を超えたときに
+自動的に[[Mojo::Asset::File]]オブジェクトにアップロードするかどうかを設定。
 
 =head2 C<max_memory_size>
 
@@ -55,31 +81,31 @@ Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
 
 =head2 C<contains>
 
-  my $position = $asset->contains('bar');
+  my $position = $mem->contains('bar');
 
 資源が、指定した文字列を含んでいるかをチェックします。
 
 =head2 C<get_chunk>
 
-  my $chunk = $asset->get_chunk($offset);
+  my $chunk = $mem->get_chunk($offset);
 
 指定した位置から始まる、データのチャンクを取得します。
 
 =head2 C<move_to>
 
-  $asset = $asset->move_to('/foo/bar/baz.txt');
+   $mem = $mem->move_to('/home/sri/foo.txt');
 
 資源データを指定したファイルに移動します。
 
 =head2 C<size>
 
-  my $size = $asset->size;
+  my $size = $mem->size;
 
 資源データのバイトサイズです。
 
 =head2 C<slurp>
 
-  my $string = $file->slurp;
+  my $string = $mem->slurp;
 
 一度にすべての資源データを読み込みます。
 
