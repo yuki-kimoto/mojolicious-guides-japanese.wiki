@@ -63,8 +63,8 @@ Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキ�
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/6更新)
+(2012/5/28更新)
 
 =cut
