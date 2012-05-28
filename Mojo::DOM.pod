@@ -109,9 +109,6 @@ DOM構造からすべてのテキストの内容を抽出します。
 
   my $result = $dom->at('html title');
 
-=for original
-Find a single element with CSS3 selectors.
-
 CSS3 セレクタにより一つの要素を見つけます。
 
 =head2 C<attrs>
@@ -120,9 +117,6 @@ CSS3 セレクタにより一つの要素を見つけます。
   my $foo   = $dom->attrs('foo');
   $dom      = $dom->attrs({foo => 'bar'});
   $dom      = $dom->attrs(foo => 'bar');
-
-=for original
-Element attributes.
 
 要素の属性。
 
@@ -151,6 +145,9 @@ C<find>と似ていて、この子要素に含まれる[[Mojo::Collection]]オ�
 
 このエレメントの内容をXMLに描画します。
 
+  # "<b>test</b>"
+  $dom->parse('<div><b>test</b></div>')->div->content_xml;
+
 =head2 C<find>
 
   my $collection = $dom->find('html title');
@@ -170,6 +167,12 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 
 要素のネームスペースを検索します。
 
+   # Find namespace for an element with namespace prefix
+   my $namespace = $dom->at('svg > svg\:circle')->namespace;
+
+   # Find namespace for an element that may or may not have a namespace prefix
+   my $namespace = $dom->at('svg > circle')->namespace;
+
 =head2 C<parent>
 
   my $parent = $dom->parent;
@@ -180,7 +183,7 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 
   $dom = $dom->parse('<foo bar="baz">test</foo>');
 
-[[Mojo::DOM::HTML]]における"parse"の別名
+[[Mojo::DOM::HTML]]におけるC<parse>のエイリアス
 
 =head2 C<prepend>
 
@@ -230,7 +233,34 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
   my $untrimmed = $dom->text(0);
 
 テキストコンテンツのみ(子要素を含まない)を抽出します。スマートな空白のトリミングがデフォルトで有効になっています。
-このメソッドのC<trim>引数は実験的なものなので、警告なしに変更される可能性があるので注意してください。
+
+=head2 C<text_after>
+
+  my $trimmed   = $dom->text_after;
+  my $untrimmed = $dom->text_after(0);
+
+要素がすぐ後に続くテキストのコンテンツを抽出します。
+スマートな空白の削除がデフォルトでは有効になっています。
+
+  # "baz"
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->p->text_after;
+
+  # "baz\n"
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->p->text_after(0);
+
+=head2 C<text_before>
+
+  my $trimmed   = $dom->text_before;
+  my $untrimmed = $dom->text_before(0);
+
+要素がすぐ前にあるテキストのコンテンツを抽出します。
+スマートな空白の削除がデフォルトでは有効になっています。
+
+  # "foo"
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->p->text_before;
+
+  # "foo\n"
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->p->text_before(0);
 
 =head2 C<to_xml>
 
@@ -238,79 +268,8 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 
 DOMをXMLに描画します。
 
-=head2 C<parse>
-
-  $dom = $dom->parse('<foo bar="baz">test</foo>');
-
-=for original
-Parse XML document.
-
-XML文書を解析します。
-
-=head2 C<prepend>
-
-  $dom = $dom->prepend('<p>Hi!</p>');
-
-要素の前に追加します。
-
-  # "<div><h1>A</h1><h2>B</h2></div>"
-  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend('<h1>A</h1>');
-
-=head2 C<prepend_content>
-
-  $dom = $dom->prepend_content('<p>Hi!</p>');
-
-エレメントの内容の前に追加します。
-
-  # "<div><h2>AB</h2></div>"
-  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend_content('A');
-
-=head2 C<replace>
-
-  $dom = $dom->replace('<div>test</div>');
-
-=for original
-Replace elements.
-
-要素を置き換えます。
-
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace('<h2>B</h2>');
-
-=head2 C<replace_content>
-
-  $dom = $dom->replace_content('test');
-
-エレメントの内容を置き換えます。
-
-  # "<div><h1>B</h1></div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace_content('B');
-
-=head2 C<root>
-
-  my $root = $dom->root;
-
-=for original
-Find root element.
-
-ルート要素を見つけます。
-
-=head2 C<text>
-
-  my $text = $dom->text;
-
-=for original
-Extract text content from element only, not including child elements.
-
-要素自身のテキスト内容のみを抽出します。子要素のテキストは含みません。
-
-=head2 C<to_xml>
-
-  my $xml = $dom->to_xml;
-
-=for original
-Render DOM to XML.
-
-DOM を XML として表示します。
+  # "<div><b>test</b></div>"
+  $dom->parse('<div><b>test</b></div>')->div->to_xml;
 
 =head2 C<tree>
 
@@ -324,9 +283,6 @@ DOM を XML として表示します。
   my $type = $dom->type;
   $dom     = $dom->type('html');
 
-=for original
-Element type.
-
 要素名。
 
 =head2 C<xml>
@@ -334,14 +290,12 @@ Element type.
   my $xml = $dom->xml;
   $dom    = $dom->xml(1);
 
-[[Mojo::DOM::HTML]]の"xml"の別名です。
+[[Mojo::DOM::HTML]]のC<xml>のエイリアスです。
 
-このメソッドは実験的なので、警告なしに変更されるかもしれないことに注意してください。
-
-=head1 X<SEE ALSO> 参考
+=head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2011/12/7更新)
+(2012/5/28更新)
 
 =cut
