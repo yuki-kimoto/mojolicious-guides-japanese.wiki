@@ -25,7 +25,16 @@ Mojo::Collection - コレクション
 =head1 説明
 
 [[Mojo::Collection]]はコレクションのコンテナです。
-このモジュールは実験的なもので警告なく変更されるかもしれないことに注意してください。
+
+=head1 関数
+
+[[Mojo::Collection]]は次の関数を実装しています。
+
+=head2 C<c>
+
+  my $collection = c(1, 2, 3);
+
+新しい[[Mojo::Collection]]オブジェクトを生成します。
 
 =head1 メソッド
 
@@ -121,6 +130,6 @@ Mojo::Collection - コレクション
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/11/30更新)
+(2012/5/28更新)
 
 =cut
