@@ -48,12 +48,18 @@ Mojo - ザ・ボックス
 アプリケーションのホームディレクトリで、デフォルトでは[[Mojo::Home]]オブジェクトです。
 このオブジェクトは実際のパスに文字列化することができます。
 
+  # ホームディレクトリを基準にしたポータブルなパスを生成
+  my $path = $app->home->rel_file('data/important.txt');
+
 =head2 C<log>
 
   my $log = $app->log;
   $app    = $app->log(Mojo::Log->new);
     
-アプリケーションのロギング層です。デフォルトではL<Mojo::Log>オブジェクトです。
+アプリケーションのロギング層です。デフォルトでは[[Mojo::Log]]オブジェクトです。
+
+ # debugメッセージをログに出力
+  $app->log->debug('It works!');
 
 =head2 C<ua>
 
@@ -61,7 +67,10 @@ Mojo - ザ・ボックス
   $app   = $app->ua(Mojo::UserAgent->new);
 
 アプリケーションで利用するための完全な機能を持つHTTP1.1ユーザーエージェント。
-デフォルトはL<Mojo::UserAgent>オブジェクトです。
+デフォルトは[[Mojo::UserAgent]]オブジェクトです。
+
+  # ブロッキングなリクエストを実行
+  my $body = $app->ua->get('mojolicio.us')->res->body;
 
 =head1 メソッド
 
@@ -80,7 +89,21 @@ C<log/mojo.log>へのロギングをセットアップします。
 
   my $tx = $app->build_tx;
 
-トランザクションビルダー。デフォルトではL<Mojo::Transaction::HTTP>オブジェクトを構築します。
+トランザクションビルダー。デフォルトでは[[Mojo::Transaction::HTTP]]オブジェクトを構築します。
+
+=head2 C<config>
+
+  my $config = $app->config;
+  my $foo    = $app->config('foo');
+  $app       = $app->config({foo => 'bar'});
+  $app       = $app->config(foo => 'bar');
+
+アプリケーションの設定。
+
+  # 設定の扱い
+  $app->config->{foo} = 'bar';
+  my $foo = $app->config->{foo};
+  delete $app->config->{foo};
 
 =head2 C<handler>
 
@@ -93,12 +116,13 @@ C<log/mojo.log>へのロギングをセットアップします。
 
   sub handler {
     my ($self, $tx) = @_;
+    ...
   }
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/11/7に更新)
+(2012/5/28に更新)
 
 =cut
