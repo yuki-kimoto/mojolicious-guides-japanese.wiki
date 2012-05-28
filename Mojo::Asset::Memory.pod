@@ -113,6 +113,6 @@ Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/11/7 更新)
+(2012/5/28更新)
 
 =cut
