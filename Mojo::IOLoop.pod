@@ -47,9 +47,8 @@ Mojo::IOLoop - 最小限の非同期TCPクライアントとサーバーのた�
     $loop->drop($id);
   });
 
-  # ループの開始と終了
-  Mojo::IOLoop->start;
-  Mojo::IOLoop->stop;
+  # 必要であればループを開始
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head1 説明
 
@@ -74,7 +73,6 @@ L<IO::Socket::SSL>は透過的にサポートされ、もしインストール�
 
 C<client>メソッドでTCPコネクションを開くために利用されるクラス。
 デフォルトは[[Mojo::IOLoop::Client]]です。
-この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<lock>
 
@@ -109,7 +107,6 @@ C<client>メソッドでTCPコネクションを開くために利用される�
 存在している接続を中断することなしに、緩やかにシャットダウンされる前に、
 このループが受け入れることのできる接続の最大数。デフォルトは<0>です。
 この値をC<0>にするとこのループは新しいコネクションを無限に受け入れます。
-この属性は実験的なものなので、警告なしに変更されるかもしれません。
 
 =head2 C<max_connections>
 
@@ -123,6 +120,19 @@ C<client>メソッドでTCPコネクションを開くために利用される�
 停止し、存在する接続を中断することなしに、緩やかにシャットダウンを行うこと
 ができます。
 
+=head2 C<reactor>
+
+  my $reactor = $loop->reactor;
+  $loop       = $loop->reactor(Mojo::Reactor->new);
+
+低レベルのイベント装置。通常は[[Mojo::Reactor::Poll]]あるいは[[Mojo::Reactor::EV]]オブジェクト。
+
+  # I/Oイベントのためにハンドルを監視
+  $loop->reactor->io($handle => sub {
+    my ($reactor, $writable) = @_;
+    say $writable ? 'Handle is writable' : 'Handle is readable';
+  });
+
 =head2 C<server_class>
 
   my $class = $loop->server_class;
@@ -130,7 +140,6 @@ C<client>メソッドでTCPコネクションを開くために利用される�
 
 C<server>メソッドでTCPコネクションを受け入れるために利用されるクラスです。
 デフォルトは[[Mojo::IOLoop::Server]]です。
-この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<stream_class>
 
@@ -138,7 +147,6 @@ C<server>メソッドでTCPコネクションを受け入れるために利用�
   $loop     = $loop->stream_class('Mojo::IOLoop::Stream');
 
 I/Oストリームのためにクライアントとサーバーによって利用されるクラスです。
-この属性は実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<unlock>
 
@@ -166,18 +174,9 @@ C<client_class>でTCPコネクションをオープンします。
 普通は[[Mojo::IOLoop::Client]]になります。
 [[Mojo::IOLoop::Client]]のC<connect>メソッドと同じ引数を受け取ります。
 
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
-
   Mojo::IOLoop->client({port => 3000} => sub {
     my ($loop, $stream, $error) = @_;
   });
-
-=head2 C<defer>
-
-  Mojo::IOLoop->defer(sub {...});
-  $loop->defer(sub {...});
-
-装置(IOループ)の次のタイミングでコールバックを実行する。
 
 =head2 C<delay>
 
@@ -186,7 +185,6 @@ C<client_class>でTCPコネクションをオープンします。
   my $delay = $loop->delay(sub {...});
 
 非同期イベントのための[[Mojo::IOLoop::Delay]]オブジェクトを取得します。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
   # 非同期の複数のイベント
   my $delay = Mojo::IOLoop->delay(sub { say 'BOOM!' });
@@ -200,14 +198,6 @@ C<client_class>でTCPコネクションをオープンします。
 
   # イベントを待つ
   $delay->wait;
-
-=head2 C<drop>
-
-  $loop = $loop->drop($id);
-
-IDを使って、切断します。
-書き込みバッファにすべてのデータの書き込みを終えることによって、
-緩やかにコネクションが切断されます。
 
 =head2 C<generate_port>
 
@@ -229,10 +219,9 @@ IDを使って、切断します。
 
   Mojo::IOLoop->one_tick;
   $loop->one_tick;
-  $loop->one_tick('0.25');
-  $loop->one_tick(0);
 
-装置を1目盛だけ実行し、与えられた秒がくるまでブロックしないようにします。
+ひとつのイベントが起こるまで、あるいはもやはイベントが監視されなくなるまで、リアクターを実行します。
+このメソッドはリアクターに戻るので、注意して利用する必要があります。
 
 =head2 C<recurring>
 
@@ -242,10 +231,17 @@ IDを使って、切断します。
 すべての装置の1目盛ごとに実行されるコールバック。
 これはたとえば複数の装置を順番に実行することが可能になります。
 
-  my $loop2 = Mojo::IOLoop->new(timeout => 0);
-  Mojo::IOLoop->recurring(0 => sub { $loop2->one_tick });
+  # Invoke as soon as possible
+  Mojo::IOLoop->recurring(0 => sub { say 'Reactor tick.' });
 
-いつでも応答性を調整するために、ループのタイムアウトは動的に変更されることに注意してください。
+=head2 C<remove>
+
+  Mojo::IOLoop->remove($id);
+  $loop->remove($id);
+
+IDを使って、切断します。
+書き込みバッファにすべてのデータの書き込みを終えることによって、
+緩やかにコネクションが切断されます。
 
 =head2 C<server>
 
@@ -256,7 +252,6 @@ IDを使って、切断します。
 C<server_class>でTCPコネクションを受け入れます。
 通常は[[Mojo::IOLoop::Server]]になります。
 [[Mojo::IOLoop::Server]]のC<listen>メソッドと同じ引数を受け取ります。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
   Mojo::IOLoop->server({port => 3000} => sub {
     my ($loop, $stream, $id) = @_;
@@ -279,6 +274,9 @@ C<server_class>でTCPコネクションを受け入れます。
 
 ループをスタートします。これはC<stop>が呼び出されるまでブロックされます。
 
+  # Start loop only if it is not running already
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
+
 =head2 C<stop>
 
   $loop->stop;
@@ -295,7 +293,6 @@ C<server_class>でTCPコネクションを受け入れます。
 
 IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
 オブジェクトをコネクションに変換します。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head2 C<timer>
 
@@ -306,8 +303,8 @@ IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/11更新)
+(2012/5/28更新)
 
 =cut
