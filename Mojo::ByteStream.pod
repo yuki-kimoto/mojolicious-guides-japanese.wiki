@@ -28,10 +28,19 @@ Mojo::ByteStream - バイトストリーム
 
 [[Mojo::ByteStream]]は[[Mojo::Util]]のバイトストリーム操作の関数のためのよりフレンドリーなAPIを提供します。
 
+=head1 関数
+
+[[Mojo::ByteStream]]は次の関数を実装しています。
+
+=head2 C<b>
+
+  my $stream = b('test123');
+
+新しい[[Mojo::ByteStream]]オブジェクトを生成します。
+
 =head1 メソッド
 
-L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承していて、
-次の新しいメソッドを実装しています。
+L<Mojo::ByteStream>は次のメソッドを実装しています。
 
 =head2 C<new>
 
@@ -43,23 +52,22 @@ L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承して�
 
   $stream = $stream->b64_decode;
 
-バイトストリームをBase64デコードします。
+[[Mojo::Util]]のC<b64_decode>のエイリアスです。
 
 =head2 C<b64_encode>
 
   $stream = $stream->b64_encode;
   $stream = $stream->b64_encode('');
 
-バイトストリームをBase64エンコードします。
+[[Mojo::Util]]のC<b64_encode>のエイリアスです。
+
+  b('foo bar baz')->b64_encode('')->say;
 
 =head2 C<camelize>
 
   $stream = $stream->camelize;
 
-バイトストリームをキャメライズししてC<->を<::>に変換します。
-
-  foo_bar     -> FooBar
-  foo_bar-baz -> FooBar::Baz
+[[Mojo::Util]]のC<camelize>のエイリアスです。
 
 =head2 C<clone>
 
@@ -71,119 +79,123 @@ L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承して�
 
   $stream = $stream->decamelize;
 
-バイトストリームをデキャメライズし、C<::>をC<->に変換します。
-
-  FooBar      -> foo_bar
-  FooBar::Baz -> foo_bar-baz
+[[Mojo::Util]]のC<decamelize>のエイリアスです。
 
 =head2 C<decode>
 
   $stream = $stream->decode;
   $stream = $stream->decode($encoding);
 
-バイトストリームをデコードします。デフォルトはC<UTF-8>です。
+[[Mojo::Util]]のC<decode>のエイリアスです。デフォルトはC<UTF-8>です。
 
-  $stream->decode('UTF-8')->to_string;
+  $stream->decode('UTF-16LE')->unquote->trim->say;
 
 =head2 C<encode>
 
   $stream = $stream->encode;
   $stream = $stream->encode($encoding);
 
-バイトストリームをエンコードします。デフォルトはC<UTF-8>です。
+[[Mojo::Util]]のC<encode>のエイリアスです。デフォルトはC<UTF-8>です。
 
-  $stream->encode('UTF-8')->to_string;
+  $stream->trim->quote->encode->say;
 
 =head2 C<hmac_md5_sum>
 
   $stream = $stream->hmac_md5_sum($secret);
 
-バイトストリームを古い内容のHMAC-MD5チェックサムに変換します。
+[[Mojo::Util]]のC<hmac_md5_sum>のエイリアスです。
 
 =head2 C<hmac_sha1_sum>
 
   $stream = $stream->hmac_sha1_sum($secret);
 
-バイトｽﾄﾘｰﾑを古い内容のHMAC-SHA1チェックサムに変換します。
+[[Mojo::Util]]のC<hmac_sha1_sum>のエイリアスです。
+
+  b('foo bar baz')->hmac_sha1_sum('secr3t')->quote->say;
 
 =head2 C<html_escape>
 
   $stream = $stream->html_escape;
+  $stream = $stream->html_escape('^\n\r\t !#$%(-;=?-~');
 
-バイトストリームをHTMLエスケープします。
+[[Mojo::Util]]のC<html_escape>のエイリアスです。
+
+  b('<html>')->html_escape->say;
 
 =head2 C<html_unescape>
 
   $stream = $stream->html_unescape;
 
-バイトストームをHTMLアンエスケープします。
+[[Mojo::Util]]のC<html_unescape>のエイリアスです。
+
+  b('&lt;html&gt;')->html_unescape->url_escape->say;
 
 =head2 C<md5_bytes>
 
   $stream = $stream->md5_bytes;
 
-バイトストリームを古い内容のバイナリのMD5チェックサムに変換します。
+[[Mojo::Util]]のC<md5_bytes>のエイリアスです。
 
 =head2 C<md5_sum>
 
   $stream = $stream->md5_sum;
 
-バイトストリームを古い内容のMD5チェックサムに変換します。
+[[Mojo::Util]]のC<md5_sum>のエイリアスです。
 
 =head2 C<punycode_decode>
 
   $stream = $stream->punycode_decode;
 
-バイトストリームをPunycodeデコードします。
+[[Mojo::Util]]のC<punycode_decode>のエイリアスです。
 
 =head2 C<punycode_encode>
 
   $stream = $stream->punycode_encode;
 
-バイトストリームをPunycodeエンコードします。
+[[Mojo::Util]]のC<punycode_encode>のエイリアスです。
 
 =head2 C<qp_decode>
 
   $stream = $stream->qp_decode;
 
-バイトストリームをQuoted Printableデコードします。
+[[Mojo::Util]]のC<qp_decode>のエイリアスです。
 
 =head2 C<qp_encode>
 
   $stream = $stream->qp_encode;
 
-バイトストリームをQuoted Printableエンコードします。
+[[Mojo::Util]]のC<qp_encode>のエイリアスです。
 
 =head2 C<quote>
 
   $stream = $stream->quote;
 
-バイトストリームをクォートします。
+[[Mojo::Util]]のC<quote>のエイリアスです。
 
 =head2 C<say>
 
   $stream->say;
   $stream->say(*STDERR);
 
-バイトストリームをハンドルかSTDOUTに出力し、新しい改行を追加します。
+バイトストリームをハンドルかC<STDOUT>に出力し、新しい改行を追加します。
 
 =head2 C<secure_compare>
 
   my $success = $stream->secure_compare($string);
 
-タイミングアタックを防止するための一定時間比較アルゴリズム
+[[Mojo::Util]]のC<secure_compare>のエイリアスです。
 
 =head2 C<sha1_bytes>
 
   $stream = $stream->sha1_bytes;
 
-バイトストリームを古い内容のバイナリのSHA1チェックサムに変換します。
+[[Mojo::Util]]のC<sha1_bytes>のエイリアスです。
 
 =head2 C<sha1_sum>
 
   $stream = $stream->sha1_sum;
 
-バイトストリームを古い内容のSHA1チェックサムに変換します。
+[[Mojo::Util]]のC<sha1_sum>のエイリアスです。
 
 =head2 C<size>
 
@@ -196,7 +208,8 @@ L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承して�
   my $collection = $stream->split(',');
 
 バイトストリームをL<Mojo::Collection>に変換します。
-このメソッドは実験的な機能で警告なしに変更されることに注意してください。
+
+  b('a,b,c')->split(',')->map(sub { $_->quote })->join("\n")->say;
 
 =head2 C<to_string>
 
@@ -208,38 +221,39 @@ L<Mojo::ByteStream>は[[Mojo::Base]]のすべてのメソッドを継承して�
 
   $stream = $stream->trim;
 
-バイトストリームの両端からホワイトスペースを削除します。
+[[Mojo::Util]]のC<trim>のエイリアスです。
 
 =head2 C<unquote>
 
   $stream = $stream->unquote;
 
-バイトストリームをアンクォートします。
+[[Mojo::Util]]のC<unquote>のエイリアスです。
 
 =head2 C<url_escape>
 
   $stream = $stream->url_escape;
   $stream = $stream->url_escape('A-Za-z0-9\-\.\_\~');
 
-バイトストリームをURLエスケープします。
+[[Mojo::Util]]のC<url_escape>のエイリアスです。
+
+  b('foo bar baz')->url_escape->say;
 
 =head2 C<url_unescape>
 
   $stream = $stream->url_unescape;
 
-バイトストリームをURLアンエスケープします。
+[[Mojo::Util]]のC<url_unescape>のエイリアスです。
 
 =head2 C<xml_escape>
 
   $stream = $stream->xml_escape;
 
-バイトストリームをXMLエスケープします。これはC<html_escape>のより速いバージョンです。
-C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'>という文字だけをエスケープします。
+[[Mojo::Util]]のC<xml_escape>のエイリアスです。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/11/30)
+(2011/5/28更新)
 
 =cut
