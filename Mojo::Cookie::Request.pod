@@ -36,28 +36,16 @@ Mojo::Cookie::Request - HTTP 1.1リクエストのクッキーのコンテナ
 
 クッキーを解析します。
 
-=head2 C<prefix>
-
-  my $prefix = $cookie->prefix;
-
-クッキーのためのプレフィックス。
-
 =head2 C<to_string>
 
   my $string = $cookie->to_string;
 
 クッキーを描画します。
 
-=head2 C<to_string_with_prefix>
-
-  my $string = $cookie->to_string_with_prefix;
-
-プレフィックスをつけてクッキーを描画します。
-
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/6更新)
+(2012/5/28更新)
 
 =cut
