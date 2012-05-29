@@ -51,6 +51,6 @@ Mojo::Loader - ローダー
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/10更新)
+(2012/5/28更新)
 
 =cut
