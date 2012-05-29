@@ -16,10 +16,7 @@ Mojo::Log - Mojoのためのシンプルなロガー
   my $log = Mojo::Log->new;
 
   # ログの位置ともっとも低いログレベルのカスタマイズ
-  my $log = Mojo::Log->new(
-    path  => '/var/log/mojo.log',
-    level => 'warn',
-  );
+  my $log = Mojo::Log->new(path => '/var/log/mojo.log', level => 'warn');
 
   $log->debug("Why isn't this working?");
   $log->info("FYI: it happened again");
@@ -41,8 +38,7 @@ Mojo::Log - Mojoのためのシンプルなロガー
     my ($log, $level, @messages) = @_;
   });
 
-新しいメッセージがロギングされたときに、放出されます。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。.
+新しいメッセージがロギングされたときに、発行されます。
 
   $log->unsubscribe('message');
   $log->on(message => sub {
@@ -185,6 +181,6 @@ C<handle>によって利用されるログファイルのパス。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/12更新)
+(2012/5/28更新)
 
 =cut
