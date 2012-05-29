@@ -22,16 +22,15 @@ Mojo::IOLoop::Delay - イベントの同期
   }
 
   # イベントを待つ
-  $delay->wait;
+  $delay->wait unless Mojo::IOLoop->is_running;
 
 =head1 説明
 
 [[Mojo::IOLoop::Delay]]は[[Mojo::IOLoop]]のためにイベントを同期します。
-このモジュールは実験的なもので、警告なしに変更される可能性があることに注意してください。.
 
 =head1 イベント
 
-L<Mojo::IOLoop::Delay>は次のイベントを放射できます。
+L<Mojo::IOLoop::Delay>は次のイベントを発行できます。
 
 =head2 C<finish>
 
@@ -39,7 +38,7 @@ L<Mojo::IOLoop::Delay>は次のイベントを放射できます。
     my $delay = shift;
   });
 
-アクティブなイベントのカウンターがゼロに達したときに一度だけ安全に放射されます。
+アクティブなイベントのカウンターがゼロに達したときに一度だけ安全に発行されます。
 
 =head1 属性
 
@@ -80,12 +79,19 @@ L<Mojo::IOLoop::Delay>は次のイベントを放射できます。
 
   my @args = $delay->wait;
 
-C<ioloop>を開始し、C<finish>イベントが放射されれば再び停止します。 
+C<ioloop>を開始し、C<finish>イベントが発行されれば再び停止します。 
+
+  # ポータブルに同期するために"finish"イベントを使う
+  $delay->on(finish => sub {
+    my ($delay, @args) = @_;
+    ...
+  });
+  $delay->wait unless $delay->ioloop->is_running;
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/11更新)
+(2012/5/28更新)
 
 =cut
