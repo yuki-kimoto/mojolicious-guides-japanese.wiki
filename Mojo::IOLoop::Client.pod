@@ -94,7 +94,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
 TLSを有効にする。
 
-=item tls_ca
+=item C<tls_ca>
 
 TLS認証局ファイルへのパス。 ホスト名の検査も有効になります。
 
