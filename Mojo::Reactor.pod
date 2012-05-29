@@ -1,0 +1,163 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Reactor - 非同期のI/Oウォッチャー
+
+=head1 使い方
+
+  package Mojo::Reactor::MyEventLoop;
+  use Mojo::Base 'Mojo::Reactor';
+
+  $ENV{MOJO_REACTOR} ||= 'Mojo::Reactor::MyEventLoop';
+
+  sub io         {...}
+  sub is_running {...}
+  sub one_tick   {...}
+  sub recurring  {...}
+  sub remove     {...}
+  sub start      {...}
+  sub stop       {...}
+  sub timer      {...}
+  sub watch      {...}
+
+  1;
+
+=head1 説明
+
+[[Mojo::Reactor]]は低レベルのイベント装置のための抽象基底クラスです。
+
+=head1 イベント
+
+[[Mojo::Reactor]]は次のイベントを発行することができます。
+
+=head2 C<error>
+
+  $watcher->on(error => sub {
+    my ($watcher, $error) = @_;
+  });
+
+エラーが起これば、安全に発行されます。
+
+=head1 メソッド
+
+[[Mojo::Reactor]]はすべてのメソッドを[[Mojo::EventEmitter]]から継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<detect>
+
+  my $class = Mojo::Reactor->detect;
+
+もっともよい利用可能なウォッチャーの実装を検知し、ロードします。
+C<MOJO_REACTOR>環境変数の値か、[[Mojo::Reactor::EV]]か
+[[Mojo::Reactor::Poll]]を利用しようと試みます。
+
+=head2 C<io>
+
+  $reactor = $reactor->io($handle => sub {...});
+
+I/Oイベントのためのハンドルを監視します。
+ハンドルが読み込み可能あるいは書き込み可能になればいつでも、
+コールバックが実行されます。
+サブクラスでオーバーロードされます。
+
+  # ハンドルが読み込み可能あるいは書き込み可能になったときに実行されるコールバック
+  $reactor->io($handle => sub {
+    my ($reactor, $writable) = @_;
+    say $writable ? 'Handle is writable' : 'Handle is readable';
+  });
+
+=head2 C<is_readable>
+
+  my $success = $watcher->is_readable($handle);
+
+ハンドルが読み込み可能かどうかすばやくチェックします。
+汚染されたソケットを識別するのに便利です。
+
+=head2 C<is_running>
+
+  my $success = $reactor->is_running;
+
+リアクターが実行されているかどうかをチェックします。
+サブクラスでオーバーロードされます。
+
+=head2 C<one_tick>
+
+  $reactor->one_tick;
+
+イベントが起こるか、イベントがもはや監視されなくなるまで、リアクターを実行します。
+このメソッドはリアクターに制御を戻すので、気をつけて使う必要があります。
+サブクラスでオーバーロードされます。
+
+  # 0.5秒以上はブロックしない
+  my $id = $reactor->timer(0.5 => sub {});
+  $reactor->one_tick;
+  $reactor->remove($id);
+
+=head2 C<recurring>
+
+  my $id = $reactor->recurring(0.25 => sub {...});
+
+新しい再燃タイマーを生成します。
+与えられた秒数の後に、繰り返しコールバックが呼び出されます。
+
+  # できるだけはやく呼び出す
+  $reactor->recurring(0 => sub { say 'Reactor tick.' });
+
+=head2 C<remove>
+
+  my $success = $reactor->remove($handle);
+  my $success = $reactor->remove($id);
+
+ハンドル、あるいはタイマーを削除します。
+サブクラスでオーバーロードされます。
+
+=head2 C<start>
+
+  $watcher->start;
+
+I/Oの監視とタイマーイベントを開始します。
+
+=head2 C<stop>
+
+  $watcher->stop;
+
+I/O監視とタイマーイベントを停止します。
+
+=head2 C<timer>
+
+  my $id = $reactor->timer(0.5 => sub {...});
+
+新しいタイマーを生成します。
+与えられた秒数の後にコールバックが呼び出されます。
+
+  # できるだけ早く呼び出す
+  $reactor->timer(0 => sub { say 'Next tick.' });
+
+=head2 C<watch>
+
+  $reactor = $reactor->watch($handle, $readable, $writable);
+
+I/Oイベントのためのハンドルを監視します。
+
+  # 読み込み可能なイベントだけを監視する
+  $reactor->watch($handle, 1, 0);
+
+  # 書き込み可能なイベントだけを監視する
+  $reactor->watch($handle, 0, 1);
+
+  # 読み込み可能あるいは書き込み可能なイベントを監視する
+  $reactor->watch($handle, 1, 1);
+
+  # イベントの監視を停止する
+  $reactor->watch($handle, 0, 0);
+
+=head1 参考
+
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/5/28更新)
+
+=cut
