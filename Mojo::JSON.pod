@@ -2,17 +2,11 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 X<NAME> 名前
-
-=begin original
-
-Mojo::JSON - Minimalistic JSON
-
-=end original
+=head1 名前
 
 Mojo::JSON - 最小限の JSON
 
-=head1 X<SYNOPSIS> 使い方
+=head1 使い方
 
   use Mojo::JSON;
 
@@ -41,7 +35,7 @@ Mojo::JSON - 最小限の JSON
 UTF-16 (LE/BE) や UTF-32 (LE/BE) のデコードは透過的に扱われますが、
 エンコードでは UTF-8 のみを生成します。
 
-=head1 X<ATTRIBUTES> 属性
+=head1 属性
 
 [[Mojo::JSON]] は以下の属性を実装します。
 
@@ -52,7 +46,7 @@ UTF-16 (LE/BE) や UTF-32 (LE/BE) のデコードは透過的に扱われます�
 
 パーサエラー。
 
-=head1 X<METHODS> メソッド
+=head1 メソッド
 
 [[Mojo::JSON]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
@@ -75,7 +69,6 @@ Perl データ構造のエンコード。
   my $false = Mojo::JSON->false;
   my $false = $json->false;
 
-
 負値 (Perl が同等の値を持たないため使用されます)。
 
 =head2 C<true>
@@ -85,11 +78,10 @@ Perl データ構造のエンコード。
 
 正値 (Perl が同等の値を持たないため使用されます)。
 
-=head1 X<SEE ALSO> 参考
+=head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2011/12/9更新)
+(2012/5/28更新)
 
 =cut
-
