@@ -14,11 +14,10 @@ Mojo::JSON::Pointer - JSONポインタ
   say $p->get({foo => [23, 'bar']}, '/foo/1');
   say 'Contains "/foo".' if $p->contains({foo => [23, 'bar']}, '/foo');
 
-=head1 DESCRIPTION
+=head1 説明
 
 [[Mojo::JSON::Pointer]]は、L<http://tools.ietf.org/html/draft-pbryan-zyp-json-pointer-02>で
 解説されているJSONポインタの実装です。
-このモジュールは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
 
 =head1 メソッド
 
@@ -28,16 +27,33 @@ Mojo::JSON::Pointer - JSONポインタ
 
 データ構造が与えられたJSONポインタで識別できる値を含んでいるかをチェックします。
 
+  # True
+  $p->contains({foo => 'bar', baz => [4, 5, 6]}, '/foo');
+  $p->contains({foo => 'bar', baz => [4, 5, 6]}, '/baz/2');
+
+  # False
+  $p->contains({foo => 'bar', baz => [4, 5, 6]}, '/bar');
+  $p->contains({foo => 'bar', baz => [4, 5, 6]}, '/baz/9');
+
 =head2 C<get>
 
   my $value = $p->get($data, '/foo/bar');
 
 与えられたJSONポインタによって値を抽出します。
 
+  # "bar"
+  $p->get({foo => 'bar', baz => [4, 5, 6]}, '/foo');
+
+  # "4"
+  $p->get({foo => 'bar', baz => [4, 5, 6]}, '/baz/0');
+
+  # "6"
+  $p->get({foo => 'bar', baz => [4, 5, 6]}, '/baz/2');
+
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/1更新)
+(2012/5/28更新)
 
 =cut
