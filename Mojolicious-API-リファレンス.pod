@@ -88,9 +88,9 @@
 
 =item * [[Mojo::Reactor]] - 低レベルのイベント装置の基底クラス
 
-=item * [[Mojo::Reactor::EV]] - 低レベルのイベント装置の基底クラス
+=item * [[Mojo::Reactor::EV]] - L<EV>をベースにした低レベルのイベント装置
 
-=item * [[Mojo::Reactor::Poll]] - 低レベルのイベント装置の基底クラス
+=item * [[Mojo::Reactor::Poll]] - L<IO::Poll>をベースにした低レベルのイベント装置
 
 =item * [[Mojo::Server]] - HTTPサーバーの基底クラス
 
