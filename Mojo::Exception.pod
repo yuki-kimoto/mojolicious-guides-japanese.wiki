@@ -85,7 +85,7 @@ Mojo::Exception - 状況つきの例外
 =head2 C<throw>
 
   Mojo::Exception->throw('Oops!');
-  Mojo::Exception->throw('Oops!', $file);
+  Mojo::Exception->throw('Oops!', $files, $name);
 
 スタックトレースつきの例外を発生させます。
 
@@ -99,13 +99,14 @@ Mojo::Exception - 状況つきの例外
 =head2 C<trace>
 
   $e = $e->trace;
+  $e = $e->trace(2);
 
 スタックトレースを実行します。
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/8更新)
+(2012/5/28更新)
 
 =cut
