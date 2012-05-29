@@ -25,11 +25,10 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 =head1 説明
 
 [[Mojo::IOLoop::Client]]は[[Mojo::IOLoop]]のためにTCP接続をオープンします。
-このモジュールは実験的なもので、警告なしに変更される可能性があることに注意してください。
 
 =head1 イベント
 
-[[Mojo::IOLoop::Client]]は次のイベントを放射します。
+[[Mojo::IOLoop::Client]]は次のイベントを発行します。
 
 =head2 C<connect>
 
@@ -45,19 +44,19 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
     my ($client, $error) = @_;
   });
 
-コネクション時にエラーが発生したときに、安全に放射されます。
+コネクション時にエラーが発生したときに、安全に発行されます。
 
 =head1 属性
 
 [[Mojo::IOLoop::Client]]は次の属性を実装しています。
 
-=head2 C<iowatcher>
+=head2 C<reactor>
 
-  my $watcher = $client->iowatcher;
-  $client     = $client->iowatcher(Mojo::IOWatcher->new);
+  my $reactor = $client->reactor;
+  $client     = $client->reactor(Mojo::Reactor::Poll->new);
 
 低レベルのイベントウオッチャーです。
-デフォルトは、グローバルな[[Mojo::IOLoop]]シングルトンのC<iowatcher>属性の値です。
+デフォルトは、グローバルな[[Mojo::IOLoop]]シングルトンのC<reactor>属性の値です。
 
 =head1 メソッド
 
@@ -66,10 +65,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
 =head2 C<connect>
 
-  my $id = $loop->connect(
-    address => '127.0.0.1',
-    port    => 3000
-  );
+  $client->connect(address => '127.0.0.1', port => 3000);
 
 リモートホストに対してTCPコネクションを開きます。 TLSのサポートは[[IO::Socket::SSL]]に、IPv6のサポートは[[IO::Socket::IP]] に依存していることに注意してください。
 
@@ -85,33 +81,22 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
 すでに準備されているハンドルを使用します。
 
-=item C<on_connect>
-
-接続が確立されたとすぐに実行されるコールバック
-
-=item C<on_error>
-
-エラーイベントが接続において発生した場合に実行されるコールバック。
-
-=item C<on_close>
-
-コネクションが閉じられた場合に実行されるコールバック。
-
-=item C<on_read>
-
-新しいデータが接続中に到着した場合に実行されるコールバック。
-
 =item C<port>
 
 接続先のポート
 
-=item C<proto>
+=item C<timeout>
 
-利用されるプロトコル。デフォルトはtcp。
+確立されつつある接続がキャンセルされるまでの最大の秒数。
+デフォルトはC<10>。
 
 =item C<tls>
 
 TLSを有効にする。
+
+=item tls_ca
+
+TLS認証局ファイルへのパス。 ホスト名の検査も有効になります。
 
 =item C<tls_cert>
 
@@ -125,8 +110,8 @@ TLSキーファイルへのパス。
 
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/11更新)
+(2012/5/28更新)
 
 =cut
