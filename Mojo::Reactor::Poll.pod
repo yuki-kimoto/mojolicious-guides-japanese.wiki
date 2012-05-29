@@ -1,0 +1,111 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
+
+=head1 使い方
+
+  use Mojo::Reactor::Poll;
+
+  # ハンドルが読み込み可能になるか書き込み可能になれば監視する
+  my $reactor = Mojo::Reactor::Poll->new;
+  $reactor->io($handle => sub {
+    my ($reactor, $writable) = @_;
+    say $writable ? 'Handle is writable' : 'Handle is readable';
+  });
+
+  # タイマーを追加
+  $reactor->timer(15 => sub {
+    my $reactor = shift;
+    $reactor->remove($handle);
+    say 'Timeout!';
+  });
+
+  # 必要であればリアクターを開始
+  $reactor->start unless $reactor->is_running;
+
+=head1 説明
+
+[[Mojo::Reactor::EV]]はL<IO::Poll>をベースにした低レベルのイベント装置です。
+このリアクターは最大限のポータビリティを目指してデザインされているので、
+モノトニッククロックを使ってタイムジャンプを処理できません。
+
+=head1 イベント
+
+[[Mojo::Reactor::EV]]は[[Mojo::Reactor]]のすべてのイベントを継承しています。
+
+=head1 メソッド
+
+[[Mojo::Reactor::EV]]は[[Mojo::Reactor]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<io>
+
+  $reactor = $reactor->io($handle => sub {...});
+
+I/Oイベントのためのハンドルを監視します。
+ハンドルが読み込み可能、あるいは書き込み可能になったときはいつでも
+コールバックが実行されます。
+
+=head2 C<is_running>
+
+  my $success = $reactor->is_running;
+
+リアクターが実行されているかどうかをチェックします。
+
+=head2 C<one_tick>
+
+  $reactor->one_tick;
+
+イベントが起こるか、どのイベントももはや監視されなくなるまでリアクターを実行します。
+このメソッドはリアクターに制御を戻すので、注意して利用する必要があります。
+
+=head2 C<recurring>
+
+  my $id = $watcher->recurring(3 => sub {...});
+
+新しい再燃タイマーを生成します。
+与えられた秒数の後に、繰り返しコールバックが実行されます。
+
+=head2 C<remove>
+
+  my $success = $reactor->remove($handle);
+  my $success = $reactor->remove($id);
+
+ハンドル、あるいはタイマーを取り除きます。
+
+=head2 C<start>
+
+  $watcher->start;
+
+I/Oとタイマーのイベントの監視を開始します。
+
+=head2 C<stop>
+
+  $watcher->stop;
+
+I/Oとタイマーイベントの監視を停止します。
+
+=head2 C<timer>
+
+  my $id = $reactor->timer(0.5 => sub {...});
+
+新しいタイマーを生成します。
+与えられた秒数の後にコールバックが呼び出されます。
+
+=head2 C<watch>
+
+  $reactor = $reactor->watch($handle, $readable, $writable);
+
+真か偽の値でハンドルを監視するために、IOイベントを変更します。
+
+=head1 参考
+
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/5/29更新)
+
+=cut
