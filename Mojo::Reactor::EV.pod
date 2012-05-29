@@ -1,0 +1,100 @@
+=encoding utf8
+
+[[Mojolicious API リファレンス]]
+
+=head1 名前
+
+Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
+
+=head1 使い方
+
+  use Mojo::Reactor::EV;
+
+  # ハンドルが読み込み可能あるいは書き込み可能であれば監視する
+  my $reactor = Mojo::Reactor::EV->new;
+  $reactor->io($handle => sub {
+    my ($reactor, $writable) = @_;
+    say $writable ? 'Handle is writable' : 'Handle is readable';
+  });
+
+  # タイマーの追加
+  $reactor->timer(15 => sub {
+    my $reactor = shift;
+    $reactor->remove($handle);
+    say 'Timeout!';
+  });
+
+  # 必要であれば装置を開始する
+  $reactor->start unless $reactor->is_running;
+
+=head1 説明
+
+[[Mojo::Reactor::EV]]は[[EV]]をベースにした低レベルのイベント装置です。
+
+=head1 イベント
+
+[[Mojo::Reactor::EV]]は[[Mojo::Reactor::Poll]]のすべてのイベントを継承しています。
+
+=head1 メソッド
+
+[[Mojo::Reactor::EV]]は[[Mojo::Reactor]]からすべてのメソッドを継承しており、
+次の新しいメソッドを実装しています。
+
+=head2 C<new>
+
+  my $watcher = Mojo::Reactor::EV->new;
+
+新しい[[Mojo::Reactor::EV]]オブジェクトを生成します。
+
+=head2 C<is_running>
+
+  my $success = $reactor->is_running;
+
+リアクターが実行されているかどうかをチェックします。
+
+=head2 C<one_tick>
+
+  $reactor->one_tick;
+
+イベントが起こるか、どのイベントももはや監視されなくなるまでリアクターを実行します。
+このメソッドはリアクターに制御を戻すので、注意して利用する必要があります。
+
+=head2 C<recurring>
+
+  my $id = $watcher->recurring(3 => sub {...});
+
+新しい再燃タイマーを生成します。
+与えられた秒数の後に、繰り返しコールバックが実行されます。
+
+=head2 C<start>
+
+  $watcher->start;
+
+I/Oとタイマーのイベントの監視を開始します。
+
+=head2 C<stop>
+
+  $watcher->stop;
+
+I/Oとタイマーイベントの監視を停止します。
+
+=head2 C<timer>
+
+  my $id = $reactor->timer(0.5 => sub {...});
+
+新しいタイマーを生成します。
+与えられた秒数の後にコールバックが呼び出されます。
+
+=head2 C<watch>
+
+  $reactor = $reactor->watch($handle, $readable, $writable);
+
+真か偽の値でハンドルを監視するために、IOイベントを変更します。
+
+=head1 参考
+
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/5/29更新)
+
+=cut
