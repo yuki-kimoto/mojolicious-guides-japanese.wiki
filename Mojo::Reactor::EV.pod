@@ -29,7 +29,7 @@ Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
 
 =head1 説明
 
-[[Mojo::Reactor::EV]]は[[EV]]をベースにした低レベルのイベント装置です。
+[[Mojo::Reactor::EV]]はL<EV>をベースにした低レベルのイベント装置です。
 
 =head1 イベント
 
@@ -37,7 +37,7 @@ Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
 
 =head1 メソッド
 
-[[Mojo::Reactor::EV]]は[[Mojo::Reactor]]からすべてのメソッドを継承しており、
+[[Mojo::Reactor::EV]]は[[Mojo::Reactor::Poll]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<new>
