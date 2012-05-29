@@ -48,7 +48,7 @@
 
 =item * [[Mojo::Date]] - HTTP 1.1の日付のコンテナ
 
-=item * [[Mojo::EventEmitter]] - イベント放射体の基底クラス
+=item * [[Mojo::EventEmitter]] - イベント発行体の基底クラス
 
 =item * [[Mojo::Exception]] - 状況つきの例外
 
@@ -68,10 +68,6 @@
 
 =item * [[Mojo::IOLoop::Stream]] - 非同期のI/Oストリーム
 
-=item * [[Mojo::IOWatcher]] - 非同期のI/Oウォッチャー
-
-=item * [[Mojo::IOWatcher::EV]] - EV 非同期のI/Oウォッチャー
-
 =item * [[Mojo::JSON]] - 小さなJSON
 
 =item * [[Mojo::JSON::Pointer]] - JSONポインタ
@@ -89,6 +85,12 @@
 =item * [[Mojo::Parameters]] - パラメーターのコンテナ
 
 =item * [[Mojo::Path]] - パス
+
+=item * [[Mojo::Reactor]] - 低レベルのイベント装置の基底クラス
+
+=item * [[Mojo::Reactor::EV]] - 低レベルのイベント装置の基底クラス
+
+=item * [[Mojo::Reactor::Poll]] - 低レベルのイベント装置の基底クラス
 
 =item * [[Mojo::Server]] - HTTPサーバーの基底クラス
 
