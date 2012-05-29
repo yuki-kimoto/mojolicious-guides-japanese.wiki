@@ -19,8 +19,8 @@ Mojo::IOLoop::Server - 非同期のTCPサーバー
   $server->listen(port => 3000);
 
   # コネクションの受け入れの開始と終了
-  $server->resume;
-  $server->pause;
+  $server->start;
+  $server->stop;
 
 =head1 説明
 
@@ -29,7 +29,7 @@ Mojo::IOLoop::Server - 非同期のTCPサーバー
 
 =head1 イベント
 
-L<Mojo::IOLoop::Server>次のイベントを放射することができます。
+L<Mojo::IOLoop::Server>次のイベントを発行することができます。
 
 =head2 C<accept>
 
@@ -37,7 +37,7 @@ L<Mojo::IOLoop::Server>次のイベントを放射することができます。
     my ($server, $handle) = @_;
   });
 
-それぞれの受け入れた接続のために安全に放射されます。
+それぞれの受け入れた接続のために安全に発行されます。
 
 =head1 属性
 
@@ -50,13 +50,13 @@ L<Mojo::IOLoop::Server>次のイベントを放射することができます。
 
 一度に受け入れることが可能な接続の数。デフォルトはC<10>です。
 
-=head2 C<iowatcher>
+=head2 C<reactor>
 
-  my $watcher = $server->iowatcher;
-  $server     = $server->iowatcher(Mojo::IOWatcher->new);
+  my $reactor = $server->reactor;
+  $server     = $server->reactor(Mojo::Reactor::Poll->new);
 
 低レベルのイベントウォッチャー。
-デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンのC<iowatcher>属性の値です。
+デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンのC<reactor>属性の値です。
 
 =head1 メソッド
 
@@ -91,6 +91,10 @@ TLSのサポートはL<IO::Socket::SSL>にIPv6のサポートはL<IO::Socket::IP
 
 TLSを有効にします。
 
+=item C<tls_ca>
+
+TLS認証局ファイルへのパス。
+
 =item C<tls_cert>
 
 TLS証明書ファイルのパス。デフォルトは組み込みのテスト証明書です。
@@ -98,10 +102,6 @@ TLS証明書ファイルのパス。デフォルトは組み込みのテスト�
 =item C<tls_key>
 
 TLSキーファイルへのパス。デフォルトは組み込みのテストキーです。
-
-=item C<tls_ca>
-
-TLS認証局ファイルかディレクトリ。
 
 =back
 
@@ -111,24 +111,22 @@ TLS認証局ファイルかディレクトリ。
 
 フリーのTCPポートを検索します。
 
-=head2 C<pause>
+=head2 C<start>
 
-  $server->pause;
-
-接続の受け入れを停止します。
-
-=head2 C<resume>
-
-  $server->resume;
+  $server->start;
 
 接続の受け入れを開始します。
 
+=head2 C<stop>
+
+  $server->stop;
+
+接続の受け入れを停止します。
+
 =head1 参考
 
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/11更新)
+(2012/5/28更新)
 
 =cut
-
-
