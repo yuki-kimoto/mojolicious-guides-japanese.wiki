@@ -4,7 +4,7 @@
 
 =head1 Mojo::Parameters
 
-=head1 X<NAME> 名前
+=head1 名前
 
 Mojo::Parameters - パラメーターのコンテナ
 
@@ -14,7 +14,7 @@ Mojo::Parameters - パラメーターのコンテナ
 
   my $params = Mojo::Parameters->new(foo => 'bar', baz => 23);
 
-=head1 X<DESCRIPTION> 説明
+=head1 説明
 
 [[Mojo::Parameters]]はフォームパラメーターのためのコンテナです。
 
@@ -52,9 +52,20 @@ Mojo::Parameters - パラメーターのコンテナ
 
 =head2 C<append>
 
-  $params = $params->append(foo => 'ba;r');
+  $p = $p->append(foo => 'ba;r');
+  $p = $p->append(foo => ['ba;r', 'b;az']);
+  $p = $p->append(foo => ['ba;r', 'b;az'], bar => 23);
 
 パラメーターを追加します。
+
+  # "foo=bar&foo=baz"
+  Mojo::Parameters->new('foo=bar')->append(foo => 'baz');
+
+  # "foo=bar&foo=baz&foo=yada"
+  Mojo::Parameters->new('foo=bar')->append(foo => ['baz', 'yada']);
+
+  # "foo=bar&foo=baz&foo=yada&bar=23"
+  Mojo::Parameters->new('foo=bar')->append(foo => ['baz', 'yada'], bar => 23);
 
 =head2 C<clone>
 
@@ -64,16 +75,17 @@ Mojo::Parameters - パラメーターのコンテナ
 
 =head2 C<merge>
 
-  $params = $params->merge($params2, $params3);
+  $p = $p->merge(Mojo::Parameters->new(foo => 'b;ar', baz => 23));
 
 パラメーターをマージします。
 
 =head2 C<param>
 
-  my @names = $params->param;
-  my $foo   = $params->param('foo');
-  my @foo   = $params->param('foo');
-  my $foo   = $params->param(foo => 'ba;r');
+  my @names = $p->param;
+  my $foo   = $p->param('foo');
+  my @foo   = $p->param('foo');
+  my $foo   = $p->param(foo => 'ba;r');
+  my @foo   = $p->param(foo => qw(ba;r ba;z));
 
 パラメーターの値をチェックします。
 
@@ -96,6 +108,9 @@ Mojo::Parameters - パラメーターのコンテナ
 
 パラメーターを取り除きます。
 
+  # "bar=yada"
+  Mojo::Parameters->new('foo=bar&foo=baz&bar=yada')->remove('foo');
+
 =head2 C<to_hash>
 
   my $hash = $params->to_hash;
@@ -108,10 +123,13 @@ Mojo::Parameters - パラメーターのコンテナ
 
 パラメーターを文字列に変換します。
 
+  # "baz"
+  Mojo::Parameters->new('foo=bar&foo=baz')->to_hash->{foo}[1];
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/1更新)
+(2012/5/31更新)
 
 =cut
