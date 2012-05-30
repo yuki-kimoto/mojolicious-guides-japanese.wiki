@@ -17,30 +17,22 @@ Mojo::Server::Morbo - 開発用サーバー
 
 [[Mojo::Server::Morbo]]は完全な機能を備えた自己再起動が可能な非同期I/Oの
 HTTP1.1とWebSocketのサーバーです。よく試験され信頼できる[[Mojo::Server::Daemon]]
-の上に構築されており、C<IPv6>, C<TLS>, C<Bonjour>,
+の上に構築されており、C<IPv6>, C<TLS>,
 C<libev>をサポートしています。
-このモジュールは実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
 
 アプリケーションを開始するには、[[morbo]]スクリプトを使用します。
 
   $ morbo myapp.pl
   Server available at http://127.0.0.1:3000.
 
-オプションのモジュールとしてL<EV>, L<IO::Socket::IP>, L<IO::Socket::SSL>,
+オプションのモジュールとしてL<EV>, L<IO::Socket::INET6>, L<IO::Socket::SSL>,
 L<Net::Rendezvous::Publish>が透過的にサポートされ、インストールされていれば
 自動的に利用されます。
+個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 =head1 属性
 
 [[Mojo::Server::Morbo]]は次の属性を実装しています。
-
-=head2 C<listen>
-
-  my $listen = $morbo->listen;
-  $morbo     = $morbo->listen(['http://*:3000']);
-
-ひとつかそれ以上のロケーションのリストをリッスンすることができます。
-デフォルトはC<http://*:3000>です。
 
 =head2 C<watch>
 
@@ -66,19 +58,12 @@ L<Net::Rendezvous::Publish>が透過的にサポートされ、インストー�
 
   $morbo->run('script/myapp');
 
-サーバーを開始します。
-
-=head1 デバッグ
-
-C<MORBO_DEBUG>環境変数を設定すれば、
-詳細な情報をC<STDERR>に出力することができます。
-
-  MORBO_DEBUG=1
+アプリケーションのためにサーバーを実行します。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/1更新)
+(2012/5/31更新)
 
 =cut
