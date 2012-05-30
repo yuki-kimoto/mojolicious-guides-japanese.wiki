@@ -53,10 +53,16 @@ Mojo::Server::PSGI - PSGIサーバー
 
 PSGIを開始します。
 
+=head2 C<to_psgi_app>
+
+  my $app = $psgi->to_psgi_app;
+
+[[Mojo]]アプリケーションをL<PSGI>アプリケーションに変換します。
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/5/31更新)
 
 =cut
