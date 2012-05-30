@@ -38,6 +38,9 @@ Mojo::Path - パス
 
 パスのパーツ。
 
+  my $trailing_slash = $path->trailing_slash;
+  $path              = $path->trailing_slash(1);
+
 =head2 C<trailing_slash>
 
   my $trailing_slash = $path->trailing_slash;
@@ -77,7 +80,6 @@ Mojo::Path - パス
   my $success = $path->contains('/foo');
 
 パスが与えられたプレフィックスを含んでいるかどうかチェックします。
-このメソッドは実験的なものなので、警告なしで変更されるかもしれないことに注意してください。
 
   # 真
   Mojo::Path->new('/foo/bar')->contains('/');
@@ -88,6 +90,23 @@ Mojo::Path - パス
   Mojo::Path->new('/foo/bar')->contains('/f');
   Mojo::Path->new('/foo/bar')->contains('/bar');
   Mojo::Path->new('/foo/bar')->contains('/whatever');
+
+=head2 C<merge>
+
+  $path = $path->merge('/foo/bar');
+  $path = $path->merge('foo/bar');
+  $path = $path->merge(Mojo::Path->new('foo/bar'));
+
+パスをマージします。
+
+  # "/baz/yada"
+  Mojo::Path->new('/foo/bar')->merge('/baz/yada');
+
+  # "/foo/baz/yada"
+  Mojo::Path->new('/foo/bar')->merge('baz/yada');
+
+  # "/foo/bar/baz/yada"
+  Mojo::Path->new('/foo/bar/')->merge('baz/yada');
 
 =head2 C<parse>
 
@@ -111,6 +130,6 @@ Mojo::Path - パス
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/1更新)
+(2012/5/28更新)
 
 =cut
