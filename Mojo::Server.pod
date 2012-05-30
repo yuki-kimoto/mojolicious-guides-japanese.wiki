@@ -64,11 +64,11 @@ Mojo::Server - HTTPサーバーの基底クラス
   $server       = $server->app_class('MojoSubclass');
 
 このサーバーが扱うアプリケーションクラス。
-デフォルトは[[Mojo::HelloWorld]]。
+デフォルトは、C<MOJO_APP>環境変数の値か[[Mojo::HelloWorld]]。
 
 =head1 メソッド
 
-[[Mojo::Server]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
+[[Mojo::Server]]は[[ Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<new>
@@ -102,6 +102,6 @@ C<request>イベントを購読します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/1更新)
+(2012/5/28更新)
 
 =cut
