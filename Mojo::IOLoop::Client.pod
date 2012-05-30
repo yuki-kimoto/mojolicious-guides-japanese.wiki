@@ -67,7 +67,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
   $client->connect(address => '127.0.0.1', port => 3000);
 
-リモートホストに対してTCPコネクションを開きます。 TLSのサポートは[[IO::Socket::SSL]]に、IPv6のサポートは[[IO::Socket::IP]] に依存していることに注意してください。
+リモートホストに対してTCPコネクションを開きます。 TLSのサポートはL<IO::Socket::SSL>に、IPv6のサポートはL<IO::Socket::INET6> に依存していることに注意してください。
 
 下記のオプションが現在利用できます。
 
