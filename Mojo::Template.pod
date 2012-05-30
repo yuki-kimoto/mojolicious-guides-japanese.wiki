@@ -61,15 +61,22 @@ Mojo::Template - Perlらしいテンプレート!
 
 [[Mojo::ByteStream]]オブジェクトはいつでも自動的なエスケープの対象外になります。
 
-  <%= b('<div>excluded!</div>') %>
+  <%= Mojo::ByteStream->new('<div>excluded!</div>') %>
 
-=head2 C<空白のトリミング>
+新しい行はバックスラッシュでエスケープすることができます。
+
+  This is <%= 23 * 3 %> a\
+  single line
+
+新しい行の前のバックスラッシュはもうひとつのバックスラッシュをエスケープします。
+
+  This will <%= 1 + 1 %> result\\
+  in multiple\\
+  lines
 
 特別な終了タグを使うと、タグの周囲の空白文字は取り除かれます。
 
   <%= この式の周囲の空白文字は取り除かれます。 =%>
-
-=head2 C<ブロック>
 
 後で再利用するためにC<begin>とC<end>キーワードを使って、
 テンプレートブロック全体をキャプチャすることができます。
@@ -81,8 +88,6 @@ Mojo::Template - Perlらしいテンプレート!
   <%= $block->('Baerbel') %>
   <%= $block->('Wolfgang') %>
 
-=head2 C<インデント>
-
 Perlの行においても自由にインデントすることができます。
 
   % my $block = begin
@@ -92,35 +97,12 @@ Perlの行においても自由にインデントすることができます。
   %= $block->('Baerbel')
   %= $block->('Wolfgang')
 
-=head2 C<引数>
-
 [[Mojo::Template]]テンプレートはPerlのサブルーチン(実際には内部的なPerlのサブルーチンにコンパイルrされる)の用に機能します。
 つまり引数は簡単にC<@_>を使ってアクセスできるということを意味します。
 
   % my ($foo, $bar) = @_;
   % my $x = shift;
   test 123 <%= $foo %>
-
-=head2 C<さらなるエスケープ処理>
-
-テンプレートを生成するために、エスケープされたタグや行を利用することができます。
-
-  %% my $number = <%= 20 + 3 %>;
-  The number is <%%= $number %>
-
-新しい行はバックスラッシュでエスケープすることができます。
-
-  This is <%= 23 * 3 %> a\
-  single line
-
-新しい行の前のバックスラッシュはもうひとつのバックスラッシュをエスケープします。
-
-  % use Data::Dumper;
-  This will\\
-  result <%=  Dumper {foo => 'bar'} %>\\
-  in multiple lines
-
-=head2 C<例外>
 
 テンプレートは内部的にはPerlのコードにコンパイルされるので、
 デバックは少しトリッキーになります。
@@ -134,22 +116,7 @@ Perlの行においても自由にインデントすることができます。
   5: %= $i * 2
   6: </body>
 
-=head2 C<キャッシュ>
-
-[[Mojo::Template]]は自身ではキャッシングをサポートしませんが、
-簡単にそのラッパーを構築することができます。
-
-  # コードをコンパイルしてどこかに保存する
-  my $mt = Mojo::Template->new;
-  $mt->parse($template);
-  $mt->build;
-  my $code = $mt->code;
-
-  # コードとテンプレートをロードする(デバッグのトレースのためだけのテンプレート)
-  $mt->template($template);
-  $mt->code($code);
-  $mt->compile;
-  my $output = $mt->interpret(@arguments);
+さらに知りたい場合は[[Mojolicious::Guides::Rendering]]を見てください。
 
 =head1 属性
 
@@ -259,13 +226,6 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 テンプレートをコンパイルするために利用されrう名前空間。
 デフォルトは[[ Mojo::Template::SandBox]]。
 
-=head2 C<prepend>
-
-  my $code = $mt->prepend;
-  $mt      = $mt->prepend('my $self = shift;');
-
-Perlのコードをコンパイルされたテンプレートの前に挿入します。
-
 =head2 C<replace_mark>
 
   my $replace_mark = $mt->replace_mark;
@@ -348,6 +308,11 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 
 テンプレートを解釈します。
 
+  # テンプレートの再利用
+  say $mt->render('Hello <%= $_[0] %>!', 'Bender');
+  say $mt->interpret('Fry');
+  say $mt->interpret('Leela');
+
 =head2 C<parse>
 
   $mt = $mt->parse($template);
@@ -361,6 +326,8 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 
 テンプレートを描画します。
 
+  say $mt->render('Hello <%= $_[0] %>!', 'Bender');
+
 =head2 C<render_file>
 
   my $output = $mt->render_file($template_file);
@@ -370,19 +337,16 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 
 =head2 C<render_file_to_file>
 
-  my $exception = $mt->render_file_to_file($template_file, $output_file);
-  my $exception = $mt->render_file_to_file(
-    $template_file, $output_file, @args
-  );
+  my $exception = $mt->render_file_to_file('/tmp/foo.mt', '/tmp/foo.txt');
+  my $exception
+    = $mt->render_file_to_file('/tmp/foo.mt', '/tmp/foo.txt', @args);
 
 テンプレートファイルを指定したファイルに描画します。
 
 =head2 C<render_to_file>
 
-  my $exception = $mt->render_to_file($template, $output_file);
-  my $exception = $mt->render_to_file(
-    $template, $output_file, @args
-  );
+  my $exception = $mt->render_to_file($template, '/tmp/foo.txt');
+  my $exception = $mt->render_to_file($template, '/tmp/foo.txt', @args);
 
 テンプレートを指定したファイルに描画します。
 
@@ -390,6 +354,6 @@ Perlのコードをコンパイルされたテンプレートの前に挿入し�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/1更新)
+(2012/5/31更新)
 
 =cut
