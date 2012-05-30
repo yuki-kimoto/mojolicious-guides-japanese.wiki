@@ -68,7 +68,7 @@ L<Mojo::IOLoop::Server>次のイベントを発行することができます。
   my $id = $loop->listen(port => 3000);
 
 新しいリッスン(listen)ソケットを生成します。
-TLSのサポートはL<IO::Socket::SSL>にIPv6のサポートはL<IO::Socket::IP>
+TLSのサポートはL<IO::Socket::SSL>にIPv6のサポートはL<IO::Socket::INET6>
 に依存していることに注意してください。
 
 下記のオプションが現在利用できます。
