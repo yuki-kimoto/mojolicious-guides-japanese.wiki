@@ -34,12 +34,13 @@ Mojo::Server::Daemon - 非同期IOのHTTP 1.1とWebSocketのサーバー
 =head1 説明
 
 [[Mojo::Server::Daemon]]は完全な機能を持つ非同期IOのHTTP 1.1とWebSocket
-のサーバーです。C<IPv6>, C<TLS>, C<Bonjour>, C<epoll>とC<kqueue>
+のサーバーです。C<IPv6>, C<TLS>, C<libev>
 をサポートしています。
 
-オプションのモジュールであるL<EV>, L<IO::Socket::IP>,
-L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
+オプションのモジュールとしてL<EV>, 
+L<IO::Socket::SSL>, L<IO::Socket::INET6>が
 透過的にサポートされ、インストールされていれば利用されます。
+個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 デプロイメントのレシピについてはL<Mojolicious::Guides::Cookbook>
 を見てください。
@@ -73,7 +74,7 @@ L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
   $daemon     = $daemon->inactivity_timeout(5);
 
 接続がドロップする前に非アクティブでいることができる最大の秒数。
-デフォルトはC<15>です。
+デフォルトはc<MOJO_INACTIVITY_TIMEOUT>環境変数の値かC<15>です。
 この値をC<0>に設定すると無限に非アクティブでいます。
 
 =head2 C<ioloop>
@@ -92,14 +93,36 @@ L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>が
 ポートのリストとリッスンのためのファイル。
 デフォルトはC<http://*:3000>。
 
+  # IPv6インターフェースでリッスン
+  $daemon->listen(['http://[::1]:4000']);
+
   # 同時にHTTPとHTTPSの二つのポートでリッスン
   $daemon->listen(['http://*:3000', 'https://*:4000']);
 
-  # カスタムの証明書とキー
-  $daemon->listen(['https://*:3000:/x/server.crt:/y/server.key']);
+  # カスタムのサーバー証明書とキーを使う
+  $daemon->listen(['https://*:3000?cert=/x/server.crt&key=/y/server.key']);
 
-  # 認証局
-  $daemon->listen(['https://*:3000:/x/server.crt:/y/server.key:/z/ca.crt']);
+  # さらにカスタムの認証局を使う
+  $daemon->listen(
+    ['https://*:3000?cert=/x/server.crt&key=/y/server.key&ca=/z/ca.crt']);
+
+以下のパラメータが現在は利用可能です。
+
+=over 2
+
+=item C<ca>
+
+TLS認証局ファイルへのパス。
+
+=item C<cert>
+
+TLS証明書ファイルへのパス。デフォルトは組み込みの証明書です。
+
+=item C<key>
+
+TLSキーファイルへのパス。デフォルトは組み込みの試験用のキーです。
+
+=back
 
 =head2 C<max_clients>
 
@@ -146,23 +169,23 @@ WebSocketのアイドルになるまでのタイムアウト秒。
 [[Mojo::Server::Daemon]]は[[Mojo::Server]]のすべてのメソッドを
 継承しとり、次の新しいメソッドを実装しています。
 
-=head2 C<prepare_ioloop>
-
-  $daemon->prepare_ioloop;
-
-イベントループを準備します。
-
 =head2 C<run>
 
   $daemon->run;
 
-サーバーを開始します。
+サーバーを実行します。
 
 =head2 C<setuidgid>
 
   $daemon->setuidgid;
 
 プロセスのためにユーザーとグループを設定します。
+
+=head2 C<start>
+
+  $daemon->start;
+
+接続の受け入れを開始します。
 
 =head1 デバッグ
 
@@ -174,6 +197,6 @@ C<MOJO_DAEMON_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/1更新)
+(2012/5/31更新)
 
 =cut
