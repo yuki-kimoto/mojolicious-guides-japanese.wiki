@@ -18,7 +18,7 @@ Mojo::Message - HTTP 1.1メッセージの基底クラス
 
 =head1 イベント
 
-[[Mojo::Message]]は次のイベントを放射することができます。
+[[Mojo::Message]]は次のイベントを発行することができます。
 
 =head2 C<finish>
 
@@ -26,7 +26,7 @@ Mojo::Message - HTTP 1.1メッセージの基底クラス
     my $message = shift;
   });
 
-メッセージが構築され、解析が終了した後に放出されます。
+メッセージが構築され、解析が終了した後に発行されます。
 
   my $before = time;
   $message->on(finish => sub {
@@ -38,9 +38,10 @@ Mojo::Message - HTTP 1.1メッセージの基底クラス
 
   $message->on(progress => sub {
     my $message = shift;
+    ...
   });
 
-メッセージが構築され、解析されているときに放射されます。
+メッセージが構築され、解析されているときに発行されます。
 
   $message->on(progress => sub {
     my $message = shift;
@@ -87,7 +88,10 @@ C<json>でJSONをデシリアライズするためのクラス。
   my $size = $message->max_message_size;
   $message = $message->max_message_size(1024);
 
-最大メッセージバイトサイズ。デフォルトはC<MOJO_MAX_MESSAGE_SIZE>の値かC<5242880>です。
+最大メッセージバイトサイズ。デフォルトはC<MOJO_MAX_MESSAGE_SIZE>環境変数の値かC<5242880>です。
+この値を増加させることは、大幅にメモリ使用率を増やすということに注意してください。
+たとえばC<body_params>, C<dom>, C<json>メソッドでかなり大きなメッセージボディの
+解析を試すようにしてください。
 
 =head2 C<version>
 
@@ -124,13 +128,17 @@ C<content>のデータにアクセスします、あるいはC<read>イベント
 
   my $params = $message->body_params;
 
-C<POST>パラメーター。通常は[[Mojo::Parameters]]オブジェクトです。
+C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<multipart/form-data>
+メッセージボディから展開されたC<POST>パラメーター。通常は[[Mojo::Parameters]]オブジェクトです。
+このメソッドはすべてのデータをキャッシュするので、
+完全なメッセージボディが到着する前に呼び出してはいけないということに
+注意してください。
 
 =head2 C<body_size>
 
   my $size = $message->body_size;
 
-ボディのバイトサイズ。
+[[Mojo::Content]]のC<body_size>のエイリアス。
 
 =head2 C<build_body>
 
@@ -157,6 +165,16 @@ C<POST>パラメーター。通常は[[Mojo::Parameters]]オブジェクトで�
 
 メッセージのクッキーにアクセスします。
 通常は[[Mojo::Cookie::Request]]か[[Mojo::Cookie::Response]]オブジェクトです。
+このメソッドはすべてのデータをキャッシュするので、
+すべてのヘッダーが到着する前によびだしてはいけない
+ということに注意してください。
+
+=head2 C<cookies>
+
+  my $cookies = $message->cookies;
+
+メッセージクッキーへのアクセス。
+サブクラスでオーバーロードされます。
 
 =head2 C<dom>
 
@@ -172,6 +190,7 @@ C<POST>パラメーター。通常は[[Mojo::Parameters]]オブジェクトで�
 
   # それ以外はMojo::DOMが提供するものを使う
   say $message->dom->at('title')->text;
+  $message->dom->html->body->children->each(sub { say $_->type });
 
 =head2 C<error>
 
@@ -232,14 +251,13 @@ C<POST>パラメーター。通常は[[Mojo::Parameters]]オブジェクトで�
 
   my $chunked = $message->is_chunked;
 
-メッセージのコンテンツが断片化されているかをチェックします。
+[[Mojo::Content]]のC<is_chunked>メソッドのエイリアス。
 
 =head2 C<is_dynamic>
 
   my $success = $message->is_dynamic;
 
-メッセージのコンテンツが動的なものであるかをチェックします。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。
+[[Mojo::Content]]のC<is_dynamic>メソッドのエイリアス。
 
 =head2 C<is_finished>
 
@@ -258,8 +276,7 @@ C<POST>パラメーター。通常は[[Mojo::Parameters]]オブジェクトで�
 
   my $multipart = $message->is_multipart;
 
-メッセージのコンテンツが[[Mojo::Content::MultiPart]]オブジェクトであるかどうかを
-チェックします。
+[[Mojo::Content]]のC<is_multipart>メソッドのエイリアス。
 
 =head2 C<json>
 
@@ -268,28 +285,33 @@ C<POST>パラメーター。通常は[[Mojo::Parameters]]オブジェクトで�
 
 可能であれば[[Mojo::JSON]]を使ってJSONのメッセージボディを直接でコードします。
 またそうでなければ、C<undef>を返却します。
+オプションとして、[[Mojo::JSON::Pointer]]を使って、JSONポインタで特定の値を抽出することができます。
 
-  say $message->json->{foo}->{bar}->[23];
+  say $message->json->{foo}{bar}[23];
+  say $message->json('/foo/bar/23');
 
 =head2 C<leftovers>
 
   my $bytes = $message->leftovers;
 
-レフトオーバーしたデータを削除します。
+[[Mojo::Content]]のC<leftovers>メソッドのエイリアス。
 
 =head2 C<max_line_size>
 
   $message->max_line_size(1024);
 
-[[Mojo::Headers]]のC<max_line_size>のエイリアス。
-このメソッドは実験的なもので、警告なしに変更される可能性があることに注意してください。.
+[[Mojo::Content]]のC<max_line_size>メソッドのエイリアス。
 
 =head2 C<param>
 
-  my $param  = $message->param('foo');
-  my @params = $message->param('foo');
+  my @names = $message->param;
+  my $foo   = $message->param('foo');
+  my @foo   = $message->param('foo');
 
-C<GET>とC<POST>のパラメーターにアクセスします。
+C<POST>のパラメーターにアクセスします。
+このメソッドはすべてのデータをキャッシュするので、
+完全なメッセージボディが到着する前に呼び出さないように
+注意する必要があります。
 
 =head2 C<parse>
 
@@ -322,6 +344,11 @@ C<GET>とC<POST>のパラメーターにアクセスします。
 
 C<multipart/form-data>でアップロードされたファイルにアクセスします。
 通常は[[Mojo::Upload]]です。
+このメソッドはすべてのデータをキャッシュするので、
+完全なメッセージボディが到着する前に呼び出さないように
+注意する必要があります。
+
+  say $message->upload('foo')->asset->slurp;
 
 =head2 C<uploads>
 
@@ -335,23 +362,19 @@ C<multipart/form-data>アップロードされたすべてのファイル。
   $message->write('Hello!');
   $message->write('Hello!', sub {...});
 
-動的なコンテンツを非同期で書き込みます。
-オプションの排水コールバックは
-すべてのデータが書き込まれるとすぐに実行されます。
+[[Mojo::Content]]のC<write>メソッドのエイリアス。
 
 =head2 C<write_chunk>
 
   $message->write_chunk('Hello!');
   $message->write_chunk('Hello!', sub {...});
 
-C<chunked>トランスファーエンコーディングされた動的なコンテンツを非同期に書き込みます。
-オプションの排水コールバックは
-すべてのデータが書き込まれるとすぐに実行されます。
+[[Mojo::Content]]のC<write_chunk>メソッドのエイリアス。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/12/13 更新)
+(2012/5/28更新)
 
 =cut
