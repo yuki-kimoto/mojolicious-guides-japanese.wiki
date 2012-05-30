@@ -13,14 +13,14 @@ Mojo::Server::Hypnotoad - 非同期IOのHTTP 1.1とWebSocketのプリフォー�
   use Mojo::Server::Hypnotoad;
 
   my $toad = Mojo::Server::Hypnotoad->new;
-  $toad->run('myapp.pl', './hypnotoad.conf');
+  $toad->run('./myapp.pl');
 
 =head1 説明
 
 [[Mojo::Server::Hypnotoad]]は完全の機能を備えたUNIXに最適化された
 プリフォークの非同期IOのHTTP 1.1とWebSocketの組み込みのサーバーです。
 とてもよく試験されて信頼性のある[[Mojo::Server::Daemon]]の上に
-構築されており、C<IPv6>, C<TLS>, C<Bonjour>, C<libev>とホットデプロイメントがサポートされています。
+構築されており、C<IPv6>, C<TLS>, C<libev>とホットデプロイメントがサポートされています。
 
 C<hypnotoad>スクリプトを使ってアプリケーションをスタートするためには以下のようにします。
 
@@ -35,9 +35,10 @@ C<hypnotoad>スクリプトを使ってアプリケーションをスタート�
 [[Mojolicious]]と[[Mojolicious::Lite]]アプリケーションは
 C<production>モードで開始します。
 
-オプションのモジュールであるL<EV>, L<IO::Socket::IP>,
+オプションのモジュールであるL<EV>, L<IO::Socket::INET6>,
 L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>は
 透過的にサポートされ、インストールされていれば利用されます。
+個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 デプロイメントのレシピは[[Mojolicious::Guides::Cookbook]]を見てください。
 
@@ -103,11 +104,8 @@ L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>は
 =head1 設定
 
 C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリプトです。
-
-  # hypnotoad.conf
-  {listen => ['http://*:3000', 'http://*:4000'], workers => 10};
-
-次のパラメーターが現在利用できます。.
+サンプルは[[Mojolicious::Guides::Cookbook]]のC<Hypnotoad>の
+項目を見てください。
 
 =head2 C<accepts>
 
@@ -130,6 +128,10 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 
 ワーカープロセスあたりの並列のクライアントの接続最大数。
 デフォルトはC<1000>。
+アプリケーションがどれほどブロックするかどうかに依存して、
+よりよりパフォーマンスのために、この値を減らし
+代わりにワーカーを増やしたい場合があるかもしれない
+ことに注意してください。
 
 =head2 C<graceful_timeout>
 
@@ -155,13 +157,14 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
   heartbeat_timeout => 5
 
 ハートビートのないワーカーが停止するまでの秒数。
-デフォルトはC<2>。
+デフォルトはC<20>。
 
 =head2 C<inactivity_timeout>
 
   inactivity_timeout => 10
 
 接続がドロップするまでに非アクティブでいることができる最大の秒数。
+デフォルトはC<15>。
 この値をC<0>に設定すると、永久に非アクティブにしておくことができます。
 
 =head2 C<keep_alive_requests>
@@ -185,19 +188,29 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 ミューテックスロックファイルを受け入れるためのフルパス。
 デフォルトは、ランダムな一時ファイル。
 
+=head2 C<lock_timeout>
+
+  lock_timeout => 1
+
+ミューテックスの受け入れを待つときに、
+ワーカーがブロックする最大の秒数。
+デフォルトはC<0.5>。
+
 =head2 C<pid_file>
 
   pid_file => '/var/run/hypnotoad.pid'
 
 PIDファイルのフルパス。デフォルトはアプリケーションと同じ
 ディレクトリのC<hypnotoad.pid>。
+この値はサーバーが停止したときにのみ変更されることに
+注意してください。
 
 =head2 C<proxy>
 
   proxy => 1
 
 リバースプロキシのサポートを有効にします。
-デフォルトはC<MOJO_REVERSE_PROXY>の値です。
+デフォルトはC<MOJO_REVERSE_PROXY>環境変数の値です。
 
 =head2 C<upgrade_timeout>
 
@@ -211,14 +224,6 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
   user => 'sri'
 
 ワーカープロセスのユーザー名。
-
-=head2 C<websocket_timeout>
-
-  websocket_timeout => 150
-
-WebSocketの接続がアイドルになるまでの秒数。
-デフォルトはC<300>。
-この値をC<0>にすると接続を永久に非アクティブにしておくことができます。
 
 =head2 C<workers>
 
@@ -235,20 +240,14 @@ WebSocketの接続がアイドルになるまでの秒数。
 
 =head2 C<run>
 
-  $toad->run('script/myapp', 'hypnotoad.conf');
+    $toad->run('script/myapp');
 
 サーバーを開始します。
-
-=head1 DEBUGGING
-
-C<HYPNOTOAD_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>に出力することができます。
-
-  HYPNOTOAD_DEBUG=1
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/1更新)
+(2012/5/31更新)
 
 =cut
