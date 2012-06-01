@@ -14,7 +14,7 @@ Mojo::Upload - アップロードのコンテナ
 
   my $upload = Mojo::Upload->new;
   say $upload->filename;
-  $upload->move_to('/foo/bar/baz.txt');
+  $upload->move_to('/home/sri/foo.txt');
 
 =head1 説明
 
@@ -59,26 +59,26 @@ Mojo::Upload - アップロードのコンテナ
 
 =head2 C<move_to>
 
-  $upload->move_to('/foo/bar/baz.txt');
+  $upload->move_to('/home/sri/foo.txt');
 
-アップロードされたデータを指定したファイルに移動します。
+[[Mojo::Asset::File]]のC<move_to>のエイリアスです。
 
 =head2 C<size>
 
   my $size = $upload->size;
 
-アップロードのバイトでのサイズ。
+[[Mojo::Asset::File]]のC<size>のエイリアスです。
 
 =head2 C<slurp>
 
   my $string = $upload->slurp;
 
-一度にアップロードされたすべてのデータを読み込む。
+[[Mojo::Asset::File]]のC<slurp>のエイリアスです。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/1更新)
 
 =cut
