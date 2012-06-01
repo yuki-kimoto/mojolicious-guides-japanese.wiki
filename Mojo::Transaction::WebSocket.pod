@@ -16,12 +16,27 @@ Mojo::Transaction::WebSocket - WebSocketのトランザクションのコンテ�
 
 [[Mojo::Transaction::WebSocket]]はC<The WebSocket protocol>
 で説明されているWebSocketのトランザクションのコンテナです。
-このモジュールは実験的なもので、警告なしに変更されるかもしれません。
+64bitフレームは64bit整数をサポートしたPerlが必要で、
+もしもしなければ32bitに制限されることに注意してください。
 
-EVENTS 
+=head1 イベント
 
 [[Mojo::Transaction::WebSocket]]は[[Mojo::Transaction]]からすべてのイベントを継承しており、
-次の新しいイベントを放出します。
+次の新しいイベントを発行します。
+
+=head2 C<drain>
+
+  $ws->on(drain => sub {
+    my $ws = shift;
+    ...
+  });
+
+すべてのデータが送信されたときに一度だけ発行されます。
+
+  $ws->on(drain => sub {
+    my $ws = shift;
+    $ws->send(time);
+  });
 
 =head2 C<frame>
 
@@ -30,13 +45,17 @@ EVENTS
     ...
   });
 
-WebSocketのフレームが到達したときに放射されます。
+WebSocketのフレームが到達したときに発行されます。
 
+  $ws->unsubscribe('frame');
   $ws->on(frame => sub {
     my ($ws, $frame) = @_;
-    say 'Fin: ',     $frame->[0];
-    say 'Type: ',    $frame->[1];
-    say 'Payload: ', $frame->[2];
+    say "FIN: $frame->[0]";
+    say "RSV1: $frame->[1]";
+    say "RSV2: $frame->[2]";
+    say "RSV3: $frame->[3]";
+    say "Opcode: $frame->[4]";
+    say "Payload: $frame->[5]";
   });
 
 =head2 C<message>
@@ -46,7 +65,7 @@ WebSocketのフレームが到達したときに放射されます。
     ...
   });
 
-WebSocketのメッセージが到達したときに放射されます。
+WebSocketのメッセージが到達したときに発行されます。
 
   $ws->on(message => sub {
     my ($ws, $message) = @_;
@@ -86,11 +105,29 @@ WebSocketメッセージの最大バイトサイズ。
 のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-build_frame
+=head2 C<build_frame>
 
   my $bytes = $ws->build_frame($fin, $op, $payload);
 
 WebSocketのフレームを構築します。
+
+  # Continuation frame with FIN bit and payload
+  say $ws->build_frame(1, 0, 0, 0, 0, 'World!');
+
+  # Text frame with payload
+  say $ws->build_frame(0, 0, 0, 0, 1, 'Hello');
+
+  # Binary frame with FIN bit and payload
+  say $ws->build_frame(1, 0, 0, 0, 2, 'Hello World!');
+
+  # Close frame with FIN bit and without payload
+  say $ws->build_frame(1, 0, 0, 0, 8, '');
+
+  # Ping frame with FIN bit and payload
+  say $ws->build_frame(1, 0, 0, 0, 9, 'Test 123');
+
+  # Pong frame with FIN bit and payload
+  say $ws->build_frame(1, 0, 0, 0, 10, 'Test 123');
 
 =head2 C<client_challenge>
 
@@ -105,12 +142,6 @@ WebSocketハンドシェイクのチャレンジをチェックします。
 
 WebSocketハンドシェイク。
 
-=head2 C<client_handshake>
-
-  $ws = $ws->client_handshake;
-
-WebSocketハンドシェイク。
-
 =head2 C<client_read>
 
   $ws = $ws->client_read($data);
@@ -121,7 +152,7 @@ WebSocketハンドシェイク。
 
   my $chunk = $ws->client_write;
 
-書き込むための生のWebSocketのデータ、
+書き込むための生のWebSocketのデータ。
 
 =head2 C<connection>
 
@@ -159,6 +190,15 @@ WebSocketの接続を緩やかに終了する。
 
 WebSocketのフレームを解析します。
 
+  # ひとつのフレームを解析して、バッファーから取り除く
+  my $frame = $ws->parse_frame(\$buffer);
+  say "FIN: $frame->[0]";
+  say "RSV1: $frame->[1]";
+  say "RSV2: $frame->[2]";
+  say "RSV3: $frame->[3]";
+  say "Opcode: $frame->[4]";
+  say "Payload: $frame->[5]";
+
 =head2 C<remote_address>
 
   my $remote_address = $ws->remote_address;
@@ -189,23 +229,19 @@ WebSocketのフレームを解析します。
 
 [[Mojo::Transaction]]のC<resume>のエイリアス。
 
-=head2 C<send_frame>
+=head2 C<send>
 
-  $ws->send_frame($fin, $op, $payload);
-  $ws->send_frame($fin, $op, $payload, sub {...});
+  $ws->send({binary => $bytes});
+  $ws->send({text   => $bytes});
+  $ws->send([$fin, $rsv1, $rsv2, $rsv3, $op, $payload]);
+  $ws->send('Hi there!');
+  $ws->send('Hi there!' => sub {...});
 
-WebSocketを通して非同期なひとつのフレームを送信します。
-デフォルトの排出コールバックはすべてのデータが書き込まれたときに一度だけ実行されます。
+WebSocketを通してメッセージあるいはフレームを送信します。
+オプションの排出コールバックはすべてのデータが書き込まれたときに一度だけ実行されます。
 
-=head2 C<send_message>
-
-  $ws->send_message([binary => $bytes]);
-  $ws->send_message([text   => $bytes]);
-  $ws->send_message('Hi there!');
-  $ws->send_message('Hi there!', sub {...});
-
-WebSocketを通して非同期にメッセージを送信します。
-デフォルトの排出コールバックはすべてのデータが書き込まれたときに一度だけ実行されます。
+  # "Ping"フレームの送信
+  $ws->send([1, 0, 0, 0, 9, 'Hello World!']);
 
 =head2 C<server_handshake>
 
@@ -225,10 +261,17 @@ WebSocketのハンドシェイク。
 
 書き込むための生のWebSocketのデータ。
 
+=head1 デバッグ
+
+C<MOJO_WEBSOCKET_DEBUG>環境変数を設定すれば、さらなる詳細な情報をC<STDERR>
+に出力することができます。
+
+  MOJO_WEBSOCKET_DEBUG=1
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/1更新)
 
 =cut
