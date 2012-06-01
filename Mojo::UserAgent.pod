@@ -11,8 +11,8 @@ Mojo::UserAgent - 非同期 I/O の HTTP 1.1 と WebSocket のユーザーエー
   use Mojo::UserAgent;
   my $ua = Mojo::UserAgent->new;
 
-  # ユニコードのスノーマンにハローを言う
-  say $ua->get('www.☃.net?hello=there')->res->body;
+  # "Do Not Track"ヘッダをつけてユニコードのスノーマンにハローを言う
+  say $ua->get('www.☃.net?hello=there' => {DNT => 1})->res->body;
 
   # ベーシック認証によるすばやいJSON APIリクエスト
   say $ua->get('https://sri:s3cret@search.twitter.com/search.json?q=perl')
@@ -33,15 +33,18 @@ Mojo::UserAgent - 非同期 I/O の HTTP 1.1 と WebSocket のユーザーエー
     say "Error: $message";
   }
 
-  # コンテンツつきのPUTリクエスト
-  my $tx = $ua->put(
-    'mojolicio.us' => {'Content-Type' => 'text/plain'} => 'Hello World!');
+  # コンテンツつきのIPv6のPUTリクエスト
+  my $tx
+    = $ua->put('[::1]:3000' => {'Content-Type' => 'text/plain'} => 'Hello!');
 
   # 最近のMojoliciousのリリースをってとってくる
   $ua->max_redirects(5)->get('latest.mojolicio.us')
     ->res->content->asset->move_to('/Users/sri/mojo.tar.gz');
 
-  # 並列のリクエスト
+  # TLS証明書による認証
+  my $tx = $ua->cert('tls.crt')->key('tls.key')->get('https://mojolicio.us');
+
+  # ブロッキングな並列リクエスト(実行されているイベントループの中で動かない)
   my $delay = Mojo::IOLoop->delay;
   for my $url ('mojolicio.us', 'cpan.org') {
     $delay->begin;
@@ -52,34 +55,45 @@ Mojo::UserAgent - 非同期 I/O の HTTP 1.1 と WebSocket のユーザーエー
   }
   my @titles = $delay->wait;
 
-  # TLS証明書による認証
-  my $tx = $ua->cert('tls.crt')->key('tls.key')->get('https://mojolicio.us');
+  # ノンブロッキングな並列リクエスト (実行されているイベントループの中で動く)
+  my $delay = Mojo::IOLoop->delay(sub {
+    my ($delay, @titles) = @_;
+    ...
+  });
+  for my $url ('mojolicio.us', 'cpan.org') {
+    $delay->begin;
+    $ua->get($url => sub {
+      my ($ua, $tx) = @_;
+      $delay->end($tx->res->dom->at('title')->text);
+    });
+  }
+  $delay->wait unless Mojo::IOLoop->is_running;
 
-  # WebSocketリクエスト
+  # ノンブロッキングなWebSocket接続
   $ua->websocket('ws://websockets.org:8787' => sub {
     my ($ua, $tx) = @_;
-    $tx->on(finish  => sub { Mojo::IOLoop->stop });
+    $tx->on(finish  => sub { say 'WebSocket closed.' });
     $tx->on(message => sub {
       my ($tx, $message) = @_;
-      say $message;
+      say "WebSocket message: $message";
       $tx->finish;
     });
-    $tx->send_message('hi there!');
+    $tx->send('hi there!');
   });
-  Mojo::IOLoop->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head1 説明
 
 [[Mojo::UserAgent]] は完全な特徴を備えた非同期 I/O の HTTP 1.1 と
 WebSocket のユーザーエージェントです。
 
-オプショナルなモジュール L<EV>, L<IO::Socket::IP> 
+オプショナルなモジュール L<EV>, L<IO::Socket::INET6> 
 L<IO::Socket::SSL> がもしインストールされているなら、
 透過的にサポートされます。
 
 =head2 イベント
 
-[[Mojo::UserAgent]]は次のイベントを放射します。
+[[Mojo::UserAgent]]は次のイベントを発行します。
 
 =head2 C<error>
 
@@ -89,7 +103,6 @@ L<IO::Socket::SSL> がもしインストールされているなら、
   });
 
 トランザクションに関連しないエラーが発生したときに放射されます。
-このイベントは実験的なものなので警告なしに変更されるかもしれないことに注意してください。
 
   $ua->on(error => sub {
     my ($ua, $err) = @_;
@@ -103,7 +116,7 @@ L<IO::Socket::SSL> がもしインストールされているなら、
     ...
   });
 
-新しいトランザクションがまさに開始しようとしているときにいつでも放射されます。
+新しいトランザクションがまさに開始しようとしているときにいつでも発行されます。
 これは自動的に準備されるプロキシのC<CONNECT>リクエストとレスポンス、それに続くリダイレクトも含みます。
 
   $ua->on(start => sub {
@@ -114,6 +127,19 @@ L<IO::Socket::SSL> がもしインストールされているなら、
 =head1 属性
 
 [[Mojo::UserAgent]] は以下の属性を実装しています。
+
+=head2 C<ca>
+
+  my $ca = $ua->ca;
+  $ua    = $ua->ca('/etc/tls/ca.crt');
+
+TLS認証局ファイルへのパス。
+デフォルトはC<MOJO_CA_FILE>環境変数の値。
+ホスト名の検証も有効にします。
+
+  # デバッグで認証局を表示する
+  IO::Socket::SSL::set_ctx_defaults(
+    SSL_verify_callback => sub { say "Authority: $_[2]" and return $_[0] });
 
 =head2 C<cert>
 
@@ -127,8 +153,8 @@ TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の�
   my $timeout = $ua->connect_timeout;
   $ua         = $ua->connect_timeout(5);
 
-接続が確立されるまでの最大秒数。
-この属性は実験的なものなので警告なしに変更されるかもしれないことに注意してください。
+接続が確立されるまでの最大秒数。デフォルトはC<MOJO_CONNECT_TIMEOUT>環境変数
+の値かC<10>です。
 
 =head2 C<cookie_jar>
 
@@ -137,6 +163,9 @@ TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の�
 
 このユーザーエージェントのリクエストのためのクッキージャー。
 デフォルトは [[Mojo::CookieJar]] オブジェクトです。
+
+  # クッキージャーを無効にする
+  $ua->cookie_jar(0);
 
 =head2 C<http_proxy>
 
@@ -157,8 +186,9 @@ HTTPS と WebSocket のリクエストのために利用されるプロキシサ
   my $timeout = $ua->inactivity_timeout;
   $ua         = $ua->inactivity_timeout(15);
 
-接続がドロップする前に非アクティブでいる最大の秒数。デフォルトはC<20>です。
-この値を0に設定すると接続を永久に非アクティブにしたままにすることができます。
+接続がドロップする前に非アクティブでいる最大の秒数。
+デフォルトはC<MOJO_INACTIVITY_TIMEOUT>環境変数の値かC<20>です。
+この値をC<0>に設定すると接続を永久に非アクティブにしたままにすることができます。
 
 =head2 C<ioloop>
 
@@ -173,7 +203,7 @@ I/O 処理のために利用されるループオブジェクト。デフォル�
   my $key = $ua->key;
   $ua     = $ua->key('tls.crt');
 
-TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE> の値です。
+TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境変数の値です。
 
 =head2 C<local_address>
 
@@ -181,15 +211,6 @@ TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE> の値�
   $ua         = $ua->local_address('127.0.0.1');
 
 バインドされているローカルアドレス。
-この属性は実験的なものなので警告なしに変更されるかもしれないことに注意してください。
-
-=head2 C<log>
-
-  my $log = $ua->log;
-  $ua     = $ua->log(Mojo::Log->new);
-
-ロギングのための [[Mojo::Log]] オブジェクト。デフォルトでは、
-アプリケーションのログが利用されます。
 
 =head2 C<max_connections>
 
@@ -221,6 +242,19 @@ C<User-Agent> リクエストヘッダの値。デフォルトは C<Mojolicious 
 
 プロキシサーバの使用を必要としないドメイン。
 
+=head2 C<request_timeout>
+
+  my $timeout = $ua->request_timeout;
+  $ua         = $ua->request_timeout(5);
+
+「接続が確立、リクエストが送信、完全なレスポンスを受けとる」ことがキャンセルされるまでの
+最大秒数。デフォルトは、C<MOJO_REQUEST_TIMEOUT>環境変数の値かC<0>。
+この値をC<0>に設定すると、ユーザーエージェントが無限に待つことを許可します。
+タイムアウトはすべての続くリダイレクトにおいてリセットされます。
+
+  # 全体の制限は5秒、接続には3秒が費やされるかもしれない。
+  $ua->max_redirects(0)->connect_timeout(3)->request_timeout(5);
+
 =head2 C<transactor>
 
   my $t = $ua->transactor;
@@ -228,15 +262,6 @@ C<User-Agent> リクエストヘッダの値。デフォルトは C<Mojolicious 
 
 トランザクションビルダー。
 デフォルトは[[Mojo::UserAgent::Transactor]]オブジェクトです。
-この属性は実験的なものなので警告なしに変更されるかもしれないことに注意してください。
-
-=head2 C<websocket_timeout>
-
-  my $websocket_timeout = $ua->websocket_timeout;
-  $ua                   = $ua->websocket_timeout(300);
-
-WebSocket がアイドルになるまでのタイムアウトの秒数。デフォルトは C<300>。
-この値をC<0>に設定すると、永久にWebSocket接続を非アクティブでいさせることができます。
 
 =head1 メソッド
 
@@ -253,8 +278,13 @@ WebSocket がアイドルになるまでのタイムアウトの秒数。デフ�
 デフォルトはC<MOJO_APP>の値です。
 通常は[[Mojo]]あるいは[[Mojolicious]]オブジェクトです。
 
+  # 内部を見る
   say $ua->app->secret;
+
+  # ログレベルの変更
   $ua->app->log->level('fatal');
+
+  # アプリケーションの挙動の変更
   $ua->app->defaults(testing => 'oh yea!');
 
 =head2 C<app_url>
@@ -264,13 +294,14 @@ WebSocket がアイドルになるまでのタイムアウトの秒数。デフ�
   my $url = $ua->app_url('https');
 
 C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、必要であればプロトコルを変更できます。
-この属性は実験的なものなので警告なしに変更されるかもしれないことに注意してください。
 
+  # 相対URLを処理するための現在利用されているポート
   say $ua->app_url->port;
 
 =head2 C<build_form_tx>
 
-  my $tx = $ua->build_form_tx('http://kraih.com/foo' => {test => 123});
+  my $tx = $ua->build_form_tx('http://kraih.com' => {a => 'b'});
+  my $tx = $ua->build_form_tx('kraih.com', 'UTF-8', {a => 'b'}, {DNT => 1});
 
 [[Mojo::UserAgent::Transactor]]のC<form>のエイリアスです。
 
@@ -279,6 +310,11 @@ C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、�
   my $tx = $ua->build_tx(GET => 'mojolicio.us');
 
 [[Mojo::UserAgent::Transactor]]のC<tx>のエイリアスです。
+
+  # クッキーを持ったリクエスト
+  my $tx = $ua->build_tx(GET => 'kraih.com');
+  $tx->req->cookies({name => 'foo', value => 'bar'});
+  $ua->start($tx);
 
 =head2 C<build_websocket_tx>
 
@@ -299,9 +335,8 @@ C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、�
   $ua->delete('http://kraih.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
-    Mojo::IOLoop->stop;
   });
-  Mojo::IOLoop->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 C<detect_proxy>
 
@@ -309,6 +344,7 @@ C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、�
 
 プロキシ情報のために C<HTTP_PROXY>, C<http_proxy>, C<HTTPS_PROXY>,
 C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
+自動的なプロキシの検知がC<MOJO_PROXY>環境変数で有効になります。
 
 =head2 C<get>
 
@@ -323,9 +359,8 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   $ua->get('http://kraih.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
-    Mojo::IOLoop->stop;
   });
-  Mojo::IOLoop->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 C<head>
 
@@ -340,15 +375,48 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   $ua->head('http://kraih.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
-    Mojo::IOLoop->stop;
   });
-  Mojo::IOLoop->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 C<need_proxy>
 
   my $need_proxy = $ua->need_proxy('intranet.mojolicio.us');
 
 ドメインへのリクエストがプロキシサーバーを使用するかどうかをチェックします。
+
+=head2 C<options>
+
+  my $tx = $ua->options('kraih.com');
+  my $tx = $ua->options('http://kraih.com' => {DNT => 1} => 'Hi!');
+
+同期のHTTP C<OPTIONS>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
+を返却します。
+(メソッドを除いて)[[Mojo::UserAgent::Transactor]]のC<tx>とまったく同じ引数を受け取ります。
+非同期のリクエストを実行するため、コールバックを追加することも
+できます。
+
+  $ua->options('http://kraih.com' => sub {
+    my ($ua, $tx) = @_;
+    say $tx->res->body;
+  });
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
+
+=head2 C<patch>
+
+  my $tx = $ua->patch('kraih.com');
+  my $tx = $ua->patch('http://kraih.com' => {DNT => 1} => 'Hi!');
+
+同期のHTTP C<PATCH>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
+を返却します。
+(メソッドを除いて)[[Mojo::UserAgent::Transactor]]のC<tx>とまったく同じ引数を受け取ります。
+非同期のリクエストを実行するため、コールバックを追加することも
+できます。
+
+  $ua->patch('http://kraih.com' => sub {
+    my ($ua, $tx) = @_;
+    say $tx->res->body;
+  });
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 C<post>
 
@@ -381,9 +449,8 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   $ua->post_form('http://kraih.com' => {q => 'test'} => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
-    Mojo::IOLoop->stop;
   });
-  Mojo::IOLoop->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 C<put>
 
@@ -398,9 +465,8 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   $ua->put('http://kraih.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
-    Mojo::IOLoop->stop;
   });
-  Mojo::IOLoop->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 C<start>
 
@@ -411,36 +477,32 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
 できます。
 
   $ua->start($tx => sub {
-    print pop->res->body;
-    Mojo::IOLoop->stop;
+    my ($ua, $tx) = @_;
+    say $tx->res->body;
   });
-  Mojo::IOLoop->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 C<websocket>
 
   $ua->websocket('ws://localhost:3000' => sub {...});
 
 透過的なハンドシェイクで非同期のWebSocket接続をオープンします。
-
-
-Open a non-blocking WebSocket connection with transparent handshake, takes the exact same arguments as "websocket" in [[Mojo::UserAgent::Transactor]]のC<websocket>とまったく同じ引数を受け取ります。
-このメソッドは実験的なものなので警告なしに変更されるかもしれないことに注意してください。
+[[Mojo::UserAgent::Transactor]]のC<websocket>とまったく同じ引数を受け取ります。
 
   $ua->websocket('ws://localhost:3000/echo' => sub {
     my ($ua, $tx) = @_;
-    $tx->on(finish  => sub { Mojo::IOLoop->stop });
     $tx->on(message => sub {
       my ($tx, $message) = @_;
-      say "$message\n";
+      say $message;
     });
-    $tx->send_message('Hi!');
+    $tx->send('Hi!');
   });
-  Mojo::IOLoop->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/1/2)
+(2012/6/1)
 
 =cut
