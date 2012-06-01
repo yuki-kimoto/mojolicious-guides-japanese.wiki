@@ -20,7 +20,7 @@ HTTP 1.1のトランザクションのコンテナです。
 =head1 イベント 
 
 [[Mojo::Transaction::HTTP]]は[[Mojo::Transaction]]からすべてのイベントを継承しており、
-次の新しいイベントを放射することができます。
+次の新しいイベントを発行することができます。
 
 =head2 C<request>
 
@@ -29,7 +29,7 @@ HTTP 1.1のトランザクションのコンテナです。
     ...
   });
 
-リクエストが準備され、処理可能になったときに放射されます。
+リクエストが準備され、処理可能になったときに発行されます。
 
   $tx->on(request => sub {
     my $tx = shift;
@@ -43,8 +43,7 @@ HTTP 1.1のトランザクションのコンテナです。
     ...
   });
 
-トランザクションが[[Mojo::Transaction::WebSocket]]にアップグレードされたときに放射されます。
-このイベントは実験的なものなので警告なしに変更されるかもしれないことに注意してください。
+トランザクションが[[Mojo::Transaction::WebSocket]]にアップグレードされたときに発行されます。
 
   $tx->on(upgrade => sub {
     my ($tx, $ws) = @_;
@@ -74,7 +73,7 @@ HTTP 1.1のトランザクションのコンテナです。
 
 クライアントのデータを書き込みます。
 
-keep_alive
+=head2 C<keep_alive>
 
   my $success = $tx->keep_alive;
 
@@ -103,6 +102,6 @@ keep_alive
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/1更新)
 
 =cut
