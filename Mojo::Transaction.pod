@@ -16,7 +16,7 @@ Mojo::Transaction - トランザクションの基底クラス
 
 =head1 イベント 
 
-[[Mojo::Transaction]]は次のイベントを放射します。
+[[Mojo::Transaction]]は次のイベントを発行します。
 
 =head2 C<connection>
 
@@ -25,8 +25,7 @@ Mojo::Transaction - トランザクションの基底クラス
     ...
   });
 
-接続がトランザクションに割り当てられたときに放射されます。
-このイベントは実験的なものなので警告なしに変更されるかもしれないことに注意してください。
+接続がトランザクションに割り当てられたときに発行されます。
 
 =head2 C<finish>
 
@@ -35,7 +34,7 @@ Mojo::Transaction - トランザクションの基底クラス
     ...
   });
 
-トランザクションが終了したときに放射されます。
+トランザクションが終了したときに発行されます。
 
 =head2 C<resume>
 
@@ -44,7 +43,7 @@ Mojo::Transaction - トランザクションの基底クラス
     ...
   });
 
-トランザクションが再開されたときに放射されます。
+トランザクションが再開されたときに発行されます。
 
 =head1 属性
 
@@ -78,6 +77,9 @@ Mojo::Transaction - トランザクションの基底クラス
 
 この後に続いて起こったトランザクションの引きがねとなった
 以前のトランザクション。
+
+  # 以前のリクエストのパス
+  say $tx->previous->req->url->path;
 
 =head2 C<remote_address>
 
@@ -213,6 +215,6 @@ Mojo::Transaction - トランザクションの基底クラス
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/1更新)
 
 =cut
