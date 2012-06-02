@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojolicious - 箱の中のウェブ!
+Mojolicious - リアルタイムWebフレームワーク
 
 =head1 使い方
 
@@ -37,6 +37,17 @@ Mojolicious - 箱の中のウェブ!
 [[Mojolicious]] は [[Mojo]] から全ての属性を継承しており、 以下の新しい
 属性を実装しています。
 
+=head2 C<commands>
+
+  my $commands = $app->commands;
+  $app         = $app->commands(Mojolicious::Commands->new);
+
+アプリケーションのためのコマンドラインインターフェース。
+デフォルトは[[Mojolicious::Commands]]オブジェクト。
+
+  # コマンドをロードするための他の名前空間
+  push @{$app->commands->namespaces}, 'MyApp::Command';
+
 =head2 C<controller_class>
 
   my $class = $app->controller_class;
@@ -67,14 +78,23 @@ C<development> 以外のモードでは制限されたログ出力となるで�
     my $self = shift;
   }
 
+C<startup>とモード指定のメソッドが呼び出される直前に、Mojoliciousは現在のモードを取得し
+ログファイルの名前を決定し、その後に、
+C<development>以外の値であれば
+ログレベルをC<debug>からC<info>に上げるでしょう。
+
 =head2 C<plugins>
 
   my $plugins = $app->plugins;
   $app        = $app->plugins(Mojolicious::Plugins->new);
 
-プラグインローダ。デフォルトは L<Mojolicious::Plugins> オブジェクトです。
-通常はこれを気にしなくても構いません。プラグインを書きたいのであれば、
-L<Mojolicious::Plugin> を参照してください。
+プラグインマネージャー。デフォルトは L<Mojolicious::Plugins> オブジェクトです。
+通常はこれを気にしなくても構いません。
+
+プラグインをロードしたいのであればC<plugin>メソッドを利用してください。
+
+  # プラグインをロードするための他の名前空間を追加
+  push @{$app->plugins->namespaces}, 'MyApp::Plugin';
 
 =head2 C<renderer>
 
@@ -85,6 +105,12 @@ L<Mojolicious::Plugin> を参照してください。
 L<Mojolicious::Renderer> オブジェクトです。
 二つの主なレンダラプラグインである [[Mojolicious::Plugin::EpRenderer]] と
 [[Mojolicious::Plugin::EplRenderer]] は、より具体的な情報を含んでいます。
+
+  # 他の"templates"ディレクトリを追加
+  push @{$app->renderer->paths}, '/home/sri/templates';
+
+  # DATAセクションのテンプレートのための他のクラスを追加
+  push @{$app->renderer->classes}, 'Mojolicious::Plugin::Fun';
 
 =head2 C<routes>
 
@@ -130,6 +156,12 @@ L<Mojolicious::Sessions> オブジェクトです。
 C<public> ディレクトリから静的資源を提供するためのもので、デフォルトは
 L<Mojolicious::Static> オブジェクトです。
 
+  # 他の"public"ディレクトリを追加
+  push @{$app->static->paths}, '/home/sri/public';
+
+  # DATAセクションにおける静的ファイルのためのクラスを追加
+  push @{$app->static->classes}, 'Mojolicious::Plugin::Fun';
+
 =head2 C<types>
 
   my $types = $app->types;
@@ -166,8 +198,10 @@ L<Mojolicious::Static> オブジェクトです。
   $app         = $app->defaults({foo => 'bar'});
   $app         = $app->defaults(foo => 'bar');
 
-新しいリクエストごとに割当てられる、スタッシュのデフォルト値です。
+[[Mojolicious::Controller]]のC<stash>のための
+デフォルト値です。新しいリクエストのたびに設定されます。
 
+  # デフォルト値の操作
   $app->defaults->{foo} = 'bar';
   my $foo = $app->defaults->{foo};
   delete $app->defaults->{foo};
@@ -182,7 +216,8 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 
 =head2 C<handler>
 
-  $tx = $app->handler($tx);
+  $app->handler($tx);
+  $app->handler($c);
 
 デフォルトコントローラを準備し、リクエストごとの処理を呼び出します。
 
@@ -363,11 +398,16 @@ POD ファイルと文書ブラウザのためのレンダラ。
 
 =head2 C<start>
 
-  Mojolicious->start;
-  Mojolicious->start('daemon');
+  $app->start;
+  $app->start(@ARGV);
 
-アプリケーションのために [[Mojolicious::Commands]] による
-コマンドラインインターフェースを開始します。
+Start the command line interface for your application with "start" in 
+
+アプリケーションのために[[Mojolicious::Commands]]のC<start>でコマンドライン
+インターフェースを開始します。
+
+  # いつもデーモンを開始して@ARGVを無視
+  $app->start('daemon', '-l', 'http://*:8080');
 
 =head2 C<startup>
 
