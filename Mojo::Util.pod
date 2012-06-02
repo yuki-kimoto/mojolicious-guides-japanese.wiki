@@ -6,15 +6,14 @@
 
 Mojo::Util - ポータブルなユーティリティ関数
 
-=head1 X<SYNOPSIS> 使い方
+=head1 使い方
 
-  use Mojo::Util qw/url_escape url_unescape/;
-
-  use Mojo::Util qw/url_escape url_unescape/;
+  use Mojo::Util qw(b64_encode url_escape url_unescape);
 
   my $string = 'test=23';
   my $escaped = url_escape $string;
   say url_unescape $escaped;
+  say b64_encode $escaped, '';
 
 =head1 X<DESCRIPTION> 説明
 
@@ -43,8 +42,14 @@ Base64 エンコードします。
 スネークケースの文字列をキャメルケースの文字列へ変換します。
 C<->はC<::>に変換されます。
 
-  foo_bar     -> FooBar
-  foo_bar-baz -> FooBar::Baz
+  # "FooBar"
+  camelize 'foo_bar';
+
+  # "FooBar::Baz"
+  camelize 'foo_bar-baz';
+
+  # "FooBar::Baz"
+  camelize 'FooBar::Baz';
 
 =head2 C<decamelize>
 
@@ -53,8 +58,14 @@ C<->はC<::>に変換されます。
 キャメルケースの文字列をスネークケースの文字列へ変換します。
 C<::>はC<->に変換されます。
 
-  FooBar      -> foo_bar
-  FooBar::Baz -> foo_bar-baz
+  # "foo_bar"
+  decamelize 'FooBar';
+
+  # "foo_bar-baz"
+  decamelize 'FooBar::Baz';
+
+  # "foo_bar-baz"
+  decamelize 'foo_bar-baz';
 
 =head2 C<decode>
 
@@ -92,14 +103,16 @@ C<::>はC<->に変換されます。
 =head2 C<html_escape>
 
   my $escaped = html_escape $string;
+  my $escaped = html_escape $string, '^\n\r\t !#$%(-;=?-~';
 
-文字列を HTML エスケープします。
+文字列の中の安全ではない文字をHTML5エンティティでエスケープします。
+デフォルトで利用されるパターンは、C<^\n\r\t !#$%(-;=?-~>。
 
 =head2 C<html_unescape>
 
   my $string = html_unescape $escaped;
 
-文字列を HTML アンエスケープします。
+文字列を HTML5 アンエスケープします。
 
 =head2 C<md5_bytes>
 
@@ -194,11 +207,10 @@ SHA1 チェックサムを生成します。
 XML エスケープします。これは C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'> 
 の文字のみをエスケープする、 C<html_escape> のはるかに速いバージョンです。
 
-=head1 X<SEE ALSO> 参考
+=head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/2更新)
 
 =cut
-
