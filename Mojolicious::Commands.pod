@@ -16,9 +16,9 @@ Mojolicious::Commands - コマンド
 
 =head1 説明
 
-[[Mojolicious::Commands]]は[[Mojolicious]]フレームワークへの対話式のコマンドラインインターフェースです。[[Mojolicious::Command]]名前空間の中にある利用できるコマンドを自動的に検知します。
+[[Mojolicious::Commands]]は[[Mojolicious]]フレームワークへの対話式のコマンドラインインターフェースです。C<Mojolicious::Command>名前空間の中にある利用できるコマンドを自動的に検知します。
 
-=head1 COMMANDS
+=head1 コマンド
 
 以下のコマンドがデフォルトで利用できます。
 
@@ -40,6 +40,12 @@ Mojolicious::Commands - コマンド
 
 CGIをバックエンドにしてアプリケーションを開始します。
 
+=head2 C<cpanify>
+
+  $ mojo cpanify -u sri -p secr3t Mojolicious-Plugin-Fun-0.1.tar.gz
+
+ファイルのCPANへのアップロード
+
 =head2 C<daemon>
 
   $ mojo daemon
@@ -59,10 +65,12 @@ CGIをバックエンドにしてアプリケーションを開始します。
 
   $ mojo generate
   $ mojo generate help
+  $ ./myapp.pl generate help
 
 短い説明と共に利用できる生成コマンドをを一覧表示します。
 
   $ mojo generate help <generator>
+  $ ./myapp.pl generate help <generator>
 
 短い説明と共に生成コマンドの利用できるオプションを一覧表示します。
 
@@ -73,29 +81,23 @@ CGIをバックエンドにしてアプリケーションを開始します。
 完全な機能を備えた[[Mojolicious]]アプリケーションのために
 アプリケーションのディレクトリ構造を生成します。
 
-=head2 C<generate gitignore>
-
-  $ mojo generate gitignore
-
-C<.gitignore>ファイルを生成します。
-
-=head2 C<generate hypnotoad>
-
-  $ mojo generate hypnotoad
-
-C<hypnotoad.conf>を生成します。
-
 =head2 C<generate lite_app>
 
   $ mojo generate lite_app
 
-完全な機能を備えた[[Mojolicious::Lite]]アプリケーションを生成します。
+完全な機能を持つ[[Mojolicious::Lite]]アプリケーションを生成します。
 
 =head2 C<generate makefile>
 
   $ mojo generate makefile
 
 アプリケーションのためにC<Makefile.PL>ファイルを生成します。
+
+=head2 C<generate plugin>
+
+  $ mojo generate plugin <PluginName>
+
+完全な機能を持つ[[Mojolicious]]プラグインのディレクトリ構造を生成します。
 
 =head2 C<get>
 
@@ -110,6 +112,12 @@ C<hypnotoad.conf>を生成します。
 
 C<DATA>セクションの埋め込まみファイルを
 本当のファイルに変換します。
+
+=head2 C<psgi>
+
+  $ ./myapp.pl psgi
+
+C<PSGI>をバックエンドにしてアプリケーションを開始します。
 
 =head2 C<routes>
 
@@ -151,7 +159,7 @@ C<t>ディレクトリで試験を実行します。
   $commands      = $commands->namespaces(['Mojolicious::Commands']);
 
 利用できるコマンドを検索する名前空間。
-デフォルトはMojo::Commandと[[Mojolicious::Command]]です。
+デフォルトはC<Mojo::Command>とC<Mojolicious::Command>です。
 
 =head1 メソッド
 
@@ -162,6 +170,6 @@ C<t>ディレクトリで試験を実行します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/5更新)
 
 =cut
