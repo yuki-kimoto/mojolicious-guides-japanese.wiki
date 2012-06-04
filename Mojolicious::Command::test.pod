@@ -15,7 +15,7 @@ Mojolicious::Command::test - 試験コマンド
 
 =head1 説明
 
-[[Mojolicious::Command::test]]はテストスクリプトです。
+[[Mojolicious::Command::test]]はtディレクトリにあるアプリケーションの試験を実行します。
 
 =head1 属性
 
@@ -51,6 +51,6 @@ Mojolicious::Command::test - 試験コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/5更新)
 
 =cut
