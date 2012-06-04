@@ -15,7 +15,8 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 =head1 説明
 
-[[Mojolicious::Command::inflate]]は埋め込みのテンプレートをファイルに出力します。
+[[Mojolicious::Command::inflate]]はアプリケーションのC<DATA>セクションに埋め込まれた
+テンプレートと静的ファイルを本当のファイルに出力します。
 
 =head1 属性
 
@@ -52,6 +53,6 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/5更新)
 
 =cut
