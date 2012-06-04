@@ -126,7 +126,7 @@
 
 =item * [[Mojolicious::Command::cgi]] - CGIコマンド
 
-=item * [[Mojolicious::Command::cpanify]] - ファイルのCPANへのアップロード
+=item * [[Mojolicious::Command::cpanify]] - Cpanifyコマンド
 
 =item * [[Mojolicious::Command::daemon]] - デーモンコマンド
 
