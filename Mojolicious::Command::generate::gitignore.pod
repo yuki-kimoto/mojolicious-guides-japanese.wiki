@@ -1,5 +1,7 @@
 =encoding utf8
 
+B<このモジュールは削除されました。>
+
 [[Mojolicious API リファレンス]]
 
 =head1 名前
@@ -53,6 +55,6 @@ Mojolicious::Command::generate::gitignore - Gitignore生成コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/5更新)
 
 =cut
