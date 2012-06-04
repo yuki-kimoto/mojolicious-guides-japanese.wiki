@@ -15,7 +15,8 @@ Mojolicious::Command::generate::plugin - プラグイン生成コマンド
 
 =head1 説明
 
-[[Mojolicious::Command::generate::plugin]]はプラグインのジェネレーターです。
+[[Mojolicious::Command::generate::plugin]]は完全に機能する[[Mojolicious]]
+プラグインのディレクトリ構造を生成します。
 
 =head1 属性
 
@@ -51,6 +52,6 @@ Mojolicious::Command::generate::plugin - プラグイン生成コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/5更新)
 
 =cut
