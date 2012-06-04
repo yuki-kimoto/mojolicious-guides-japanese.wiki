@@ -1,5 +1,7 @@
 =encoding utf8
 
+B<このモジュールは削除されました。>
+
 [[Mojolicious API リファレンス]]
 
 =head1 名前
@@ -53,5 +55,7 @@ L<Mojo::Command>からすべての属性を継承しており、
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2012/6/5更新)
 
 =cut
