@@ -136,10 +136,6 @@
 
 =item * [[Mojolicious::Command::generate::app]] - アプリケーション生成コマンド
 
-=item * [[Mojolicious::Command::generate::gitignore]] - Gitignore生成コマンド
-
-=item * [[Mojolicious::Command::generate::hypnotoad]] - Hypnotoad生成コマンド
-
 =item * [[Mojolicious::Command::generate::lite_app]] - Lite App生成コマンド
 
 =item * [[Mojolicious::Command::generate::makefile]] - Makefile生成コマンド
