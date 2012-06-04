@@ -15,7 +15,7 @@ Mojolicious::Command::Generate::makefile - Makefile生成コマンド
 
 =head1 説明
 
-L<Mojolicious::Command::Generate::makefile>はmakefileのジェネレーターです。
+L<Mojolicious::Command::Generate::makefile>はC<Makefile.PL>のジェネレーターです。
 
 =head1 属性
 
@@ -53,6 +53,6 @@ L<Mojolicious::Command::Generate::makefile>はmakefileのジェネレーター�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/2更新)
+(2012/6/5更新)
 
 =cut
