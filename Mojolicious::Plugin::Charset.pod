@@ -46,6 +46,6 @@ Mojolicious::Plugin::Charset - 文字セットプラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/6更新)
 
 =cut
