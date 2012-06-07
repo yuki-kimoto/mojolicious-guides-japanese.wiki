@@ -82,7 +82,7 @@ L<Mojolicous::Plugin::I18n> はL<Locale::Maketext>のサポートをL<Mojoliciou
 
 =head1 メソッド
 
-L<Mojolicious::Plugin::I18N>は、L<Mojolicious::Plugin>のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
+[[Mojolicious::Plugin::I18N]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<register>
 
@@ -94,6 +94,6 @@ L<Mojolicious::Plugin::I18N>は、L<Mojolicious::Plugin>のすべてのメソッ
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
