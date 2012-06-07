@@ -62,6 +62,10 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
   /user/show/:id -> qr/(?-xism:^\/user\/show/([^\/\.]+))/
 
+末尾のスラッシュは任意です。
+
+  /user/show/23/ -> /user/:action/:id -> {action => 'show', id => 23}
+
 =head2 可逆性
 
 正規表現に対するひとつのより大きなルートの利点は、簡単に元に戻すことができることです。抽出されたプレースホルダーはいつでもパスに戻すことができます。
@@ -89,18 +93,6 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   /sebastian23hello  -> /(:name)hello -> {name => 'sebastian23'}
   /sebastian 23hello -> /(:name)hello -> {name => 'sebastian 23'}
 
-=head2 ワイルドカードプレースホルダー
-
-ワイルドカードプレースホルダーは、ジェネリックプレースホルダーに似ていますが、
-完全な全体がマッチします。
-
-  /hello              -> /*name/hello -> undef
-  /sebastian/23/hello -> /*name/hello -> {name => 'sebastian/23'}
-  /sebastian.23/hello -> /*name/hello -> {name => 'sebastian.23'}
-  /sebastian/hello    -> /*name/hello -> {name => 'sebastian'}
-  /sebastian23/hello  -> /*name/hello -> {name => 'sebastian23'}
-  /sebastian 23/hello -> /*name/hello -> {name => 'sebastian 23'}
-
 =head2 リラックスプレースホルダー
 
 リラックスプレースホルダーは、上記のふたつのプレースホルダーに似ていますが、「/」を除いたすべての文字にマッチする点が異なります。
@@ -111,6 +103,18 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   /sebastian/hello    -> /#name/hello -> {name => 'sebastian'}
   /sebastian23/hello  -> /#name/hello -> {name => 'sebastian23'}
   /sebastian 23/hello -> /#name/hello -> {name => 'sebastian 23'}
+
+=head2 ワイルドカードプレースホルダー
+
+ワイルドカードプレースホルダーは、ジェネリックプレースホルダーに似ていますが、
+c</>とc<.>を含むすべてにマッチします。
+
+  /hello              -> /*name/hello -> undef
+  /sebastian/23/hello -> /*name/hello -> {name => 'sebastian/23'}
+  /sebastian.23/hello -> /*name/hello -> {name => 'sebastian.23'}
+  /sebastian/hello    -> /*name/hello -> {name => 'sebastian'}
+  /sebastian23/hello  -> /*name/hello -> {name => 'sebastian23'}
+  /sebastian 23/hello -> /*name/hello -> {name => 'sebastian 23'}
 
 =head1 基礎
 
@@ -136,8 +140,6 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
   1;
 
-    1;
-
 上記の例の最小のルートは、C<MyApp::Foo>というクラスをロードし、そのインスタンスを生成してC<welcome>メソッドを呼び出します。
 
   # コントローラー
@@ -158,7 +160,8 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
 =head2 ルーティングの行き先
 
-C<route>メソッドで新しいルートを開始した後、C<to>メソッドをチェーンして、行き先をハッシュ形式で与えることができます。
+[[Mojolicious::Routes]]のC<route>メソッドで新しいルートを開始した後、
+[[Mojolicious::Routes]]のC<to>メソッドをチェーンして、行き先をハッシュ形式で与えることができます。
 
     # /welcome -> {controller => 'foo', action => 'welcome'}
     $r->route('/welcome')->to(controller => 'foo', action => 'welcome');
@@ -185,6 +188,8 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
     $self->stash(mymessage => 'Welcome');
   }
 
+すべての予約された値を見るには[[Mojolicious::Controller]]のC<stash>を参考にしてください。
+
 =head2 ネストされたルート
 
 重複するコードを取り除くために、ルートからの木構造を構築することも可能です。
@@ -208,9 +213,11 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
   $foo->route('/baz')->to(action => 'baz');
   $foo->route('/cde');
 
-=head2 特別なスタッシュの値(C<contoller>とC<action>)
+=head2 特別なスタッシュの値
 
-ディスパチャはスタッシュの中のC<controller>とC<action>の値を見るとき、ディスパッチするためにいつでもそれらをクラスとメソッドに変換しようとします。C<controller>の値はキャメライズされ名前空間(デフォルトではアプリケーションクラス)が先頭に追加されます。C<action>の値はまったく変更されません。このため両方の値は大文字と小文字が区別されます。
+When the dispatcher sees controller and action values in the stash it will always try to turn them into a class and method to dispatch to. The controller value gets camelized using "camelize" in Mojo::Util and prefixed with a namespace (defaulting to the applications class). While the action value is not changed at all, because of this both values are case sensitive.
+
+ディスパチャはスタッシュの中のC<controller>とC<action>の値を見るとき、ディスパッチするためにいつでもそれらをクラスとメソッドに変換しようとします。C<controller>の値は[[Mojo::Util]]のC<camelize>によってキャメライズされ、C<namespace>(デフォルトではアプリケーションクラス)が先頭に追加されます。C<action>の値はまったく変更されません。このため両方の値は大文字と小文字が区別されます。
 
   # アプリケーション
   package MyApp;
@@ -252,7 +259,11 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
   # / -> {controller => 'foo-bar', action => 'hi'} -> MyApp::Foo::Bar->hi
   $r->route('/')->to('foo-bar#hi');
 
-=head2 クラス(名前空間)へのルート(C<namespace>)
+セキュリティ上の理由で、ディスパッチャーはいつも、
+ディスパッチを行う前に
+C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラスかどうかをチェックします。
+
+=head2 クラスへのルート(C<namespace>)
 
 ときどきまったく異なる名前空間へとディスパッチしたいかもしれません。
 
@@ -265,7 +276,8 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
   # /bye -> MyApp::Controller::Foo->bye
   $r->route('/bye')->to('foo#bye', namespace => 'MyApp::Controller');
 
-すべてのルートのためのデフォルトの名前空間を変更することもできます。
+すべてのルートのためのデフォルトの名前空間を、
+[[Mojolicious::Routes]]のC<namespace>属性を使って変更することもできます。
 
   $r->namespace('MyApp::Controller');
 
@@ -343,11 +355,6 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   $r->route('/foo')->to(controller => 'foo', action => 'bar');
 
 たとえばこれによって異なるフォーマットの複数のテンプレートで、同じコードを共有することができます。
-ルートパターンの中で、それにだけマッチするフォーマットに言及することもできます。
-特別なルートを前に置くだけです。
-
-  # /foo.txt -> {controller => 'foo', action => 'text', format => 'txt'}
-  $r->route('/foo.txt')->to(controller => 'foo', action => 'text');
 
   # /foo      -> {controller => 'foo', action => 'hyper'}
   # /foo.html -> {controller => 'foo', action => 'hyper', format => 'html'}
@@ -355,19 +362,31 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
 制約的なプレースホルダーもまた、フォーマットの検知に利用することができます。
 
-  # /foo.rss -> {controller => 'foo', action => 'feed', format => 'rss'}
-  # /foo.xml -> {controller => 'foo', action => 'feed', format => 'xml'}
+  # /foo.rss -> {controller => 'foo', action => 'bar', format => 'rss'}
+  # /foo.xml -> {controller => 'foo', action => 'bar', format => 'xml'}
   # /foo.txt -> undef
-  $r->route('/foo', format => ['rss', 'xml'])
-    ->to(controller => 'foo', action => 'feed');
+  $r->route('/foo', format => [qw(rss xml)])
+    ->to(controller => 'foo', action => 'bar');
 
 あるいは、フォーマットの検知を無効にすることができます。
+これはネストされたルートに受け継がれ、
+選択的に再度有効にすることができます。
 
   # /foo      -> {controller => 'foo', action => 'bar'}
   # /foo.html -> undef
-  $r->route('/foo', format => 0)->to(controller => 'foo', action => 'bar');
+  $r->route('/foo', format => 0)->to('foo#bar');
 
-=head2 名前をつけられたルート
+  # /foo      -> {controller => 'foo', action => 'bar'}
+  # /foo.html -> undef
+  # /baz      -> undef
+  # /baz.txt  -> {controller => 'bar', action => 'baz', format => 'txt'}
+  # /baz.html -> {controller => 'bar', action => 'baz', format => 'html'}
+  # /baz.xml  -> undef
+  my $inactive = $r->route(format => 0);
+  $inactive->route('/foo')->to('foo#none');
+  $inactive->route('/baz', format => [qw(txt html)])->to('bar#baz');
+
+=head2 名前つきルート
 
 ルートに名前をつければフレームワーク全体をとおして、多くの種類のヘルパー関数によって逆参照することができます。
 
@@ -395,9 +414,19 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   $self->url_for('current');
   $self->url_for;
 
+[[Mojolicious::Plugin::DefaultHelpers]]のC<current_route>で
+現在のルート名をチェックあるいは取得することができます。
+
+  # 現在のルート名
+  my $name = $self->current_route;
+
+  # 複数のルートで共有されるコードにおいてルート名をチェック
+  $self->stash(button => 'green') if $self->current_route('login');
+
 =head2 HTTPメソッド
 
-ルートオブジェクトのC<via>メソッドを使えば、特別なHTTPメソッドのみを通すことができます。
+ルートオブジェクトの[[Mojolicious::Routes::Route]]のC<via>メソッドを使えば、
+特別なHTTPメソッドのみを通過させることができます。
 
   # GET /bye    -> {controller => 'foo', action => 'bye'}
   # POST /bye   -> undef
@@ -428,33 +457,38 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   my $foo = $r->bridge('/foo')->to(cb => sub {
     my $self = shift;
 
-    # Authenticated
+    # 認証された
     return 1 if $self->req->headers->header('X-Bender');
 
-    # Not authenticated
+    # 認証されなかった
     $self->render(text => "You're not Bender.");
     return;
   });
   $foo->route('/bar')->to(controller => 'foo', action => 'bar');
 
-=head2 ウェイポイント
-
-ウェイポイントは通常のネストさせたルートととても似ていますが、たとえ子をもたなくてもマッチします。
-
-  # /foo     -> {controller => 'foo', action => 'baz'}
-  # /foo/bar -> {controller => 'foo', action => 'bar'}
-  my $foo = $r->waypoint('/foo')->to(controller => 'foo', action => 'baz');
-  $foo->route('/bar')->to(action => 'bar');
-
-すべての子はウェイポイントがマッチすれば無視されるでしょう。
-
-=head2 Mojolicious::Liteのルート
+=head2 より便利なルート
 
 [[Mojolicious::Lite]]のルートは実際には、上で解説されたすべての周囲に構築され、通常のルーターの一部ともなる、
 小さな便利なレイヤーです。
 
-  # GET /foo -> {controller => 'foo', action => 'abc'}
-  $r->get('/foo')->to(controller => 'foo', action => 'abc');
+  # POST /foo -> {controller => 'foo', action => 'abc'}
+  $r->post('/foo')->to(controller => 'foo', action => 'abc');
+
+  # PATCH /bar -> {controller => 'foo', action => 'bar', test => 23}
+  $r->patch('/bar')->to('foo#bar', test => 23);
+
+  # GET /baz -> {template => 'foo/bar'}
+  $r->get('/baz')->to(template => 'foo/bar');
+
+  # * /yada.txt  -> {controller => 'foo', action => 'yada', format => 'txt'}
+  # * /yada.json -> {controller => 'foo', action => 'yada', format => 'json'}
+  $r->any('/yada' => [format => [qw(txt json)]])->to('foo#yada');
+
+  # GET /foo/bar  -> {controller => 'foo', action => 'bar'}
+  # PUT /foo/baz  -> {controller => 'foo', action => 'baz'}
+  my $foo = $r->any('/foo')->to('foo#');
+  $foo->get('/bar')->to('#bar');
+  $foo->put('/baz')->to('#baz');
 
 これは[[Mojolicious::Lite]]プロトタイプを、完全な[[Mojolicious]]アプリケーションに成長されるプロセスを
 とても簡単なものにします。
@@ -477,22 +511,54 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   $yada->post(sub {
     my $self = shift;
     $self->render(text => 'Go away.');
+  });
+
+=head2 C<Hooks>
+
+ルーティングシステムの外でフックを実行し、
+すべてのリクエストで共有することによって、
+[[Mojolicious]]を拡張することができます。
+プラグインにとって特に強力なツールになります。
+
+  # アプリケーション
+  package MyApp;
+  use Mojo::Base 'Mojolicious';
+
+  sub startup {
+    my $self = shift;
+
+    # "/test"プレフィックスのつくすべてのリクエストをチェック
+    $self->hook(before_dispatch => sub {
+      my $self = shift;
+      $self->render(text => 'This request did not reach the router.')
+        if $self->req->url->path->contains('/test');
+    });
+
+    # 上記のフックがレスポンスを描画すれば、こちらには到着しないでしょう
+    my $r = $self->routes;
+    $r->get('/welcome')->to('foo#welcome');
+    $r->post('/bye')->to('foo#bye');
+  }
+
+  1;
+
+フックのすべてのリストについは[[Mojolicious]]のC<hook>をご覧ください。
 
 =head2 ショートカット
 
 ルートの生成をより表現豊かにするために、ショートカットを追加することもできます。
 
-  # Simple "resource" shortcut
+  # シンプルな"resource"ショートカット
   $r->add_shortcut(resource => sub {
     my ($r, $name) = @_;
 
-    # Generate "/$name" route
+    # "/$name"ルートを生成
     my $resource = $r->route("/$name")->to("$name#");
 
-    # Handle POST requests
+    # POSTリクエストの処理
     $resource->post->to('#create')->name("create_$name");
 
-    # Handle GET requests
+    # GETリクエストの処理
     $resource->get->to('#show')->name("show_$name");
 
     return $resource;
@@ -509,7 +575,7 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
 すべての利用可能なルートとその実体である正規表現を列挙するために、コマンドラインからC<routes>コマンドが利用できます。
 
-  $ script/myapp routes -v
+  $ ./myapp.pl routes -v
   /foo/:name  GET   fooname  ^/foo/([^/\.]+))(?:\.([^/]+)$)?
   /bar        POST  bar      ^/bar(?:\.([^/]+)$)?
 
@@ -532,19 +598,19 @@ C<utf8>プラグマをuseすることを忘れないようにしてください�
 
 C<websocket>メソッドを使ってWebSocketハンドシェイクへアクセスを制限することができます。
 
-  # /echo (WebSocketハンドシェイク)
+  # /echo (WebSocket handshake)
   $r->websocket('/echo')->to(controller => 'foo', action => 'echo');
 
-  # コントローラー
+  # Controller
   package MyApp::Foo;
   use Mojo::Base 'Mojolicious::Controller';
 
-  # アクション
+  # Action
   sub echo {
     my $self = shift;
     $self->on(message => sub {
       my ($self, $message) = @_;
-      $self->send_message("echo: $message");
+      $self->send("echo: $message");
     });
   }
 
@@ -575,7 +641,8 @@ C<websocket>メソッドを使ってWebSocketハンドシェイクへアクセ�
   $r->route('/firefox_only')->over(agent => qr/Firefox/)
     ->to(controller => 'foo', action => 'bar');
 
-C<add_condition>メソッドはルータに新しい条件を登録します。一方C<over>は実際にそれをルートに適用します。
+[[Mojolicious::Routes::Route]]のC<add_condition>メソッドはルータに新しい条件を登録します。
+一方[[Mojolicious::Routes::Route]]のC<over>は実際にそれをルートに適用します。
 
 =head2 条件プラグイン
 
@@ -645,7 +712,8 @@ C<add_condition>メソッドはルータに新しい条件を登録します。�
 
   1;
 
-C<to>ととてもよくにているC<detour>を使えば、埋め込みのアプリケーションの中で、部分的にマッチするルートと残りのパスを使用する記述を行うことができます。
+[[Mojolicious::Routes::Route]]のC<to>ととてもよくにている[[Mojolicious::Routes::Route]]のC<detour>を使えば、
+埋め込みのアプリケーションの中で、部分的にマッチするルートと残りのパスを使用する記述を行うことができます。
 
     # /foo/*
     $r->route('/foo')->detour('bar#', name => 'Mojo');
@@ -704,19 +772,19 @@ C<to>ととてもよくにているC<detour>を使えば、埋め込みのアプ
 
 スタッシュのC<app>の値はすでにインスタンス化されたアプリケーションのために利用されます。単にプラグインをロードするだけです。
 
-    # アプリケーション
-    package MyApp;
-    use base 'Mojolicious';
-    
-    sub startup {
-        my $self = shift;
+  # アプリケーション
+  package MyApp;
+  use Mojo::Base 'Mojolicious';
 
-        # プラグイン
-        $self->plugin('my_embedded_app');
-    }
-    
-    1;
+  sub startup {
+    my $self = shift;
 
-(2012/1/3更新)
+    # Plugin
+    $self->plugin('MyEmbeddedApp');
+  }
+
+  1;
+
+(2012/6/7更新)
 
 =cut
