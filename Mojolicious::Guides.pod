@@ -54,10 +54,6 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 [[Mojolicious]] での料理、あらゆる風味のためのレシピ。
 
-=item * [[Mojolicious::Guides::Cheatsheet]]
-
-簡潔で万能なリファレンス。
-
 =item * [[Mojolicious::Guides::FAQ]]
 
 よくある質問と正しい回答。
@@ -130,6 +126,6 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 多くの異なる作者による、多くの文書と例を Mojolicious wiki
 (L<http://github.com/kraih/mojo/wiki>) で見つけることができます。
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
