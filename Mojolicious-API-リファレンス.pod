@@ -236,8 +236,6 @@
 
 =item * [[Mojolicious::Guides::Cookbook]] - クックブック
 
-=item * [[Mojolicious::Guides::Cheatsheet]] - チートシート
-
 =item * [[Mojolicious::Guides::FAQ]] - FAQ
 
 =item * [[Mojolicious::Guides::CodingGuidelines]] - コーディングガイドライン
