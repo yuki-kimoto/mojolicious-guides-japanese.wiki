@@ -17,16 +17,16 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
   plugin 'HeaderCondition';
   get '/' => (headers => {Referer => qr/example\.com/}) => sub {...};
 
-  # All headers need to match
+  # マッチするためにはすべてのヘッダが必要
   $self->routes->route('/:controller/:action')->over(headers => {
     'X-Secret-Header' => 'Foo',
     Referer => qr/example\.com/
   });
 
-  # The "agent" condition is a shortcut for the "User-Agent" header
+  # "agent"条件は"User-Agent"ヘッダのショートカット
   get '/' => (agent => qr/Firefox/) => sub {...};
 
-  # The "host" condition is a shortcut for the detected host
+  # "host"条件は検知されるホストのためのショートカット
   # (usually the "Host" or "X-Forwarded-Host" header)
   get '/' => (host => qr/mojolicio\.us/) => sub {...};
 
@@ -54,6 +54,6 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
