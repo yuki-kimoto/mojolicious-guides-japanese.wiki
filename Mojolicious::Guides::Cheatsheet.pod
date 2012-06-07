@@ -1,5 +1,7 @@
 =encoding utf8
 
+B<解説がドキュメントの各部に移動されたため、チートシートは削除されました。>
+
 [[Mojoliciosuガイド|Home]]
 
 =head1 Mojolicious::Guides::Cheatsheet
@@ -281,6 +283,6 @@ C<X-Forwarded-Host>, C<X-Forwarded-HTTPS>を検出することを可能にしま
 
   MOJO_TMPDIR=/tmp/mojo
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
