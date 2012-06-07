@@ -9,7 +9,6 @@ Mojolicious::Static - 静的ファイルを提供
 =head1 使い方
 
   use Mojolicious::Static;
-
   my $static = Mojolicious::Static->new;
 
 =head1 説明
@@ -20,15 +19,6 @@ Mojolicious::Static - 静的ファイルを提供
 =head1 属性
 
 [[Mojolicious::Static]] は以下の属性を実装しています。
-
-=head2 C<default_static_class>
-
-B<廃止予定>です。C<classes> を使用してください。
-
-  my $class = $static->default_static_class;
-  $static   = $static->default_static_class('main');
-
-ディスパッチャは C<DATA> の中のファイルを探すためにこのクラスを使うでしょう。
 
 =head2 C<classes>
 
@@ -51,15 +41,6 @@ C<DATA> セクションにある静的ファイルを探すためのクラス。
   # 別の public ディレクトリを追加
   push @{$static->paths}, '/foo/bar/public';
 
-=head2 C<root>
-
-B<廃止予定>です。C<paths> を使用してください。
-
-  my $root = $static->root;
-  $static  = $static->root('/foo/bar/files');
-
-静的ファイルの提供元となるディレクトリ。
-
 =head1 メソッド
 
 [[Mojolicious::Static]] は [[Mojo::Base]] から全てのメソッドを
@@ -81,6 +62,6 @@ B<廃止予定>です。C<paths> を使用してください。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
