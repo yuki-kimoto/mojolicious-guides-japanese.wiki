@@ -22,10 +22,10 @@ Mojolicious::Plugin::JSONConfig - JSONコンフィグプラグイン
   # Mojolicious::Lite
   my $config = plugin 'JSONConfig';
 
-  # Reads myapp.json by default and puts the parsed version into the stash
+  # デフォルトでmyapp.jsonを読み込む
   my $config = $self->stash('config');
 
-  # Everything can be customized with options
+  # すべてをオプションでカスタマイズできる
   my $config = plugin JSONConfig => {
     file      => '/etc/myapp.conf',
     stash_key => 'conf'
@@ -36,6 +36,9 @@ Mojolicious::Plugin::JSONConfig - JSONコンフィグプラグイン
 [[Mojolicious::Plugin::JSONConfig]]は[[Mojo::Template]]でその入力を前処理するJSONコンフィグプラグインです。
 アプリケーションオブジェクトはC<$app>あるいはC<app>ヘルパーを通してアクセスされます。
 通常のコンフィグファイルであるC<myapp.json>は、C<myapp.$mode.json>のようにモードを指定することによって拡張することができます。
+デフォルトのコンフィグのファイル名はアプリケーションクラスを[[Mojo::Util]]
+のC<decamelize>を使って、デキャメライズすることによって
+生成されたものか、アプリケーションのファイル名です。
 
 =head1 オプション
 
@@ -47,7 +50,8 @@ Mojolicious::Plugin::JSONConfig - JSONコンフィグプラグイン
   # Mojolicious::Lite
   plugin JSONConfig => {template => {line_start => '.'}};
 
-テンプレートオプション
+[[Mojo::Template]]オブジェクトに渡される属性値、
+設定ファイルを前処理するために利用されます。
 
 =head1 ヘルパー
 
@@ -96,6 +100,6 @@ C<render>でコンテンツを処理し、[[Mojo::JSON]]で解析します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
