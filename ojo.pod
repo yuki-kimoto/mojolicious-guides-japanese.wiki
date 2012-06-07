@@ -8,11 +8,21 @@ ojo - Mojo と共にワンライナーをお楽しみ下さい!
 
 =head1 使い方
 
-  perl -Mojo -e 'b(g("mojolicio.us")->dom->at("title")->text)->say'
+  $ perl -Mojo -E 'say g("mojolicio.us")->dom->at("title")->text'
 
 =head1 説明
 
 Perl ワンライナーを楽しむために自動的にエクスポートしている関数のコレクション。
+
+10リダイレクトがデフォルトです。
+この動きは、C<MOJO_MAX_REDIRECTS>環境変数で変更することができます。
+
+  $ MOJO_MAX_REDIRECTS=0 perl -Mojo -E 'say g("mojolicio.us")->code'
+
+プロキシの検知はデフォルトで有効になっていますが、
+C<MOJO_PROXY>環境変数で無効にすることもできます。
+
+  $ MOJO_PROXY=0 perl -Mojo -E 'say g("mojolicio.us")->body'
 
 =head1 関数
 
@@ -25,7 +35,7 @@ Perl ワンライナーを楽しむために自動的にエクスポートして
 [[Mojolicious::Lite]]のC<any>を使ってルートを生成し、
 現在の[[Mojolicious::Lite]]オブジェクトを返します。
 
-  perl -Mojo -e 'a("/" => {text => "Hello Mojo!"})->start' daemon
+  $ perl -Mojo -E 'a("/" => {text => "Hello Mojo!"})->start' daemon
 
 =head2 C<b>
 
@@ -33,7 +43,7 @@ Perl ワンライナーを楽しむために自動的にエクスポートして
 
 入力を [[Mojo::ByteStream]] オブジェクトに変換します。
 
-  perl -Mojo -e 'b(g("mojolicio.us")->body)->html_unescape->say'
+  $ perl -Mojo -E 'b(g("mojolicio.us")->body)->html_unescape->say'
 
 =head2 C<c>
 
@@ -43,14 +53,16 @@ Perl ワンライナーを楽しむために自動的にエクスポートして
 
 =head2 C<d>
 
-  my $res = d('http://mojolicio.us');
+  my $res = d('mojolicio.us');
+  my $res = d('http://mojolicio.us' => {DNT => 1} => 'Hi!');
 
 [[Mojo::UserAgent]]のC<delete>を使って、C<DELETE> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
 =head2 C<f>
 
-  my $res = f('http://kraih.com/foo' => {test => 123});
+  my $res = f('http://kraih.com' => {a => 'b'});
+  my $res = f('kraih.com' => 'UTF-8' => {a => 'b'} => {DNT => 1});
 
 [[Mojo::UserAgent]]のC<post_form>を使って、
 フォームの C<POST> 要求を実行し、結果を含む [[Mojo::Message::Response]]
@@ -58,39 +70,42 @@ Perl ワンライナーを楽しむために自動的にエクスポートして
 
 =head2 C<g>
 
-  my $res = g('http://mojolicio.us');
-  my $res = g('http://mojolicio.us', {'X-Bender' => 'X_x'});
-  my $res = g(
-    'http://mojolicio.us',
-    {'Content-Type' => 'text/plain'},
-    'Hello!'
-  );
+  my $res = g('mojolicio.us');
+  my $res = g('http://mojolicio.us' => {DNT => 1} => 'Hi!');
 
 [[Mojo::UserAgent]]のC<get>を使って、C<GET> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
-デフォルトでは1回のリダイレクトが後に続くことができます。
-C<MOJO_MAX_REDIRECTS> 環境変数でこのふるまいを変えることができます。
-
-  MOJO_MAX_REDIRECTS=0 perl -Mojo -e 'b(g("mojolicio.us")->code)->say'
 
 =head2 C<h>
 
-  my $res = h('http://mojolicio.us');
-  my $res = h('http://mojolicio.us', {'X-Bender' => 'X_x'});
-  my $res = h(
-    'http://mojolicio.us',
-    {'Content-Type' => 'text/plain'},
-    'Hello!'
-  );
+  my $res = h('mojolicio.us');
+  my $res = h('http://mojolicio.us' => {DNT => 1} => 'Hi!');
 
 [[Mojo::UserAgent]]のC<head>を使って、C<HEAD> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
+=head2 C<o>
+
+  my $res = o('mojolicio.us');
+  my $res = o('http://mojolicio.us' => {DNT => 1} => 'Hi!');
+
+[[Mojo::UserAgent]]のC<options>を使って、C<OPTIONS> 要求を実行し、結果として
+[[Mojo::Message::Response]]を返却します。
+
 =head2 C<p>
 
-  my $res = p('http://mojolicio.us');
+  my $res = p('mojolicio.us');
+  my $res = p('http://mojolicio.us' => {DNT => 1} => 'Hi!');
 
 [[Mojo::UserAgent]]のC<post>を使って、C<POST> 要求を実行し、結果として
+[[Mojo::Message::Response]]を返却します。
+
+=head2 C<t>
+
+  my $res = t('mojolicio.us');
+  my $res = t('http://mojolicio.us' => {DNT => 1} => 'Hi!');
+
+[[Mojo::UserAgent]]のC<patch>を使って、C<PATCH> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
 =head2 C<u>
@@ -112,6 +127,6 @@ HTML5/XML の入力を [[Mojo::DOM]] オブジェクトに変換します。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
