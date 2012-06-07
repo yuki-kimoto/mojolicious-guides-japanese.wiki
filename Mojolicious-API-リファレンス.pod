@@ -11,7 +11,7 @@
 =item * [[Mojo]] - ザ・ボックス
 
 =item * [[Mojo::Asset]] - 資源ベースクラス
-
+ 
 =item * [[Mojo::Asset::File]] - ファイル資源 
 
 =item * [[Mojo::Asset::Memory]] - インメモリー資源 
