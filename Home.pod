@@ -109,10 +109,6 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 [[Mojolicious]] での料理、あらゆる風味のためのレシピ。
 
-=item * [[Mojolicious::Guides::Cheatsheet]]
-
-簡潔で万能なリファレンス。
-
 =item * [[Mojolicious::Guides::FAQ]]
 
 よくある質問と正しい回答。
