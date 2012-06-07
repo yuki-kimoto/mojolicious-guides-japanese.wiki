@@ -17,7 +17,7 @@ Mojolicious::Routes::Match - ルートビジター
   $r->route('/bar')->to(action => 'bar');
 
   # Match
-  my $m = Mojolicious::Routes::Match->new(GET => '/bar');
+  my $m = Mojolicious::Routes::Match->new(PUT => '/bar');
   $m->match($r);
   say $m->captures->{action};
 
@@ -98,6 +98,6 @@ L<Mojolicious::Routes::Match>は次の属性を実装しています。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
