@@ -11,7 +11,6 @@ Mojolicious::Types - MIMEタイプ
 =head1 使い方
 
   use Mojolicious::Types;
-
   my $types = Mojolicious::Types->new;
 
 =head1 説明
@@ -39,13 +38,17 @@ MIMEタイプのリスト
   my $extensions = $types->detect('application/json;q=9');
 
 C<Accept>ヘッダーからファイルの拡張子を検知します。
-このメソッドは実験的なものなので、
-警告なしに変更されるかもしれません。
+
+ひとつ以上のMIMEタイプが含まれている
+未仕様の値は現在は無視されます。
+ブラウザが実際に何がほしいかを理解していないことが
+たびたびあるからです。
 
 =head2 C<type>
 
   my $type = $types->type('png');
   $types   = $types->type(png => 'image/png');
+  $types   = $types->type(json => [qw(application/json text/x-json)]);
 
 ファイル拡張子のためのMIMEタイプの設定と取得。
 
@@ -53,6 +56,6 @@ C<Accept>ヘッダーからファイルの拡張子を検知します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
