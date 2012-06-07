@@ -42,22 +42,21 @@ Mojolicious::Plugins - プラグイン
   $plugins = $plugins->emit_chain('foo');
   $plugins = $plugins->emit_chain(foo => 123);
 
-チェーンされたフックイベントを放出します。
-このメソッドは実験的なもので警告なしに変更されるかもしれないことに注意してください。
+チェーンされたフックイベントを発行します。
 
 =head2 C<emit_hook>
 
   $plugins = $plugins->emit_hook('foo');
   $plugins = $plugins->emit_hook(foo => 123);
 
-フックイベントを放射します。
+フックイベントを発行します。
 
 =head2 C<emit_hook_reverse>
 
   $plugins = $plugins->emit_hook_reverse('foo');
   $plugins = $plugins->emit_hook_reverse(foo => 123);
 
-逆順でフックイベントを放射します。
+逆順でフックイベントを発行します。
 
 =head2 C<load_plugin>
 
@@ -86,6 +85,6 @@ Mojolicious::Plugins - プラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
