@@ -37,11 +37,6 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
   $r->bridge->to(controller => 'foo', action =>'auth')
     ->route('/blog')->to(action => 'list');
 
-  # ウェイポイントはブリッジとネストされたルートに似ているが
-  # 完全なルートの実際の終点がなくてもマッチする。
-  my $b = $r->waypoint('/books')->to(controller => 'books', action => 'list');
-  $b->route('/:id', id => qr/\d+/)->to(action => 'view');
-
   # 簡潔なMojolicious::Liteスタイルのルート生成も利用可能e
   $r->get('/')->to(controller => 'blog', action => 'welcome');
   my $blog = $r->under('/blog');
@@ -58,21 +53,13 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
 [[Mojolicious::Routes]]は次の属性を実装しています。
 
-=head2 C<block>
+base_classes
 
-  my $block = $r->block;
-  $r        = $r->block(1);
+  my $classes = $r->base_classes;
+  $r          = $r->base_classes(['MyApp::Controller']);
 
-このルートが終点でない場合でさえマッチすることを許可する。
-ウェイポイントで利用されます。
-
-=head2 C<children>
-
-  my $children = $r->children;
-  $r           = $r->children([Mojolicious::Routes->new]);
-
-このルートの子供たち。
-ネストするルートで利用されます。
+コントローラーを識別するために利用されるベースクラス。
+デフォルトは[[Mojolicious::Controller]]と[[Mojo]]です。
 
 =head2 C<cache>
 
@@ -81,44 +68,20 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
 ルーティングのキャッシュ。
 デフォルトは[[Mojo::Cache]]オブジェクト。
-この属性は実験的で、警告なしに変更される可能性があります。
 
 =head2 C<conditions>
 
   my $conditions  = $r->conditions;
   $r              = $r->conditions([foo => qr/\w+/]);
 
-このルートのために条件パラメータを収納しています。
-C<over>で利用されます。
-
-=head2 C<controller_base_class>
-
-  my $base = $r->controller_base_class;
-  $r       = $r->controller_base_class('Mojolicious::Controller');
-
-コントローラーを識別するために利用される基底クラス。
-デフォルトは[[Mojolicious::Controller]]。
-
-=head2 C<dictionary>
-
-  my $dictionary = $r->dictionary;
-  $r             = $r->dictionary({foo => sub { ... }});
-
-このルートのためにすべての利用できる条件を収納しています。
+すべての利用可能な条件を格納しています。
 
 =head2 C<hidden>
 
   my $hidden = $r->hidden;
-  $r         = $r->hidden([qw/new attr tx render req res stash/]);
+  $r         = $r->hidden([qw(attr has new)]);
 
 ルートで隠されるコントローラーのメソッドと属性。
-
-=head2 C<inline>
-
-  my $inline = $r->inline;
-  $r         = $r->inline(1);
-
-ルートのためにC<bridge>の動作を許可する。
 
 =head2 C<namespace>
 
@@ -126,30 +89,6 @@ C<over>で利用されます。
   $r            = $r->namespace('Foo::Bar::Controller');
 
 コントローラーを探すための名前空間。
-
-=head2 C<parent>
-
-  my $parent = $r->parent;
-  $r         = $r->parent(Mojolicious::Routes->new);
-
-このルートの親。
-ネストするルートで利用されます。
-
-=head2 C<partial>
-
-  my $partial = $r->partial;
-  $r          = $r->partial('path');
-
-ルートは特定の終端を持っていない。C<path>において、
-残されている文字列がキャプチャされるでしょう。
-
-=head2 C<pattern>
-
-  my $pattern = $r->pattern;
-  $r          = $r->pattern(Mojolicious::Routes::Pattern->new);
-
-このルートのパターン。
-デフォルトはマッチに利用される[[Mojolicious::Routes::Pattern]]オブジェクト。
 
 =head2 C<shortcuts>
 
@@ -170,12 +109,6 @@ C<over>で利用されます。
 
 新しいルートオブジェクトを構築します。
 
-=head2 C<add_child>
-
-  $r = $r->add_child(Mojolicious::Route->new);
-
-新しい子供をこのルートに追加します。
-
 =head2 C<add_condition>
 
   $r = $r->add_condition(foo => sub { ... });
@@ -188,93 +121,17 @@ C<over>で利用されます。
 
 新しいショートカットをこのルートのために追加します。
 
-=head2 C<any>
-
-  my $any = $route->any('/:foo' => sub {...});
-  my $any = $route->any([qw/get post/] => '/:foo' => sub {...});
-
-あらゆる与えられたHTTPリクエスト、あるいはすべてのHTTPリクエストの
-メソッドにマッチするルートを生成します。
-引数のバリエーションについては[[Mojolicious::Lite]]
-のチュートリアルも見てください。
-
 =head2 C<auto_render>
 
   $r->auto_render(Mojolicious::Controller->new);
 
 自動的な描画。
 
-=head2 C<bridge>
-
-  my $bridge = $r->bridge;
-  my $bridge = $r->bridge('/:controller/:action');
-
-ネストされたルートとしてこのルートに新しいブリッジを追加します。
-
-=head2 C<delete>
-
-  my $del = $route->delete('/:foo' => sub {...});
-
-C<DELETE>リクエストにだけマッチするルートを生成します。
-引数のバリエーションについては[[Mojolicious::Lite]]
-のチュートリアルも見てください。
-
-=head2 C<detour>
-
-  $r = $r->detour(action => 'foo');
-  $r = $r->detour({action => 'foo'});
-  $r = $r->detour('controller#action');
-  $r = $r->detour('controller#action', foo => 'bar');
-  $r = $r->detour('controller#action', {foo => 'bar'});
-  $r = $r->detour($app);
-  $r = $r->detour($app, foo => 'bar');
-  $r = $r->detour($app, {foo => 'bar'});
-  $r = $r->detour('MyApp');
-  $r = $r->detour('MyApp', foo => 'bar');
-  $r = $r->detour('MyApp', {foo => 'bar'});
-
-このルートのためにデフォルトのパラメーターを設定し、
-アプリケーションの埋め込み簡単にするための、
-部分的なマッチングを許可します。
-
 =head2 C<dispatch>
 
   my $e = $r->dispatch(Mojolicious::Controller->new);
 
-ルートをマッチし、ディスパッチします。
-
-=head2 C<get>
-
-  my $get = $route->get('/:foo' => sub {...});
-
-リクエストだけにマッチするルートを生成します。
-引数のバリエーションについては[[Mojolicious::Lite]]
-のチュートリアルも見てください。
-
-=head2 C<has_conditions>
-
-  my $has_conditions = $r->has_conditions;
-
-ルートが条件を含んでいたら真を返却します。
-このメソッドは実験的なもので、警告なしに変更されるかもしれないことに
-注意してください。
-
-=head2 C<has_custom_name>
-
-  my $has_custom_name = $r->has_custom_name;
-
-ルートがユーザーが定義したカスタム名を持っていれば、
-真を返却します。
-このメソッドは実験的なもので、警告なしに変更されるかもしれないことに
-注意してください。
-
-=head2 C<has_websocket>
-
-  my $has_websocket = $r->has_websocket;
-
-このルートがWebSocketの祖先を持っている場合は真を返却します。
-このメソッドは実験的なもので、警告なしに変更されるかもしれないことに
-注意してください。
+[[Mojolicious::Routes::Match]]でルートをマッチし、ディスパッチします。
 
 =head2 C<hide>
 
@@ -282,144 +139,19 @@ C<DELETE>リクエストにだけマッチするルートを生成します。
 
 コントローラーのメソッドあるいは属性をルートから隠します。
 
-=head2 C<is_endpoint>
-
-  my $is_endpoint = $r->is_endpoint;
-
-このルートが終点として評価されれば真を返却します。
-
-=head2 C<is_websocket>
-
-  my $is_websocket = $r->is_websocket;
-
-ルートがWebSocketならば真を返却します。
-このメソッドは実験的なもので、警告なしに変更されるかもしれないことに
-注意してください。
-
-=head2 C<name>
-
-  my $name = $r->name;
-  $r       = $r->name('foo');
-
-このルートの名前。デフォルトはルートのパターンに基づいて自動的に生成された名前です。
-C<current>という名前は現在のルートを参照するために予約されているということに
-注意してください。
-
-=head2 C<over>
-
-  $r = $r->over(foo => qr/\w+/);
-
-条件のパラメータをこのルートに適用します。
-
-=head2 C<parse>
-
-  $r = $r->parse('/:controller/:action');
-
-パターンを解析します。
-
-=head2 C<post>
-
-  my $post = $route->post('/:foo' => sub {...});
-
-C<POST>リクエストのみにマッチするルートを生成します。
-引数のバリエーションについては[[Mojolicious::Lite]]
-のチュートリアルも見てください。
-
-=head2 C<put>
-
-  my $put = $route->put('/:foo' => sub {...});
-
-C<PUT>リクエストのみにマッチするルートを生成します。
-引数のバリエーションについては[[Mojolicious::Lite]]
-のチュートリアルも見てください。
-
-=head2 C<render>
-
-  my $path = $r->render($path);
-  my $path = $r->render($path, {foo => 'bar'});
-
-パラメータつきのルートをパスに描画します。
-
 =head2 C<route>
 
-  my $route = $r->route('/:c/:a', a => qr/\w+/);
+  my $route = $r->route;
+  my $route = $r->route('/:action');
+  my $route = $r->route('/:action', action => qr/\w+/);
+  my $route = $r->route(format => 0);
 
 新しいネストされた子供をこのルートに追加します。
-
-=head2 C<to>
-
-  my $to  = $r->to;
-  $r = $r->to(action => 'foo');
-  $r = $r->to({action => 'foo'});
-  $r = $r->to('controller#action');
-  $r = $r->to('controller#action', foo => 'bar');
-  $r = $r->to('controller#action', {foo => 'bar'});
-  $r = $r->to($app);
-  $r = $r->to($app, foo => 'bar');
-  $r = $r->to($app, {foo => 'bar'});
-  $r = $r->to('MyApp');
-  $r = $r->to('MyApp', foo => 'bar');
-  $r = $r->to('MyApp', {foo => 'bar'});
-
-このルートのためにデフォルトのパラメーターを設定します。
-
-=head2 C<to_string>
-
-  my $string = $r->to_string;
-
-ルート全体を文字列化します。
-
-=head2 C<under>
-
-  my $under = $route->under(sub {...});
-  my $under = $route->under('/:foo');
-
-ブリッジを生成します。
-引数のバリエーションについては[[Mojolicious::Lite]]
-のチュートリアルも見てください。
-
-=head2 C<via>
-
-  my $methods = $r->via;
-  $r          = $r->via('get');
-  $r          = $r->via(qw/get post/);
-  $r          = $r->via([qw/get post/]);
-
-このルートが処理するのを許可する制限されたHTTPメソッド。
-デフォルトでは何の制限もありません。
-
-=head2 C<waypoint>
-
-  my $route = $r->waypoint('/:c/:a', a => qr/\w+/);
-
-ウェイポイントをネストされた子供としてこのルートに追加します。
-
-=head2 C<websocket>
-
-  my $websocket = $route->websocket('/:foo' => sub {...});
-
-C<WebSocket>ハンドシェイクにだけマッチするルートを生成します。
-引数のバリエーションについては[[Mojolicious::Lite]]
-のチュートリアルも見てください。
-このメソッドは実験的なもので、警告なしに変更されるかもしれないことに
-注意してください。
-
-=head1 ショートカット
-
-上記の属性やメソッドに加えて、[[Mojolicious::Routes]]のインスタンスからショートカットを呼ぶこともできます。
-
-  $r->add_shortcut(firefox => sub {
-    my ($r, $path) = @_;
-    $r->get($path, agent => qr/Firefox/);
-  });
-
-  $r->firefox('/welcome')->to('firefox#welcome');
-  $r->firefox('/bye')->to('firefox#bye);
 
 =head1 参照
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
