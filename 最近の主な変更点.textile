@@ -1,3 +1,20 @@
+h2. 2012/6/7追記
+
+h3. 変更など
+* IPV6のサポートのためにはNet::Socket::IPではなくて、Net::Socket::INET6が必要になりました。
+* Mojo::Pathにmergeメソッドが追加されました。
+* Bonjourのサポートが取り除かれました。
+* TLSのサーバー証明書ファイル、TLSのキーファイル、認証局ファイルをlinstenオプションで指定できるようになりました。listen => ['https://*:3000?cert=/x/server.crt&key=/y/server.key&ca=/z/ca.crt']
+* Mojo::Server::Daemonのprepare_ioloopメソッドはstartにリネームされました。
+* Mojo::Server::PSGIにto_psgi_appメソッドが追加されました。
+* Mojoliciousにcommands属性が追加されました。
+* Mojolicious::Plugin::DefaultHelperにurl_withメソッドが追加されました。
+* Mojolicious::Plugin::DefaultHelperにconfigメソッドが追加されました。
+* Mojolicious::Plugin::DefaultHelperにcurrent_routeメソッドが追加されました。
+* Mojolicious::Rendererのdefault_template_classはclassesに置き換えられました。
+* Mojolicious::Rendererのrootはpathsに置き換えられました。
+* Mojolicious::Routesの一部の機能はMojolicious::Routes::Routeに移動しました。
+
 h2. 2012/12/3追記
 
 h3. 機能追加
