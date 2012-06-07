@@ -254,8 +254,7 @@ C<CSS>資源のためのstyleタグかlinkタグを生成します。
 
   %=t div => 'some & content'
 
-C<tag>のエイリアス。このヘルパーは実験的なものなので、
-警告なしに変更されるかもしれないことに注意してください。
+C<tag>のエイリアス。
 
   <div>some &amp; content</div>
 
@@ -324,6 +323,6 @@ textarea 要素を生成します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
