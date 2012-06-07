@@ -40,7 +40,6 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 フォーマットマッチングのためのコンパイルされた正規表現。
 デフォルトはC<\.([^/]+)$>です。
-この属性は実験的なものなので、警告なしに変更されるかもしれないことに注意してください。
 
 =head2 C<pattern>
 
@@ -122,34 +121,39 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 =head2 C<new>
 
-  my $pattern = Mojolicious::Routes::Pattern->new('/:controller/:action',
-    action => qr/\w+/
-  );
+  my $pattern = Mojolicious::Routes::Pattern->new('/:action');
+  my $pattern
+    = Mojolicious::Routes::Pattern->new('/:action', action => qr/\w+/);
+  my $pattern = Mojolicious::Routes::Pattern->new(format => 0);
 
 新しいパターンオブジェクトを構築します。
 
 =head2 C<match>
 
   my $result = $pattern->match('/foo/bar');
+  my $result = $pattern->match('/foo/bar', 1);
 
 パスに対してパターンをマッチします。
 
 =head2 C<parse>
 
-  $pattern = $pattern->parse('/:controller/:action', action => qr/\w+/);
+  $pattern = $pattern->parse('/:action');
+  $pattern = $pattern->parse('/:action', action => qr/\w+/);
+  $pattern = $pattern->parse(format => 0);
 
 生のパターンを解析します。
 
 =head2 C<render>
 
   my $path = $pattern->render({action => 'foo'});
+  my $path = $pattern->render({action => 'foo'}, 1);
 
 パターンをパラメータ付きのパスに描画します。
 
 =head2 C<shape_match>
 
   my $result = $pattern->shape_match(\$path);
-  my $result = $pattern->shape_match(\$path, $detect);
+  my $result = $pattern->shape_match(\$path, 1);
 
 パスに対してパターンをマッチし、マッチした部分を取り除きます。
 
@@ -157,6 +161,6 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
