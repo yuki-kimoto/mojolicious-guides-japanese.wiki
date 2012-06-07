@@ -1136,4 +1136,6 @@ C<Hello World> アプリケーションです。
 より多くの著者による、さらに多くのドキュメントとサンプルを含む
 Mojolicious wiki L<http://github.com/kraih/mojo/wiki> を見ることができます。
 
+(2012/6/7更新)
+
 =cut
