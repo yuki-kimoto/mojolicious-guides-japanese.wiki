@@ -9,7 +9,6 @@ Mojolicious::Sessions - 暗号化されたクッキーに基づくセッショ�
 =head1 使い方
 
   use Mojolicious::Sessions;
-
   my $sessions = Mojolicious::Sessions->new;
 
 =head1 説明
@@ -93,6 +92,6 @@ Mojolicious::Sessions - 暗号化されたクッキーに基づくセッショ�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
