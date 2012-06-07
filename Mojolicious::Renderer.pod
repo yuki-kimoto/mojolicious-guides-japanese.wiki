@@ -27,7 +27,6 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
   $renderer = $renderer->cache(Mojo::Cache->new);
 
 レンダラのキャッシュ。デフォルトは[[Mojo::Cache]]オブジェクトです。
-この属性は実験的なもので、警告なしに変更されるかもしれません。
 
 =head2 C<classes>
 
@@ -36,6 +35,9 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
 
 C<DATA> セクションに記述されたテンプレートを探すためのクラス。
 先頭にあるクラスから順に探します。デフォルトは C<main> です。
+
+  # DATAセクションのテンプレートのために他のクラスを追加
+  push @{$renderer->classes}, 'Mojolicious::Plugin::Fun';
 
 =head2 C<default_format>
 
@@ -53,30 +55,6 @@ C<format>がスタッシュに設定されていない場合の描画のため�
 自動検知が機能しない場合に描画のために利用する
 デフォルトのテンプレートのハンドラ。
 これはC<inline>テンプレートのためです。
-
-=over 2
-
-=item epl
-
-[[Mojolicious::Plugin::EPLRenderer]]によって処理される
-C<Embedded Perl Lite> 
-
-=item ep
-
-[[Mojolicious::Plugin::EPRenderer]]によって処理される
-C<Embedded Perl>
-
-=back
-
-=head2 C<default_template_class>
-
-B<廃止予定>です。C<classes> を使用してください。
-
-  my $default = $renderer->default_template_class;
-  $renderer   = $renderer->default_template_class('main');
-
-レンダラはC<DATA>のテンプレートを探すためにこのクラスを使用します。
-デフォルトはC<main>です。
 
 =head2 C<encoding>
 
@@ -110,15 +88,6 @@ B<廃止予定>です。C<classes> を使用してください。
   # 別の templates ディレクトリを追加
   push @{$renderer->paths}, '/foo/bar/templates';
 
-=head2 C<root>
-
-B<廃止予定>です。C<paths> を使用してください。
-
-  my $root  = $renderer->root;
-  $renderer = $renderer->root('/foo/bar/templates');
-   
-テンプレートを探すディレクトリ。
-
 =head1 メソッド
 
 [[Mojolicious::Renderer]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
@@ -135,15 +104,12 @@ B<廃止予定>です。C<paths> を使用してください。
   $renderer = $renderer->add_handler(epl => sub { ... });
     
 レンダラに新しいハンドラを追加します。
-サンプルのレンダラとして[[Mojolicious::Plugin::EPRenderer]]
-を見てください。
 
 =head2 C<add_helper>
 
   $renderer = $renderer->add_helper(url_for => sub { ... });
 
 新しいヘルパーをレンダラに登録します。
-サンプルのヘルパーについては[[Mojolicious::Plugin::EPRenderer]]を見てください。
 
 =head2 C<get_data_template>
 
@@ -151,7 +117,6 @@ B<廃止予定>です。C<paths> を使用してください。
     template       => 'foo/bar',
     format         => 'html',
     handler        => 'epl'
-    template_class => 'main'
   }, 'foo.html.ep');
 
 名前を指定してC<DATA>テンプレートを取得します。
@@ -159,8 +124,11 @@ B<廃止予定>です。C<paths> を使用してください。
 
 =head2 C<render>
 
-  my ($output, $type) = $renderer->render($c);
-  my ($output, $type) = $renderer->render($c, $args);
+  my ($output, $type) = $renderer->render(Mojolicious::Controller->new);
+  my ($output, $type) = $renderer->render(Mojolicious::Controller->new, {
+    template => 'foo/bar',
+    foo      => 'bar'
+  });
 
 Mojoのレンダラのひとつを通して出力を描画します。
 このレンダラはいくつかの設定を必要とします。
@@ -195,6 +163,6 @@ C<template>, C<format>, C<handler>を持つオプションのハッシュに基�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
