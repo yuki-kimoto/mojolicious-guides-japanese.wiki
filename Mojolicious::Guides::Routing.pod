@@ -215,8 +215,6 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
 
 =head2 特別なスタッシュの値
 
-When the dispatcher sees controller and action values in the stash it will always try to turn them into a class and method to dispatch to. The controller value gets camelized using "camelize" in Mojo::Util and prefixed with a namespace (defaulting to the applications class). While the action value is not changed at all, because of this both values are case sensitive.
-
 ディスパチャはスタッシュの中のC<controller>とC<action>の値を見るとき、ディスパッチするためにいつでもそれらをクラスとメソッドに変換しようとします。C<controller>の値は[[Mojo::Util]]のC<camelize>によってキャメライズされ、C<namespace>(デフォルトではアプリケーションクラス)が先頭に追加されます。C<action>の値はまったく変更されません。このため両方の値は大文字と小文字が区別されます。
 
   # アプリケーション
