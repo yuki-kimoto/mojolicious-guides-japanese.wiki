@@ -324,7 +324,7 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
   $self->session(expires => 1);
 
 C<302>リダイレクトの後の確認メッセージのような、次のリクエストに現れるはずのデータのために、
-C<flash>を使用することができます。
+[[Mojolicious::Controller]]のC<flash>を使用することができます。
 
   $self->flash(message => 'Everything is fine!');
   $self->redirect_to('goodbye');
@@ -647,6 +647,6 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
 
 テスト駆動開発は少し慣れる必要がありますが、するだけの価値はとてもあります。
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
