@@ -198,6 +198,8 @@
 
 =item * [[Mojolicious::Routes::Pattern]] - ルート(Routes)のパターン
 
+=item * [[Mojolicious::Routes::Route]] - ルートコンテナ
+
 =item * [[Mojolicious::Sessions]] - 暗号化クッキーに基づくセッション
 
 =item * [[Mojolicious::Static]] - スタティックファイルのサーバー
