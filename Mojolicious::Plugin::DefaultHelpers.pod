@@ -30,6 +30,12 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
 
 [[Mojolicious::Controller]]のC<app>のエイリアスです。
 
+=head2 C<config>
+
+  %= config 'something'
+
+[[Mojo]]のC<config>のエイリアス。
+
 =head2 C<content>
 
   %= content
@@ -53,6 +59,15 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
   % end
   %= content_for 'message'
 
+=head2 C<current_route>
+
+  % if (current_route 'login') {
+    Welcome to Mojolicious!
+  % }
+  %= current_route
+
+現在のルート名をチェック、あるいは取得します。
+
 =head2 C<dumper>
 
   %= dumper $foo
@@ -61,7 +76,8 @@ L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
 
 =head2 C<extends>
 
-  % extends 'foo';
+  % extends 'blue';
+  % extends 'blue', title => 'Blue!';
 
 テンプレートを拡張します。
 
@@ -82,6 +98,7 @@ L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
 =head2 C<layout>
 
   % layout 'green';
+  % layout 'green', title => 'Green!';
 
 このテンプレートをレイアウトを使って描画します。
 
@@ -124,15 +141,25 @@ L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
 =head2 C<title>
 
   % title 'Welcome!';
+  % title 'Welcome!', foo => 'bar';
   %= title
 
-ページタイトル。
+ページタイトル。すべての引数はスタッシュにマージされます。
 
 =head2 C<url_for>
 
   %= url_for 'named', controller => 'bar', action => 'baz'
 
 [[Mojolicious::Controller]]のC<url_for>のエイリアス。
+
+=head2 C<url_with>
+
+  %= url_with 'named', controller => 'bar', action => 'baz'
+
+C<url_for>と同じですが、現在のリクエストから
+クエリ文字列を受け継ぎます。
+
+  %= url_with->query([page => 2])
 
 =head1 メソッド
 
@@ -150,6 +177,6 @@ L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/1/3更新)
+(2012/6/7更新)
 
 =cut
