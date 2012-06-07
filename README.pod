@@ -49,7 +49,7 @@ Catalystを開発した長年の経験の上に構築された新鮮なコード
 
 必要なのはワンライナーだけです。1分もかかりません。
 
-  $ sudo sh -c "curl -L cpanmin.us | perl - Mojolicious"
+  $ curl get.mojolicio.us | sh
 
 =head2 はじめよう
 
@@ -107,7 +107,7 @@ Catalystを開発した長年の経験の上に構築された新鮮なコード
     my $self = shift;
     $self->on(message => sub {
       my ($self, $message) = @_;
-      $self->send_message("echo: $message");
+      $self->send("echo: $message");
     });
   };
 
