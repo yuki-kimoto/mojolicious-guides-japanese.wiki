@@ -4,7 +4,7 @@
 
 =head1 Mojolicious API リファレンス 日本語訳
 
-=head2 モジュール
+=head2 クラス
 
 =over 2
 
@@ -221,5 +221,23 @@
 =item * [[morbo]] - Morbo HTTP 1.1 and WebSocket開発サーバー
 
 =back
+
+=head1 ガイド
+
+=over 2
+
+=item * [[Mojolicious::Guides::Routing]] - ルーティング。
+
+=item * [[Mojolicious::Guides::Rendering]] - 描画とテンプレート。
+
+=item * [[Mojolicious::Guides::Growing]] - アプリケーションの成長
+
+=item * [[Mojolicious::Guides::Cookbook]] - クックブック
+
+=item * [[Mojolicious::Guides::Cheatsheet]] - チートシート
+
+=item * [[Mojolicious::Guides::FAQ]] - FAQ
+
+=item * [[Mojolicious::Guides::CodingGuidelines]] - コーディングガイドライン
 　  　　　    
 (2011/11/1ごろまでのAPIの変更をすべて反映)
