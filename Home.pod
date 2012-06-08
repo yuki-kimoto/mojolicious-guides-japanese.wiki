@@ -1,7 +1,5 @@
 =encoding utf8
 
-=head1 Home
-
 =head1 Mojoliciousドキュメント 日本語訳
 
 =head1 Mojoliciousドキュメント 日本語訳
