@@ -1,6 +1,21 @@
 h2. 2012/6/7追記
 
 h3. 変更など
+* Mojoクラスにconfigメソッドが追加されました。
+* Mojo::Asset::Memoryにupgradeイベントが追加されました。
+* Mojo::Asset::Memoryにauto_upgrade属性が追加されました。
+* MOJO_BASE_DEBUG環境変数が追加されました。
+* Mojo::Contentクラスにdrainイベントが追加されました。
+* Mojo::IOLoop::Serverのresumeメソッドがstartにリネームされました。
+* Mojo::IOLoop::Serverのpauseメソッドがstopにリネームされました。
+* Mojo::IOLoop::Streamのresumeメソッドがstartにリネームされました。
+* Mojo::IOLoop::Streamのpauseメソッドがstopにリネームされました。
+* 各モジュールのioloop属性はreactorにリネームされました。
+* Mojo::IOWatcher, Mojo::IOWatcher::EVはMojo::Reactor, Mojo::Reactor::Poll, Mojo::Reactor::EVに
+* 機能が移行しました。
+* 環境変数MOJO_IOWACHTERがMOJO_REACTORに変更されました。
+* Mojo::Transaction::WebSocketのsend_frameメソッドとsend_messageメソッドは、sendメソッドに統合されました。
+* Mojo::UserAgentにoptionメソッドとpatchメソッドが追加されました。
 * IPV6のサポートのためにはNet::Socket::IPではなくて、Net::Socket::INET6が必要になりました。
 * Mojo::Pathにmergeメソッドが追加されました。
 * Bonjourのサポートが取り除かれました。
