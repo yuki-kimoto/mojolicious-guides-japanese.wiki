@@ -1,6 +1,6 @@
 =encoding utf8
 
-[[Mojoliciosuガイド|Home]]
+[[Mojoliciousガイド|Home]]
 
 =head1 Mojolicious::Guides::Routing
 
@@ -716,7 +716,7 @@ C<websocket>メソッドを使ってWebSocketハンドシェイクへアクセ�
     # /foo/*
     $r->route('/foo')->detour('bar#', name => 'Mojo');
 
-最小の埋め込み可能なアプリケーションは、[[Mojo]]のサブクラスで[[Mojolicious::Controller]]オブジェトを受け入れるためのC<handler>メソッドだけを持つクラスです。
+最小の埋め込み可能なアプリケーションは、[[Mojo]]のサブクラスで[[Mojolicious::Controller]]オブジェクトを受け入れるためのC<handler>メソッドだけを持つクラスです。
 
   package MyApp::Bar;
   use Mojo::Base 'Mojo';
@@ -730,7 +730,7 @@ C<websocket>メソッドを使ってWebSocketハンドシェイクへアクセ�
 
   1;
 
-感染名自分を含んだアプリケーションをあるプレフィックスの下にマウントするのに、
+完全な自分を含んだアプリケーションをあるプレフィックスの下にマウントするのに、
 [[Mojolicious::Plugin::Mount]]を利用することができます。
 
   use Mojolicious::Lite;
@@ -745,7 +745,7 @@ C<websocket>メソッドを使ってWebSocketハンドシェイクへアクセ�
 
 =head2 アプリケーションプラグイン
 
-[[Mojolicious]]アプリケーションを埋め込むの簡単ですが、自身を含めた再利用可能なプラグインとしてすべてをパッケージ化すればより簡単です。
+[[Mojolicious]]アプリケーションを埋め込むのは簡単ですが、自身を含めた再利用可能なプラグインとしてすべてをパッケージ化すればより簡単です。
 
   # プラグイン
   package Mojolicious::Plugin::MyEmbeddedApp;
