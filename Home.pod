@@ -140,3 +140,7 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 [[最近の主な変更点]] - 機能追加や変更点などの情報
 
 =cut
+
+=head2 Mojoliciousの日本語の情報など
+
+[[Webフレームワーク Mojolicious - サンプルコードによるPerl入門|http://d.hatena.ne.jp/perlcodesample/20101206/1298764341]]
