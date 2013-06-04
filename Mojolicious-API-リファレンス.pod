@@ -8,7 +8,7 @@
 
 =over 2
 
-=item * [[Mojo]] - ザ・ボックス
+=item * [[Mojo]] - HTML5 Webのためのダクトテープ
 
 =item * [[Mojo::Asset]] - 資源ベースクラス
  
