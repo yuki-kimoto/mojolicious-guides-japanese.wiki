@@ -24,19 +24,19 @@
 
 =item * [[Mojo::Collection]] - コレクション
 
-=item * [[Mojo::Content]] - HTTP 1.1のコンテントの基底クラス 
+=item * [[Mojo::Content]] - HTTPのコンテントの基底クラス 
 
-=item * [[Mojo::Content::MultiPart]] - HTTP 1.1 MultiPart Content Container 
+=item * [[Mojo::Content::MultiPart]] - HTTP MultiPart Content Container 
 
-=item * [[Mojo::Content::Single]] - HTTP 1.1コンテントのコンテナ 
+=item * [[Mojo::Content::Single]] - HTTPコンテントのコンテナ 
 
-=item * [[Mojo::Cookie]] - HTTP 1.1クッキーの基底クラス 
+=item * [[Mojo::Cookie]] - HTTPクッキーの基底クラス 
 
-=item * [[Mojo::Cookie::Request]] - HTTP 1.1リクエストのクッキーのコンテナ 
+=item * [[Mojo::Cookie::Request]] - HTTPリクエストのクッキーのコンテナ 
 
-=item * [[Mojo::Cookie::Response]] - HTTP 1.1レスポンスのクッキーのコンテナ 
+=item * [[Mojo::Cookie::Response]] - HTTPレスポンスのクッキーのコンテナ 
 
-=item * [[Mojo::CookieJar]] - HTTP 1.1ユーザーエージェントのためのクッキージャー 
+=item * [[Mojo::CookieJar]] - HTTPユーザーエージェントのためのクッキージャー 
 
 =item * [[Mojo::DOM]] - CSS3セレクタを利用できる小さなXML/HTML5のDOMパーサー
 
@@ -44,7 +44,7 @@
 
 =item * [[Mojo::DOM::HTML]] - HTML5/XMLエンジン
 
-=item * [[Mojo::Date]] - HTTP 1.1の日付のコンテナ
+=item * [[Mojo::Date]] - HTTPの日付のコンテナ
 
 =item * [[Mojo::EventEmitter]] - イベント発行体の基底クラス
 
@@ -74,11 +74,11 @@
 
 =item * [[Mojo::Log]] - Mojoのためのシンプルなロガー
 
-=item * [[Mojo::Message]] - HTTP 1.1 メッセージの基底クラス
+=item * [[Mojo::Message]] - HTTPメッセージの基底クラス
 
-=item * [[Mojo::Message::Request]] - HTTP 1.1リクエストのコンテナ
+=item * [[Mojo::Message::Request]] - HTTPリクエストのコンテナ
 
-=item * [[Mojo::Message::Response]] - HTTP 1.1レスポンスのコンテナ
+=item * [[Mojo::Message::Response]] - HTTPレスポンスのコンテナ
 
 =item * [[Mojo::Parameters]] - パラメーターのコンテナ
 
@@ -94,9 +94,9 @@
 
 =item * [[Mojo::Server::CGI]] - CGIサーバー
 
-=item * [[Mojo::Server::Daemon]] - 非同期IOのHTTP 1.1とWebSocketのサーバー
+=item * [[Mojo::Server::Daemon]] - 非同期IOのHTTPとWebSocketのサーバー
 
-=item * [[Mojo::Server::Hypnotoad]] - 非同期IOのHTTP 1.1とWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
+=item * [[Mojo::Server::Hypnotoad]] - 非同期IOのHTTPとWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
 
 =item * [[Mojo::Server::Morbo]] - 開発用サーバー
 
@@ -106,7 +106,7 @@
 
 =item * [[Mojo::Transaction]] - トランザクションの基底クラス
 
-=item * [[Mojo::Transaction::HTTP]] - HTTP 1.1トランザクションのコンテナ
+=item * [[Mojo::Transaction::HTTP]] - HTTPトランザクションのコンテナ
 
 =item * [[Mojo::Transaction::WebSocket]] - WebSocketトランザクションのコンテナ
 
@@ -114,13 +114,13 @@
 
 =item * [[Mojo::Upload]] - アップロードのコンテナ
 
-=item * [[Mojo::UserAgent]] - 非同期IOのHTTP 1.1とWebSocketのユーザーエージェント
+=item * [[Mojo::UserAgent]] - 非同期IOのHTTPとWebSocketのユーザーエージェント
 
 =item * [[Mojo::UserAgent::Transactor]] - ユーザーエージェントトランザクター
 
 =item * [[Mojo::Util]] - ポータブルなユーティリティ関数
 
-=item * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス 1.11
+=item * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス
 
 =item * [[Mojolicious::Command]] - コマンドの基底クラス 
 
@@ -218,9 +218,9 @@
 
 =item * [[mojo|mojo(スクリプト)]] - Mojoliciousコマンドシステム
 
-=item * [[hypnotoad]] - Hypnotoad HTTP 1.1 and WebSocketサーバー
+=item * [[hypnotoad]] - Hypnotoad HTTP and WebSocketサーバー
 
-=item * [[morbo]] - Morbo HTTP 1.1 and WebSocket開発サーバー
+=item * [[morbo]] - Morbo HTTP and WebSocket開発サーバー
 
 =back
 
