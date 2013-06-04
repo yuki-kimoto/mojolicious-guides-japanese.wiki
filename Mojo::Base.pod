@@ -13,24 +13,24 @@ Mojo::Base - Mojoプロジェクトのための最小限の基底クラス
   package Cat;
   use Mojo::Base -base;
 
-  has 'mouse';
-  has paws => 4;
-  has [qw(ears eyes)] => 2;
+  has name => 'Nyan';
+  has [qw(birds mice)] => 2;
 
   package Tiger;
   use Mojo::Base 'Cat';
 
+  has friend  => sub { Cat->new };
   has stripes => 42;
 
   package main;
   use Mojo::Base -strict;
 
-  my $mew = Cat->new(mouse => 'Mickey');
-  say $mew->paws;
-  say $mew->paws(5)->ears(4)->paws;
+  my $mew = Cat->new(name => 'Longcat');
+  say $mew->mice;
+  say $mew->mice(3)->birds(4)->mice;
 
-  my $rawr = Tiger->new(stripes => 23);
-  say $rawr->ears * $rawr->stripes;
+  my $rawr = Tiger->new(stripes => 23, mice => 0);
+  say $rawr->tap(sub { $_->friend->name('Tacgnol') })->mice;
 
 =head1 説明
 
@@ -48,12 +48,16 @@ L<Mojo::Base>は[[Mojo]]プロジェクトのための簡易な基底クラス�
   # use Mojo::Base -strict;
   use strict;
   use warnings;
+  use utf8;
   use feature ':5.10';
+  use IO::Handle ();
 
   # use Mojo::Base -base;
   use strict;
   use warnings;
+  use utf8;
   use feature ':5.10';
+  use IO::Handle ();
   use Mojo::Base;
   push @ISA, 'Mojo::Base';
   sub has { Mojo::Base::attr(__PACKAGE__, @_) }
@@ -61,7 +65,9 @@ L<Mojo::Base>は[[Mojo]]プロジェクトのための簡易な基底クラス�
   # use Mojo::Base 'SomeBaseClass';
   use strict;
   use warnings;
+  use utf8;
   use feature ':5.10';
+  use IO::Handle ();
   require SomeBaseClass;
   push @ISA, 'SomeBaseClass';
   use Mojo::Base;
@@ -95,18 +101,26 @@ L<Mojo::Base>は次のメソッドを実装しています。
 
 =head2 C<attr>
 
-  __PACKAGE__->attr('name');
-  __PACKAGE__->attr([qw/name1 name2 name3/]);
-  __PACKAGE__->attr(name => 'foo');
-  __PACKAGE__->attr(name => sub { ... });
-  __PACKAGE__->attr([qw/name1 name2 name3/] => 'foo');
-  __PACKAGE__->attr([qw/name1 name2 name3/] => sub { ... });
+  $object->attr('name');
+  BaseSubClass->attr('name');
+  BaseSubClass->attr([qw(name1 name2 name3)]);
+  BaseSubClass->attr(name => 'foo');
+  BaseSubClass->attr(name => sub {...});
+  BaseSubClass->attr([qw(name1 name2 name3)] => 'foo');
+  BaseSubClass->attr([qw(name1 name2 name3)] => sub {...});
 
-属性を生成します。
+ハッシュベースのオブジェクトのために、属性へのアクセッサを生成します。
 配列のリファレンスはひとつより多くの属性を生成するのに利用されます。
 オプショナルな第二引数はデフォルト値を設定するのに利用されます。
 この値は、定数かサブルーチンのリファレンスでなければなりません。
 サブルーチンのリファレンスは、設定された値が存在しないならば、アクセッサの読み込み時に実行されます。
+
+=head2 C<tap>
+
+  $object = $object->tap(sub {...});
+
+K 結合子, メソッドチェーンの中に入り込んで、チェーンの中のオブジェクトに処理を実行します。
+オブジェクトは、クロージャーヘ渡される最初の引数になり、C<$_>をとおして利用することもできます。
 
 =head1 デバッグ
 
@@ -119,6 +133,6 @@ C<MOJO_BASE_DEBUG>環境変数を追加の詳細メッセージ情報をC<STDERR
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/4更新)
 
 =cut
