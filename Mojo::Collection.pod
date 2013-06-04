@@ -12,7 +12,8 @@ Mojo::Collection - コレクション
 
   # 複数のコレクション
   use Mojo::Collection;
-  my $collection = Mojo::Collection->new(qw/just works/);
+  my $collection = Mojo::Collection->new(qw(just works));
+  unshift @$collection, 'it';
   $collection->map(sub { ucfirst })->each(sub {
     my ($word, $count) = @_;
     say "$count: $word";
@@ -20,7 +21,7 @@ Mojo::Collection - コレクション
 
   # もうひとつのコンストラクタを使用
   use Mojo::Collection 'c';
-  c(qw/a b c/)->join('/')->url_escape->say;
+  c(qw(a b c))->join('/')->url_escape->say;
 
 =head1 説明
 
@@ -62,18 +63,22 @@ Mojo::Collection - コレクション
 =head2 C<first>
 
   my $first = $collection->first;
+  my $first = $collection->first(qr/foo/);
   my $first = $collection->first(sub {...});
 
-コレクションの中のそれぞれの要素にクロージャーを適用し、クロージャーが真を返した最初の要素を返却します。
+コレクションの中のそれぞれの要素にクロージャーあるいは正規表現を適用し、
+正規表現がマッチあるいはクロージャーが真を返した最初の要素を返却します。
 
   my $five = $collection->first(sub { $_ == 5 });
 
 =head2 C<grep>
 
+  my $new = $collection->grep(qr/foo/);
   my $new = $collection->grep(sub {...});
 
-コレクションの中のそれぞれの要素にクロージャを適用し、
-クロージャーが真を返したすべての要素をもつ新しいコレクションを生成します。
+コレクションの中のそれぞれの要素に正規表現あるいはクロージャを適用し、
+正規表現がマッチあるいは、クロージャーが真を返したすべての要素
+をもつ新しいコレクションを生成します。
 
   my $interesting = $collection->grep(sub { /mojo/i });
 
@@ -92,6 +97,17 @@ Mojo::Collection - コレクション
 コレクションのそれぞれの要素にクロージャーを適用し、結果から新しいコレクションを生成します。
 
   my $doubled = $collection->map(sub { $_ * 2 });
+
+=head2 C<pluck>
+
+  my $new = $collection->pluck($method);
+  my $new = $collection->pluck($method, @args);
+
+コレクションのそれそれの要素に対してメソッドを呼び出し、
+結果から新しいコレクションを生成します。
+
+  # 下と等しいけれどより便利
+  my $new = $collection->map(sub { $_->$method(@args) });
 
 =head2 C<reverse>
 
@@ -126,10 +142,18 @@ Mojo::Collection - コレクション
 
   my $insensitive = $collection->sort(sub { uc(shift) cmp uc(shift) });
 
+=head1 エレメント
+
+エレメントにアクセスするために直接配列のリファレンス
+を利用することも可能です。
+
+  say $collection->[23];
+  say for @$collection;
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/5更新)
 
 =cut
