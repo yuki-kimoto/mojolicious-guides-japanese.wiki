@@ -6,19 +6,38 @@
 
 =head1 名前
 
-Mojo::Content - HTTP 1.1コンテンツの基底クラス
+Mojo::Content - HTTPコンテンツの基底クラス
 
 =head1 使い方
 
+  package Mojo::Content::MyContent;
   use Mojo::Base 'Mojo::Content';
+
+  sub body_contains  {...}
+  sub body_size      {...}
+  sub get_body_chunk {...}
 
 =head1 説明
 
-[[Mojo::Content]]はRFC 2616で説明されているHTTP 1.1コンテンツのための抽象基底クラスです。 
+[[Mojo::Content]]はRFC 2616で説明されているHTTPコンテンツのための抽象基底クラスです。 
 
 =head1 イベント
 
-[[Mojo::Content]]は次のイベントを発生させます。
+[[Mojo::Content]]は[[Mojo::EventEmitter]]からすべてのイベントを継承していて、
+[[Mojo::Content]]は新たにイベントを発生させます。
+
+=head2 C<body>
+
+  $content->on(body => sub {
+    my $content = shift;
+  });
+
+すべてのヘッダーが解析され、ボディが始まったときに一度だけ発行されます。
+
+  $content->on(body => sub {
+    my $content = shift;
+    $content->auto_upgrade(0) if $content->headers->header('X-No-MultiPart');
+  });
 
 =head2 C<drain>
 
@@ -32,19 +51,6 @@ Mojo::Content - HTTP 1.1コンテンツの基底クラス
   $content->on(drain => sub {
     my $content = shift;
     $content->write_chunk(time);
-  });
-
-=head2 C<body>
-
-  $content->on(body => sub {
-    my $content = shift;
-  });
-
-すべてのヘッダーが解析され、ボディが始まったときに一度だけ発行されます。
-
-  $content->on(body => sub {
-    my $content = shift;
-    $content->auto_upgrade(0) if $content->headers->header('X-No-MultiPart');
   });
 
 =head2 C<read>
@@ -78,7 +84,7 @@ Mojo::Content - HTTP 1.1コンテンツの基底クラス
   my $headers = $content->headers;
   $content    = $content->headers(Mojo::Headers->new);
 
-ヘッダー。
+ヘッダー。デフォルトは[[Mojo::Headers]]オブジェクト。
 
 =head2 C<max_leftover_size>
 
@@ -93,7 +99,16 @@ Mojo::Content - HTTP 1.1コンテンツの基底クラス
   my $relaxed = $content->relaxed;
   $content    = $content->relaxed(1);
 
-HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にします。
+接続を閉じることを停止する
+レスポンスのために
+緩やかな解析を有効にします。
+
+=head2 C<skip_body>
+
+  my $skip = $content->skip_body;
+  $content = $content->skip_body(1);
+
+ヘッダの解析の後に、ボディの解析をスキップして終了します。
 
 =head1 メソッド
 
@@ -105,12 +120,14 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
   my $found = $content->body_contains('foo bar baz');
 
 コンテンツが指定した文字列を含んでいるかチェックします。
+サブクラスでオーバーロードすることが想定されています。
 
 =head2 C<body_size>
 
   my $size = $content->body_size;
 
 バイトでのコンテンツのサイズ。
+サブクラスでオーバーロードすることが想定されています。
 
 =head2 C<boundary>
 
@@ -140,7 +157,7 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
   my $clone = $content->clone;
 
-可能であればコンテンツを複製します。
+可能であればコンテンツを複製します。そうでなければ未定義値を返却します。
 
 =head2 C<generate_body_chunk>
 
@@ -160,12 +177,6 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
 特定の位置から始まるヘッダーの断片を取得します。
 
-=head2 C<has_leftovers>
-
-  my $leftovers = $content->has_leftovers;
-
-レフトオーバーがあるかをチェックします。
-
 =head2 C<header_size>
 
   my $size = $content->header_size;
@@ -178,6 +189,12 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
 断片化された転送エンコーディング。
 
+=head2 C<is_compressed>
+
+  my $success = $content->is_compressed;
+
+コンテンツがgzipで圧縮されているかをチェックします。
+
 =head2 C<is_dynamic>
 
   my $success = $content->is_dynamic;
@@ -189,6 +206,12 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
   my $success = $content->is_finished;
 
 パーサーが終了しているかどうかをチェックします。
+
+=head2 C<is_limit_exceeded>
+
+  my $success = $content->is_limit_exceeded;
+
+バッファーがC<max_buffer_size>を超えていないかどうかをチェックします。
 
 =head2 C<is_multipart>
 
@@ -220,20 +243,6 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
 ボディを解析します。
 
-=head2 C<parse_body_once>
-
-  $content = $content->parse_body_once("Hi!");
-
-ボディを一度だけ解析します。
-
-=head2 C<parse_until_body>
-
-  $content = $content->parse_until_body(
-    "Content-Length: 12\r\n\r\nHello World!"
-  );
-
-ヘッダを解析してストップします。
-
 =head2 C<progress>
 
   my $bytes = $content->progress;
@@ -245,7 +254,7 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
   $content->write('Hello!');
   $content->write('Hello!', sub {...});
 
-動的なコンテンツを書き込みます。
+動的なコンテンツをノンブロッキングで書き込みます。
 オプションの排水のコールバックは
 すべてのデータが書き込まれると一度だけ呼び出されます。
 
@@ -254,7 +263,7 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
   $content->write_chunk('Hello!');
   $content->write_chunk('Hello!', sub {...});
 
-断片化されたコンテンツを書き込みます。
+コンテンツをノンブロッキングで、チャンクトランスファーエンコーディングを使って、書き込みます。
 オプションの排水のコールバックは
 すべてのデータが書き込まれると一度だけ呼び出されます。
 
@@ -262,6 +271,6 @@ HTTP 0.9と壊れたWebサーバーのために緩やかな解析を有効にし
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/5更新)
 
 =cut
