@@ -6,15 +6,23 @@
 
 =head1 名前
 
-Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラス
+Mojo::Asset - HTTPコンテンツ保存のための基底クラス
 
 =head1 使い方
 
+  package Mojo::Asset::MyAsset;
   use Mojo::Base 'Mojo::Asset';
+
+  sub add_chunk {...}
+  sub contains  {...}
+  sub get_chunk {...}
+  sub move_to   {...}
+  sub size      {...}
+  sub slurp     {...}
 
 =head1 説明
 
-[[Mojo::Asset]]はHTTP1.1コンテンツのストレージのための抽象基底クラスです。
+[[Mojo::Asset]]はHTTPコンテンツの保存のための抽象基底クラスです。
 
 =head1 属性
 
@@ -27,16 +35,12 @@ Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラ�
 
 より早くファイルが終わるように見せかけます。
 
-訳注: 先頭の文字を C<0> とする数値の位置でファイルが終了するように見せかけます。
-
 =head2 C<start_range>
 
   my $start = $asset->start_range;
   $asset    = $asset->start_range(0);
 
 より後でファイルが始まるように見せかけます。
-
-訳注: 先頭の文字を C<0> とする数値の位置からファイルが開始するように見せかけます。
 
 =head1 メソッド
 
@@ -59,9 +63,11 @@ Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラ�
 
 =head2 C<get_chunk>
 
-  my $chunk = $asset->get_chunk($offset);
+  my $bytes = $asset->get_chunk($offset);
+  my $bytes = $asset->get_chunk($offset, $max);
 
 指定した位置から始まる、データのチャンクを取得します。
+C<131072>バイトが最大のチャンクサイズのデフォルトです。
 サブクラスでオーバーロードされます。
 
 =head2 C<is_file>
@@ -70,9 +76,15 @@ Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラ�
 
 常に偽になります。
 
+=head2 C<is_range>
+
+  my $success = $asset->is_range;
+
+アセットがC<start_range>あるいはC<end_range>を持つかどうかをチェックします。
+
 =head2 C<move_to>
 
-  $asset = $asset->move_to('/foo/bar/baz.txt');
+  $asset = $asset->move_to('/home/sri/foo.txt');
 
 資源データを指定したファイルに移動します。
 サブクラスでオーバーロードされます。
@@ -95,6 +107,6 @@ Mojo::Asset - HTTP1.1コンテンツのストレージのための基底クラ�
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28 更新)
+(2013/6/4 更新)
 
 =cut
