@@ -10,7 +10,7 @@
 
 =item * [[Mojo]] - HTML5 Webのためのダクトテープ
 
-=item * [[Mojo::Asset]] - 資源ベースクラス
+=item * [[Mojo::Asset]] - HTTPコンテンツ保存のための基底クラス
  
 =item * [[Mojo::Asset::File]] - ファイル資源 
 
