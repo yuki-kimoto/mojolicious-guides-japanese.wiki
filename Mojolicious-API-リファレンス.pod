@@ -24,8 +24,6 @@
 
 =item * [[Mojo::Collection]] - コレクション
 
-=item * [[Mojo::Command]] - コマンドの基底クラス 
-
 =item * [[Mojo::Content]] - HTTP 1.1のコンテントの基底クラス 
 
 =item * [[Mojo::Content::MultiPart]] - HTTP 1.1 MultiPart Content Container 
@@ -123,6 +121,8 @@
 =item * [[Mojo::Util]] - ポータブルなユーティリティ関数
 
 =item * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス 1.11
+
+=item * [[Mojolicious::Command]] - コマンドの基底クラス 
 
 =item * [[Mojolicious::Command::cgi]] - CGIコマンド
 
