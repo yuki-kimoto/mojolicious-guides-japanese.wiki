@@ -4,10 +4,11 @@
 
 =head1 名前
 
-Mojo - ザ・ボックス
+Mojo - HTML5 Webのためのダクトテープ
 
 =head1 使い方
 
+  package MyApp;
   use Mojo::Base 'Mojo';
 
   # CGI, PSGI, HTTP, WebSocketsの複雑さのすべてをひとつのメソッド
@@ -68,9 +69,13 @@ Mojo - ザ・ボックス
 
 アプリケーションで利用するための完全な機能を持つHTTP1.1ユーザーエージェント。
 デフォルトは[[Mojo::UserAgent]]オブジェクトです。
+このユーザーエージェントはプラグインの中では使うべきでは
+ないということに注意してください。
+すでに進行中のノンブロッキングなリクエスト
+が新しいブロッキングリクエストと衝突するからです。
 
   # ブロッキングなリクエストを実行
-  my $body = $app->ua->get('mojolicio.us')->res->body;
+  my $body = $app->ua->get('example.com')->res->body;
 
 =head1 メソッド
 
@@ -100,19 +105,18 @@ C<log/mojo.log>へのロギングをセットアップします。
 
 アプリケーションの設定。
 
-  # 設定の扱い
-  $app->config->{foo} = 'bar';
-  my $foo = $app->config->{foo};
-  delete $app->config->{foo};
+  # 値の削除
+  my $foo = delete $app->config->{foo};
 
 =head2 C<handler>
 
-  $tx = $app->handler($tx);
+  $app->handler(Mojo::Transaction::HTTP->new);
 
 ハンドラーはアプリケーションやフレームワークへの主要なエントリーポイントで、
 それぞれの新しいトランザクション(通常は[[Mojo::Transaction::HTTP]]か
 [[Mojo::Transaction::WebSocket]])
 のために呼び出されます。
+サブクラスでオーバーロードされることを想定しています。
 
   sub handler {
     my ($self, $tx) = @_;
@@ -123,6 +127,6 @@ C<log/mojo.log>へのロギングをセットアップします。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28に更新)
+(2013/6/4に更新)
 
 =cut
