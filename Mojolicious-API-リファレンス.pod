@@ -14,7 +14,7 @@
  
 =item * [[Mojo::Asset::File]] - HTTPコンテンツのファイルストレージ
 
-=item * [[Mojo::Asset::Memory]] - インメモリー資源 
+=item * [[Mojo::Asset::Memory]] - HTTPコンテンツのメモリストレージ
 
 =item * [[Mojo::Base]] - Mojoプロジェクトのための小さなベースクラス 
 
