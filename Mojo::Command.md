@@ -1,1 +1,1 @@
-[[Mojo::Command]]は[[Mojolicious::Comannd]]に名称が変わりました。
+[[Mojo::Command]]は[[Mojolicious::Comand]]に名称が変わりました。
