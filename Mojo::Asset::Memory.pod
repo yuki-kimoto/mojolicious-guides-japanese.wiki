@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
+Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 
 =head1 使い方
 
@@ -18,7 +18,7 @@ Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
 
 =head1 説明
 
-[[Mojo::Asset::Memory]]はHTTP1.1コンテンツのためのメモリストレージのバックエンドです。
+[[Mojo::Asset::Memory]]はHTTPコンテンツのためのメモリストレージのバックエンドです。
 
 =head1 イベント
 
@@ -59,7 +59,6 @@ Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
 最大の資源バイトサイズ、この限界に達成した後にのみ、
 [[Mojo::Asset::File]]へのアップグレードが試みられます。
 デフォルトはC<MOJO_MAX_MEMORY_SIZE>の値か、C<262144>です。
-この属性は実験的なものなので、警告なしに変更されるかもしれません。
 
 =head1 メソッド
 
@@ -87,9 +86,11 @@ Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
 
 =head2 C<get_chunk>
 
-  my $chunk = $mem->get_chunk($offset);
+  my $bytes = $mem->get_chunk($offset);
+  my $bytes = $mem->get_chunk($offset, $max);
 
 指定した位置から始まる、データのチャンクを取得します。
+最大チャンクサイズのデフォルトはC<131072>バイトです。
 
 =head2 C<move_to>
 
@@ -113,6 +114,6 @@ Mojo::Asset::Memory - HTTP1.1コンテンツのためのメモリストレージ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/4更新)
 
 =cut
