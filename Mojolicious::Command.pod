@@ -2,22 +2,17 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 Mojo::Command
+=head1 Mojolicious::Command
 
 =head1 名前
 
-Mojo::Command - コマンド基底クラス
+Mojolicious::Command - コマンド基底クラス
 
 =head1 使い方
 
   # 小文字のコマンド名
   package Mojolicious::Command::mycommand;
-
-  # サブクラス
-  use Mojo::Base 'Mojo::Command';
-
-  # コマンドラインオプションの面倒を見る
-  use Getopt::Long 'GetOptions';
+  use Mojo::Base 'Mojolicious::Command';
 
   # 短い説明
   has description => "My first Mojo command.\n";
@@ -30,27 +25,33 @@ Mojo::Command - コマンド基底クラス
     -s, --something   Does something.
   EOF
 
-  # <ここには適切なフューチュラマの引用を>
   sub run {
-    my $self = shift;
+    my ($self, @args) = @_;
 
-    # ハンドルオプション
-    local @ARGV = @_ if @_;
-    GetOptions('something' => sub { $something = 1 });
-
-    # Magic here! :)
+    # 何かを書く
   }
 
 =head1 説明
 
-[[Mojo::Command]]は[[Mojo]]コマンドの抽象基底クラスです。
+[[Mojolicious::Command]]は[[Mojo]]コマンドの抽象基底クラスです。
 
 デフォルトで利用できるコマンドのリストについては[[Mojolicious::Commands]]を見てください。
 
 =head1 属性
 
-[[Mojo::Command]]は次の属性を実装しています。
+[[Mojolicious::Command]]は次の属性を実装しています。
 
+=head2 C<app>
+
+  my $app  = $command->app;
+  $command = $command->app(MyApp->new);
+
+コマンドのためのアプリケーション。
+デフォルトは[[Mojo::HelloWorld]]オブジェクト。
+
+  # 内観
+  say "Template path: $_" for @{$command->app->renderer->paths};
+  
 =head2 C<description>
 
   my $description = $command->description;
@@ -64,13 +65,6 @@ Mojo::Command - コマンド基底クラス
   $command  = $command->quiet(1);
 
 コマンドの出力の制限。
-
-=head2 C<message>
-
-  my $message = $commands->message;
-  $commands   = $commands->message('Hello World!');
-
-利用できるコマンドがリストされる前の短い使用方法のメッセージ
 
 =head2 C<usage>
 
@@ -95,17 +89,8 @@ Mojo::Command - コマンド基底クラス
 
 =head1 メソッド
 
-[[Mojo::Command]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+[[Mojolicious::Command]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを継承しています。
-
-=head2 C<app>
-
-  my $app = $command->app;
-
-現在のアクティブなアプリケーション。
-
-  # 内部を見る
-  say "Template path: $_" for @{$command->app->renderer->paths};
 
 =head2 C<chmod_file>
 
@@ -117,26 +102,14 @@ Mojo::Command - コマンド基底クラス
 
   $command = $command->chmod_rel_file('foo/bar.txt', 0644);
 
+ファイルのモードを変更します。
+
+=head2 C<chmod_rel_file>
+
+  $command = $command->chmod_rel_file('foo/foo.txt', 0644);
+
 ポータブルに相対ファイルのモードを変更します。
-
-=head2 C<class_to_file>
-
-  my $file = $command->class_to_file('Foo::Bar');
-
-クラス名をファイル名に変換します。
-
-  Foo::Bar -> foo_bar
-  FOO::Bar -> foobar
-  FooBar   -> foo_bar
-  FOOBar   -> foobar
-
-=head2 C<class_to_path>
-
-  my $path = $command->class_to_path('Foo::Bar');
-
-クラス名をパスに変換します。
-
-  Foo::Bar -> Foo/Bar.pm
+現在のワーキングディレクトリからの相対パスで指定できます。
 
 =head2 C<create_dir>
 
@@ -149,27 +122,6 @@ Mojo::Command - コマンド基底クラス
   $command = $command->create_rel_dir('foo/bar/baz');
 
 ポータブルに相対ディレクトリを作成します。
-
-=head2 C<detect>
-
-  my $env = $commands->detect;
-  my $env = $commands->detect($guess);
-
-環境を検知しようとします。
-
-=head2 C<get_all_data>
-
-  my $all = $command->get_all_data;
-  my $all = $command->get_all_data('Some::Class');
-
-クラスのC<DATA>セクションからすべての埋め込まれたファイルを抽出します。
-
-=head2 C<get_data>
-
-  my $data = $command->get_data('foo_bar');
-  my $data = $command->get_data('foo_bar', 'Some::Class');
-
-クラスのC<DATA>セクションから埋め込まれたファイルを抽出します。
 
 =head2 C<help>
 
@@ -187,49 +139,60 @@ Mojo::Command - コマンド基底クラス
 
   my $path = $command->rel_file('foo/bar.txt');
 
-ポータブルにUNIXスタイルの相対パスから絶対パスを生成します(ファイル名)。
+ポータブルに現在の作業ディレクトリからのUNIXスタイルの相対パスから絶対パスを生成します(ファイル名)。
 
 =head2 C<render_data>
 
+  my $data = $command->render_data('foo_bar');
   my $data = $command->render_data('foo_bar', @args);
 
+[[Mojo::Template]]を使って
 コマンドクラスのC<DATA>セクションを元にテンプレートを描画します。
 
 =head2 C<render_to_file>
 
-  $command = $command->render_to_file('foo_bar', '/foo/bar.txt');
+  $command = $command->render_to_file('foo_bar', '/home/sri/foo.txt');
+  $command = $command->render_to_file('foo_bar', '/home/sri/foo.txt', @args);
 
-コマンドクラスのC<DATA>セクションを元にテンプレートをファイルに描画します。
+[[Mojo::Template]]を使って、
+コマンドクラスのC<DATA>セクションを元にテンプレートをファイルに描画し、
+必要であればディレクトリも作成されます。
 
 =head2 C<render_to_rel_file>
 
   $command = $command->render_to_rel_file('foo_bar', 'foo/bar.txt');
 
-コマンドクラスのC<DATA>セクションを元にテンプレートを相対ファイルに描画します。
+[[Mojo::Template]]を使って、
+ポータブルに
+コマンドクラスのC<DATA>セクションを元にテンプレートを
+現在の作業ディレクトリからの相対パスでファイルに描画し、
+必要であればディレクトリも作成されます。
 
 =head2 C<run>
 
   $commands->run;
   $commands->run(@ARGV);
 
-コマンドをロードし、実行します。
+コマンドを実行します。
+サブクラスでオーバーロードすることが想定されています。
 
 =head2 C<write_file>
 
   $command = $command->write_file('/foo/bar.txt', 'Hello World!');
 
-ポータブルにテキストをファイルに書き込みます。
+テキストをファイルに書き込み、必要であればディレクトも作成します。
 
 =head2 C<write_rel_file>
 
   $command = $command->write_rel_file('foo/bar.txt', 'Hello World!');
 
-ポータブルにテキストを相対ファイルに書き込みます。
+ポータブルにテキストを相対ファイルに書き込み、
+必要であればディレクトリも作成します。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2011/5/28更新)
+(2013/6/5更新)
 
 =cut
