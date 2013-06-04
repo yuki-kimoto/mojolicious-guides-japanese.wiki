@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Content::MultiPart - HTTP 1.1マルチパートコンテンツのコンテナ
+Mojo::Content::MultiPart - HTTPマルチパートコンテンツのコンテナ
 
 =head1 使い方
 
@@ -33,8 +33,7 @@ HTTP 1.1マルチパートコンテンツのための
     my ($multi, $single) = @_;
   });
 
-Emitted when a new 新たしい[[Mojo::Content::Single]]の部分が開始するときに、発行されます。
-このイベントは実験的なものなので、警告なしに変更されることがあることに注意してください。
+新らしい[[Mojo::Content::Single]]の部分が開始するときに、発行されます。
 
   $multi->on(part => sub {
     my ($multi, $single) = @_;
@@ -89,7 +88,7 @@ Emitted when a new 新たしい[[Mojo::Content::Single]]の部分が開始する
 
   my $clone = $multi->clone;
 
-可能であればコンテンツを複製します。
+可能であればコンテンツを複製し、できないときは未定義値を返却します。
 
 =head2 C<get_body_chunk>
 
@@ -107,6 +106,6 @@ Emitted when a new 新たしい[[Mojo::Content::Single]]の部分が開始する
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/5更新)
 
 =cut
