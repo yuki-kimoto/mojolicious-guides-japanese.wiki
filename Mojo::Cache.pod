@@ -52,6 +52,6 @@ Mojo::Cache - 素朴なインメモリーキャッシュ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/4更新)
 
 =cut
