@@ -6,18 +6,19 @@
 
 =head1 名前
 
-Mojo::Content::Single - HTTP 1.1コンテンツのコンテナ
+Mojo::Content::Single - HTTPコンテンツのコンテナ
 
 =head1 使い方
 
   use Mojo::Content::Single;
 
-  my $content = Mojo::Content::Single->new;
-  $content->parse("Content-Length: 12\r\n\r\nHello World!");
+  my $single = Mojo::Content::Single->new;
+  $single->parse("Content-Length: 12\x0d\x0a\x0d\x0aHello World!");
+  say $single->headers->content_length;
 
 =head1 説明
 
-[[Mojo::Content::Single]]はRFC 2616で説明されているHTTP 1.1コンテンツのコンテナです。 
+[[Mojo::Content::Single]]はRFC 2616で説明されているHTTPコンテンツのコンテナです。 
 
 =head1 イベント
 
@@ -103,6 +104,6 @@ Mojo::Content::Single - HTTP 1.1コンテンツのコンテナ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/5更新)
 
 =cut
