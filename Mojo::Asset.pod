@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Asset - HTTPコンテンツ保存のための基底クラス
+Mojo::Asset - HTTPコンテンツのストレージの基底クラス
 
 =head1 使い方
 
