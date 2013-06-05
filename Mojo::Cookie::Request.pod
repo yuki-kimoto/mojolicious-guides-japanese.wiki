@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Cookie::Request - HTTP 1.1リクエストのクッキーのコンテナ
+Mojo::Cookie::Request - HTTPリクエストのクッキー
 
 =head1 使い方
 
@@ -15,11 +15,11 @@ Mojo::Cookie::Request - HTTP 1.1リクエストのクッキーのコンテナ
   my $cookie = Mojo::Cookie::Request->new;
   $cookie->name('foo');
   $cookie->value('bar');
-  say $cookie;
+  say "$cookie";
 
 =head1 説明
 
-[[Mojo::Cookie::Request]]はHTTP 1.1リクエストクッキーのコンテナです。
+[[Mojo::Cookie::Request]]はHTTPリクエストクッキーです。
 
 =head1 属性
 
@@ -32,13 +32,13 @@ Mojo::Cookie::Request - HTTP 1.1リクエストのクッキーのコンテナ
 
 =head2 C<parse>
 
-  my $cookies = $cookie->parse('$Version=1; f=b; $Path=/');
+  my $cookies = Mojo::Cookie::Request->parse('f=b; g=a');
 
 クッキーを解析します。
 
 =head2 C<to_string>
 
-  my $string = $cookie->to_string;
+  my $str = $cookie->to_string;
 
 クッキーを描画します。
 
@@ -46,6 +46,6 @@ Mojo::Cookie::Request - HTTP 1.1リクエストのクッキーのコンテナ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/5更新)
 
 =cut
