@@ -36,8 +36,6 @@
 
 =item * [[Mojo::Cookie::Response]] - HTTPレスポンスのクッキーのコンテナ 
 
-=item * [[Mojo::CookieJar]] - HTTPユーザーエージェントのためのクッキージャー 
-
 =item * [[Mojo::DOM]] - CSS3セレクタを利用できる小さなXML/HTML5のDOMパーサー
 
 =item * [[Mojo::DOM::CSS]] - CSS3セレクタエンジン
@@ -115,6 +113,8 @@
 =item * [[Mojo::Upload]] - アップロードのコンテナ
 
 =item * [[Mojo::UserAgent]] - 非同期IOのHTTPとWebSocketのユーザーエージェント
+
+=item * [[Mojo::UserAgent::CookieJar]] - HTTPユーザーエージェントのためのクッキージャー 
 
 =item * [[Mojo::UserAgent::Transactor]] - ユーザーエージェントトランザクター
 
