@@ -6,7 +6,7 @@
 
 =head1 NAME
 
-Mojo::Cookie::Response - HTTP 1.1レスポンスのクッキーのコンテナ
+Mojo::Cookie::Response - HTTPレスポンスのクッキーのコンテナ
 
 =head1 使い方
 
@@ -15,11 +15,11 @@ Mojo::Cookie::Response - HTTP 1.1レスポンスのクッキーのコンテナ
   my $cookie = Mojo::Cookie::Response->new;
   $cookie->name('foo');
   $cookie->value('bar');
-  say $cookie;
+  say "$cookie";
 
 =head1 説明
 
-[[Mojo::Cookie::Response]]はHTTP 1.1レスポンスクッキーのコンテナです。
+[[Mojo::Cookie::Response]]はHTTPレスポンスクッキーです。
 
 =head1 属性
 
@@ -38,7 +38,10 @@ Mojo::Cookie::Response - HTTP 1.1レスポンスのクッキーのコンテナ
   my $httponly = $cookie->httponly;
   $cookie      = $cookie->httponly(1);
 
-HTTPのみフラグ
+HTTPのみフラグ。
+クライアント側のスクリプトが
+このクッキーにアクセスすることを
+防ぎます。
 
 =head2 C<max_age>
 
@@ -59,7 +62,9 @@ HTTPのみフラグ
   my $secure = $cookie->secure;
   $cookie    = $cookie->secure(1);
 
-セキュアフラグ。
+セキュアフラグ。ブラウザーが
+HTTPS接続のみでこのクッキーを
+送信することを指示します。
 
 =head1 メソッド
 
@@ -70,6 +75,7 @@ HTTPのみフラグ
 
   my $expires = $cookie->expires;
   $cookie     = $cookie->expires(time + 60);
+  $cookie     = $cookie->expires(Mojo::Date->new(time + 60));
 
 秒におけるクッキーの期限。
 
@@ -89,6 +95,6 @@ HTTPのみフラグ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/5更新)
 
 =cut
