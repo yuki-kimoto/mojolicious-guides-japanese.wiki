@@ -4,11 +4,15 @@
 
 =head1 名前
 
-Mojo::Cookie - HTTP 1.1クッキーの基底クラス
+Mojo::Cookie - HTTPクッキーの基底クラス
 
 =head1 使い方
 
+  package Mojo::Cookie::MyCookie;
   use Mojo::Base 'Mojo::Cookie';
+
+  sub parse     {...}
+  sub to_string {...}
 
 =head1 説明
 
@@ -42,18 +46,20 @@ Mojo::Cookie - HTTP 1.1クッキーの基底クラス
   my $cookies = $cookie->parse($string);
 
 クッキーを解析します。
-サブクラスでオーバーロードされます。
+サブクラスでオーバーロードされることを想定しています。
 
 =head2 C<to_string>
 
-  my $string = $cookie->to_string;
+  my $str = $cookie->to_string;
+  my $str = "$cookie";
 
 クッキーを描画します。
+サブクラスでオーバーロードされることを想定しています。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/4更新)
 
 =cut
