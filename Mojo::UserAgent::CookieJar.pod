@@ -4,20 +4,36 @@
 
 =head1 名前
 
-Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキーの入れ物(Jar)
+Mojo::UserAgent::CookieJar - HTTPユーザーエージェントのためのクッキーの入れ物(Jar)
 
 =head1 使い方
 
-  use Mojo::CookieJar;
-  my $jar = Mojo::CookieJar->new;
+  use Mojo::UserAgent::CookieJar;
 
+  # Add response cookies
+  my $jar = Mojo::UserAgent::CookieJar->new;
+  $jar->add(
+    Mojo::Cookie::Response->new(
+      name   => 'foo',
+      value  => 'bar',
+      domain => 'localhost',
+      path   => '/test'
+    )
+  );
+
+  # Find request cookies
+  for my $cookie ($jar->find(Mojo::URL->new('http://localhost/test'))) {
+    say $cookie->name;
+    say $cookie->value;
+  }
+  
 =head1 説明
 
-[[Mojo::CookieJar]]はHTTP 1.1 ユーザーエージェントのための最小限で緩やかなのクッキーの入れ物(Jar)です。
+[[Mojo::UserAgent::CookieJar]]はHTTPユーザーエージェントのための最小限で緩やかなのクッキーの入れ物(Jar)です。
 
 =head1 属性
 
-[[Mojo::CookieJar]]は次の属性を実装しています。
+[[Mojo::UserAgent::CookieJar]]は次の属性を実装しています。
 
 =head2 C<max_cookie_size>
 
@@ -28,7 +44,7 @@ Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキ�
 
 =head1 メソッド
 
-[[Mojo::CookieJar]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+[[Mojo::UserAgent::CookieJar]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 C<add>
@@ -36,6 +52,12 @@ Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキ�
   $jar = $jar->add(@cookies);
 
 複数の[[Mojo::Cookie::Response]]オブジェクトを入れ物に追加します。
+
+=head2 C<all>
+
+  my @cookies = $jar->all;
+
+入れ物に現在保存されているすべての[[Mojo::Cookie::Response]]オブジェクトを返却します。
 
 =head2 C<empty>
 
@@ -65,6 +87,6 @@ Mojo::CookieJar - HTTP 1.1 ユーザーエージェントのためのクッキ�
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2012/6/5更新)
 
 =cut
