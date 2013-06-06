@@ -6,14 +6,18 @@
 
 =head1 名前
 
-Mojo::Home - Mojoプロジェクトのルートディレクトリの検知とアクセス
+Mojo::Home - ホーム、スゥートホーム!
 
 =head1 使い方
 
   use Mojo::Home;
 
+  # プロジェクトのルートディレクトリを見つけて、扱う
   my $home = Mojo::Home->new;
   $home->detect;
+  say $home->lib_dir;
+  say $home->rel_file('templates/layouts/default.html.ep');
+  say "$home";
 
 =head1 説明
 
@@ -22,13 +26,6 @@ Mojo::Home - Mojoプロジェクトのルートディレクトリの検知とア
 =head1 属性
 
 [[Mojo::Home]]は次の属性を実装しています。
-
-=head2 C<app_class>
-
-  my $class = $home->app_class;
-  $home     = $home->app_class('Foo::Bar');
-
-アプリケーションクラス。
 
 =head1 メソッド
 
@@ -47,7 +44,7 @@ Mojo::Home - Mojoプロジェクトのルートディレクトリの検知とア
   $home = $home->detect;
   $home = $home->detect('My::App');
 
-アプリケーションクラスからホームディレクトリを検知します。
+C<MOJO_HOME>環境変数かアプリケーションクラスからホームディレクトリを検知します。
 
 =head2 C<lib_dir>
 
@@ -62,13 +59,13 @@ C<lib>ディレクトリのパス。
 
 ディレクトリとサブディレクトリを再帰的にたどって、すべてのファイルをリストします。
 
-  $home->rel_file($home->list_files('templates/layouts')->[1]);
+  say $home->rel_file($home->list_files('templates/layouts')->[1]);
 
 =head2 C<mojo_lib_dir>
 
   my $path = $home->mojo_lib_dir;
 
-Mojoliciousがインストールされているlibディレクトリのパス。
+[[Mojolicious]]がインストールされているlibディレクトリのパス。
 
 =head2 C<parse>
 
@@ -80,21 +77,13 @@ Mojoliciousがインストールされているlibディレクトリのパス。
 
   my $path = $home->rel_dir('foo/bar');
 
-相対ディレクトリのために絶対パスを生成します。
+ホームディレクトからの相対ディレクトリを指定して、絶対パスをポータブルに生成します。
 
 =head2 C<rel_file>
 
   my $path = $home->rel_file('foo/bar.html');
 
-相対ファイルのために絶対パスを生成します。
-
-=head2 C<slurp_rel_file>
-
-  my $string = $home->slurp_rel_file('foo/bar.html');
-
-ファイルのすべてのデータを一度に読み込みます。
-
-  my $content = $home->slurp_rel_file($home->list_files('public')->[1]);
+ホームディレクトからの相対ファイルを指定して、絶対パスをポータブルに生成します。
 
 =head2 C<to_string>
 
@@ -107,6 +96,6 @@ Mojoliciousがインストールされているlibディレクトリのパス。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
