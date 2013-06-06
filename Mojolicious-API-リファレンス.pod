@@ -54,7 +54,7 @@
 
 =item * [[Mojo::Home]] -ホーム、スゥートホーム!
 
-=item * [[Mojo::IOLoop]] - 非同期TCPクライアントとサーバのための小さな装置
+=item * [[Mojo::IOLoop]] - 最小限のイベントループ
 
 =item * [[Mojo::IOLoop::Client]] - 非同期のTCPクライアント
 
