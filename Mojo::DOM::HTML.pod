@@ -23,19 +23,13 @@ Mojo::DOM::HTML - HTML5/XMLエンジン
 
 [[Mojo::DOM::HTML]]は次の属性を実装しています。
 
-=head2 C<charset>
-
-  my $charset = $html->charset;
-  $html       = $html->charset('UTF-8');
-
-HTML5/XMLをデコード・エンコードするために利用される文字コード
-
 =head2 C<tree>
 
   my $tree = $html->tree;
   $html    = $html->tree(['root', ['text', 'lalala']]);
 
 ドキュメントオブジェクトモデル。
+この構造は、とても動的なので、とても慎重に利用されるべきです。
 
 =head2 C<xml>
 
@@ -66,6 +60,6 @@ DOMをXMLに描画します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
