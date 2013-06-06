@@ -11,7 +11,12 @@ Mojo::Exception - 状況つきの例外
 =head1 使い方
 
   use Mojo::Exception;
-  my $e = Mojo::Exception->new;
+
+  # 例外を投げる
+  Mojo::Exception->throw('Not again!');
+
+  # 例外のカスタマイズ
+  die Mojo::Exception->new('Not again!')->trace(2)->verbose(1);
 
 =head1 説明
 
@@ -56,13 +61,6 @@ Mojo::Exception - 状況つきの例外
 
 例外メッセージ。
 
-=head2 C<raw_message>
-
-  my $message = $e->raw_message;
-  $e          = $e->raw_message('Oops!');
-
-生の処理されていない例外メッセージ
-
 =head2 C<verbose>
 
   my $verbose = $e->verbose;
@@ -85,7 +83,7 @@ Mojo::Exception - 状況つきの例外
 =head2 C<throw>
 
   Mojo::Exception->throw('Oops!');
-  Mojo::Exception->throw('Oops!', $files, $name);
+  Mojo::Exception->throw('Oops!', $files);
 
 スタックトレースつきの例外を発生させます。
 
@@ -94,19 +92,19 @@ Mojo::Exception - 状況つきの例外
   my $string = $e->to_string;
   my $string = "$e";
 
-状況つきの例外を描画します。
+例外を描画します。
 
 =head2 C<trace>
 
   $e = $e->trace;
   $e = $e->trace(2);
 
-スタックトレースを実行します。
+スタックトレースを保存します。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
