@@ -4,16 +4,16 @@
 
 =head1 名前
 
-Mojo::IOLoop::Stream - 非同期のI/Oストリーム
+Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 =head1 使い方
 
   use Mojo::IOLoop::Stream;
 
-  # kクライアントのストリーム
+  # クライアントのストリーム
   my $stream = Mojo::IOLoop::Stream->new($handle);
   $stream->on(read => sub {
-    my ($stream, $chunk) = @_;
+    my ($stream, $bytes) = @_;
     ...
   });
   $stream->on(close => sub {
@@ -29,19 +29,23 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
   $stream->start;
   $stream->stop;
 
+  # 必要であればリアクターを開始
+  $stream->reactor->start unless $stream->reactor->is_running;
+
 =head1 説明
 
 [[Mojo::IOLoop::Stream]]は[[Mojo::IOLoop]]で利用されるI/Oストリームのコンテナです。
-このモジュールは実験的なもので、警告なしに変更される可能性があることに注意してください。.
 
 =head1 イベント
 
-[[Mojo::IOLoop::Stream]]は次のイベントを発行することができます。
+[[Mojo::IOLoop::Stream]]は[[ Mojo::EventEmitter]]からすべてのイベントを継承しており、
+次の新しいイベントを発行することができます。
 
 =head2 C<close>
 
   $stream->on(close => sub {
     my $stream = shift;
+    ...
   });
 
 ストリームが閉じられれば、安全に発行されます。
@@ -50,6 +54,7 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 
   $stream->on(drain => sub {
     my $stream = shift;
+    ...
   });
 
 すべてのデータが書き込まれれたときに一度だけ、安全に発行されます。
@@ -57,7 +62,8 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 =head2 C<error>
 
   $stream->on(error => sub {
-    my ($stream, $error) = @_;
+    my ($stream, $err) = @_;
+    ...
   });
 
 ストリームでエラーが起これば、安全に発行されます。
@@ -65,7 +71,8 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 =head2 C<read>
 
   $stream->on(read => sub {
-    my ($stream, $chunk) = @_;
+    my ($stream, $bytes) = @_;
+    ...
   });
 
 新しいデータがストリームに到達すれば、安全に発行されます。
@@ -74,6 +81,7 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 
   $stream->on(timeout => sub {
     my $stream = shift;
+    ...
   });
 
 ストリームが、とても長い間非アクティブになり、自動的にストリームが閉じられれば、
@@ -82,7 +90,8 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 =head2 C<write>
 
   $stream->on(write => sub {
-    my ($stream, $chunk) = @_;
+    my ($stream, $bytes) = @_;
+    ...
   });
 
 新しいデータがストリームに書きこままれれば、安全に発行されます。
@@ -125,6 +134,12 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 
 ストリームをすぐに閉じます。
 
+=head2 C<close_gracefully>
+
+  $stream->close_gracefully;
+
+ストリームを徐々に閉じます。
+
 =head2 C<handle>
 
   my $handle = $stream->handle;
@@ -135,7 +150,7 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 
   my $success = $stream->is_readable;
 
-ストリームが読み込み可能であるかどうかをすばやくチェックします。
+ストリームが読み込み可能であるかどうかをすばやくノンブロッキングでチェックします。
 汚染されたソケットを識別するのに役立ちます。
 
 =head2 C<is_writing>
@@ -162,6 +177,15 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 
 ストリームからハンドルを盗み、自動的に閉じられるのを防ぎます。
 
+=head2 C<timeout>
+
+  my $timeout = $stream->timeout;
+  $stream     = $stream->timeout(45);
+
+自動的にストリームが非アクティブになるまでの最大の秒数です。
+デフォルトはC<15>です。
+この値をC<0>に設定するとこのストリームが無制限に非アクティブになることを許可します。
+
 =head2 C<write>
 
   $stream->write('Hello!');
@@ -174,6 +198,6 @@ Mojo::IOLoop::Stream - 非同期のI/Oストリーム
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
