@@ -12,6 +12,9 @@ Mojo::HelloWorld - Hello World!
 
   use Mojo::HelloWorld;
 
+  my $hello = Mojo::HelloWorld->new;
+  $hello->start;
+
 =head1 説明
 
 [[Mojo::HelloWorld]]はデフォルトの[[Mojo]]アプリケーションで、
@@ -21,6 +24,6 @@ Mojo::HelloWorld - Hello World!
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
