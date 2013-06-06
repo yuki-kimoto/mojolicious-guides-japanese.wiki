@@ -58,7 +58,7 @@
 
 =item * [[Mojo::IOLoop::Client]] - 非同期のTCPクライアント
 
-=item * [[Mojo::IOLoop::Delay]] - イベントの同期
+=item * [[Mojo::IOLoop::Delay]] - コールバックを扱って、イベントのフローを制御する
 
 =item * [[Mojo::IOLoop::Server]] - 非同期のTCPサーバー
 
