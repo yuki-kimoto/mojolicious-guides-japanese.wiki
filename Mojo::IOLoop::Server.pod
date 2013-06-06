@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::IOLoop::Server - 非同期のTCPサーバー
+Mojo::IOLoop::Server - ノンブロッキングなTCPサーバー
 
 =head1 使い方
 
@@ -22,6 +22,9 @@ Mojo::IOLoop::Server - 非同期のTCPサーバー
   $server->start;
   $server->stop;
 
+  # 必要であればリアクターを開始
+  $server->reactor->start unless $server->reactor->is_running;
+
 =head1 説明
 
 [[Mojo::IOLoop::Server]]は[[Mojo::IOLoop]]のためにTCPコネクションを受け入れます。
@@ -29,7 +32,8 @@ Mojo::IOLoop::Server - 非同期のTCPサーバー
 
 =head1 イベント
 
-L<Mojo::IOLoop::Server>次のイベントを発行することができます。
+[[Mojo::IOLoop::Server]]は[[Mojo::EventEmitter]]のすべてのイベントを継承しており、
+次の新しいイベントを発行することができます。
 
 =head2 C<accept>
 
@@ -43,12 +47,12 @@ L<Mojo::IOLoop::Server>次のイベントを発行することができます。
 
 [[Mojo::IOLoop::Server]]は次の属性を実装しています。
 
-=head2 C<accepts>
+=head2 C<multi_accept>
 
-  my $accepts = $server->accepts;
-  $server     = $server->accepts(10);
+  my $multi = $server->multi_accept;
+  $server   = $server->multi_accept(100);
 
-一度に受け入れることが可能な接続の数。デフォルトはC<10>です。
+一度に受け入れることが可能な接続の数。デフォルトはC<50>です。
 
 =head2 C<reactor>
 
@@ -68,7 +72,7 @@ L<Mojo::IOLoop::Server>次のイベントを発行することができます。
   my $id = $loop->listen(port => 3000);
 
 新しいリッスン(listen)ソケットを生成します。
-TLSのサポートはL<IO::Socket::SSL>にIPv6のサポートはL<IO::Socket::INET6>
+TLSのサポートはL<IO::Socket::SSL>(1.75+) にIPv6のサポートはL<IO::Socket::INET6> (0.16+)
 に依存していることに注意してください。
 
 下記のオプションが現在利用できます。
@@ -103,6 +107,10 @@ TLS証明書ファイルのパス。デフォルトは組み込みのテスト�
 
 TLSキーファイルへのパス。デフォルトは組み込みのテストキーです。
 
+=item C<tls_verify>
+
+TLSバリフィケーションモード。デフォルトはC<0x03>.
+
 =back
 
 =head2 C<generate_port>
@@ -110,6 +118,7 @@ TLSキーファイルへのパス。デフォルトは組み込みのテスト�
   my $port = $server->generate_port;
 
 フリーのTCPポートを検索します。
+主に試験のためのユーティリティ機能として利用されます。
 
 =head2 C<start>
 
@@ -127,6 +136,6 @@ TLSキーファイルへのパス。デフォルトは組み込みのテスト�
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
