@@ -31,6 +31,24 @@ Mojo::EventEmitter - イベントエミッターの基底クラス
 
 [[Mojo::EventEmitter]]はイベント発行オブジェクトのためのシンプルな基底クラスです。
 
+=head1 イベント
+
+[[Mojo::EventEmitter]]は次のイベントを発行します。
+
+=head2 C<error>
+
+  $e->on(error => sub {
+    my ($e, $err) = @_;
+    ...
+  });
+
+イベントのエラーのために安全に発行されます。
+
+  $e->on(error => sub {
+    my ($e, $err) = @_;
+    say "This looks bad: $err";
+  });
+
 =head1 メソッド
 
 [[Mojo::EventEmitter]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
@@ -82,6 +100,7 @@ Mojo::EventEmitter - イベントエミッターの基底クラス
 
 イベントのすべての購読者。
 
+  # 最後の購読者の購読をやめる
   $e->unsubscribe(foo => $e->subscribers('foo')->[-1]);
 
 =head2 C<unsubscribe>
@@ -91,7 +110,7 @@ Mojo::EventEmitter - イベントエミッターの基底クラス
 
 イベントの購読をやめます。
 
-=head1 DEBUGGING
+=head1 デバッグ
 
 C<MOJO_EVENTEMITTER_DEBUG>環境変数を設定すれば、
 より進んだ詳細な情報をC<STDERR>に出力することができます。
@@ -102,6 +121,6 @@ C<MOJO_EVENTEMITTER_DEBUG>環境変数を設定すれば、
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
