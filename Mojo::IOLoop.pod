@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::IOLoop - 最小限の非同期TCPクライアントとサーバーのための装置
+Mojo::IOLoop - 最小限のイベントループ
 
 =head1 使い方
 
@@ -15,36 +15,35 @@ Mojo::IOLoop - 最小限の非同期TCPクライアントとサーバーのた�
     my ($loop, $stream) = @_;
 
     $stream->on(read => sub {
-      my ($stream, $chunk) = @_;
+      my ($stream, $bytes) = @_;
 
       # 入力の処理
-      say $chunk;
+      say $bytes;
 
       # データを取得して、書き込む時
       $stream->write('HTTP/1.1 200 OK');
     });
-
   });
 
   # ポート3000に接続
   my $id = Mojo::IOLoop->client({port => 3000} => sub {
-    my ($loop, $stream) = @_;
+    my ($loop, $err, $stream) = @_;
 
     $stream->on(read => sub {
-      my ($stream, $chunk) = @_;
+      my ($stream, $bytes) = @_;
 
       # 入力の処理
-      say $chunk;
+      say "Input: $bytes";
     });
 
     # リクエストを書き込み
-    $stream->write("GET / HTTP/1.1\r\n\r\n");
+    $stream->write("GET / HTTP/1.1\x0d\x0a\x0d\x0a");
   });
 
   # タイマーの追加
   Mojo::IOLoop->timer(5 => sub {
     my $loop = shift;
-    $loop->drop($id);
+    $loop->remove($id);
   });
 
   # 必要であればループを開始
@@ -52,13 +51,17 @@ Mojo::IOLoop - 最小限の非同期TCPクライアントとサーバーのた�
 
 =head1 説明
 
-[[Mojo::IOLoop]]は堅固でスケーラブルな非同期TPCクライアントとサーバーを構築するために
-必要とされる完全な小さな機能を備えた最小限の装置です。
+[[Mojo::IOLoop]]は[[Mojo::Reactor]]をベースとした、最小限のイベントループです。
+堅固でスケーラブルな非同期TPCクライアントとサーバーを構築するために
+必要とされる完全な最小限の機能を備えています。
 
-オプションのモジュールL<EV>, L<IO::Socket::INET6>,
-L<IO::Socket::SSL>は透過的にサポートされ、もしインストールされているならば、
+オプションのモジュールL<EV>(4.0+), L<IO::Socket::INET6> (0.16+),
+L<IO::Socket::SSL>(1.75+)は透過的にサポートされ、もしインストールされているならば、
 利用されます。
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+
+イベントループはL<Time::HiRes>を通して、モノトニック時刻が利用可能であれば、
+時間ジャンプに対して回復力があるでしょう。
 
 テストサーバーをできるだけ簡単に記述するためにTLS証明書とキーも組み込まれています。
 利便性のために、C<PIPE>シグナルが[[Mojo::IOLoop]]を読み込んだときにC<IGNORE>
@@ -68,13 +71,15 @@ L<IO::Socket::SSL>は透過的にサポートされ、もしインストール�
 
 [[Mojo::IOLoop]]は次の属性を実装しています。
 
-=head2 C<client_class>
+=head2 C<accept_interval>
 
-  my $class = $loop->client_class;
-  $loop     = $loop->client_class('Mojo::IOLoop::Client');
+  my $interval = $loop->accept_interval;
+  $loop        = $loop->accept_interval(0.5);
 
-C<client>メソッドでTCPコネクションを開くために利用されるクラス。
-デフォルトは[[Mojo::IOLoop::Client]]です。
+アクセプトミューテックスを再び獲得するために試行される秒の間隔。
+デフォルトはC<0.025>。
+この値を変更するとパフォーマンスと、アイドルCPU利用率に
+影響を与えることに注意してください。
 
 =head2 C<lock>
 
@@ -93,14 +98,6 @@ C<client>メソッドでTCPコネクションを開くために利用される�
     return 1;
   });
 
-=head2 C<accept_timeout>
-
-  my $timeout = $loop->accept_timeout;
-  $loop       = $loop->accept_timeout(5);
-
-コネクションが受け入れられるときに待つことのできる最大の秒。
-デフォルトはC<3>です。
-
 =head2 C<max_accepts>
 
   my $max = $loop->max_accepts;
@@ -109,6 +106,9 @@ C<client>メソッドでTCPコネクションを開くために利用される�
 存在している接続を中断することなしに、緩やかにシャットダウンされる前に、
 このループが受け入れることのできる接続の最大数。デフォルトは<0>です。
 この値をC<0>にするとこのループは新しいコネクションを無限に受け入れます。
+複数のサーバープロセスの間での
+ロードバランシングのロードを改善するために、
+この値の半分はランダムに引き算されることに注意してください。
 
 =head2 C<max_connections>
 
@@ -121,6 +121,13 @@ C<client>メソッドでTCPコネクションを開くために利用される�
 この値をC<0>にするとこのループはすべての新しい接続の受け入れを
 停止し、存在する接続を中断することなしに、緩やかにシャットダウンを行うこと
 ができます。
+
+=head2 C<multi_accept>
+
+  my $multi = $loop->multi_accept;
+  $loop     = $loop->multi_accept(100);
+
+一度に受け入れることができる接続の数。デフォルトはC<50>.
 
 =head2 C<reactor>
 
@@ -135,21 +142,9 @@ C<client>メソッドでTCPコネクションを開くために利用される�
     say $writable ? 'Handle is writable' : 'Handle is readable';
   });
 
-=head2 C<server_class>
-
-  my $class = $loop->server_class;
-  $loop     = $loop->server_class('Mojo::IOLoop::Server');
-
-C<server>メソッドでTCPコネクションを受け入れるために利用されるクラスです。
-デフォルトは[[Mojo::IOLoop::Server]]です。
-
-=head2 C<stream_class>
-
-  my $class = $loop->stream_class;
-  $loop     = $loop->stream_class('Mojo::IOLoop::Stream');
-
-I/Oストリームのためにクライアントとサーバーによって利用されるクラスです。
-
+  # ハンドルが書き込み可能になったときのみ、監視するように変更
+  $loop->reactor->watch($handle, 0, 1);
+  
 =head2 C<unlock>
 
   my $cb = $loop->unlock;
@@ -165,6 +160,15 @@ I/Oストリームのためにクライアントとサーバーによって利�
 [[Mojo::IOLoop]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 C<acceptor>
+
+  my $server = Mojo::IOLoop->acceptor($id);
+  my $server = $loop->acceptor($id);
+  my $id     = $loop->acceptor(Mojo::IOLoop::Server->new);
+
+IDを指定して[[Mojo::IOLoop::Server]]オブジェクトを取得する、
+あるいは、オブジェクトをアクセプターに変換する。
+
 =head2 C<client>
 
   my $id =
@@ -176,33 +180,61 @@ C<client_class>でTCPコネクションをオープンします。
 普通は[[Mojo::IOLoop::Client]]になります。
 [[Mojo::IOLoop::Client]]のC<connect>メソッドと同じ引数を受け取ります。
 
+  # ポート3000番でlocalhostに接続する
   Mojo::IOLoop->client({port => 3000} => sub {
-    my ($loop, $stream, $error) = @_;
+    my ($loop, $err, $stream) = @_;
+    ...
   });
-
+  
 =head2 C<delay>
 
   my $delay = Mojo::IOLoop->delay;
   my $delay = $loop->delay;
   my $delay = $loop->delay(sub {...});
+  my $delay = $loop->delay(sub {...}, sub {...});
 
-非同期イベントのための[[Mojo::IOLoop::Delay]]オブジェクトを取得します。
+イベントの流れを処理し、コントロールするための[[Mojo::IOLoop::Delay]]オブジェクトを取得します。
+ひとつのコールバックは、終わったイベントへのサブスクライバーとして扱われ、
+複数のコールバックは、このステップのチェーンです。
 
-  # 非同期の複数のイベント
+  # 複数のイベントを同期
   my $delay = Mojo::IOLoop->delay(sub { say 'BOOM!' });
   for my $i (1 .. 10) {
-    $delay->begin;
+    my $end = $delay->begin;
     Mojo::IOLoop->timer($i => sub {
       say 10 - $i;
-      $delay->end;
+      $end->();
     });
   }
 
-  # イベントを待つ
-  $delay->wait;
+  # 連続する複数のイベント
+  my $delay = Mojo::IOLoop->delay(
+
+    # 最初のステップ(簡単なタイマー)
+    sub {
+      my $delay = shift;
+      Mojo::IOLoop->timer(2 => $delay->begin);
+      say 'Second step in 2 seconds.';
+    },
+
+    # 二個目のステップ (並列タイマー)
+    sub {
+      my $delay = shift;
+      Mojo::IOLoop->timer(1 => $delay->begin);
+      Mojo::IOLoop->timer(3 => $delay->begin);
+      say 'Third step in 3 seconds.';
+    },
+
+    # 三個目のステップ (終わり)
+    sub { say 'And done after 5 seconds total.' }
+  );
+
+  # 必要であればイベントが終わるのを待つ
+  $delay->wait unless Mojo::IOLoop->is_running;
 
 =head2 C<generate_port>
 
+  my $port = Mojo::IOLoop->generate_port;
   my $port = $loop->generate_port;
 
 空いているTCPポートを検索します。
@@ -227,13 +259,13 @@ C<client_class>でTCPコネクションをオープンします。
 
 =head2 C<recurring>
 
-  my $id = Mojo::IOLoop->recurring(0 => sub {...});
+  my $id = Mojo::IOLoop->recurring(0.5 => sub {...});
   my $id = $loop->recurring(3 => sub {...});
 
 すべての装置の1目盛ごとに実行されるコールバック。
 これはたとえば複数の装置を順番に実行することが可能になります。
 
-  # Invoke as soon as possible
+  # できる限り早く実行する
   Mojo::IOLoop->recurring(0 => sub { say 'Reactor tick.' });
 
 =head2 C<remove>
@@ -270,17 +302,25 @@ C<server_class>でTCPコネクションを受け入れます。
   Mojo::IOLoop->timer(2 => sub { Mojo::IOLoop->stop });
   Mojo::IOLoop->start;
 
+  # アクティブなタイマーの再起動
+  my $id = Mojo::IOLoop->timer(3 => sub { say 'Timeout!' });
+  Mojo::IOLoop->singleton->reactor->again($id);
+  
 =head2 C<start>
 
+  Mojo::IOLoop->start;
   $loop->start;
 
 ループをスタートします。これはC<stop>が呼び出されるまでブロックされます。
+いくつかのリアクターは、監視されるイベントがなくなった場合に、
+自動的に停止されることに注意してください。
 
-  # Start loop only if it is not running already
+  # すでに開始していない場合だけ開始する
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 C<stop>
 
+  Mojo::IOLoop->stop;
   $loop->stop;
 
 ループを即座に停止します。
@@ -298,15 +338,19 @@ IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
 
 =head2 C<timer>
 
+  my $id = Mojo::IOLoop->timer(5 => sub {...});
   my $id = $loop->timer(5 => sub {...});
   my $id = $loop->timer(0.25 => sub {...});
 
 新しいタイマーを生成します。指定した秒数が経過後にコールバックは実行されます。
 
+  # できるだけ早く実行する
+  Mojo::IOLoop->timer(0 => sub { say 'Next tick.' });
+  
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
