@@ -36,9 +36,9 @@
 
 =item * [[Mojo::Cookie::Response]] - HTTPレスポンスのクッキーのコンテナ 
 
-=item * [[Mojo::DOM]] - CSS3セレクタを利用できる小さなXML/HTML5のDOMパーサー
+=item * [[Mojo::DOM]] - CSSセレクタを利用できる小さなXML/HTML5のDOMパーサー
 
-=item * [[Mojo::DOM::CSS]] - CSS3セレクタエンジン
+=item * [[Mojo::DOM::CSS]] - CSSセレクタエンジン
 
 =item * [[Mojo::DOM::HTML]] - HTML5/XMLエンジン
 
