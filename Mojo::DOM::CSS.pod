@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::DOM::CSS - CSS3セレクタエンジン
+Mojo::DOM::CSS - CSSセレクタエンジン
 
 =head1 使い方
 
@@ -16,26 +16,20 @@ Mojo::DOM::CSS - CSS3セレクタエンジン
 
 =head1 説明
 
-[[Mojo::DOM::CSS]]は[[Mojo::DOM]]で利用されるCSS3セレクタエンジンです。
+[[Mojo::DOM::CSS]]は[[Mojo::DOM]]で利用されるCSSセレクタエンジンです。
 このモジュールは実験的なものなので、警告なしに変更されるかもしれません。
 
 =head1 セレクタ
 
-スタンドアロンパーサに理解できるすべての CSS3 セレクタがサポートされます。
+スタンドアロンパーサに理解できるすべての CSSセレクタがサポートされます。
 
 =head2 C<*>
-
-=for original
-Any element.
 
 全ての要素
 
   my $first = $dom->at('*');
 
 =head2 C<E>
-
-=for original
-An element of type C<E>.
 
 要素名が C<E> である要素。
 
@@ -232,9 +226,10 @@ C<E> 要素の子である C<F> 要素。
 =head2 C<tree>
 
   my $tree = $css->tree;
-  $css     = $css->tree(['root', ['text', 'lalala']]);
+  $css     = $css->tree(['root', ['text', 'foo']]);
 
 ドキュメントオブジェクトモデル。
+この構造は、とても動的なので、とても慎重に利用されるべきです。
 
 =head1 メソッド
 
@@ -245,12 +240,12 @@ C<E> 要素の子である C<F> 要素。
 
   my $results = $css->select('head > title');
 
-C<tree>に対してCSS3セレクタを実行します。
+C<tree>に対してCSSセレクタを実行します。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
