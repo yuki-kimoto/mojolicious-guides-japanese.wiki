@@ -86,7 +86,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
 すでに準備されているハンドルを使用します。
 
-=item local_address
+=item C<local_address>
 
 バインドされるローカルアドレス
 
