@@ -2,14 +2,11 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 X<NAME> 名前
-
-=for original
-Mojo::DOM - Minimalistic XML/HTML5 DOM Parser With CSS3 Selectors
+=head1 名前
 
 Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
 
-=head1 X<SYNOPSIS> 使い方
+=head1 使い方
 
   use Mojo::DOM;
 
@@ -17,12 +14,12 @@ Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
   my $dom = Mojo::DOM->new('<div><p id="a">A</p><p id="b">B</p></div>');
 
   # 探索
-  my $b = $dom->at('#b');
-  say $b->text;
+  say $dom->at('#b')->text;
+  say $dom->find('p')->pluck('text');
 
   # たどる
   say $dom->div->p->[0]->text;
-  say $dom->div->p->[1]->{id};
+  say $dom->div->children('p')->first->{id};
 
   # イテレート
   $dom->find('p[id]')->each(sub { say shift->{id} });
@@ -36,9 +33,9 @@ Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
   $dom->div->p->[1]->append('<p id="c">C</p>');
 
   # 描画
-  say $dom;
+  say "$dom";
 
-=head1 X<DESCRIPTION> 説明
+=head1 説明
 
 [[Mojo::DOM]] は CSS3 セレクタのサポートを持つ最小限かつとても緩やかな 
 XML/HTML5 DOM パーサです。
@@ -47,7 +44,7 @@ XML/HTML5 DOM パーサです。
 
 =head1 ケースセンシティビティ
 
-[[Mojo::DOM]]のデフォルトはHTML5の動作です。すべてのタグと属性は小文字化され、セレクタも同様に小文字を必要とします。
+[[Mojo::DOM]]のデフォルトはHTMLの動作です。すべてのタグと属性は小文字化され、セレクタも同様に小文字を必要とします。
 
   my $dom = Mojo::DOM->new('<P ID="greeting">Hi!</P>');
   say $dom->at('p')->text;
@@ -67,7 +64,7 @@ XMLの検知はC<xml>メソッドで無効にすることも可能です。
   # HTML5の動作
   $dom->xml(0);
 
-=head1 X<METHODS> メソッド
+=head1 メソッド
 
 [[Mojo::DOM]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
@@ -75,17 +72,24 @@ XMLの検知はC<xml>メソッドで無効にすることも可能です。
 =head2 C<new>
 
   my $dom = Mojo::DOM->new;
-  my $dom = Mojo::DOM->new(xml => 1);
   my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>');
-  my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>', xml => 1);
 
-新しい[[Mojo::DOM]]オブジェクトを構築します。
+新しい配列ベースの[[Mojo::DOM]]オブジェクトを構築し、
+必要であればHTML/XMLドキュメントを解析します。
 
 =head2 C<all_text>
 
-  my $text = $dom->all_text;
+  my $trimmed   = $dom->all_text;
+  my $untrimmed = $dom->all_text(0);
 
 DOM構造からすべてのテキストの内容を抽出します。
+デフォルトでスマートな空白の除去が有効になっています。
+
+  # "foo bar baz"
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->all_text;
+
+  # "foo\nbarbaz\n"
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->all_text(0);
 
 =head2 C<append>
 
@@ -94,7 +98,7 @@ DOM構造からすべてのテキストの内容を抽出します。
 要素の後ろに追加します。
 
   # "<div><h1>A</h1><h2>B</h2></div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->append('<h2>B</h2>');
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->append('<h2>B</h2>')->root;
 
 =head2 C<append_content>
 
@@ -103,13 +107,19 @@ DOM構造からすべてのテキストの内容を抽出します。
 要素の内容の後ろに追加します。
 
   # "<div><h1>AB</h1></div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->append_content('B');
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->append_content('B')->root;
 
 =head2 C<at>
 
   my $result = $dom->at('html title');
 
-CSS3 セレクタにより一つの要素を見つけます。
+CSSセレクタにより一つの要素を見つけ、
+[[Mojo::DOM]]オブジェクトとして
+返却します。何も見つからなければ未定義値が返却されます。
+[[Mojo::DOM::CSS]]からのすべてのセレクタがサポートされます。
+
+  # svg名前空間定義で最初の要素を見つける
+  my $namespace = $dom->at('[xmlns\:svg]')->{'xmlns:svg'};
 
 =head2 C<attrs>
 
@@ -120,24 +130,16 @@ CSS3 セレクタにより一つの要素を見つけます。
 
 要素の属性。
 
-=head2 C<charset>
-
-  my $charset = $dom->charset;
-  $dom        = $dom->charset('UTF-8');
-
-XMLのエンコードとデコードに利用される文字コード。
-
 =head2 C<children>
 
   my $collection = $dom->children;
   my $collection = $dom->children('div')
 
-C<find>と似ていて、この子要素に含まれる[[Mojo::Collection]]オブジェクトを返却します。
+C<find>と似ていて、この要素の子供を含む[[Mojo::Collection]]オブジェクトを返却します。
+[[Mojo::DOM]]オブジェクトの集まりです。
 
-  # 子要素は自動的にオブジェクトメソッドとして利用可能
-  print $dom->div->text;
-  print $dom->div->[23]->text;
-  $dom->div->each(sub { print $_->text });
+  # ランダムな子要素のtypeを表示する
+  say $dom->children->shuffle->first->type;
 
 =head2 C<content_xml>
 
@@ -153,13 +155,14 @@ C<find>と似ていて、この子要素に含まれる[[Mojo::Collection]]オ�
   my $collection = $dom->find('html title');
 
 CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジェクトを返却します。
+[[Mojo::DOM]]オブジェクトの集まりです。
 [[Mojo::DOM::CSS]]のすべてのセレクタがサポートされています。
 
   # 特定の要素を検索し、情報を抽出します。
-  my $id = $dom->find('div')->[23]->{id};
+  my $id = $dom->find('div')->[23]{id};
 
   # 複数の要素から情報を抽出します。
-  my @headers = $dom->find('h1, h2, h3')->map(sub { shift->text })->each;
+  my @headers = $dom->find('h1, h2, h3')->pluck('text')->each;
 
 =head2 C<namespace>
 
@@ -167,23 +170,34 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 
 要素のネームスペースを検索します。
 
-   # Find namespace for an element with namespace prefix
+   # 名前空間のプレフィックスを持つ要素のための名前空間を見つける
    my $namespace = $dom->at('svg > svg\:circle')->namespace;
 
-   # Find namespace for an element that may or may not have a namespace prefix
+   # 名前空間のプレフィックスを持つかもしれない要素のための名前空間を見つける
    my $namespace = $dom->at('svg > circle')->namespace;
 
+=head2 C<next>
+
+  my $sibling = $dom->next;
+
+要素の次の兄弟を返却します。これ[[Mojo::DOM]]オブジェクトです。
+兄弟要素がない場合は未定義値を返却します。
+
+  # "<h2>B</h2>"
+  $dom->parse('<div><h1>A</h1><h2>B</h2></div>')->at('h1')->next;
+  
 =head2 C<parent>
 
   my $parent = $dom->parent;
 
-要素の親。
+要素の親を返却します。これ[[Mojo::DOM]]オブジェクトです。
+親要素がない場合は未定義値を返却します。
 
 =head2 C<parse>
 
   $dom = $dom->parse('<foo bar="baz">test</foo>');
 
-[[Mojo::DOM::HTML]]におけるC<parse>のエイリアス
+[[Mojo::DOM::HTML]]を使って、HTML/XMLを解析します。
 
 =head2 C<prepend>
 
@@ -192,7 +206,7 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 要素の前に追加します。
 
   # "<div><h1>A</h1><h2>B</h2></div>"
-  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend('<h1>A</h1>');
+  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend('<h1>A</h1>')->root;
 
 =head2 C<prepend_content>
 
@@ -201,8 +215,27 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 要素のコンテンツの前に追加します。
 
   # "<div><h2>AB</h2></div>"
-  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend_content('A');
+  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend_content('A')->root;
 
+=head2 C<previous>
+
+  my $sibling = $dom->previous;
+
+要素の前の兄弟を返却します。これは[[Mojo::DOM]]オブジェクトです。
+兄弟がいない場合は、未定義値を返却します。
+
+  # "<h1>A</h1>"
+  $dom->parse('<div><h1>A</h1><h2>B</h2></div>')->at('h2')->previous;
+
+=head2 C<remove>
+
+  my $old = $dom->remove;
+  
+要素を削除して、その要素を[[Mojo::DOM]]オブジェクトとして返却します。
+
+  # "<div></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->remove->root;
+  
 =head2 C<replace>
 
   $dom = $dom->replace('<div>test</div>');
@@ -210,7 +243,10 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 要素を置換します。
 
   # "<div><h2>B</h2></div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace('<h2>B</h2>');
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace('<h2>B</h2>')->root;
+
+  # "<div></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace('')->root;
 
 =head2 C<replace_content>
 
@@ -219,13 +255,16 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 要素のコンテンツをを置換します。
 
   # "<div><h1>B</h1></div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace_content('B');
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace_content('B')->root;
+
+  # "<div><h1></h1></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace_content('')->root;
 
 =head2 C<root>
 
   my $root = $dom->root;
 
-ルートのノードを検索します。
+ルートノードを返却します。これは[[Mojo::DOM]]オブジェクトです。
 
 =head2 C<text>
 
@@ -234,6 +273,12 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 
 テキストコンテンツのみ(子要素を含まない)を抽出します。スマートな空白のトリミングがデフォルトで有効になっています。
 
+  # "foo baz"
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->text;
+
+  # "foo\nbaz\n"
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->text(0);
+  
 =head2 C<text_after>
 
   my $trimmed   = $dom->text_after;
@@ -264,38 +309,46 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 
 =head2 C<to_xml>
 
-  my $xml = $dom->find('div')->to_xml;
+  my $xml = $dom->to_xml;
+  my $xml = "$dom";
 
 DOMをXMLに描画します。
 
-  # "<div><b>test</b></div>"
-  $dom->parse('<div><b>test</b></div>')->div->to_xml;
+  # "<b>test</b>"
+  $dom->parse('<div><b>test</b></div>')->div->b->to_xml;
 
 =head2 C<tree>
 
   my $tree = $dom->tree;
-  $dom     = $dom->tree(['root', ['text', 'lalala']]);
+  $dom     = $dom->tree(['root', ['text', 'foo']]);
 
-[[Mojo::DOM::HTML]]の"tree"の別名
+ドキュメントオブジェクトモデル。
+この構造は、とても動的なものなので、とても慎重に扱うべきです。
 
 =head2 C<type>
 
   my $type = $dom->type;
-  $dom     = $dom->type('html');
+  $dom     = $dom->type('div');
 
-要素名。
+要素のタイプ。
+
+  # 子要素のタイプを列挙する
+  say $dom->children->pluck('type');
 
 =head2 C<xml>
 
   my $xml = $dom->xml;
   $dom    = $dom->xml(1);
 
-[[Mojo::DOM::HTML]]のC<xml>のエイリアスです。
+解析において、HTMLセマンティクスを無効にし、
+ケースセンシティブを有効にします。
+デフォルトでは、構築の過程で
+自動的に、検知さｒます。
 
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
