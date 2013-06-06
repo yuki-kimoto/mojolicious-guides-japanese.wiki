@@ -56,13 +56,13 @@
 
 =item * [[Mojo::IOLoop]] - 最小限のイベントループ
 
-=item * [[Mojo::IOLoop::Client]] - 非同期のTCPクライアント
+=item * [[Mojo::IOLoop::Client]] - ノンブロッキングなTCPクライアント
 
 =item * [[Mojo::IOLoop::Delay]] - コールバックを扱って、イベントのフローを制御する
 
-=item * [[Mojo::IOLoop::Server]] - 非同期のTCPサーバー
+=item * [[Mojo::IOLoop::Server]] - ノンブロッキングなTCPサーバー
 
-=item * [[Mojo::IOLoop::Stream]] - 非同期のI/Oストリーム
+=item * [[Mojo::IOLoop::Stream]] - ノンブロッキングなI/Oストリーム
 
 =item * [[Mojo::JSON]] - 小さなJSON
 
@@ -92,9 +92,9 @@
 
 =item * [[Mojo::Server::CGI]] - CGIサーバー
 
-=item * [[Mojo::Server::Daemon]] - 非同期IOのHTTPとWebSocketのサーバー
+=item * [[Mojo::Server::Daemon]] - ノンブロッキングなHTTPとWebSocketのサーバー
 
-=item * [[Mojo::Server::Hypnotoad]] - 非同期IOのHTTPとWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
+=item * [[Mojo::Server::Hypnotoad]] - ノンブロッキングなHTTPとWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
 
 =item * [[Mojo::Server::Morbo]] - 開発用サーバー
 
@@ -112,7 +112,7 @@
 
 =item * [[Mojo::Upload]] - アップロードのコンテナ
 
-=item * [[Mojo::UserAgent]] - 非同期IOのHTTPとWebSocketのユーザーエージェント
+=item * [[Mojo::UserAgent]] - ノンブロッキングなHTTPとWebSocketのユーザーエージェント
 
 =item * [[Mojo::UserAgent::CookieJar]] - HTTPユーザーエージェントのためのクッキージャー 
 
