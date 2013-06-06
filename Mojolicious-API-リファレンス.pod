@@ -42,7 +42,7 @@
 
 =item * [[Mojo::DOM::HTML]] - HTML5/XMLエンジン
 
-=item * [[Mojo::Date]] - HTTPの日付のコンテナ
+=item * [[Mojo::Date]] - HTTPの日付
 
 =item * [[Mojo::EventEmitter]] - イベント発行体の基底クラス
 
