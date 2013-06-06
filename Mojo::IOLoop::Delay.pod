@@ -8,20 +8,39 @@ Mojo::IOLoop::Delay - イベントの同期
 
 =head1 使い方
 
-  use Mojo::IOLoop::Delay;
-
-  # 複数のイベントを同期する
-  my $delay = Mojo::IOLoop::Delay->new;
-  $delay->on(finish => sub { say 'BOOM!' });
+  # 複数のイベントを同期
+  my $delay = Mojo::IOLoop->delay(sub { say 'BOOM!' });
   for my $i (1 .. 10) {
-    $delay->begin;
+    my $end = $delay->begin;
     Mojo::IOLoop->timer($i => sub {
       say 10 - $i;
-      $delay->end;
+      $end->();
     });
   }
 
-  # イベントを待つ
+  # 連続する複数のイベント
+  my $delay = Mojo::IOLoop->delay(
+
+    # 最初のステップ(簡単なタイマー)
+    sub {
+      my $delay = shift;
+      Mojo::IOLoop->timer(2 => $delay->begin);
+      say 'Second step in 2 seconds.';
+    },
+
+    # 二個目のステップ (並列タイマー)
+    sub {
+      my $delay = shift;
+      Mojo::IOLoop->timer(1 => $delay->begin);
+      Mojo::IOLoop->timer(3 => $delay->begin);
+      say 'Third step in 3 seconds.';
+    },
+
+    # 三個目のステップ (終わり)
+    sub { say 'And done after 5 seconds total.' }
+  );
+
+  # 必要であればイベントが終わるのを待つ
   $delay->wait unless Mojo::IOLoop->is_running;
 
 =head1 説明
@@ -30,12 +49,14 @@ Mojo::IOLoop::Delay - イベントの同期
 
 =head1 イベント
 
-L<Mojo::IOLoop::Delay>は次のイベントを発行できます。
+L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを継承しており、
+以下の新しいイベントを発行できます。
 
 =head2 C<finish>
 
   $delay->on(finish => sub {
-    my $delay = shift;
+    my ($delay, @args) = @_;
+    ...
   });
 
 アクティブなイベントのカウンターがゼロに達したときに一度だけ安全に発行されます。
@@ -60,20 +81,29 @@ L<Mojo::IOLoop::Delay>は次のイベントを発行できます。
 =head2 C<begin>
 
   my $cb = $delay->begin;
+  my $cb = $delay->begin(0);
 
 アクティブなイベントのカウンターをインクリメントします。
-返却されるコールバックはC<end>の代わりに利用することができます。
+返却されるコールバックは、アクティブなイベントのカウントを
+デクリメントするのに利用することができます。
+コールバックに渡された引数は、次のステップ、あるいはC<finish>メソッドに
+正しい順番でキューに送られます。
+最初の引数はデフォルトでは無視されます。
 
+  # すべての引数をキャプチャする
   my $delay = Mojo::IOLoop->delay;
-  Mojo::UserAgent->new->get('mojolicio.us' => $delay->begin);
-  my $tx = $delay->wait;
+  Mojo::IOLoop->client({port => 3000} => $delay->begin(0));
+  my ($loop, $err, $stream) = $delay->wait;
 
-=head2 C<end>
+=head2 C<steps>
 
-  $delay->end;
-  $delay->end(@args);
+  $delay = $delay->steps(sub {...}, sub {...});
 
-アクティブなイベントカウンターをデクリメントします。
+複数のイベントをシーケンシャルに扱います。
+最初のコールバックはすぐに実行されます。
+次のコールバックは、イベントのカウンターが0に到達したときに実行されます。
+このチェーンは、コールバックがなくなるか、
+アクティブイベントカウンターがインクリメントできなくなるまで続きます。
 
 =head2 C<wait>
 
@@ -92,6 +122,6 @@ C<ioloop>を開始し、C<finish>イベントが発行されれば再び停止�
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/6更新)
 
 =cut
