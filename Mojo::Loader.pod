@@ -19,16 +19,28 @@ Mojo::Loader - ローダー
     # 安全にロードする
     my $e = $loader->load($module);
     warn qq/Loading "$module" failed: $e/ if ref $e;
+
+    # DATAセクションからファイルを抽出する
+    say $loader->data($module, 'some_file.txt');
   }
 
 =head1 説明
 
 [[Mojo::Loader]]はクラスのローダーとプラグインのフレームワークです。
 
-=head1 METHODS
+=head1 メソッド
 
 [[Mojo::Loader]]は[[Mojo::Base]]のすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
+
+=head2 C<data>
+
+  my $all   = $loader->data('Foo::Bar');
+  my $index = $loader->data('Foo::Bar', 'index.html');
+
+クラスのC<DATA>セクションから埋め込まれたファイルを抽出します。
+
+  say for keys %{$loader->data('Foo::Bar')};
 
 =head2 C<load>
 
@@ -38,7 +50,7 @@ Mojo::Loader - ローダー
 すでにロードされているかを見るためにC<new>によってチェックされることに注意してください。
 
   if (my $e = $loader->load('Foo::Bar')) {
-    die "Exception: $e" if ref $e;
+    die ref $e ? "Exception: $e" : 'Already loaded!';
   }
 
 =head2 C<search>
@@ -51,6 +63,6 @@ Mojo::Loader - ローダー
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/8更新)
 
 =cut
