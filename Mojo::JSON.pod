@@ -8,25 +8,37 @@ Mojo::JSON - 最小限の JSON
 
 =head1 使い方
 
+  # JSONのデコードとエンコード
   use Mojo::JSON;
+  my $json  = Mojo::JSON->new;
+  my $bytes = $json->encode({foo => [1, 2], bar => 'hello!', baz => \1});
+  my $hash  = $json->decode($bytes);
 
-  my $json   = Mojo::JSON->new;
-  my $string = $json->encode({foo => [1, 2], bar => 'hello!'});
-  my $hash   = $json->decode('{"foo": [3, -2, 1]}');
+  # エラーのチェック
+  my $json = Mojo::JSON->new;
+  if (defined(my $hash = $json->decode($bytes))) { say $hash->{message} }
+  else { say 'Error: ', $json->error }
 
-=head1 X<DESCRIPTION> 説明
+  # もうひとつのインターフェースを使う
+  use Mojo::JSON 'j';
+  my $bytes = j({foo => [1, 2], bar => 'hello!', baz => \1});
+  my $hash  = j($bytes);
+
+=head1 説明
 
 [[Mojo::JSON]] は最小限かつ緩やかな RFC4627 の実装です。
 おそらくは、利用可能な最速の pure-Perl JSON パーサですが、
 妥当性検証には利用するべきではありません。
 
 これは C<Scalar>, C<Array>, C<Hash> のような通常の Perl のデータ形式を
-サポートしますが、bless されたリファレンスはサポートしません。
+サポートします。bless されたリファレンスに対してはC<TO_JSON>メソッドを
+呼び出そうと試みま、存在しなければ文字列化します。
 
   [1, -2, 3]     -> [1, -2, 3]
   {"foo": "bar"} -> {foo => 'bar'}
 
 リテラル名は、[[Mojo::JSON]] 定数や、類似した Perl 固有の値と相互に変換されます。
+真または偽であれば、加えて以下の値に基づくスカラリファレンスは、ブーリアンを生成するのに利用することができます。
 
   true  -> Mojo::JSON->true
   false -> Mojo::JSON->false
@@ -34,6 +46,22 @@ Mojo::JSON - 最小限の JSON
 
 UTF-16 (LE/BE) や UTF-32 (LE/BE) のデコードは透過的に扱われますが、
 エンコードでは UTF-8 のみを生成します。
+二つのユニコードの空白文字(C<u2028>とC<u2029>)はJSONP
+を簡単にするために常にエスケープされます。
+
+=head1 関数
+
+[[Mojo::JSON]]は次の関数を実装しています。
+
+=head2 C<j>
+
+  my $bytes = j([1, 2, 3]);
+  my $bytes = j({foo => 'bar'});
+  my $array = j($bytes);
+  my $hash  = j($bytes);
+
+Perlのデータ構造にエンコード、あるいはJSONにデコードし、
+デコードが失敗した場合は未定義値を返します。
 
 =head1 属性
 
@@ -42,7 +70,7 @@ UTF-16 (LE/BE) や UTF-32 (LE/BE) のデコードは透過的に扱われます�
 =head2 C<error>
 
   my $error = $json->error;
-  $json     = $json->error('Oops!');
+  $json     = $json->error('Parser error');
 
 パーサエラー。
 
@@ -53,16 +81,18 @@ UTF-16 (LE/BE) や UTF-32 (LE/BE) のデコードは透過的に扱われます�
 
 =head2 C<decode>
 
-  my $array = $json->decode('[1, 2, 3]');
-  my $hash  = $json->decode('{"foo": "bar"}');
+  my $array = $json->decode($bytes);
+  my $hash  = $json->decode($bytes);
 
-JSON 文字列のデコード。
+JSONをPerlのデータ構造にデコードし、
+デコードが失敗した場合は、未定義値を返却します。
 
 =head2 C<encode>
 
-  my $string = $json->encode({foo => 'bar'});
+  my $bytes = $json->encode([1, 2, 3]);
+  my $bytes = $json->encode({foo => 'bar'});
 
-Perl データ構造のエンコード。
+Perlのデータ構造をJSONにエンコードします。
 
 =head2 C<false>
 
@@ -82,6 +112,6 @@ Perl データ構造のエンコード。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/7更新)
 
 =cut
