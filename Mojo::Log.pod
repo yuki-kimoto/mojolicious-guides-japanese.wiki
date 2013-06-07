@@ -6,13 +6,13 @@
 
 =head1 名前
 
-Mojo::Log - Mojoのためのシンプルなロガー
+Mojo::Log - シンプルなロガー
 
 =head1 使い方
 
   use Mojo::Log;
 
-  # デフォルトでSTDERRにログを出力するロギングオブジェクトの生成
+  # STDERRにロギング
   my $log = Mojo::Log->new;
 
   # ログの位置ともっとも低いログレベルのカスタマイズ
@@ -30,20 +30,21 @@ Mojo::Log - Mojoのためのシンプルなロガー
 
 =head1 イベント
 
-[[Mojo::Log]]は次のイベントを放射することができます。
+[[Mojo::Log]]は次のイベントを発行することができます。
 
 =head2 C<message>
 
   $log->on(message => sub {
-    my ($log, $level, @messages) = @_;
+    my ($log, $level, @lines) = @_;
+    ...
   });
 
 新しいメッセージがロギングされたときに、発行されます。
 
   $log->unsubscribe('message');
   $log->on(message => sub {
-    my ($log, $level, @messages) = @_;
-    say "$level: ", @messages;
+    my ($log, $level, @lines) = @_;
+    say "$level: ", @lines;
   });
 
 =head1 属性
@@ -100,32 +101,36 @@ C<handle>によって利用されるログファイルのパス。
 
 =head2 C<debug>
 
-  $log = $log->debug('You screwed up, but thats ok');
+  $log = $log->debug('You screwed up, but that is ok.');
+  $log = $log->debug('All', 'cool!');
 
 デバッグ(debug)メッセージをログ出力する。
 
 =head2 C<error>
 
-  $log = $log->error('You really screwed up this time');
+  $log = $log->error('You really screwed up this time.');
+  $log = $log->error('Wow', 'seriously!');
 
 エラー(error)メッセージをログ出力する。
 
 =head2 C<fatal>
 
   $log = $log->fatal('Its over...');
+  $log = $log->fatal('Bye', 'bye!');
 
 致命的な(fatal)メッセージをログ出力する。
 
 =head2 C<format>
 
-  my $message = $log->format('debug', 'Hi there!');
-  my $message = $log->format('debug', 'Hi', 'there!');
+  my $msg = $log->format(debug => 'Hi there!');
+  my $msg = $log->format(debug => 'Hi', 'there!');
 
 ログメッセージをフォーマットします。
 
 =head2 C<info>
 
-  $log = $log->info('You are bad, but you prolly know already');
+  $log = $log->info('You are bad, but you prolly know already.');
+  $log = $log->info('Ok', 'then!');
 
 情報(info)メッセージをログ出力する。
 
@@ -167,13 +172,15 @@ C<handle>によって利用されるログファイルのパス。
 
 =head2 C<log>
 
-  $log = $log->log(debug => 'This should work');
+  $log = $log->log(debug => 'This should work.');
+  $log = $log->log(debug => 'This', 'too!');
 
 メッセージをログ出力する。
 
 =head2 C<warn>
 
   $log = $log->warn('Dont do that Dave...');
+  $log = $log->warn('No', 'really!');
 
 警告(warn)メッセージをログ出力する。
 
@@ -181,6 +188,6 @@ C<handle>によって利用されるログファイルのパス。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/8更新)
 
 =cut
