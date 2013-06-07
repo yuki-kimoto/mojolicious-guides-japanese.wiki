@@ -6,15 +6,20 @@
 
 =head1 名前
 
-Mojo::Message - HTTP 1.1メッセージの基底クラス
+Mojo::Message - HTTPメッセージの基底クラス
 
 =head1 使い方
 
+  package Mojo::Message::MyMessage;
   use Mojo::Base 'Mojo::Message';
+
+  sub cookies              {...}
+  sub extract_start_line   {...}
+  sub get_start_line_chunk {...}
 
 =head1 説明
 
-[[Mojo::Message]]は、RFC 2616とRFC 2388で説明されているHTTP 1.1メッセージの抽象基底クラスです。
+[[Mojo::Message]]は、RFC 2616とRFC 2388で説明されているHTTPメッセージの抽象基底クラスです。
 
 =head1 イベント
 
@@ -22,31 +27,39 @@ Mojo::Message - HTTP 1.1メッセージの基底クラス
 
 =head2 C<finish>
 
-  $message->on(finish => sub {
-    my $message = shift;
+  $msg->on(finish => sub {
+    my $msg = shift;
+    ...
   });
 
 メッセージが構築され、解析が終了した後に発行されます。
 
   my $before = time;
-  $message->on(finish => sub {
-    my $message = shift;
-    $message->headers->header('X-Parser-Time' => time - $before);
+  $msg->on(finish => sub {
+    my $msg = shift;
+    $msg->headers->header('X-Parser-Time' => time - $before);
   });
 
 =head2 C<progress>
 
-  $message->on(progress => sub {
-    my $message = shift;
+  $msg->on(progress => sub {
+    my $msg = shift;
     ...
   });
 
 メッセージが構築され、解析されているときに発行されます。
 
-  $message->on(progress => sub {
-    my $message = shift;
-    return unless my $len = $message->headers->content_length;
-    my $size = $message->content->progress;
+  # 構築
+  $msg->on(progress => sub {
+    my ($msg, $state, $offset) = @_;
+    say qq{Building "$state" at offset $offset};
+  });
+
+  # 解析
+  $msg->on(progress => sub {
+    my $msg = shift;
+    return unless my $len = $msg->headers->content_length;
+    my $size = $msg->content->progress;
     say 'Progress: ', $size == $len ? 100 : int($size / ($len / 100)), '%';
   });
 
@@ -56,112 +69,91 @@ Mojo::Message - HTTP 1.1メッセージの基底クラス
 
 =head2 C<content>
 
-  my $message = $message->content;
-  $message    = $message->content(Mojo::Content::Single->new);
+  my $msg = $msg->content;
+  $msg    = $msg->content(Mojo::Content::Single->new);
 
 コンテンツのコンテナ。デフォルトは[[Mojo::Content::Single]]オブジェクトです。
 
 =head2 C<default_charset>
 
-  my $charset = $message->default_charset;
-  $message    = $message->default_charset('UTF-8');
+  my $charset = $msg->default_charset;
+  $msg        = $msg->default_charset('UTF-8');
 
 フォームのデータを解析するためのデフォルトの文字セット。デフォルトはC<UTF-8>です。
 
-=head2 C<dom_class>
-
-  my $class = $message->dom_class;
-  $message  = $message->dom_class('Mojo::DOM');
-
-DOM操作に利用されるクラス。デフォルトは[[Mojo::DOM]]です。
-
-=head2 C<json_class>
-
-  my $class = $message->json_class;
-  $message  = $message->json_class('Mojo::JSON');
-
-C<json>でJSONをデシリアライズするためのクラス。
-デフォルトは[[Mojo::JSON]]。
-
 =head2 C<max_message_size>
 
-  my $size = $message->max_message_size;
-  $message = $message->max_message_size(1024);
+  my $size = $msg->max_message_size;
+  $msg     = $msg->max_message_size(1024);
 
-最大メッセージバイトサイズ。デフォルトはC<MOJO_MAX_MESSAGE_SIZE>環境変数の値かC<5242880>です。
+最大メッセージバイトサイズ。デフォルトはC<MOJO_MAX_MESSAGE_SIZE>環境変数の値かC<10485760>です。
 この値を増加させることは、大幅にメモリ使用率を増やすということに注意してください。
 たとえばC<body_params>, C<dom>, C<json>メソッドでかなり大きなメッセージボディの
 解析を試すようにしてください。
 
 =head2 C<version>
 
-  my $version = $message->version;
-  $message    = $message->version('1.1');
+  my $version = $msg->version;
+  $msg    = $msg->version('1.1');
 
-メッセージのHTTPのバージョン。
+メッセージのHTTPのバージョン。デフォルトはC<1.1>。
 
 =head1 メソッド
 
 [[Mojo::Message]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<at_least_version>
-
-  my $success = $message->at_least_version('1.1');
-
-メッセージが少なくとも指定されたバージョンであるかをチェックします。
-
 =head2 C<body>
 
-  my $string = $message->body;
-  $message   = $message->body('Hello!');
-  my $cb     = $message->body(sub {...});
+  my $bytes = $msg->body;
+  $msg      = $msg->body('Hello!');
 
-C<content>のデータにアクセスします、あるいはC<read>イベントのすべての購読を置換します。
-
-  $message->body(sub {
-    my ($message, $chunk) = @_;
-    say "Streaming: $chunk";
-  });
+C<content>を取得あるいは置換します。
 
 =head2 C<body_params>
 
-  my $params = $message->body_params;
+  my $params = $msg->body_params;
 
 C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<multipart/form-data>
 メッセージボディから展開されたC<POST>パラメーター。通常は[[Mojo::Parameters]]オブジェクトです。
 このメソッドはすべてのデータをキャッシュするので、
 完全なメッセージボディが到着する前に呼び出してはいけないということに
 注意してください。
+メッセージボディの各部分はC<POST>パラメーターを解析するために
+メモリ上にロードされるので、
+大きすぎないようにする必要があります。
+
+  # POSTパラメーターの値を取得します
+  say $msg->body_params->param('foo');
 
 =head2 C<body_size>
 
-  my $size = $message->body_size;
+  my $size = $msg->body_size;
 
-[[Mojo::Content]]のC<body_size>のエイリアス。
+コンテンツのバイトサイズ。
 
 =head2 C<build_body>
 
-  my $string = $message->build_body;
+  my $bytes = $msg->build_body;
 
 ボディ全体を描画します。
 
 =head2 C<build_headers>
 
-  my $string = $message->build_headers;
+  my $bytes = $msg->build_headers;
 
 すべてのヘッダーを描画します。
 
 =head2 C<build_start_line>
 
-  my $string = $message->build_start_line;
+  my $bytes = $msg->build_start_line;
 
 スタートラインを描画します。
 
 =head2 C<cookie>
 
-  my $cookie  = $message->cookie('foo');
-  my @cookies = $message->cookie('foo');
+  my $cookie  = $msg->cookie('foo');
+  my @cookies = $msg->cookie('foo');
 
 メッセージのクッキーにアクセスします。
 通常は[[Mojo::Cookie::Request]]か[[Mojo::Cookie::Response]]オブジェクトです。
@@ -171,142 +163,128 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 
 =head2 C<cookies>
 
-  my $cookies = $message->cookies;
+  my $cookies = $msg->cookies;
 
 メッセージクッキーへのアクセス。
 サブクラスでオーバーロードされます。
 
 =head2 C<dom>
 
-  my $dom        = $message->dom;
-  my $collection = $message->dom('a[href]');
+  my $dom        = $msg->dom;
+  my $collection = $msg->dom('a[href]');
 
 コンテンツを[[Mojo::DOM]]オブジェクトに変換します。
 オプションでセレクタを与えるとすぐにC<find>を実行し、
-集合を返却します。
+集合を返却します。これは[[Mojo::Collection]]オブジェクトです。
+このメソッドはすべてのデータをキャッシュするので、
+完全なメッセージボディが到着するまで、
+呼び出してはいけません。
+メッセージボデ全体が
+メモリ上にロードされるので、
+大きすぎないようにする必要があります。
 
   # "find"をすぐに実行
-  $message->dom('h1, h2, h3')->each(sub { say $_->text });
+  say $msg->dom('h1, h2, h3')->pluck('text');
 
   # それ以外はMojo::DOMが提供するものを使う
-  say $message->dom->at('title')->text;
-  $message->dom->html->body->children->each(sub { say $_->type });
+  say $msg->dom->at('title')->text;
+  say $msg->dom->html->body->children->pluck('type')->uniq;
 
 =head2 C<error>
 
-  my $message          = $message->error;
-  my ($message, $code) = $message->error;
-  $message             = $message->error('Parser error.');
-  $message             = $message->error('Parser error.', 500);
+  my $err          = $msg->error;
+  my ($err, $code) = $msg->error;
+  $msg             = $msg->error('Parser error');
+  $msg             = $msg->error('Parser error', 500);
 
 パーサーのエラーとコード。
 
+=head2 C<extract_start_line>
+
+  my $success = $msg->extract_start_line(\$str);
+
+文字列からスタートラインを抽出します。
+これはサブクラスでオーバーロードされます。
+
+=head2 C<finish>
+
+  $msg = $msg->finish;
+
+メッセージの解析/生成を終了します。
+
 =head2 C<fix_headers>
 
-  $message = $message->fix_headers;
+  $msg = $msg->fix_headers;
 
 メッセーが現在のHTTPのバージョンに要求されるすべてのヘッダーを持っていることを確かにします。
 
 =head2 C<get_body_chunk>
 
-  my $string = $message->get_body_chunk($offset);
+  my $string = $msg->get_body_chunk($offset);
 
 特定の位置から開始して、ボディのデータの断片を取得します。
 
 =head2 C<get_header_chunk>
 
-  my $string = $message->get_header_chunk($offset);
+  my $string = $msg->get_header_chunk($offset);
 
 特定の位置から開始して、ヘッダーのデータの断片を取得します。
 
 =head2 C<get_start_line_chunk>
 
-  my $string = $message->get_start_line_chunk($offset);
+  my $string = $msg->get_start_line_chunk($offset);
 
 特定の位置から開始して、スタートラインのデータの断片を取得します。
 
-=head2 C<has_leftovers>
-
-  my $leftovers = $message->has_leftovers;
-
-メッセージパーサーがレフトオーバーしたデータを持っているかどうかを
-チェックします。
-
 =head2 C<header_size>
 
-  my $size = $message->header_size;
+  my $size = $msg->header_size;
 
 ヘッダーのバイトサイズ。
 
 =head2 C<headers>
 
-  my $headers = $message->headers;
-  $message    = $message->headers(Mojo::Headers->new);
+  my $headers = $msg->headers;
+  $msg    = $msg->headers(Mojo::Headers->new);
 
-[[Mojo::Content]]のC<headers>メソッドのエイリアス。
-
-  say $message->headers->content_type;
-
-=head2 C<is_chunked>
-
-  my $chunked = $message->is_chunked;
-
-[[Mojo::Content]]のC<is_chunked>メソッドのエイリアス。
-
-=head2 C<is_dynamic>
-
-  my $success = $message->is_dynamic;
-
-[[Mojo::Content]]のC<is_dynamic>メソッドのエイリアス。
+メッセージのヘッダ。通常は[[Mojo::Headers]]オブジェクト。
 
 =head2 C<is_finished>
 
-  my $success = $message->is_finished;
+  my $success = $msg->is_finished;
 
-パーサーが終了しているかどうかをチェックします。
+メッセージの解析/生成が終了しているかどうかをチェックします。
 
 =head2 C<is_limit_exceeded>
 
-  my $limit = $message->is_limit_exceeded;
+  my $limit = $msg->is_limit_exceeded;
 
 メッセージがC<max_line_size>あるいはC<max_message_size>を
 超えていないかをチェックします。
 
-=head2 C<is_multipart>
-
-  my $multipart = $message->is_multipart;
-
-[[Mojo::Content]]のC<is_multipart>メソッドのエイリアス。
-
 =head2 C<json>
 
-  my $object = $message->json;
-  my $array  = $message->json;
+  my $hash  = $msg->json;
+  my $array = $msg->json;
+  my $value = $msg->json('/foo/bar');
 
 可能であれば[[Mojo::JSON]]を使ってJSONのメッセージボディを直接でコードします。
-またそうでなければ、C<undef>を返却します。
+またそうでなければ、未定義値を返却します。
 オプションとして、[[Mojo::JSON::Pointer]]を使って、JSONポインタで特定の値を抽出することができます。
+このメソッドはすべてのデータをキャッシュするので、
+完全なメッセージボディが到着するまで、呼び出してはいけません。
+メッセージボデ全体がメモリ上にロードされるので、
+大きすぎないようにする必要があります。
 
-  say $message->json->{foo}{bar}[23];
-  say $message->json('/foo/bar/23');
-
-=head2 C<leftovers>
-
-  my $bytes = $message->leftovers;
-
-[[Mojo::Content]]のC<leftovers>メソッドのエイリアス。
-
-=head2 C<max_line_size>
-
-  $message->max_line_size(1024);
-
-[[Mojo::Content]]のC<max_line_size>メソッドのエイリアス。
+  # JSONの値の抽出
+  say $msg->json->{foo}{bar}[23];
+  say $msg->json('/foo/bar/23');
 
 =head2 C<param>
 
-  my @names = $message->param;
-  my $foo   = $message->param('foo');
-  my @foo   = $message->param('foo');
+  my @names = $msg->param;
+  my $foo   = $msg->param('foo');
+  my @foo   = $msg->param('foo');
 
 C<POST>のパラメーターにアクセスします。
 このメソッドはすべてのデータをキャッシュするので、
@@ -315,32 +293,26 @@ C<POST>のパラメーターにアクセスします。
 
 =head2 C<parse>
 
-  $message = $message->parse('HTTP/1.1 200 OK...');
+  $msg = $msg->parse('HTTP/1.1 200 OK...');
 
 メッセージの断片を解析します。
 
-=head2 C<parse_until_body>
-
-  $message = $message->parse_until_body('HTTP/1.1 200 OK...');
-
-ボディに達するまでメッセージの断片を解析します。
-
 =head2 C<start_line_size>
 
-  my $size = $message->start_line_size;
+  my $size = $msg->start_line_size;
 
 スタートラインのバイトサイズ。
 
 =head2 C<to_string>
 
-  my $string = $message->to_string;
+  my $string = $msg->to_string;
 
 メッセージ全体を描画します。
 
 =head2 C<upload>
 
-  my $upload  = $message->upload('foo');
-  my @uploads = $message->upload('foo');
+  my $upload  = $msg->upload('foo');
+  my @uploads = $msg->upload('foo');
 
 C<multipart/form-data>でアップロードされたファイルにアクセスします。
 通常は[[Mojo::Upload]]です。
@@ -348,33 +320,20 @@ C<multipart/form-data>でアップロードされたファイルにアクセス�
 完全なメッセージボディが到着する前に呼び出さないように
 注意する必要があります。
 
-  say $message->upload('foo')->asset->slurp;
+  # アップロードされたファイルのコンテンツを取得
+  say $msg->upload('foo')->asset->slurp;
 
 =head2 C<uploads>
 
-  my $uploads = $message->uploads;
+  my $uploads = $msg->uploads;
 
 C<multipart/form-data>アップロードされたすべてのファイル。
 通常は[[Mojo::Upload]]オブジェクトです。
-
-=head2 C<write>
-
-  $message->write('Hello!');
-  $message->write('Hello!', sub {...});
-
-[[Mojo::Content]]のC<write>メソッドのエイリアス。
-
-=head2 C<write_chunk>
-
-  $message->write_chunk('Hello!');
-  $message->write_chunk('Hello!', sub {...});
-
-[[Mojo::Content]]のC<write_chunk>メソッドのエイリアス。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/8更新)
 
 =cut
