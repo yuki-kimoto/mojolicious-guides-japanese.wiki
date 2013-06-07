@@ -70,7 +70,7 @@
 
 =item * [[Mojo::Loader]] - ローダー 
 
-=item * [[Mojo::Log]] - Mojoのためのシンプルなロガー
+=item * [[Mojo::Log]] - シンプルなロガー
 
 =item * [[Mojo::Message]] - HTTPメッセージの基底クラス
 
