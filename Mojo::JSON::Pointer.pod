@@ -16,8 +16,7 @@ Mojo::JSON::Pointer - JSONポインタ
 
 =head1 説明
 
-[[Mojo::JSON::Pointer]]は、L<http://tools.ietf.org/html/draft-pbryan-zyp-json-pointer-02>で
-解説されているJSONポインタの実装です。
+[[Mojo::JSON::Pointer]]は、RFC 6901の緩やかな実装です。
 
 =head1 メソッド
 
@@ -27,13 +26,15 @@ Mojo::JSON::Pointer - JSONポインタ
 
 データ構造が与えられたJSONポインタで識別できる値を含んでいるかをチェックします。
 
-  # True
-  $p->contains({foo => 'bar', baz => [4, 5, 6]}, '/foo');
-  $p->contains({foo => 'bar', baz => [4, 5, 6]}, '/baz/2');
+  # 真
+  $pointer->contains({'♥' => 'mojolicious'}, '/♥');
+  $pointer->contains({foo => 'bar', baz => [4, 5, 6]}, '/foo');
+  $pointer->contains({foo => 'bar', baz => [4, 5, 6]}, '/baz/2');
 
-  # False
-  $p->contains({foo => 'bar', baz => [4, 5, 6]}, '/bar');
-  $p->contains({foo => 'bar', baz => [4, 5, 6]}, '/baz/9');
+  # 偽
+  $pointer->contains({'♥' => 'mojolicious'}, '/☃');
+  $pointer->contains({foo => 'bar', baz => [4, 5, 6]}, '/bar');
+  $pointer->contains({foo => 'bar', baz => [4, 5, 6]}, '/baz/9');
 
 =head2 C<get>
 
@@ -54,6 +55,6 @@ Mojo::JSON::Pointer - JSONポインタ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/7更新)
 
 =cut
