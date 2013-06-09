@@ -6,17 +6,24 @@
 
 =head1 名前
 
-Mojo::Parameters - パラメーターのコンテナ
+Mojo::Parameters - パラメーター
 
-=head1 X<SYNOPSIS> 使い方
+=head1 使い方
 
   use Mojo::Parameters;
 
+  # 解析
+  my $params = Mojo::Parameters->new('foo=bar&baz=23');
+  say $params->param('baz');
+
+  # 構築
   my $params = Mojo::Parameters->new(foo => 'bar', baz => 23);
+  push @$params, i => '♥ mojolicious';
+  say "$params";
 
 =head1 説明
 
-[[Mojo::Parameters]]はフォームパラメーターのためのコンテナです。
+[[Mojo::Parameters]]は[[Mojo::URL]]に利用される、フォームパラメーターのためのコンテナです。
 
 =head1 属性
 
@@ -30,12 +37,8 @@ Mojo::Parameters - パラメーターのコンテナ
 パラメーターをデコードするために利用されるキャラクターセット。
 デフォルトはC<UTF-8>です。
 
-=head2 C<pair_separator>
-
-  my $separator = $params->pair_separator;
-  $params       = $params->pair_separator(';');
-
-パラメータのペアのための区切り文字。
+  # エンコードとデコードを無効にします
+  $params->charset(undef);
 
 =head1 メソッド
 
@@ -46,9 +49,12 @@ Mojo::Parameters - パラメーターのコンテナ
 
   my $params = Mojo::Parameters->new;
   my $params = Mojo::Parameters->new('foo=b%3Bar&baz=23');
-  my $params = Mojo::Parameters->new(foo => 'b;ar', baz => 23);
+  my $params = Mojo::Parameters->new(foo => 'b;ar');
+  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az']);
+  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az'], bar => 23);
 
-新しい[[Mojo::Parameters]]オブジェクトを生成します。
+新しい[[Mojo::Parameters]]オブジェクトを生成するか、
+必要であれば、パラメーターを解析します。
 
 =head2 C<append>
 
@@ -88,6 +94,11 @@ Mojo::Parameters - パラメーターのコンテナ
   my @foo   = $p->param(foo => qw(ba;r ba;z));
 
 パラメーターの値をチェックします。
+スカラコンテキストでパラメーター名を指定したら、
+もし複数の値があってもパラメーターの最初の値だけを取り出す
+ということを意識してください。
+リストコンテキストであれば名前を指定してすべての値を受け取ります。
+このメソッドはパラメーターをノーマライズすることに注意してください。
 
 =head2 C<params>
 
@@ -95,6 +106,7 @@ Mojo::Parameters - パラメーターのコンテナ
   $params        = $params->params([foo => 'b;ar', baz => 23]);
 
 解析されたパラメーター。
+このメソッドはパラメーターをノーマライズすることに注意してください。
 
 =head2 C<parse>
 
@@ -116,20 +128,30 @@ Mojo::Parameters - パラメーターのコンテナ
   my $hash = $params->to_hash;
 
 パラメーターをハッシュに変換します。
-
-=head2 C<to_string>
-
-  my $string = $params->to_string;
-
-パラメーターを文字列に変換します。
+このメソッドはパラメーターをノーマライズすることに注意してください。
 
   # "baz"
   Mojo::Parameters->new('foo=bar&foo=baz')->to_hash->{foo}[1];
+
+=head2 C<to_string>
+
+  my $str = $params->to_string;
+  my $str = "$params";
+
+パラメーターを文字列に変換します。
+
+=head2 PARAMETERS 
+
+解析されたパラメータへのアクセスは配列のリファレンスへの直接アクセスによっても可能です。
+のメソッドはパラメーターをノーマライズすることに注意してください。
+
+  say $params->[0];
+  say for @$params;
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/31更新)
+(2013/6/10更新)
 
 =cut
