@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Message::Response - HTTP 1.1レスポンスのコンテナ
+Mojo::Message::Response - HTTPレスポンスのコンテナ
 
 =head1 使い方
 
@@ -18,6 +18,8 @@ Mojo::Message::Response - HTTP 1.1レスポンスのコンテナ
   $res->parse("Content-Length: 12\x0a\x0d\x0a\x0d");
   $res->parse("Content-Type: text/plain\x0a\x0d\x0a\x0d");
   $res->parse('Hello World!');
+  say $res->code;
+  say $res->headers->content_type;
   say $res->body;
 
   # 構築
@@ -30,7 +32,7 @@ Mojo::Message::Response - HTTP 1.1レスポンスのコンテナ
 =head1 説明
 
 [[Mojo::Message::Response]]はRFC 2616で定義されている
-HTTP 1.1のレスポンスのためのコンテナです。
+HTTPのレスポンスのためのコンテナです。
 
 =head1 属性
 
@@ -47,7 +49,7 @@ HTTPレスポンスコード。
 
 =head2 C<message>
 
-  my $message = $res->message;
+  my $msg = $res->message;
   $res        = $res->message('OK');
 
 HTTPレスポンスメッセージ。
@@ -62,21 +64,39 @@ HTTPレスポンスメッセージ。
 
   my $cookies = $res->cookies;
   $res        = $res->cookies(Mojo::Cookie::Response->new);
-  $req        = $req->cookies({name => 'foo', value => 'bar'});
+  $res        = $res->cookies({name => 'foo', value => 'bar'});
 
 レスポンスのクッキーにアクセスします。通常は[[Mojo::Cookie::Response]]オブジェクトです。
 
 =head2 C<default_message>
 
-  my $message = $res->default_message;
+  my $msg = $res->default_message;
 
 コードのためにデフォルトのレスポンスメッセージを生成します。
+
+=head2 C<extract_start_line>
+
+  my $success = $res->extract_start_line(\$str);
+
+文字列からスタートラインを抽出します。
 
 =head2 C<fix_headers>
 
   $res = $res->fix_headers;
 
 メッセージが、現在のHTTPバージョンに必要とされるすべてのヘッダー を持っていることを確かにします。
+
+=head2 C<get_start_line_chunk>
+
+  my $bytes = $res->get_start_line_chunk($offset);
+
+特定の位置からスタートラインのデータのチャンクを取得します。
+
+=head2 C<is_empty>
+
+  my $success = $res->is_empty;
+
+これが、C<1xx>, C<204>あるいはCK304>レスポンスかどうかチェックします。
 
 =head2 C<is_status_class>
 
@@ -88,6 +108,6 @@ HTTPレスポンスメッセージ。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/10更新)
 
 =cut
