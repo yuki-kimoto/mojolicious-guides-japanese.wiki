@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::Reactor - 非同期のI/Oウォッチャー
+Mojo::Reactor - 低レベルのイベントリアクターの基底クラス
 
 =head1 使い方
 
@@ -31,20 +31,34 @@ Mojo::Reactor - 非同期のI/Oウォッチャー
 
 =head1 イベント
 
-[[Mojo::Reactor]]は次のイベントを発行することができます。
+[[Mojo::Reactor]]は、[[Mojo::EventEmitter]]を継承しており、
+次の新しいイベントを発行することができます。
 
 =head2 C<error>
 
-  $watcher->on(error => sub {
-    my ($watcher, $error) = @_;
+  $reactor->on(error => sub {
+    my ($reactor, $err) = @_;
+    ...
   });
 
 エラーが起これば、安全に発行されます。
+
+  $reactor->on(error => sub {
+    my ($reactor, $err) = @_;
+    say "Something very bad happened: $err";
+  });
 
 =head1 メソッド
 
 [[Mojo::Reactor]]はすべてのメソッドを[[Mojo::EventEmitter]]から継承しており、
 次の新しいメソッドを実装しています。
+
+=head2 C<again>
+
+  $reactor->again($id);
+
+アクティブなタイマーを再開始します。
+サブクラスでオーバーライドされます。
 
 =head2 C<detect>
 
@@ -53,6 +67,9 @@ Mojo::Reactor - 非同期のI/Oウォッチャー
 もっともよい利用可能なウォッチャーの実装を検知し、ロードします。
 C<MOJO_REACTOR>環境変数の値か、[[Mojo::Reactor::EV]]か
 [[Mojo::Reactor::Poll]]を利用しようと試みます。
+
+  # 最善の利用可能なリアクターの実装で初期化
+  my $reactor = Mojo::Reactor->detect->new;
 
 =head2 C<io>
 
@@ -119,12 +136,18 @@ I/Oイベントのためのハンドルを監視します。
   $watcher->start;
 
 I/Oの監視とタイマーイベントを開始します。
+これはC<stop>が呼び出されるまでブロックします。
+いくつかのリアクターは、
+監視されるイベントがなくなれば、
+自動的に停止することに注意してください。
+サブクラスでオーバーロードされます。
 
 =head2 C<stop>
 
   $watcher->stop;
 
 I/O監視とタイマーイベントを停止します。
+サブクラスでオーバーロードされます。
 
 =head2 C<timer>
 
@@ -158,6 +181,6 @@ I/Oイベントのためのハンドルを監視します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/13更新)
 
 =cut
