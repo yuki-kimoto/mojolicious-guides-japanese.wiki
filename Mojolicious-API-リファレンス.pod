@@ -26,15 +26,15 @@
 
 =item * [[Mojo::Content]] - HTTPのコンテントの基底クラス 
 
-=item * [[Mojo::Content::MultiPart]] - HTTP MultiPart Content Container 
+=item * [[Mojo::Content::MultiPart]] - HTTPマルチパートコンテンツ 
 
-=item * [[Mojo::Content::Single]] - HTTPコンテントのコンテナ 
+=item * [[Mojo::Content::Single]] - HTTPコンテンツ
 
 =item * [[Mojo::Cookie]] - HTTPクッキーの基底クラス 
 
-=item * [[Mojo::Cookie::Request]] - HTTPリクエストのクッキーのコンテナ 
+=item * [[Mojo::Cookie::Request]] - HTTPリクエストのクッキー
 
-=item * [[Mojo::Cookie::Response]] - HTTPレスポンスのクッキーのコンテナ 
+=item * [[Mojo::Cookie::Response]] - HTTPレスポンスのクッキー
 
 =item * [[Mojo::DOM]] - CSSセレクタを利用できる小さなXML/HTML5のDOMパーサー
 
@@ -74,11 +74,11 @@
 
 =item * [[Mojo::Message]] - HTTPメッセージの基底クラス
 
-=item * [[Mojo::Message::Request]] - HTTPリクエストのコンテナ
+=item * [[Mojo::Message::Request]] - HTTPリクエスト
 
-=item * [[Mojo::Message::Response]] - HTTPレスポンスのコンテナ
+=item * [[Mojo::Message::Response]] - HTTPレスポンス
 
-=item * [[Mojo::Parameters]] - パラメーターのコンテナ
+=item * [[Mojo::Parameters]] - パラメーター
 
 =item * [[Mojo::Path]] - パス
 
@@ -104,13 +104,13 @@
 
 =item * [[Mojo::Transaction]] - トランザクションの基底クラス
 
-=item * [[Mojo::Transaction::HTTP]] - HTTPトランザクションのコンテナ
+=item * [[Mojo::Transaction::HTTP]] - HTTPトランザクション
 
-=item * [[Mojo::Transaction::WebSocket]] - WebSocketトランザクションのコンテナ
+=item * [[Mojo::Transaction::WebSocket]] - WebSocketトランザクション
 
 =item * [[Mojo::URL]] - URL
 
-=item * [[Mojo::Upload]] - アップロードのコンテナ
+=item * [[Mojo::Upload]] - アップロード
 
 =item * [[Mojo::UserAgent]] - ノンブロッキングなHTTPとWebSocketのユーザーエージェント
 
@@ -198,7 +198,7 @@
 
 =item * [[Mojolicious::Routes::Pattern]] - ルート(Routes)のパターン
 
-=item * [[Mojolicious::Routes::Route]] - ルートコンテナ
+=item * [[Mojolicious::Routes::Route]] - ルート
 
 =item * [[Mojolicious::Sessions]] - 暗号化クッキーに基づくセッション
 
