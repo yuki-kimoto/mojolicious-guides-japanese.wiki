@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
+Mojo::Reactor::EV - libevを使った低レベルのイベントリアクター
 
 =head1 使い方
 
@@ -29,7 +29,7 @@ Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
 
 =head1 説明
 
-[[Mojo::Reactor::EV]]はL<EV>をベースにした低レベルのイベント装置です。
+[[Mojo::Reactor::EV]]はL<EV>(4.0+)をベースにした低レベルのイベント装置です。
 
 =head1 イベント
 
@@ -46,6 +46,12 @@ Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
 
 新しい[[Mojo::Reactor::EV]]オブジェクトを生成します。
 
+=head2 C<again>
+
+  $reactor->again($id);
+
+Restart active timer.
+
 =head2 C<is_running>
 
   my $success = $reactor->is_running;
@@ -61,7 +67,7 @@ Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
 
 =head2 C<recurring>
 
-  my $id = $watcher->recurring(3 => sub {...});
+  my $id = $reactor->recurring(0.25 => sub {...});
 
 新しい再燃タイマーを生成します。
 与えられた秒数の後に、繰り返しコールバックが実行されます。
@@ -90,11 +96,12 @@ I/Oとタイマーイベントの監視を停止します。
   $reactor = $reactor->watch($handle, $readable, $writable);
 
 真か偽の値でハンドルを監視するために、IOイベントを変更します。
+このメソッドはアクティブなI/Oウォッチャーを必要とすることに注意してください。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/29更新)
+(2013/6/13更新)
 
 =cut
