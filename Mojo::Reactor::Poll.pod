@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
+Mojo::Reactor::EV - pollをサポートした低レベルのイベントリアクター
 
 =head1 使い方
 
@@ -16,6 +16,9 @@ Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
     my ($reactor, $writable) = @_;
     say $writable ? 'Handle is writable' : 'Handle is readable';
   });
+
+  # ハンドルが書き込み可能になったときだけ、監視する
+  $reactor->watch($handle, 0, 1);
 
   # タイマーを追加
   $reactor->timer(15 => sub {
@@ -41,6 +44,12 @@ Mojo::Reactor::EV - EV 非同期のI/Oウォッチャー
 
 [[Mojo::Reactor::EV]]は[[Mojo::Reactor]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
+
+=head2 C<again>
+
+  $reactor->again($id);
+
+アクティブなタイマーを再開始します。
 
 =head2 C<io>
 
@@ -106,6 +115,6 @@ I/Oとタイマーイベントの監視を停止します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/29更新)
+(2013/6/13更新)
 
 =cut
