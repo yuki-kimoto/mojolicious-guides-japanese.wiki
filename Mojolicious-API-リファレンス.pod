@@ -94,7 +94,9 @@
 
 =item * [[Mojo::Server::Daemon]] - ノンブロッキングなHTTPとWebSocketのサーバー
 
-=item * [[Mojo::Server::Hypnotoad]] - ノンブロッキングなHTTPとWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
+=item * [[Mojo::Server::Hypnotoad]] - ノンブロッキングなHTTPとWebSocketのホットデプロイメント可能なプリフォークサーバー
+
+=imte * [[Mojo::Server::Prefork]] - ノンブロッキングI/OのHTTPとWebSocketのプリフォークサーバー
 
 =item * [[Mojo::Server::Morbo]] - 開発用サーバー
 
