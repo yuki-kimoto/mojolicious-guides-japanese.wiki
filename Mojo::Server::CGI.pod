@@ -69,6 +69,6 @@ CGIを処理します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/31更新)
+(2013/6/13更新)
 
 =cut
