@@ -58,14 +58,6 @@ Mojo::Server - HTTPサーバーの基底クラス
 このサーバーが扱うアプリケーション。
 デフォルトは[[Mojo::HelloWorld]]オブジェクト。
 
-=head2 C<app_class>
-
-  my $app_class = $server->app_class;
-  $server       = $server->app_class('MojoSubclass');
-
-このサーバーが扱うアプリケーションクラス。
-デフォルトは、C<MOJO_APP>環境変数の値か[[Mojo::HelloWorld]]。
-
 =head1 メソッド
 
 [[Mojo::Server]]は[[ Mojo::EventEmitter]]からすべてのメソッドを継承しており、
@@ -78,6 +70,12 @@ Mojo::Server - HTTPサーバーの基底クラス
 新しい[[Mojo::Server]]オブジェクトを構築し、デフォルトのリクエストの処理で
 C<request>イベントを購読します。
 
+=head2 C<build_app>
+
+  my $app = $server->build_app('Mojo::HelloWorld');
+
+クラスからアプリケーションを構築します。
+
 =head2 C<build_tx>
 
   my $tx = $server->build_tx;
@@ -86,7 +84,7 @@ C<request>イベントを購読します。
 
 =head2 C<load_app>
 
-  my $app = $server->load_app('./myapp.pl');
+  my $app = $server->load_app('/home/sri/myapp.pl');
 
 スクリプトからアプリケーションをロードします。
 
@@ -102,6 +100,6 @@ C<request>イベントを購読します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/28更新)
+(2013/6/13更新)
 
 =cut
