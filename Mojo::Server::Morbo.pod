@@ -11,23 +11,23 @@ Mojo::Server::Morbo - 開発用サーバー
   use Mojo::Server::Morbo;
 
   my $morbo = Mojo::Server::Morbo->new;
-  $morbo->run('./myapp.pl');
+  $morbo->run('/home/sri/myapp.pl');
 
 =head1 説明
 
-[[Mojo::Server::Morbo]]は完全な機能を備えた自己再起動が可能な非同期I/Oの
-HTTP1.1とWebSocketのサーバーです。よく試験され信頼できる[[Mojo::Server::Daemon]]
+[[Mojo::Server::Morbo]]は完全な機能を備えた自己再起動が可能なノンブロッキングI/Oの
+HTTPとWebSocketのサーバーです。よく試験され信頼できる[[Mojo::Server::Daemon]]
 の上に構築されており、C<IPv6>, C<TLS>,
-C<libev>をサポートしています。
+コメット(ロングポーリング), キープアライブ, コネクションポーリング、タイムアウト,クッキー, マルチパート, 複数のイベントループをサポートしています。
+サーバーはプロセス管理のためにシグナルを使用しているので シグナルハンドラーをアプリケーションの中で 修正するのは避けるべきです。
 
 アプリケーションを開始するには、[[morbo]]スクリプトを使用します。
 
   $ morbo myapp.pl
   Server available at http://127.0.0.1:3000.
 
-オプションのモジュールとしてL<EV>, L<IO::Socket::INET6>, L<IO::Socket::SSL>,
-L<Net::Rendezvous::Publish>が透過的にサポートされ、インストールされていれば
-自動的に利用されます。
+オプションのモジュールとしてL<EV>(4.0+), L<IO::Socket::SSL>(0.16+), L<IO::Socket::INET6>(1.75+)が 透過的にサポートされ、インストールされていれば利用されます。 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 =head1 属性
@@ -50,7 +50,7 @@ L<Net::Rendezvous::Publish>が透過的にサポートされ、インストー�
 
 =head2 C<check_file>
 
-  $morbo->check_file('script/myapp');
+  my $success = $morbo->check_file('/home/sri/lib/MyApp.pm');
 
 最後のチェックからファイルが修正されているかどうかをチェックします。
 
@@ -64,6 +64,6 @@ L<Net::Rendezvous::Publish>が透過的にサポートされ、インストー�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/31更新)
+(2013/6/13更新)
 
 =cut
