@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Server::Hypnotoad - 非同期IOのHTTP 1.1とWebSocketのプリフォークサーバー(ALL GLORY TO THE HYPNOTOAD!)
+Mojo::Server::Hypnotoad - ノンブロッキングIOのHTTPとWebSocketのプリフォークサーバー
 
 =head1 使い方
 
@@ -18,9 +18,14 @@ Mojo::Server::Hypnotoad - 非同期IOのHTTP 1.1とWebSocketのプリフォー�
 =head1 説明
 
 [[Mojo::Server::Hypnotoad]]は完全の機能を備えたUNIXに最適化された
-プリフォークの非同期IOのHTTP 1.1とWebSocketの組み込みのサーバーです。
-とてもよく試験されて信頼性のある[[Mojo::Server::Daemon]]の上に
-構築されており、C<IPv6>, C<TLS>, C<libev>とホットデプロイメントがサポートされています。
+プリフォークの非同期IOのHTTPとWebSocketの組み込みのサーバーです。
+とてもよく試験されて信頼性のある[[ Mojo::Server::Prefork]]の上に
+構築されており、C<IPv6>, C<TLS>, コメット(ロングポーリング),
+キープアライブ, コネクションポーリング、タイムアウト,クッキー, マルチパート, 
+複数のイベントループとホットデプロイメントがサポートされています。
+サーバーはプロセス管理のためにシグナルを使用しているので
+シグナルハンドラーをアプリケーションの中で
+修正するのは避けるべきです。
 
 C<hypnotoad>スクリプトを使ってアプリケーションをスタートするためには以下のようにします。
 
@@ -35,9 +40,9 @@ C<hypnotoad>スクリプトを使ってアプリケーションをスタート�
 [[Mojolicious]]と[[Mojolicious::Lite]]アプリケーションは
 C<production>モードで開始します。
 
-オプションのモジュールであるL<EV>, L<IO::Socket::INET6>,
-L<IO::Socket::SSL>, L<Net::Rendezvous::Publish>は
-透過的にサポートされ、インストールされていれば利用されます。
+オプションのモジュールであるL<EV>(4.0+), L<IO::Socket::IP>(0.16+),
+L<IO::Socket::SSL>(1.75+)は
+L< Mojo::IOLoop>を通して透過的にサポートされ、インストールされていれば利用されます。
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 デプロイメントのレシピは[[Mojolicious::Guides::Cookbook]]を見てください。
@@ -107,6 +112,16 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 サンプルは[[Mojolicious::Guides::Cookbook]]のC<Hypnotoad>の
 項目を見てください。
 
+=head2 C<accept_interval>
+
+  accept_interval => 0.5
+
+受けいれのミューテックスを獲得しようとするための
+インターバルの秒数。
+デフォルトはC<0.025>。
+この値を変更するとパフォーマンスとアイドルCPU使用率
+に影響を与えるので注意してください。
+
 =head2 C<accepts>
 
   accepts => 100
@@ -115,6 +130,9 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 デフォルトはC<1000>。
 この値をC<0>に設定すると、ワーカーが新しい接続を無限に受け入れる
 ことを許可します。
+この値の半分まではロードバランシングを改善するためにランダムに
+減らされ、いったん限界に達すると、ワーカーはハートビートメッセージの送信を
+停止することに注意してください。
 
 =head2 C<backlog>
 
@@ -138,7 +156,7 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
   graceful_timeout => 15
 
 緩やかなワーカーの停止が、強制的なものになるまでの秒数。
-デフォルトはC<30>。
+デフォルトはC<20>。
 
 =head2 C<group>
 
@@ -194,7 +212,9 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 
 ミューテックスの受け入れを待つときに、
 ワーカーがブロックする最大の秒数。
-デフォルトはC<0.5>。
+デフォルトはC<1>。
+この値を変更するとパフォーマンスとアイドルCPU使用率
+に影響を与えるので注意してください。
 
 =head2 C<pid_file>
 
@@ -210,11 +230,13 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
   proxy => 1
 
 リバースプロキシのサポートを有効にします。
+C<X-Forwarded-For>とC<X-Forwarded-HTTPS>ヘッダを
+自動的に認識します。
 デフォルトはC<MOJO_REVERSE_PROXY>環境変数の値です。
 
 =head2 C<upgrade_timeout>
 
-  upgrade_timeout => 30
+  upgrade_timeout => 45
 
 ゼロダウンタイムソフトウェアアップグレードが行われてから
 失敗するまでの秒数。デフォルトはC<60>秒です。
@@ -248,6 +270,6 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/31更新)
+(2013/6/13更新)
 
 =cut
