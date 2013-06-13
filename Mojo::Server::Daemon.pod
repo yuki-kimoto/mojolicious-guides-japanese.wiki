@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Server::Daemon - 非同期IOのHTTP 1.1とWebSocketのサーバー
+Mojo::Server::Daemon - ノンブロッキングI/OのHTTPとWebSocketのサーバー
 
 =head1 使い方
 
@@ -33,12 +33,13 @@ Mojo::Server::Daemon - 非同期IOのHTTP 1.1とWebSocketのサーバー
 
 =head1 説明
 
-[[Mojo::Server::Daemon]]は完全な機能を持つ非同期IOのHTTP 1.1とWebSocket
-のサーバーです。C<IPv6>, C<TLS>, C<libev>
-をサポートしています。
+[[Mojo::Server::Daemon]]は完全な機能を持つノンブロッキングIOのHTTPとWebSocket
+のサーバーです。C<IPv6>, C<TLS>,
+コメット(ロングポーリング), キープアライブ, コネクションポーリング,
+クッキー、マルチパート、複数のイベントループをサポートしています。
 
-オプションのモジュールとしてL<EV>, 
-L<IO::Socket::SSL>, L<IO::Socket::INET6>が
+オプションのモジュールとしてL<EV>(4.0+), 
+L<IO::Socket::SSL>(0.16+), L<IO::Socket::INET6>(1.75+)が
 透過的にサポートされ、インストールされていれば利用されます。
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
@@ -122,6 +123,11 @@ TLS証明書ファイルへのパス。デフォルトは組み込みの証明�
 
 TLSキーファイルへのパス。デフォルトは組み込みの試験用のキーです。
 
+=item C<verify>
+
+TLSバリフィケーションモード。デフォルトはC<0x03>。
+
+
 =back
 
 =head2 C<max_clients>
@@ -154,16 +160,6 @@ TLSキーファイルへのパス。デフォルトは組み込みの試験用�
 
 サーバープロセスのユーザー。
 
-=head2 C<websocket_timeout>
-
-  my $websocket_timeout = $server->websocket_timeout;
-  $server               = $server->websocket_timeout(300);
-
-WebSocketのアイドルになるまでのタイムアウト秒。
-デフォルトはC<300>。
-この値をC<0>に設定するとWebSocketの接続が
-無限に非アクティブになることを許可します。
-
 =head1 メソッド
 
 [[Mojo::Server::Daemon]]は[[Mojo::Server]]のすべてのメソッドを
@@ -187,6 +183,12 @@ WebSocketのアイドルになるまでのタイムアウト秒。
 
 接続の受け入れを開始します。
 
+=head2 C<stop>
+
+  $daemon = $daemon->stop;
+
+接続の受け入れを停止します。
+
 =head1 デバッグ
 
 C<MOJO_DAEMON_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>に出力することができます。
@@ -197,6 +199,6 @@ C<MOJO_DAEMON_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/5/31更新)
+(2013/6/13更新)
 
 =cut
