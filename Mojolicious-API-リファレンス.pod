@@ -96,11 +96,11 @@
 
 =item * [[Mojo::Server::Hypnotoad]] - ノンブロッキングなHTTPとWebSocketのホットデプロイメント可能なプリフォークサーバー
 
-=item * [[Mojo::Server::Prefork]] - ノンブロッキングI/OのHTTPとWebSocketのプリフォークサーバー
-
 =item * [[Mojo::Server::Morbo]] - 開発用サーバー
 
 =item * [[Mojo::Server::PSGI]] - PSGIサーバー
+
+=item * [[Mojo::Server::Prefork]] - ノンブロッキングI/OのHTTPとWebSocketのプリフォークサーバー
 
 =item * [[Mojo::Template]] - Perl的なテンプレート
 
