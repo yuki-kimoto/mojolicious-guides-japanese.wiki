@@ -8,7 +8,13 @@ Mojo::Transaction - トランザクションの基底クラス
 
 =head1 使用方法
 
+  package Mojo::Transaction::MyTransaction;
   use Mojo::Base 'Mojo::Transaction';
+
+  sub client_read  {...}
+  sub client_write {...}
+  sub server_read  {...}
+  sub server_write {...}
 
 =head1 説明
 
@@ -16,7 +22,8 @@ Mojo::Transaction - トランザクションの基底クラス
 
 =head1 イベント 
 
-[[Mojo::Transaction]]は次のイベントを発行します。
+[[Mojo::Transaction]]は[[Mojo::EventEmitter]]のすべてのイベントを継承しており、
+次の新しいイベントを発行します。
 
 =head2 C<connection>
 
@@ -79,14 +86,8 @@ Mojo::Transaction - トランザクションの基底クラス
 以前のトランザクション。
 
   # 以前のリクエストのパス
-  say $tx->previous->req->url->path;
-
-=head2 C<remote_address>
-
-  my $remote_address = $tx->remote_address;
-  $tx                = $tx->remote_address($address);
-
-リモートインターフェースのアドレス。
+  my $previous = $tx->previous;
+  $tx          = $tx->previous(Mojo::Transaction->new);
 
 =head2 C<remote_port>
 
@@ -162,6 +163,13 @@ Mojo::Transaction - トランザクションの基底クラス
 
 トランザクションが書き込み中かどうかをチェックします。
 
+=head2 C<remote_address>
+
+  my $remote_address = $tx->remote_address;
+  $tx                = $tx->remote_address($address);
+
+リモートインターフェースのアドレス。
+
 =head2 C<resume>
 
   $tx = $tx->resume;
@@ -179,33 +187,30 @@ Mojo::Transaction - トランザクションの基底クラス
   $tx = $tx->server_read($chunk);
 
 サーバーのデータを読み込み、処理する。
+サブクラスでオーバーロードされます。
 
 =head2 C<server_write>
 
   my $chunk = $tx->server_write;
 
 サーバーのデータを書き込む。
+Webサーバーを実装するのに利用されます。
+サブクラスでオーバーロードされます。
 
 =head2 C<success>
 
   my $res = $tx->success;
 
 トランザクションが成功していれば[[Mojo::Message::Response]]オブジェト(C<res>)
-を返却し、そうでなければC<undef>を返却します。
+を返却し、そうでなければ未定義値を返却します。
 接続や解析のエラーはC<error>の中にメッセージだけを持っています。
 また400か500のレスポンスコードも持ちます。
 
-  if (my $res = $tx->success) {
-    print $res->body;
-  }
+  # 意味のある例外処理
+  if (my $res = $tx->success) { say $res->body }
   else {
-    my ($message, $code) = $tx->error;
-    if ($code) {
-      print "$code $message response.\n";
-    }
-    else {
-      print "Connection error: $message\n";
-    }
+    my ($err, $code) = $tx->error;
+    say $code ? "$code response: $err" : "Connection error: $err";
   }
 
 エラーメッセージはトランザクションオブジェクトのC<error>メソッドから
@@ -215,6 +220,6 @@ Mojo::Transaction - トランザクションの基底クラス
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/1更新)
+(2013/6/14更新)
 
 =cut
