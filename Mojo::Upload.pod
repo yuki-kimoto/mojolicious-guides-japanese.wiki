@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Upload - アップロードのコンテナ
+Mojo::Upload - アップロード
 
 =head1 使い方
 
@@ -29,7 +29,8 @@ Mojo::Upload - アップロードのコンテナ
   my $asset = $upload->asset;
   $upload   = $upload->asset(Mojo::Asset::File->new);
 
-アップロードされたデータを含む資源(Asset)。デフォルトは[[Mojo::Asset::File]]オブジェクトです。
+アップロードされたデータを含む資源。
+通常は[[Mojo::Asset::File]]か[[Mojo::Asset::Memory]]。
 
 =head2 C<filename>
 
@@ -61,24 +62,24 @@ Mojo::Upload - アップロードのコンテナ
 
   $upload->move_to('/home/sri/foo.txt');
 
-[[Mojo::Asset::File]]のC<move_to>のエイリアスです。
+アップロードされたデータを指定したファイルに移動します。
 
 =head2 C<size>
 
   my $size = $upload->size;
 
-[[Mojo::Asset::File]]のC<size>のエイリアスです。
+アップロードされたデータのバイトサイズです。
 
 =head2 C<slurp>
 
   my $string = $upload->slurp;
 
-[[Mojo::Asset::File]]のC<slurp>のエイリアスです。
+アップロードされたすべてのデータを一度に読み込みます。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/1更新)
+(2013/6/15更新)
 
 =cut
