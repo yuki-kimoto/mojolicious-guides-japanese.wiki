@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::Transaction::HTTP - HTTP 1.1のトランザクションのコンテナ
+Mojo::Transaction::HTTP - HTTPトランザクション
 
 =head1 使い方
 
@@ -15,7 +15,7 @@ Mojo::Transaction::HTTP - HTTP 1.1のトランザクションのコンテナ
 =head1 説明
 
 [[Mojo::Transaction::HTTP]]はRFC 2616で説明されている
-HTTP 1.1のトランザクションのコンテナです。
+HTTPトランザクションのコンテナです。
 
 =head1 イベント 
 
@@ -34,6 +34,20 @@ HTTP 1.1のトランザクションのコンテナです。
   $tx->on(request => sub {
     my $tx = shift;
     $tx->res->headers->header('X-Bender', 'Bite my shiny metal ass!');
+  });
+
+=head2 C<unexpected>
+
+  $tx->on(unexpected => sub {
+    my ($tx, $res) = @_;
+    ...
+  });
+
+無視される予期しないC<1xx>レスポンスの場合に発行されます。
+
+  $tx->on(unexpected => sub {
+    my $tx = shift;
+    $tx->res->on(finish => sub { say 'Followup response is finished.' });
   });
 
 =head2 C<upgrade>
@@ -63,15 +77,23 @@ HTTP 1.1のトランザクションのコンテナです。
 
 =head2 C<client_read>
 
-  $tx = $tx->client_read($chunk);
+  $tx = $tx->client_read($bytes);
 
 クライアントのデータを読み込み、処理します。
+エージェントの実装に利用されます。
 
 =head2 C<client_write>
 
-  my $chunk = $tx->client_write;
+  my $bytes = $tx->client_write;
 
 クライアントのデータを書き込みます。
+エージェントの実装に利用されます。
+
+=head2 C<is_empty>
+
+  my $success = $tx->is_empty;
+
+ヘッダリクエストあるいは、C<1xx>, C<204>,C<304>レスポンスかどうかをチェックします。
 
 =head2 C<keep_alive>
 
@@ -79,24 +101,19 @@ HTTP 1.1のトランザクションのコンテナです。
 
 接続がキープアライブかどうかをチェックします。
 
-=head2 C<server_leftovers>
-
-  my $leftovers = $tx->server_leftovers;
-
-サーバーのリクエストからのレフトオーバー。
-パイプラインに利用されます。
-
 =head2 C<server_read>
 
   $tx = $tx->server_read($chunk);
 
 サーバーのデータを読み込み、処理する。
+Webサーバーの実装に利用されます。
 
 =head2 C<server_write>
 
   my $chunk = $tx->server_write;
 
 サーバーのデータを書き込む。
+Webサーバーの実装に利用されます。
 
 =head1 参考
 
