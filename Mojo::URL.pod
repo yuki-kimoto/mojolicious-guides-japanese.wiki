@@ -27,13 +27,13 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
   my $url = Mojo::URL->new;
   $url->scheme('http');
   $url->userinfo('sri:foobar');
-  $url->host('kraih.com');
+  $url->host('example.com');
   $url->port(3000);
   $url->path('/foo/bar');
   $url->path('baz');
   $url->query->param(foo => 'bar');
   $url->fragment(23);
-  say $url;
+  say "$url";
 
 =head1 説明
 
@@ -43,16 +43,6 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 =head1 属性
 
 [[Mojo::URL]] は次の属性を実装しています。
-
-=head2 C<authority>
-
-  my $authority = $url->authority;
-  $url          = $url->authority('root:pass%3Bw0rd@localhost:8080');
-
-このURLのオーソリティの部分。
-
-訳注: オーソリティ (authority) は、ユーザ情報・ホスト名・ポート番号を含む部分です。
-なお、authority は実際にはメソッドとして実装されています。
 
 =head2 C<base>
 
@@ -67,8 +57,6 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
   $url         = $url->fragment('foo');
 
 このURLのフラグメントの部分。
-
-訳注: フラグメント (fragment) は URL の C<#> 以降末尾までの部分です。
 
 =head2 C<host>
 
@@ -110,6 +98,13 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 
 新しい[[Mojo::URL]]オブジェクトを構築します。
 
+=head2 C<authority>
+
+  my $authority = $url->authority;
+  $url          = $url->authority('root:pass%3Bw0rd@localhost:8080');
+
+このURLのオーソリティの部分。
+
 =head2 C<clone>
 
   my $url2 = $url->clone;
@@ -138,6 +133,15 @@ punycode形式のこのURLのホストの部分。
 
 URLの解析。
 
+  # "/test/123"
+  $url->parse('/test/123?foo=bar')->path;
+
+  # "example.com"
+  $url->parse('http://example.com/test/123?foo=bar')->host;
+
+  # "sri@example.com"
+  $url->parse('mailto:sri@example.com')->path;
+
 =head2 C<path>
 
   my $path = $url->path;
@@ -157,6 +161,15 @@ URLの解析。
   # "http://mojolicio.us/perldoc/Mojo/DOM/HTML"
   Mojo::URL->new('http://mojolicio.us/perldoc/Mojo/')->path('DOM/HTML');
 
+=head2 C<protocol>
+
+  my $proto = $url->protocol;
+
+スキームの正規化されたバージョンです。
+
+  # "http"
+  Mojo::URL->new('HtTp://example.com')->protocol;
+
 =head2 C<query>
 
   my $query = $url->query;
@@ -169,19 +182,22 @@ URLの解析。
 デフォルトは[[Mojo::Parameters]]オブジェクトです。
 
   # "2"
-  Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query->param('b');
+  Mojo::URL->new('http://example.com?a=1&b=2')->query->param('b');
 
-  # "http://mojolicio.us?a=2&c=3"
-  Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query(a => 2, c => 3);
+  # "http://example.com?a=2&c=3"
+  Mojo::URL->new('http://example.com?a=1&b=2')->query(a => 2, c => 3);
 
-  # "http://mojolicio.us?a=2&b=2&c=3"
-  Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query([a => 2, c => 3]);
+  # "http://example.com?a=2&a=3"
+  Mojo::URL->new('http://example.com?a=1&b=2')->query(a => [2, 3]);
 
-  # "http://mojolicio.us?b=2"
-  Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query([a => undef]);
+  # "http://example.com?a=2&b=2&c=3"
+  Mojo::URL->new('http://example.com?a=1&b=2')->query([a => 2, c => 3]);
 
-  # "http://mojolicio.us?a=1&b=2&a=2&c=3"
-  Mojo::URL->new('http://mojolicio.us?a=1&b=2')->query({a => 2, c => 3});
+  # "http://example.com?b=2"
+  Mojo::URL->new('http://example.com?a=1&b=2')->query([a => undef]);
+
+  # "http://example.com?a=1&b=2&a=2&c=3"
+  Mojo::URL->new('http://example.com?a=1&b=2')->query({a => 2, c => 3});
 
 =head2 C<to_abs>
 
@@ -199,7 +215,8 @@ URLの解析。
 
 =head2 C<to_string>
 
-  my $string = $url->to_string;
+  my $str = $url->to_string;
+  my $str = "$url";
 
 URLを文字列に変換します。
 
@@ -207,6 +224,6 @@ URLを文字列に変換します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/1更新)
+(2013/6/15更新)
 
 =cut
