@@ -1,3 +1,57 @@
+h2. 2013年6月追記(主に4.0での変更点が記述されています)
+
+h3. 機能の追加
+
+* Mojolicious::Commandにメソッドがいつくか追加されています。
+* Mojo::Collectionで正規表現がgrepメソッドなどで使えるようになっています。
+* Mojo::Collectionに操作用のメソッドがいくつか追加されています。
+* Mojo::DOMにplack,next, previous, remove,メソッドが追加されました。
+* Mojo::Headersにaccept_encoding, accept_charset, allow,append, content_encoding,origin, sec_websocket_extensions, te, varyメソッドが追加されました。
+* Mojo::IOLoopがTime::HiResでモノトニック時刻が利用可能であれば、それを利用するようになり、タイムジャンプに対して回復力を持つようになりました。
+* Mojo::IOLoopにmulti_accepts属性が追加されました。
+* Mojo::IOLoop::Streamにtimeoutメソッドが追加されました。
+* Mojo::Loaderにdataメソッドが追加されました。
+* MOJO_MAX_MESSAGE_SIZEの値が10MBに増加しています。
+* Mojo::Message::Requestにextract_start_line,get_start_line_chunkメソッドが追加されました。
+* Mojo::Message::Responseにextract_start_line, get_start_line_chunk, is_emptyメソッドが追加されました。
+* Mojo::Pathにto_dir,to_routeメソッドが追加されました。
+* Mojo::Reactorにagainメソッドが追加されました。
+* Mojo::Reactor::EVにagainメソッドが追加されました。
+* Mojo::Reactor::Pollにagainメソッドが追加されました。
+* Mojo::Serverにbuild_appメソッドが追加されました。
+* Mojo::Server::Hypnotoadにaccept_intervalの設定が追加されました。
+* Mojo::Templateにcompiled,escape属性が追加されました。
+* Mojo::HTTP::Transactionにunexpectedイベントが追加されました。
+* Mojo::HTTP::Transactionにis_emptyメソッド追加されました。
+
+h3. 互換性のない変更、削除など
+
+* Mojolicious::Controllerのrender_textメソッドが廃止されました。代わりにrender(text => ...)を使ってください。
+* Mojolicious::Controllerのrender_jsonメソッドが廃止されました。代わりにrender(json => ...)を使ってください。
+* Mojolicious::Controllerのrender_dataメソッドが廃止されました。代わりにrender(data => ...)を使ってください。
+* Mojo::CommandはMojolicious::Commandに変更されています。
+* Mojolicious::Comanndからmessage属性が削除されています。
+* Mojolicious::Commandからclass_to_path, class_to_file, get_data, get_all_data, detectメソッドが削除されています。
+* Mojo::Contentからhas_leftover,parse_until_body,parse_body_onceが削除されています。
+* Mojo::CookieJarはMojo::UserAgent::CookieJarに変更されました。
+* Mojo::DOMからcharset属性が削除されました。
+* Mojo::Headersからcontent_transfer_encoding, sec_websocket_origin, set_cookie2メソッドが削除されました。
+* Mojo::Homeからapp_class属性が削除されました。
+* Mojo::Homeからslurp_rel_fileメソッドが削除されました。
+* Mojo::IOLoopからclient_class, accept_timeout, server_class, stream_class属性が削除されました。
+* Mojo::IOLoop::Delayからendメソッドが削除されbeginメソッドが終了のためのコールバックを返却するようになりました。
+* Mojo::IOLoop::Serverのaccepts属性はmulti_acceptsに名前が変更されました。
+* Mojo::Messageからjson_class,dom_class属性が削除されました。
+* Mojo::Messageからat_least_versionが削除されました。
+* Mojo::Headerからhas_leftovers, is_dynamic, is_chunked,is_multipart,leftovers,max_line_size,parse_until_body,write_chunk,writeメソッドが削除されました。
+* Mojo::Parametersからpair_separator属性が削除されました。
+* Mojo::Pathからleading_slash属性が削除されました。
+* Mojo::Serverからapp_class属性が削除されました。
+* Mojo::Server::Daemonからwebsocket_timeout属性が削除されました。
+* Mojo::Server::HypnotoadがMojo::Server::Preforkの上に構築されるようになりました。
+* Mojo::Templateからrender_file_to_fileメソッドが削除されました。
+* Mojo::HTTP::Transactionからserver_leftoversメソッドが削除されました。
+
 h2. 2012/6/7追記
 
 h3. 変更など
