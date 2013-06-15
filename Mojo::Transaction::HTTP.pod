@@ -119,6 +119,6 @@ Webサーバーの実装に利用されます。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/1更新)
+(2013/6/15更新)
 
 =cut
