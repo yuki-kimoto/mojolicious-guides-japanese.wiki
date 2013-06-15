@@ -4,13 +4,13 @@
 
 =head1 名前
 
-Mojo::UserAgent::CookieJar - HTTPユーザーエージェントのためのクッキーの入れ物(Jar)
+Mojo::UserAgent::CookieJar - HTTPユーザーエージェントのためのクッキーの入れ物
 
 =head1 使い方
 
   use Mojo::UserAgent::CookieJar;
 
-  # Add response cookies
+  # レスポンスクッキーを追加
   my $jar = Mojo::UserAgent::CookieJar->new;
   $jar->add(
     Mojo::Cookie::Response->new(
@@ -21,7 +21,7 @@ Mojo::UserAgent::CookieJar - HTTPユーザーエージェントのためのク�
     )
   );
 
-  # Find request cookies
+  # リクエストクッキーを見つける
   for my $cookie ($jar->find(Mojo::URL->new('http://localhost/test'))) {
     say $cookie->name;
     say $cookie->value;
@@ -29,7 +29,8 @@ Mojo::UserAgent::CookieJar - HTTPユーザーエージェントのためのク�
   
 =head1 説明
 
-[[Mojo::UserAgent::CookieJar]]はHTTPユーザーエージェントのための最小限で緩やかなのクッキーの入れ物(Jar)です。
+[[Mojo::UserAgent::CookieJar]]はRFC 6265で定義されている
+HTTPユーザーエージェントのための最小限で緩やかなのクッキーの入れ物です。
 
 =head1 属性
 
@@ -87,6 +88,6 @@ Mojo::UserAgent::CookieJar - HTTPユーザーエージェントのためのク�
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/15更新)
 
 =cut
