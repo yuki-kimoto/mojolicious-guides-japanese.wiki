@@ -226,7 +226,7 @@
 
 =back
 
-=head1 ガイド
+=head2 ガイド
 
 =over 2
 
