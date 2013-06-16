@@ -242,4 +242,4 @@
 
 =item * [[Mojolicious::Guides::CodingGuidelines]] - コーディングガイドライン
 　  　　　    
-(2011/11/1ごろまでのAPIの変更をすべて反映)
+(2013年6月ごろまでのAPIの変更をすべて反映)
