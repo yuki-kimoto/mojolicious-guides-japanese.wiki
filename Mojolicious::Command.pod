@@ -100,12 +100,6 @@ Mojolicious::Command - コマンド基底クラス
 
 =head2 C<chmod_rel_file>
 
-  $command = $command->chmod_rel_file('foo/bar.txt', 0644);
-
-ファイルのモードを変更します。
-
-=head2 C<chmod_rel_file>
-
   $command = $command->chmod_rel_file('foo/foo.txt', 0644);
 
 ポータブルに相対ファイルのモードを変更します。
@@ -121,7 +115,7 @@ Mojolicious::Command - コマンド基底クラス
 
   $command = $command->create_rel_dir('foo/bar/baz');
 
-ポータブルに相対ディレクトリを作成します。
+ポータブルに作業ディレクトリに対する相対ディレクトリを作成します。
 
 =head2 C<help>
 
@@ -133,13 +127,13 @@ Mojolicious::Command - コマンド基底クラス
 
   my $path = $command->rel_dir('foo/bar');
 
-ポータブルにUNIXスタイルの相対パスから絶対パスを生成します(ディレクトリ名)。
+ポータブルにUNIXスタイルの作業ディレクトリからの相対パスから絶対パスを生成します(ディレクトリ名)。
 
 =head2 C<rel_file>
 
   my $path = $command->rel_file('foo/bar.txt');
 
-ポータブルに現在の作業ディレクトリからのUNIXスタイルの相対パスから絶対パスを生成します(ファイル名)。
+ポータブルに現在の作業ディレクトリから相対パスから絶対パスを生成します(ファイル名)。
 
 =head2 C<render_data>
 
@@ -174,7 +168,7 @@ Mojolicious::Command - コマンド基底クラス
   $commands->run(@ARGV);
 
 コマンドを実行します。
-サブクラスでオーバーロードすることが想定されています。
+サブクラスでオーバーロードされます。
 
 =head2 C<write_file>
 
@@ -193,6 +187,6 @@ Mojolicious::Command - コマンド基底クラス
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/5更新)
+(2013/6/17更新)
 
 =cut
