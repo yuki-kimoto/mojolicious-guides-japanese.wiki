@@ -122,7 +122,7 @@
 
 =item * [[Mojo::Util]] - ポータブルなユーティリティ関数
 
-=item * [[Mojolicious]] - ザ・ウェブ・イン・ザ・ボックス
+=item * [[Mojolicious]] - リアルタイムWebフレームワーク
 
 =item * [[Mojolicious::Command]] - コマンドの基底クラス 
 
