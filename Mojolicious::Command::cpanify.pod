@@ -15,7 +15,10 @@ Mojolicious::Command::cpanify - Cpanifyコマンド
 
 =head1 DESCRIPTION
 
-L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード
+L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
+
+いつでも有効になっていて、
+これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
 
 =head1 属性
 
@@ -52,7 +55,6 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/17更新)
 
 =cut
-
