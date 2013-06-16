@@ -121,12 +121,13 @@ L<Mojolicious::Renderer> オブジェクトです。
 startup メソッドの中で、アプリケーションに URL のエンドポイントを
 定義するために使用します。
 
-  sub startup {
-    my $self = shift;
+  # ルートの追加
+  my $r = $app->routes;
+  $r->get('/foo/bar')->to('test#foo', title => 'Hello Mojo!');
+  $r->post('/baz')->to('test#baz');
 
-    my $r = $self->routes;
-    $r->route('/:controller/:action')->to('test#welcome');
-  }
+  # コントローラーをロードするために他の名前空間を追加
+  push @{$app->routes->namespaces}, 'MyApp::Controller';
 
 =head2 C<secret>
 
@@ -147,6 +148,9 @@ startup メソッドの中で、アプリケーションに URL のエンドポ�
 L<Mojolicious::Sessions> オブジェクトです。
 通常はこれは無視してください。
 セッションのデータを利用するための情報としては[[Mojolicious::Controller]]のC<session>を見てください。
+
+  # すべてのセッションのために利用されるクッキー名を変更する
+  $app->sessions->cookie_name('mysession');
 
 =head2 C<static>
 
@@ -201,10 +205,8 @@ L<Mojolicious::Static> オブジェクトです。
 [[Mojolicious::Controller]]のC<stash>のための
 デフォルト値です。新しいリクエストのたびに設定されます。
 
-  # デフォルト値の操作
-  $app->defaults->{foo} = 'bar';
-  my $foo = $app->defaults->{foo};
-  delete $app->defaults->{foo};
+  # 値の削除
+  my $foo = delete $app->defaults->{foo};
 
 =head2 C<dispatch>
 
@@ -216,8 +218,8 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 
 =head2 C<handler>
 
-  $app->handler($tx);
-  $app->handler($c);
+  $app->handler(Mojo::Transaction::HTTP->new);
+  $app->handler(Mojolicious::Controller->new);
 
 デフォルトコントローラを準備し、リクエストごとの処理を呼び出します。
 
@@ -229,13 +231,15 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 また、 C<ep> テンプレートの関数として利用できる新しいヘルパーを追加します。
 
   # ヘルパー
-  $app->helper(add => sub { $_[1] + $_[2] });
+  $app->helper(cache => sub { state $cache = {} });
 
   # コントローラー/アプリケーション
-  my $result = $self->add(2, 3);
+  $self->cache->{foo} = 'bar';
+  my $result = $self->cache->{foo};
 
   # テンプレート
-  <%= add 2, 3 %>
+  % cache->{foo} = 'bar';
+  %= cache->{foo}
 
 =head2 C<hook>
 
@@ -257,10 +261,11 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 =item B<after_build_tx>
 
 トランザクションが構築された直後、かつ HTTP リクエストが解析される前に
-発行されます。
+発生します。
 
   $app->hook(after_build_tx => sub {
     my ($tx, $app) = @_;
+    ...
   });
 
 これはとても強力なフックで簡単には利用されるべきではないでしょう。より進んだ機能としてアップロードの
@@ -270,27 +275,27 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 
 =item B<before_dispatch>
 
-静的ディスパッチャ、ルートディスパッチャが仕事を開始する直前に発行されます。
+静的ファイルサーバーとルーターが仕事を開始する直前に発生します。
 
   $app->hook(before_dispatch => sub {
-    my $self = shift;
+    my $c = shift;
+    ...
   });
 
 入ってくるリクエストや、その他の前処理タスクを書き換えるのにとても有用です。
-(デフォルトのコントローラインスタンスが渡されます)
+(デフォルトのコントローラオブジェクトが渡されます)
 
-=item B<after_static_dispatch>
+=item B<after_static>
 
-静的ファイルが提供されるべきかどうかを静的ディスパッチャが決定した後、
-かつルートディスパッチャが仕事を開始する前に発行されます。
-このフックのコールバックは逆順に実行されます。
+静的ファイルサーバーが生成した静的ファイルの応答の後に発生します。
 
-  $app->hook(after_static_dispatch => sub {
-     my $c = shift;
+  $app->hook(after_static => sub {
+    my $c = shift;
+    ...
   });
 
-ほとんどの場合カスタムディスパッチャーや静的ファイルの応答の後処理で利用されます。
-(デフォルトのコントローラインスタンスが渡されます)
+ほとんどの場合は静的ファイルのレスポンスの後処理のために利用されます。
+(デフォルトのコントローラーオブジェクトを渡されます。)
 
 =item B<after_dispatch>
 
@@ -306,20 +311,67 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
 全ての種類の後処理タスクに有用です。
 (現在のコントローラインスタンスが渡されます)
 
+=item B<before_routes>
+
+静的ファイルサーバーが静的ファイルをサーブすべきかどうか決定した後、
+ルーターが仕事を開始する前に発生します。
+
+  $app->hook(before_routes => sub {
+    my $c = shift;
+    ...
+  });
+
+ほとんどの場合はカスタムディスパッチャーのためか、
+メトリクスを収集するために利用されます。
+(デフォルトのコントローラーオブジェクトが渡されます。)
+
+=head2 C<after_render>
+
+部分的ではないコンテンツがレンダラーによって生成された後に発生します。
+このフックは動的な性質のために、適切でなく実行される可能性があり、
+埋め込みのアプリケーションの場合はレンダリングしているアプリケーションのため
+だけに働くことに注意してください。
+
+  $app->hook(after_render => sub {
+    my ($c, $output, $format) = @_;
+    ...
+  });
+
+ほとんどの場合は、動的に生成されたコンテンツの後処理に利用されます。
+(現在のコントローラーオブジェクト、コンテンツへのリファレンス、フォーマットが渡されます。)
+
+=head2 C<after_dispatch>
+
+描画されたコンテンツの後に、逆順で発生します。
+このフックは動的な性質のために、適切でなく実行される可能性があり、
+埋め込みのアプリケーションの場合はレンダリングしているアプリケーションのため
+だけに働くことに注意してください。
+
+  $app->hook(after_dispatch => sub {
+    my $c = shift;
+    ...
+  });
+
+外にでていくレスポンスを再編集し、タスクを後処理するのに便利です。
+(コントローラーオブジェクトが渡されます。)
+
 =item B<around_dispatch>
 
-C<before_dispatch>の直前に発行され、ディスパッチプロセス全体をラップします。
-ですのえ、チェーンを続けたいときは手動でC<next>フックを進めなければなりません。
-このフックは実験的なものなので、警告なしに変更されるかもしれないことに
-注意してください。
+C<before_dispatch>の直前に発生し、ディスパッチプロセス全体をラップします。
+ですので、チェーンを続けたいときは手動でC<next>フックを進めなければなりません。
+[[Mojolicious::Controller]]のC<render_exception>メソッドによるデフォルトの例外処理は、
+チェーンの最初フックと最後のディスパッチの呼び出しです。
+あなたのものはその間にあります。
 
   $app->hook(around_dispatch => sub {
     my ($next, $c) = @_;
     $next->();
   });
 
-これはとても強力なフックで簡単には利用されるべきではありません。ツールボックスの中でとても強力なものと考えられます。
-(次のフックに続くクロージャーと現在のコントローラーのインスタンスが渡されます。)
+これはとても強力なフックで簡単には利用されるべきではありませんが、
+たとえば、アプリケーションの広い例外をカスタマイズすることができます。
+ツールボックスの中でとても強力なものと考えられます。
+(次のフックに続くクロージャーと現在のコントローラーのオブジェクトが渡されます。)
 
 =back
 
@@ -336,72 +388,15 @@ C<before_dispatch>の直前に発行され、ディスパッチプロセス全�
   $app->plugin('MyApp::Plugin::SomeThing', {foo => 23});
 
 [[Mojolicious::Plugins]]のC<register_plugin>を使ってプラグインをロードします。
+すべての
 
-以下のプラグインが例として [[Mojolicious]] ディストリビューションに
-含まれています。
-
-=over 2
-
-=item * [[Mojolicious::Plugin::Charset]]
-
-アプリケーションの文字セット (訳注: 文字エンコーディング) を変更。
-
-=item * [[Mojolicious::Plugin::Config]]
-
-Perl 的な設定ファイル。
-
-=item * [[Mojolicious::Plugin::DefaultHelpers]]
-
-汎用のヘルパー集。
-
-=item * [[Mojolicious::Plugin::EPLRenderer]]
-
-簡素な埋め込み Perl テンプレートのレンダラ。
-
-=item * [[Mojolicious::Plugin::EPRenderer]]
-
-より洗練された埋め込み Perl テンプレートのレンダラ。
-
-=item * [[Mojolicious::Plugin::HeaderCondition]]
-
-全ての種類のヘッダによるルート条件。
-
-=item * [[Mojolicious::Plugin::I18N]]
-
-国際化のためのヘルパー。
-
-=item [[Mojolicious::Plugin::JSONConfig]]
-
-JSON 設定ファイル。
-
-=item * [[Mojolicious::Plugin::Mount]]
-
-Mojoliciousアプリケーション全体のマウント。
-
-=item * [[Mojolicious::Plugin::PODRenderer]]
-
-POD ファイルと文書ブラウザのためのレンダラ。
-
-=item * [[Mojolicious::Plugin::PoweredBy]]
-
-送信されるレスポンスに C<X-Powered-By> ヘッダを追加します。
-
-=item * [[Mojolicious::Plugin::RequestTimer]]
-
-時間情報をログに記録。
-
-=item * [[Mojolicious::Plugin::TagHelpers]]
-
-テンプレート固有のヘルパー集。
-
-=back
+[[Mojolicious]]に含まれているすべてのサンプルプラグインのリストは[[Mojolicious::Plugins]]の
+C<プラグイン>の項目で見ることができます。
 
 =head2 C<start>
 
   $app->start;
   $app->start(@ARGV);
-
-Start the command line interface for your application with "start" in 
 
 アプリケーションのために[[Mojolicious::Commands]]のC<start>でコマンドライン
 インターフェースを開始します。
@@ -414,7 +409,7 @@ Start the command line interface for your application with "start" in
   $app->startup;
 
 これはアプリケーションにおけるあなたの主要フックです。アプリケーション開始時に
-呼び出されます。
+呼び出されます。サブクラスでオーバーロードされます。
 
   sub startup {
     my $self = shift;
@@ -431,304 +426,6 @@ Start the command line interface for your application with "start" in
 
   $app->log->debug($app->dumper({foo => 'bar'}));
 
-=head1 サポート
-
-=head2 ウェブ
-
-  http://mojolicio.us
-
-=head2 IRC
-
-  #mojo on irc.perl.org
-
-=head2 メーリングリスト
-
-  http://groups.google.com/group/mojolicious
-
-=head1 開発
-
-=head2 リポジトリ
-
-  http://github.com/kraih/mojo
-
-=head1 付属ファイル
-
-[[Mojolicious]] には少しの一般的な静的ファイルが C<public> ディレクトリ内に
-付属されています。
-
-=head2 Mojolicious Artwork
-
-  Copyright (C) 2010-2011, Sebastian Riedel.
-
-the CC-SA License, Version 3.0 の下でライセンスされています。
-L<http://creativecommons.org/licenses/by-sa/3.0>.
-
-=head2 jQuery
-
-  Copyright 2011, John Resig.
-
-MITライセンスの下でライセンスされています。
-L<http://creativecommons.org/licenses/MIT>.
-
-=head2 Prettify.js
-
-  Copyright (C) 2006, Google Inc.
-
-the Apache License, Version 2.0 の下でライセンスされています。
-L<http://www.apache.org/licenses/LICENSE-2.0>.
-
-=head1 コードネーム
-
-[[Mojolicious]] はメジャーリリースごとにコードネームを持ちます。
-以下は過去に使用されたものです。
-
-2.0, Leaf Fluttering In Wind (u1F343)
-
-1.4, Smiling Face With Sunglasses (u1F60E)
-
-1.3, Tropical Drink (u1F379)
-
-1.1, Smiling Cat Face With Heart-Shaped Eyes (u1F63B)
-
-1.0, Snowflake (u2744)
-
-0.999930, Hot Beverage (u2615)
-
-0.999927, Comet (u2604)
-
-0.999920, Snowman (u2603)
-
-=head1 著者
-
-Sebastian Riedel, C<sri@cpan.org>.
-
-=head1 コア開発者
-
-コアチームの現在のメンバーです。アルファベット順です。
-
-=over 2
-
-Abhijit Menon-Sen, ams@cpan.org
-
-Glen Hinkle, tempire@cpan.org
-
-Marcus Ramberg, mramberg@cpan.org
-
-=back
-
-=head1 クレジット
-
-=over 2
-
-Viacheslav Tykhanovskyi, C<vti@cpan.org>.
-
-=back
-
-=head1 謝辞
-
-アルファベット順に。
-
-=over 2
-
-Adam Kennedy
-
-Adriano Ferreira
-
-Al Newkirk
-
-Alex Salimon
-
-Alexey Likhatskiy
-
-Anatoly Sharifulin
-
-Andre Vieth
-
-Andreas Jaekel
-
-Andrew Fresh
-
-Andreas Koenig
-
-Andy Grundman
-
-Aristotle Pagaltzis
-
-Ashley Dev
-
-Ask Bjoern Hansen
-
-Audrey Tang
-
-Ben van Staveren
-
-Benjamin Erhart
-
-Bernhard Graf
-
-Breno G. de Oliveira
-
-Brian Duggan
-
-Burak Gursoy
-
-Ch Lamprecht
-
-Charlie Brady
-
-Chas. J. Owens IV
-
-Christian Hansen
-
-chromatic
-
-Curt Tilmes
-
-Daniel Kimsey
-
-Danijel Tasov
-
-David Davis
-
-Dmitriy Shalashov
-
-Dmitry Konstantinov
-
-Eugene Toropov
-
-Gisle Aas
-
-Graham Barr
-
-Henry Tang
-
-Hideki Yamamura
-
-James Duncan
-
-Jan Jona Javorsek
-
-Jaroslav Muhin
-
-Jesse Vincent
-
-Johannes Plunien
-
-John Kingsley
-
-Jonathan Yu
-
-Kazuhiro Shibuya
-
-Kevin Old
-
-KITAMURA Akatsuki
-
-Lars Balker Rasmussen
-
-Leon Brocard
-
-Magnus Holm
-
-Maik Fischer
-
-Mark Stosberg
-
-Matthew Lineen
-
-Maksym Komar
-
-Maxim Vuets
-
-Michael Harris
-
-Mirko Westermeier
-
-Mons Anderson
-
-Moritz Lenz
-
-Neil Watkiss
-
-Nils Diewald
-
-Oleg Zhelo
-
-Pascal Gaudette
-
-Paul Tomlin
-
-Pedro Melo
-
-Peter Edwards
-
-Pierre-Yves Ritschard
-
-Quentin Carbonneaux
-
-Rafal Pocztarski
-
-Randal Schwartz
-
-Robert Hicks
-
-Robin Lee
-
-Roland Lammel
-
-Ryan Jendoubi
-
-Sascha Kiefer
-
-Sergey Zasenko
-
-Simon Bertrang
-
-Simone Tampieri
-
-Shu Cho
-
-Skye Shaw
-
-Stanis Trendelenburg
-
-Tatsuhiko Miyagawa
-
-Terrence Brannon
-
-The Perl Foundation
-
-Tomas Znamenacek
-
-Ulrich Habel
-
-Ulrich Kautz
-
-Uwe Voelker
-
-Viacheslav Tykhanovskyi
-
-Victor Engmark
-
-Viliam Pucik
-
-Wes Cravens
-
-Yaroslav Korshak
-
-Yuki Kimoto
-
-Zak B. Elep
-
-=back
-
-=head1 著作権とライセンス
-
-Copyright (C) 2008-2012, Sebastian Riedel.
-
-This program is free software, you can redistribute it and/or modify it under
-the terms of the Artistic License version 2.0.
-
-(2012/1/2更新)
+(2013/6/16更新)
 
 =cut
