@@ -10,12 +10,12 @@ Mojo::Util - ポータブルなユーティリティ関数
 
   use Mojo::Util qw(b64_encode url_escape url_unescape);
 
-  my $string = 'test=23';
-  my $escaped = url_escape $string;
+  my $str = 'test=23';
+  my $escaped = url_escape $str;
   say url_unescape $escaped;
   say b64_encode $escaped, '';
 
-=head1 X<DESCRIPTION> 説明
+=head1 説明
 
 [[Mojo::Util]] は [[Mojo]] にポータブルなユーティリティ関数を提供します。
 
@@ -25,13 +25,14 @@ Mojo::Util - ポータブルなユーティリティ関数
 
 =head2 C<b64_decode>
 
-  my $string = b64_decode $b64;
+  my $bytes = b64_decode $b64;
 
 Base64 デコードします。
 
 =head2 C<b64_encode>
 
-  my $b64 = b64_encode $string;
+  my $b64 = b64_encode $bytes;
+  my $b64 = b64_encode $bytes, "\n";
 
 Base64 エンコードします。
 
@@ -50,6 +51,26 @@ C<->はC<::>に変換されます。
 
   # "FooBar::Baz"
   camelize 'FooBar::Baz';
+
+=head2 C<class_to_file>
+
+  my $file = class_to_file 'Foo::Bar';
+
+クラス名をファイル名に変換します。
+
+  Foo::Bar -> foo_bar
+  FOO::Bar -> foobar
+  FooBar   -> foo_bar
+  FOOBar   -> foobar
+
+=head2 C<class_to_path>
+
+  my $path = class_to_path 'Foo::Bar';
+
+クラス名をパス名に変換します。
+
+  Foo::Bar -> Foo/Bar.pm
+  FooBar   -> FooBar.pm
 
 =head2 C<decamelize>
 
@@ -74,143 +95,176 @@ C<::>はC<->に変換されます。
 オクテットデータをデコードします。
 (訳注: バイトデータから Perl 内部文字列への変換)
 
+=head2 C<deprecated>
+
+  deprecated 'foo is DEPRECATED in favor of bar';
+
+呼び出し元の視点から廃止予定の機能の警告を出します。
+L<MOJO_FATAL_DEPRECATIONS>環境変数を設定すれば、
+変わりに例外を発生させることができます。
+
 =head2 C<encode>
 
   my $bytes = encode 'UTF-8', $chars;
 
 文字列をエンコードします。
-(訳注: Perl 内部文字列からバイトデータへの変換)
 
 =head2 C<get_line>
 
-  my $line = get_line \$string;
+  my $line = get_line \$str;
 
 文字列から完全な1行を抽出するか、または undef を返します。
 行は C<0x0d 0x0a> または C<0x0a> で終わると期待されます。
 
-=head2 C<hmac_md5_sum>
-
-  my $checksum = hmac_md5_sum $string, $secret;
-
-文字列の HMAC-MD5 チェックサムを生成します。
-
 =head2 C<hmac_sha1_sum>
 
-  my $checksum = hmac_sha1_sum $string, $secret;
+  my $checksum = hmac_sha1_sum $str, $secret;
 
 文字列の HMAC-SHA1 チェックサムを生成します。
 
-=head2 C<html_escape>
-
-  my $escaped = html_escape $string;
-  my $escaped = html_escape $string, '^\n\r\t !#$%(-;=?-~';
-
-文字列の中の安全ではない文字をHTML5エンティティでエスケープします。
-デフォルトで利用されるパターンは、C<^\n\r\t !#$%(-;=?-~>。
-
 =head2 C<html_unescape>
 
-  my $string = html_unescape $escaped;
+  my $str = html_unescape $escaped;
 
 文字列を HTML5 アンエスケープします。
 
 =head2 C<md5_bytes>
 
-  my $checksum = md5_bytes $string;
+  my $checksum = md5_bytes $bytes;
 
 バイナリ MD5 チェックサムを生成します。
 
 =head2 C<md5_sum>
 
-  my $checksum = md5_sum $string;
+  my $checksum = md5_sum $bytes;
 
 MD5 チェックサムを生成します。
 
+=head2 C<monkey_patch>
+
+  monkey_patch $package, foo => sub {...};
+  monkey_patch $package, foo => sub {...}, bar => sub {...};
+
+関数をパッケージのなかにモンキーパッチします。
+
+  monkey_patch 'MyApp',
+    one   => sub { say 'One!' },
+    two   => sub { say 'Two!' },
+    three => sub { say 'Three!' };
+
 =head2 C<punycode_decode>
 
-  my $string = punycode_decode $punycode;
+  my $str = punycode_decode $punycode;
 
 Punycode デコードします。
 
 =head2 C<punycode_encode>
 
-  my $punycode = punycode_encode $string;
+  my $punycode = punycode_encode $str;
 
 Punycodeエンコードします。
 
 =head2 C<quote>
 
-  my $quoted = quote $string;
+  my $quoted = quote $str;
 
 文字列をクォートします。
-(訳注: 文字列中の C<">, C<\> はエスケープされます)
-
-=head2 C<qp_decode>
-
-  my $string = qp_decode $qp;
-
-Quoted Printable 文字列のデコードを行います。
-
-=head2 C<qp_encode>
-
-  my $qp = qp_encode $string;
-
-Quoted Printable 文字列へのエンコードを行います。
 
 =head2 C<secure_compare>
 
-  my $success = secure_compare $string1, $string2;
+  my $success = secure_compare $str1, $str2;
 
 タイミングアタックを防ぐための定数時間比較アルゴリズム。
 
 =head2 C<sha1_bytes>
 
-  my $checksum = sha1_bytes $string;
+  my $checksum = sha1_bytes $bytes;
 
 バイナリ SHA1 チェックサムを生成します。
 
 =head2 C<sha1_sum>
 
-  my $checksum = sha1_sum $string;
+  my $checksum = sha1_sum $bytes;
 
 SHA1 チェックサムを生成します。
 
+=head2 C<slurp>
+
+  my $content = slurp '/etc/passwd';
+
+ファイルからすべてのデータを一度に読み込みます。
+
+=head2 C<split_header>
+
+   my $tree = split_header 'foo="bar baz"; test=123, yada';
+
+HTTPヘッダの値を分割します。
+
+  # "one"
+  split_header('one; two="three four", five=six')->[0][0];
+
+  # "three four"
+  split_header('one; two="three four", five=six')->[0][3];
+
+  # "five"
+  split_header('one; two="three four", five=six')->[1][0];
+
+=head2 C<spurt>
+
+  $content = spurt $content, '/etc/passwd';
+
+すべてのデータを一度にファイルに書き込みます。
+
+=head2 C<squish>
+
+  my $squished = squish $str;
+
+文字列の両端から空白を削除して、すべての連続する空白をひとつの空白にします。
+
+=head2 C<steady_time>
+
+  my $time = steady_time;
+
+高い分解時間。
+これはL<Time::HiRes>をとおしてモノトニッククロックが利用可能であれば、
+回復力のあるタイムジャンプを提供します。
+
 =head2 C<trim>
 
-  my $trimmed = trim $string;
+  my $trimmed = trim $str;
 
 文字列の両端にある空白文字を除去します。
 
 =head2 C<unquote>
 
-  my $string = unquote $quoted;
+  my $str = unquote $quoted;
 
 文字列をアンクォートします。
 
 =head2 C<url_escape>
 
-  my $escaped = url_escape $string;
-  my $escaped = url_escape $string, 'A-Za-z0-9\-\.\_\~';
+  my $escaped = url_escape $str;
+  my $escaped = url_escape $str, 'A-Za-z0-9\-\.\_\~';
 
 文字列を URL エスケープします。
 
 =head2 C<url_unescape>
 
-  my $string = url_unescape $escaped;
+  my $str = url_unescape $escaped;
 
 文字列を URL アンエスケープします。
 
 =head2 C<xml_escape>
 
-  my $escaped = xml_escape $string;
+  my $escaped = xml_escape $str;
 
-XML エスケープします。これは C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'> 
-の文字のみをエスケープする、 C<html_escape> のはるかに速いバージョンです。
+文字列の中の安全でない文字である C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'> 
+をエスケープします。
 
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/6/2更新)
+(2013/6/16更新)
 
 =cut
