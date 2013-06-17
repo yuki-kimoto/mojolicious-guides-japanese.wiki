@@ -53,6 +53,6 @@ L<Mojolicious::Command::Generate::makefile>はC<Makefile.PL>のジェネレー�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/18更新)
 
 =cut
