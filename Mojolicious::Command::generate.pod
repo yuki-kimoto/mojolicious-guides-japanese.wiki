@@ -17,7 +17,9 @@ Mojolicious::Command::generate - 生成コマンド
 
 [[Mojolicious::Command::generate]]は利用可能なジェネレータを一覧表示します。
 
-=head1 ATTRIBUTES
+いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+=head1 属性
 
 [[Mojolicious::Command::generate]]は
 [[Mojolicious::Commands]]からすべての属性を継承しており、
@@ -36,6 +38,13 @@ Mojolicious::Command::generate - 生成コマンド
   $generator = $generator->hint('Foo!');
 
 利用可能なジェネレーターコマンドの後に表示される短いヒント。
+
+=head2 C<usage>
+
+  my $usage  = $generator->usage;
+  $generator = $generator->usage('Foo!');
+
+ヘルプ画面で利用されるこのコマンドの使用方法の情報。
 
 =head2 C<message>
 
@@ -59,10 +68,16 @@ Mojo::Command::Generateです。
 [[Mojolicious::Commands]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 C<help>
+
+  $generator->help('app');
+
+ジェネレーターコマンドの使用方法の情報を出力します。
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/18更新)
 
 =cut
