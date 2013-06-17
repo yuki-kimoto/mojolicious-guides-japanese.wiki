@@ -53,6 +53,6 @@ Mojolicious::Command::Generate::app - アプリケーション生成コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/18更新)
 
 =cut
