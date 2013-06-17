@@ -17,6 +17,8 @@ Mojolicious::Command::generate::lite_app - Liteアプリケーションの生成
 
 [[Mojolicious::Command::generate::lite_app]]はアプリケーションのジェネレーターです。
 
+いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
 =head1 属性
 
 L<Mojolicious::Command::generate::lite_app>は
@@ -53,6 +55,6 @@ L<Mojo::Command>からすべてのメソッドを継承しており、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/18更新)
 
 =cut
