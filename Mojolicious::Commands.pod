@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojolicious::Commands - コマンド
+Mojolicious::Commands - コマンドラインインターフェース
 
 =head1 使い方
 
@@ -18,6 +18,8 @@ Mojolicious::Commands - コマンド
 
 [[Mojolicious::Commands]]は[[Mojolicious]]フレームワークへの対話式のコマンドラインインターフェースです。C<Mojolicious::Command>名前空間の中にある利用できるコマンドを自動的に検知します。
 
+これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
 =head1 コマンド
 
 以下のコマンドがデフォルトで利用できます。
@@ -26,16 +28,17 @@ Mojolicious::Commands - コマンド
 
   $ mojo
   $ mojo help
+  $ ./myapp.pl help
 
 短い説明と共に利用できるコマンドを一覧表示します。
 
   $ mojo help <command>
+  $ ./myapp.pl help <command>
 
 短い説明とともにコマンドの利用できるオプションを一覧表示します。
 
 =head2 C<cgi>
 
-  $ mojo cgi
   $ script/myapp cgi
 
 CGIをバックエンドにしてアプリケーションを開始します。
@@ -48,16 +51,14 @@ CGIをバックエンドにしてアプリケーションを開始します。
 
 =head2 C<daemon>
 
-  $ mojo daemon
-  $ script/myapp daemon
+  $ ./myapp.pl daemon
 
 スタンドアロンのHTTP 1.1サーバーをバックエンドにして
 アプリケーションを開始します。
 
 =head2 C<eval>
 
-  $ mojo eval 'say app->home'
-  $ script/myapp eval 'say app->home'
+  $ ./myapp.pl eval 'say app->home'
 
 アプリケーションのコードを実行します。
 
@@ -113,6 +114,12 @@ CGIをバックエンドにしてアプリケーションを開始します。
 C<DATA>セクションの埋め込まみファイルを
 本当のファイルに変換します。
 
+=head2 C<prefork>
+
+  $ ./myapp.pl prefork
+
+スタンドアロンのプリフォークのHTTPとWebSocketサーバーでアプリケーションを開始します。
+
 =head2 C<psgi>
 
   $ ./myapp.pl psgi
@@ -137,6 +144,7 @@ C<t>ディレクトリで試験を実行します。
 =head2 C<version>
 
   $ mojo version
+  $ ./myapp.pl version
 
 インストールされているコアあるいはオプショナルなモジュールのバージョン情報
 を一覧表示します。デバッグのときにとても便利です。
@@ -153,6 +161,13 @@ C<t>ディレクトリで試験を実行します。
 
 利用可能なコマンドが一覧表示された後に表示される短いヒント
 
+=head2 C<message>
+
+  my $msg   = $commands->message;
+  $commands = $commands->message('Hello World!');
+
+利用できるコマンド一覧表示の前に、表示される短い使用方法です。
+
 =head2 C<namespaces>
 
   my $namespaces = $commands->namespaces;
@@ -160,6 +175,9 @@ C<t>ディレクトリで試験を実行します。
 
 利用できるコマンドを検索する名前空間。
 デフォルトはC<Mojo::Command>とC<Mojolicious::Command>です。
+
+  # コマンドをロードするための他の名前空間を追加
+  push @{$commands->namespaces}, 'MyApp::Command';
 
 =head1 メソッド
 
@@ -170,6 +188,6 @@ C<t>ディレクトリで試験を実行します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/19更新)
 
 =cut
