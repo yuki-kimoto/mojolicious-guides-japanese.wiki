@@ -19,6 +19,8 @@ Mojolicious::Command::psgi - PSGIコマンド
 [[Mojo::Server::PSGI]]をバックエンドとするアプリケーション
 を開始します。
 
+これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
 =head1 属性
 
 [[Mojolicious::Command::psgi]]は[[Mojo::Command]]
