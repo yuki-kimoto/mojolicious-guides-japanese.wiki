@@ -17,6 +17,8 @@ Mojolicious::Command::test - 試験コマンド
 
 [[Mojolicious::Command::test]]はtディレクトリにあるアプリケーションの試験を実行します。
 
+これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
 =head1 属性
 
 [[Mojolicious::Command::test]]は[[Mojo::Command]]からすべての属性を継承しており、
@@ -51,6 +53,6 @@ Mojolicious::Command::test - 試験コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/19更新)
 
 =cut
