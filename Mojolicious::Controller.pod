@@ -8,7 +8,17 @@ Mojolicious::Controller - コントローラーの基底クラス
 
 =head1 使い方
 
+  # コントローラー
+  package MyApp::Foo;
   use Mojo::Base 'Mojolicious::Controller';
+
+  # アクション
+  sub bar {
+    my $self = shift;
+    my $name = $self->param('name');
+    $self->res->headers->cache_control('max-age=1, no-cache');
+    $self->render(json => {hello => $name});
+  }
 
 =head1 説明
 
@@ -71,8 +81,10 @@ Mojolicious::Controller - コントローラーの基底クラス
 
 =head2 C<finish>
 
-  $c->finish;
-  $c->finish('Bye!');
+  $c = $c->finish;
+  $c = $c->finish(1000);
+  $c = $c->finish(1003 => 'Cannot accept data!');
+  $c = $c->finish('Bye!');
 
 WebSocketコネクションを緩やかに終了させます。
 
@@ -94,28 +106,58 @@ WebSocketコネクションを緩やかに終了させます。
 
 C<tx>のイベントを購読します。
 C<tx>は通常、[[Mojo::Transaction::HTTP]]か[[Mojo::Transaction::WebSocket]]オブジェクトです。
+このメソッドは自動的にWebSocketハンドシェイクリクエストに対してはC<101>レスポンスステータス
+で応答することに注意してください。
 
-  # トランザクションが終了したときに発行される
+  # トランザクションが終了した後に何かを行う
   $c->on(finish => sub {
     my $c = shift;
-    say 'We are done!';
+    $c->app->log->debug('We are done!');
   });
 
-  # WebScoketのメッセージが到着したときに発行される
+  # WebSocketメッセージを受ける
   $c->on(message => sub {
-    my ($c, $message) = @_;
-    say "Message: $message";
+    my ($c, $msg) = @_;
+    $c->app->log->debug("Message: $msg");
+  });
+
+  # JSONオブジェクトをWebSocketメッセージを通して受け取る
+  $c->on(json => sub {
+    my ($c, $hash) = @_;
+    $c->app->log->debug("Test: $hash->{test}");
+  });
+
+  # WebSocketのバイナリメッセージを受け取る
+  $c->on(binary => sub {
+    my ($c, $bytes) = @_;
+    my $len = length $bytes;
+    $c->app->log->debug("Received $len bytes.");
   });
 
 =head2 C<param>
 
-  my @names = $c->param;
-  my $foo   = $c->param('foo');
-  my @foo   = $c->param('foo');
-  $c        = $c->param(foo => 'ba;r');
-  $c        = $c->param(foo => qw(ba;r ba;z));
+  my @names       = $c->param;
+  my $foo         = $c->param('foo');
+  my @foo         = $c->param('foo');
+  my ($foo, $bar) = $c->param(['foo', 'bar']);
+  $c              = $c->param(foo => 'ba;r');
+  $c              = $c->param(foo => qw(ba;r ba;z));
 
-GET/POSTパラメーターと予約されているスタッシュの値以外のルートキャプチャにアクセスします。
+Get/POSTパラメーター、ファイルのアップロード、スタッシュの値として予約されていないルートのプレースホルダーの値にアクセスします。このメソッドは、いくつかの場合にコンテキストに依存するので、注意して利用してください。
+いつでも複数の値が求められるところでは、期待しない影響を持つことがあります。
+POSTパラメーターを解析するために、リクエストボディの部分はメモリ上に読み込まれる必要があるので、
+大きすぎないようにするようにしてください。
+
+  # リストコンテキストはあいまいなので、避けてください。
+  my $hash = {foo => $self->param('foo')};
+
+  # スカラコンテキスト強制するがよい
+  my $hash = {foo => scalar $self->param('foo')};
+
+  # 複数の名前を与えればスカラコンテキストを強制できます
+  my $hash = {foo => $self->param(['foo'])};
+  
+さらにコントロールするために、リクエストの情報直接アクセスできます。
 
   # GETパラメーターだけ
   my $foo = $c->req->url->query->param('foo');
@@ -162,45 +204,27 @@ C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ�
 オプションのオプショナルなテンプレート名によってハッシュと一緒に呼ぶことができます。
 オプショナルなテンプレート名を前におくことも可能です。
 
-=head2 C<render_content>
+=head2 C<render_exception>
 
-  my $output = $c->render_content;
-  my $output = $c->render_content('header');
-  my $output = $c->render_content(header => 'Hello world!');
-  my $output = $c->render_content(header => sub { 'Hello world!' });
-
-部分的に描画されるテンプレートを包含することができます。これはレンダラーのC<layout>と
-C<extends>の機能で利用されます。
-
-=head2 C<render_data>
-
-  $c->render_data($bytes);
-  $c->render_data($bytes, format => 'png');
-
-生のバイトとして与えられたコンテンツを描画します。C<render_text>
-と似ていますが、データはデコードされません。
+  $c->render_exception('Oops!');
+  $c->render_exception(Mojo::Exception->new('Oops!'));
 
 =head2 C<render_exception>
 
   $c->render_exception('Oops!');
   $c->render_exception(Mojo::Exception->new('Oops!'));
 
-例外テンプレートC<exception.html.$handler>を描画し、レスポンスのステータス
+例外テンプレートC<exception.$mode.$format.*>かC<exception.$format.*>を描画し、レスポンスのステータス
 コードをC<500>に設定します。
-
-=head2 C<render_json>
-
-  $c->render_json({foo => 'bar'});
-  $c->render_json([1, 2, -3], status => 201);
-
-データ構造をJSONとして描画します。
+C<exception>というスタッシュの値は[[Mojo::Exception]]オブジェクトが設定され、
+テンプレートの中で利用されているスタッシュの値がコピーされます。
 
 =head2 C<render_later>
 
   $c->render_later;
 
-自動的なレンダリングを不可にします。特にロングポーリングためには、
-とても便利でしょう。
+レスポンスの生成を遅らせるために、自動的なレンダリングを不可にします。
+自動的なレンダリングがレスポンスを返さないときだけ必要になるでしょう。
 
   # 遅らせた描画
   $c->render_later;
@@ -208,20 +232,24 @@ C<extends>の機能で利用されます。
     $c->render(text => 'Delayed by 2 seconds!');
   });
 
+=head2 C<render_maybe>
+
+  my $success = $c->render_maybe;
+  my $success = $c->render_maybe(controller => 'foo', action => 'bar');
+  my $success = $c->render_maybe('foo/index', format => 'html');
+
+コンテンツを描画しようとしますが、レスポンスが生成されなければC<render_not_found>を呼びません。
+C<render>と同じ引数をとります。
+
+  # "index_local"テンプレートを存在するときだけ描画
+  $self->render_maybe('index_local') or $self->render('index');
+  
 =head2 C<render_not_found>
 
   $c->render_not_found;
     
-not foundテンプレートC<not_found.html.$handler>を描画し、
+not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>を描画し、
 レスポンスのステータスをC<404>に設定します。
-
-=head2 C<render_partial>
-
-  my $output = $c->render_partial('menubar');
-  my $output = $c->render_partial('menubar', format => 'txt');
-  my $output = $c->render_partial(template => 'menubar');
-    
-C<render>と同じですが、描画された結果を返却します。
 
 =head2 C<render_static>
 
@@ -231,18 +259,6 @@ C<render>と同じですが、描画された結果を返却します。
 [[Mojolicious::Static]]のC<serve>を使って静的ファイルを描画します。
 あなたのアプリケーションのC<public>ディレクトリからのからの相対パスです。
 
-=head2 C<render_text>
-
-  $c->render_text('Hello World!');
-  $c->render_text('Hello World', layout => 'green');
-
-与えられたコンテンツをPerlの文字列として描画します。文字列はバイトにエンコードされるでしょう。
-エンコードしない手段についてはC<render_data>.
-これはレスポンスのコンテントタイプを変換しません。デフォルトでC<text/html;charset=UTF-8>です。
-
-  # "text/plain"レスポンスの描画
-  $c->render_text('Hello World!', format => 'txt');
-
 =head2 C<rendered>
 
   $c = $c->rendered;
@@ -250,25 +266,36 @@ C<render>と同じですが、描画された結果を返却します。
 
 レスポンスを終了させ、C<after_dispatch>プラグインフックを実行します。
 
-  # ファイルからの直接コンテンツを配信する
-  $c->res->content->asset(Mojo::Asset::File->new(path => '/etc/passwd'));
-  $c->res->headers->content_type('text/plain');
-  $c->rendered(200);
-
 =head2 C<req>
 
   my $req = $c->req;
 
-C<$c-E<gt>tx-E<gt>req>のエイリアスです。
-通常は[[Mojo::Message::Request]]>オブジェクトです。
+[[Mojo::Transaction]]のC<req>メソッドを使って[[Mojo::Message::Request]]オブジェクトを取得します。
 
+  # 長いバージョン
+  my $req = $c->tx->req;
+
+  # リクエストの情報を抽出
+  my $url      = $c->req->url->to_abs;
+  my $userinfo = $c->req->url->to_abs->userinfo;
+  my $host     = $c->req->url->to_abs->host;
+  my $agent    = $c->req->headers->user_agent;
+  my $body     = $c->req->body;
+  my $foo      = $c->req->json('/23/foo');
+  my $bar      = $c->req->dom('div.bar')->first->text;
+  
 =head2 C<res>
 
   my $res = $c->res;
 
-C<$c-E<gt>tx-E<gt>res>のエイリアスです。
-通常は[[Mojo::Message::Response]]オブジェクトを指します。
+[[Mojo::Transaction]]のC<res>メソッドを使って[[Mojo::Message::Response]]オブジェクトを取得します。
 
+  # 長いバージョン
+  my $res = $c->tx->res;
+
+  # カスタムレスポンスヘッダを設定することによってファイルのダウンロードを強制する
+  $c->res->headers->content_disposition('attachment; filename=foo.png;');
+  
 =head2 C<respond_to>
 
   $c->respond_to(
@@ -277,7 +304,10 @@ C<$c-E<gt>tx-E<gt>res>のエイリアスです。
     any  => sub {...}
   );
 
-C<Accept>リクエストヘッダー、C<format>のスタッシュの値、C<format>のGET/POSTパラメーターから、自動的に可能である最適なリソースの表現を選択します。デフォルトで空のC<204>レスポンスを描画します。
+C<Accept>リクエストヘッダ、C<format>のスタッシュの値、C<format>のGET/POSTパラメーターから、自動的に可能である最適なリソースの表現を選択します。デフォルトで空のC<204>レスポンスを描画します。
+ブラウザは実際にほしいものを知らないことがときどきあるので、
+C<X-Requested-With>ヘッダが値に設定されていない場合は、
+ひとつ以上のMIMEタイプが含まれたC<Accept>リクエストヘッダは無視されます。
 
   $c->respond_to(
     json => sub { $c->render_json({just => 'works'}) },
@@ -289,20 +319,37 @@ C<Accept>リクエストヘッダー、C<format>のスタッシュの値、C<for
 
   $c = $c->send({binary => $bytes});
   $c = $c->send({text   => $bytes});
-  $c = $c->send([$fin, $rsv1, $rsv2, $rsv3, $op, $payload]);
-  $c = $c->send('Hi there!');
-  $c = $c->send('Hi there!', sub {...});
+  $c = $c->send({json   => {test => [1, 2, 3]}});
+  $c = $c->send([$fin, $rsv1, $rsv2, $rsv3, $op, $bytes]);
+  $c = $c->send(Mojo::ByteStream->new($chars));
+  $c = $c->send($chars);
+  $c = $c->send($chars => sub {...});
 
-WebSocketを通して非同期にメッセージを送信します。
+WebSocketを通してノンブロッキングで、メッセージあるいはフレームを送信します。
 オプションの排出コールバックは、データがすべて書き込まれた場合に
 一度だけ実行されます。
+このメソッドはWebSocketハンドシェイクリクエストに対してC<101>応答を自動的に返すので、
+注意してください。
 
-  # テキストフレームとしてJSONオブジェクトを送信
-  $c->send({text => Mojo::JSON->new->encode({hello => 'world'})});
+  # テキストメッセージを送信
+  $c->send('I ♥ Mojolicious!');
 
-  # "Ping"フレームを送信
+  # JSONオブジェクトをテキストメッセージとして送信
+  $c->send({json => {test => 'I ♥ Mojolicious!'}});
+
+  # JSONオブジェクトをバイナリメッセージとして送信
+  use Mojo::JSON 'j';
+  $c->send({binary => j({test => 'I ♥ Mojolicious!'})});
+
+  # PINフレームを送信
   $c->send([1, 0, 0, 0, 9, 'Hello World!']);
 
+  # 継続する前に以前のメッセージが書き込まれたことを確実にする
+  $c->send('First message!' => sub {
+    my $c = shift;
+    $c->send('Second message!');
+  });
+  
 ほどんどの時間がアイドル状態のWebソケットにとっては、
 インアクティビティタイムアウトを増やしたいと思うかもしれません。
 通常はデフォルトで15秒です。
@@ -319,14 +366,23 @@ WebSocketを通して非同期にメッセージを送信します。
 
 持続的なデータストレージ。
 暗号化クッキーの中に、JSON形式でシリアライズされ保存されます。
+すべてのセッションデータは[[Mojo::JSON]]によってシリアライズされ、
+C<HMAC-SHA1>による書名つきクッキーをつけてC<Base64>でエンコードされて
+保存されます。
 クッキーは一般的に4096バイトのデータに制限されることに注意してください。
 
-  # セッションを操作する
+  # セッションを扱う
   $c->session->{foo} = 'bar';
   my $foo = $c->session->{foo};
   delete $c->session->{foo};
 
-  # 完全にセッションを削除
+  # 今からの秒で指定する有効日付 (リクエストの間で存続する)
+  $c->session(expiration => 604800);
+
+  # 絶対的なエポック病で指定する有効日付 (ひとつのリクエストだけで有効)
+  $c->session(expires => time + 604800);
+
+  # 過去の有効日付を指定して、セッションを完全に削除するst
   $c->session(expires => 1);
 
 =head2 C<signed_cookie>
@@ -338,7 +394,7 @@ WebSocketを通して非同期にメッセージを送信します。
 
 暗号化されたリクエストのクッキーにアクセスし、
 新しい暗号化されたレスポンスのクッキーを作成します。
-署名による照合が失敗したクッキーは自動的に破棄されます。
+C<HMAC-SHA1>による署名による照合が失敗したクッキーは自動的に破棄されます。
 
 =head2 C<stash>
 
@@ -353,48 +409,22 @@ WebSocketを通して非同期にメッセージを送信します。
 完全なリストは現在は、C<action>, C<app>, C<cb>, C<controller>, C<data>, C<extends>, 
 C<format>, C<handler>, C<json>, C<layout>, C<namespace>, C<partial>, C<path>, C<status>,
 C<template>, C<text>です。
+内部的に利用される予約語についてはC<mojo.*>プレフィックスがすべてのスタッシュの値につきます。
 
-  # stashを操作します
-  $c->stash->{foo} = 'bar';
-  my $foo = $c->stash->{foo};
-  delete $c->stash->{foo};
-
-=head2 C<ua>
-
-  my $ua = $c->ua;
-
-[[Mojo]]のC<ua>のエイリアス。
-
-  # ブロッキング
-  my $tx = $c->ua->get('http://mojolicio.us');
-  my $tx = $c->ua->post_form('http://kraih.com/login' => {user => 'mojo'});
-
-  # ノンブロッキング
-  $c->ua->get('http://mojolicio.us' => sub {
-    my ($ua, $tx) = @_;
-    $c->render_data($tx->res->body);
-  });
-
-  # 並列のノンブロッキング
-  my $delay = Mojo::IOLoop->delay(sub {
-    my ($delay, @titles) = @_;
-    $c->render_json(\@titles);
-  });
-  for my $url ('http://mojolicio.us', 'https://metacpan.org') {
-    $delay->begin;
-    $c->ua->get($url => sub {
-      my ($ua, $tx) = @_;
-      $delay->end($tx->res->dom->html->head->title->text);
-    });
-  }
+  # 値を削除
+  my $foo = delete $c->stash->{foo};
 
 =head2 C<url_for>
 
   my $url = $c->url_for;
   my $url = $c->url_for(name => 'sebastian');
+  my $url = $c->url_for({name => 'sebastian'});
   my $url = $c->url_for('test', name => 'sebastian');
+  my $url = $c->url_for('test', {name => 'sebastian'});
   my $url = $c->url_for('/perldoc');
+  my $url = $c->url_for('//mojolicio.us/perldoc');
   my $url = $c->url_for('http://mojolicio.us/perldoc');
+  my $url = $c->url_for('mailto:sri@example.com');
 
 ルートやパスやURLのためにベース(URL)を持ったポータブルな[[Mojo::URL]]オブジェクトを生成します。
 
@@ -412,10 +442,10 @@ C<template>, C<text>です。
 
 =head2 C<write>
 
-  $c->write;
-  $c->write('Hello!');
-  $c->write(sub {...});
-  $c->write('Hello!', sub {...});
+  $c = $c->write;
+  $c = $c->write($bytes);
+  $c = $c->write(sub {...});
+  $c = $c->write($bytes => sub {...});
 
 対応するC<Content-Length>のチャンクサイズにマッチする動的なコンテンツをノンブロッキングで書き込みます。
 オプションの排出コールバックは、すべてのデータが書き込まれた後に一度だけ実行されます。
@@ -483,6 +513,6 @@ C<chunked>トランスファーエンコードで、動的なコンテンツを�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/6更新)
+(2013/6/19更新)
 
 =cut
