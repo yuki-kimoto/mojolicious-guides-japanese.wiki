@@ -8,7 +8,7 @@ Mojolicious::Lite - 小さなリアルタイムWebフレームワーク
 
 =head1 使い方
 
-  # Mojolicious::Liteを使うと"strict"と"warnings"が有効になる
+  # Mojolicious::Liteを使うと"strict","warnings","utf8","Perl 5.10 feature"が有効になる
   use Mojolicious::Lite;
 
   # プレースホルダーを使ったルート
@@ -88,7 +88,7 @@ C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicio
   # /foo
   get '/foo' => sub {
       my $self = shift;
-      $self->render_text('Hello World!');
+      $self->render(text => 'Hello World!');
   };
 
 =head2 GET/POSTパラメーター
@@ -104,7 +104,7 @@ C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicio
 
 =head2 スタッシュとテンプレート
 
-C<stash>はデータをテンプレートに渡すために利用されます。
+[[Mojolicious::Controller]]のC<stash>はデータをテンプレートに渡すために利用されます。
 テンプレートはC<DATA>セクションに埋め込むことができます。
 
   # /bar
@@ -127,30 +127,37 @@ C<stash>はデータをテンプレートに渡すために利用されます。
 [[Mojolicious::Controller]]のC<req>と[[Mojolicious::Controller]]のC<res> 
 を使って、HTTPの機能と情報のすべてに完全にアクセスすることができます。
 
-  # /agent
+  use Mojolicious::Lite;
+
+  # リクエストとレスポンスの情報にアクセス
   get '/agent' => sub {
     my $self = shift;
+    my $host = $self->req->url->to_abs->host;
+    my $ua   = $self->req->headers->user_agent;
     $self->res->headers->header('X-Bender' => 'Bite my shiny metal ass!');
-    $self->render(text => $self->req->headers->user_agent);
+    $self->render(text => "Request by $ua reached $host.");
   };
+
+  app->start;
 
 =head2 ルート名
 
 すべてのルート(routes)は関連付けられた名前を持つことができます。名前を付けておけばテンプレートの自動的な検索や[[Mojolicious::Controller]]のC<url_for>によるバックリファレンスや[[Mojolicious::Plugin::TagHelpers]]のC<link_to>などの多くのヘルパーを使ったりすることができます。ルート名を指定しない場合は自動的にルート名が設定されます。ルート名は、ワード文字以外の文字を取り除いたルートと等しくなります。
 
-  # /
+  # "index.html.ep"というテンプレートを描画
   get '/' => sub {
     my $self = shift;
     $self->render;
   } => 'index';
 
-  # /hello
+  # "hello.html.ep"というテンプレートを描画
   get '/hello';
 
+  app->start;
   __DATA__
 
   @@ index.html.ep
-  <%= link_to Hello => 'hello' %>.
+  <%= link_to Hello  => 'hello' %>.
   <%= link_to Reload => 'index' %>.
 
   @@ hello.html.ep
@@ -158,20 +165,17 @@ C<stash>はデータをテンプレートに渡すために利用されます。
 
 =head2 レイアウト
 
-Templates can have layouts too, you just select one with the helper "layout" in Mojolicious::Plugin::DefaultHelpers and place the result of the current template with the helper "content" in Mojolicious::Plugin::DefaultHelpers.
-
 テンプレートはレイアウトを持つことができます。[[Mojolicious::Plugin::DefaultHelpers]]
 のC<layout>ヘルパーを使って、
 レイアウトの一つを選択することができ、
 [[Mojolicious::Plugin::DefaultHelpers]]のC<content>
 ヘルパーを使って、現在のテンプレートの結果を置換できます。
 
-  # /with_layout
-  get '/with_layout' => sub {
-    my $self = shift;
-    $self->render('with_layout');
-  };
+  use Mojolicious::Lite;
 
+  get '/with_layout';
+
+  app->start;
   __DATA__
 
   @@ with_layout.html.ep
@@ -190,9 +194,11 @@ Templates can have layouts too, you just select one with the helper "layout" in 
 
 テンプレートブロックはPerlスクリプトにおける関数のように利用され、いつもC<begin>とC<end>というキーワードで区分されています。
 
-  # /with_block
+  use Mojolicious::Lite;
+
   get '/with_block' => 'block';
 
+  app->start;
   __DATA__
 
   @@ block.html.ep
@@ -214,12 +220,11 @@ Templates can have layouts too, you just select one with the helper "layout" in 
 [[Mojolicious::Plugin::TagHelpers]]のC<content_for>ヘルパーは
 キャプチャーされたブロックを渡す(pass around)のに利用されます。
 
-  # /captured
-  get '/captured' => sub {
-    my $self = shift;
-    $self->render('captured');
-  };
+  use Mojolicious::Lite;
 
+  get '/captured';
+
+  app->start;
   __DATA__
 
   @@ captured.html.ep
@@ -248,7 +253,7 @@ Templates can have layouts too, you just select one with the helper "layout" in 
 すべての組み込みのヘルパーのリストは[[Mojolicious::Plugin::DefaultHelpers]]と
 [[Mojolicious::Plugin::TagHelpers]]で見つけることができます。
 
-  # "whois" helper
+  # 訪問者を識別するヘルパー
   helper whois => sub {
     my $self  = shift;
     my $agent = $self->req->headers->user_agent || 'Anonymous';
@@ -256,7 +261,7 @@ Templates can have layouts too, you just select one with the helper "layout" in 
     return "$agent ($ip)";
   };
 
-  # /secret
+  # アクションとテンプレートのなかでヘルパーを使う
   get '/secret' => sub {
     my $self = shift;
     my $user = $self->whois;
@@ -272,7 +277,9 @@ Templates can have layouts too, you just select one with the helper "layout" in 
 
 ルート(routes)プレースホルダを使用すると、区切り文字である/あるいは.が出現するまでの、
 リクエストパスの一部分をキャプチャすることができます。結果は[[Mojolicious::Controller]]の
-C<stash>とC<param>の中に名前をつけられて保存されます。
+C<stash>とC<param>を通して利用できます。
+
+  use Mojolicious::Lite;
 
   # /foo/test
   # /foo/test123
@@ -290,9 +297,29 @@ C<stash>とC<param>の中に名前をつけられて保存されます。
     $self->render(text => "Our :bar placeholder matched $bar");
   };
 
+  app->start;
+
+=head2 リラックスプレースホルダー
+
+リラックスプレースホルダーを使えば、
+C</>が出現するまでのすべてにマッチさせることができます。
+
+  use Mojolicious::Lite;
+
+  # /test/hello
+  # /test123/hello
+  # /test.123/hello
+  get '/#you/hello' => 'groovy';
+
+  app->start;
+  __DATA__
+
+  @@ groovy.html.ep
+  Your name is <%= $you %>.
+  
 =head2 ワイルドカードプレースホルダー
 
-ワイルドカードプレースホルダを使用すると/と.を含むすべてを完全にマッチさせることができます。
+ワイルドカードプレースホルダを使用するとC</>を含むすべてにマッチさせることができます。
 
   # /hello/test
   # /hello/test123
@@ -306,7 +333,10 @@ C<stash>とC<param>の中に名前をつけられて保存されます。
 
 =head2 HTTPメソッド
 
-ルート(routes)を特定のリクエストメソッドに制限することができます。
+異なったキーワードを使って、
+ルートを特定のリクエストメソッドに制限することができます。
+
+  use Mojolicious::Lite;
 
   # GET /hello
   get '/hello' => sub {
@@ -334,9 +364,13 @@ C<stash>とC<param>の中に名前をつけられて保存されます。
     $self->render(text => "You called /whatever with $method.");
   };
 
+  app->start;
+
 =head2 オプショナルなプレースホルダー
 
 ルート(routes)では、プレースホルダをオプションにするために、デフォルト値を与えることができます。
+
+  use Mojolicious::Lite;
 
   # /hello
   # /hello/Sara
@@ -345,6 +379,7 @@ C<stash>とC<param>の中に名前をつけられて保存されます。
     $self->render('groovy', format => 'txt');
   };
 
+  app->start;
   __DATA__
 
   @@ groovy.txt.ep
@@ -352,8 +387,10 @@ C<stash>とC<param>の中に名前をつけられて保存されます。
 
 =head2 制約的なプレースホルダー
 
-プレースホルダーをより制約的なものにする最も簡単な猛一つの方法は、
+プレースホルダーをより制約的なものにする最も簡単なもうひとつの方法は、
 可能な値をリストすることです。
+
+  use Mojolicious::Lite;
 
   # /test
   # /123
@@ -363,8 +400,12 @@ C<stash>とC<param>の中に名前をつけられて保存されます。
     $self->render(text => "Our :foo placeholder matched $foo");
   };
 
+  app->start;
+
 すべてのプレースホルダーは内部的には正規表現にコンパイルされます。
 この処理は簡単にカスタマイズすることができます。
+
+  use Mojolicious::Lite;
 
   # /1
   # /123
@@ -374,13 +415,15 @@ C<stash>とC<param>の中に名前をつけられて保存されます。
     $self->render(text => "Our :bar placeholder matched $bar");
   };
 
+  app->start;
+
 C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わないでください。
 プレースホルダーは内部の大きな正規表現の一部だからです。
 けれどもC<(?:...)>は大丈夫。
 
 =head2 アンダー(Under)
 
-認証や複数のルートの間でコードの共有はunder構文を使うことで簡単に実現できます。すべての続くルートはunderコールバックが真値を返したときだけ評価されます。
+認証や複数のルートの間でコードの共有はC<under>構文を使うことで簡単に実現できます。すべての続くルートはunderコールバックが真値を返したときだけ評価されます。
 
   use Mojolicious::Lite;
 
@@ -409,7 +452,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
   @@ index.html.ep
   Hi Bender.
 
-前置した複数のルート(Prefixing multiple routes)はunderのよい利用方法です。
+プレフィックスをつけた複数のルートはC<under>のよい利用方法です。
 
   use Mojolicious::Lite;
 
@@ -467,6 +510,8 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
 
 「フォーマット(formats)」はファイルの拡張子を見ることによって自動的に検出されます。
 
+  use Mojolicious::Lite;
+
   # /detection.html
   # /detection.txt
   get '/detection' => sub {
@@ -474,6 +519,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
     $self->render('detected');
   };
 
+  app->start;
   __DATA__
 
   @@ detected.html.ep
@@ -488,16 +534,22 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
 
 制約的なプレースホルダーは、フォーマットの検知にも利用されます。
 
+  use Mojolicious::Lite;
+
   # /hello.json
   # /hello.txt
   get '/hello' => [format => [qw(json txt)]] => sub {
     my $self = shift;
-    return $self->render_json({hello => 'world'})
+    return $self->render(json => {hello => 'world'})
       if $self->stash('format') eq 'json';
-    $self->render_text('hello world');
+    $self->render(text => 'hello world');
   };
 
+  app->start;
+
 フォーマットの検知を無効にすることもできます。
+
+  use Mojolicious::Lite;
 
   # /hello
   get '/hello' => [format => 0] => {text => 'No format detection.'};
@@ -511,13 +563,17 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
   # /bar.txt
   get '/bar' => [format => 'txt'] => {text => ' Just one format.'};
 
+  app->start;
+
 =head2 コンテントネゴシエーション
 
 異なる表現のリソースの表現や本当のRESTfulなコンテントネゴーシエーションの必要のために、
 [[Mojolicious::Controller]]のC<respond_to>を使用することもできます。
 
+  use Mojolicious::Lite;
+
   # /hello (Accept: application/json)
-  # /hello (Accept: text/xml)
+  # /hello (Accept: application/xml)
   # /hello.json
   # /hello.xml
   # /hello?format=json
@@ -531,22 +587,62 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
     );
   };
 
+  app->start;
+
 MIMEタイプのマッピンは、[[Mojolicious]]のC<types>によって、拡張したり、変更したりすることができます。
 
   app->types->type(rdf => 'application/rdf+xml');
+
+=head2 静的ファイル
+
+テンプレートと似ていますが、単一の拡張子とBase64エンコーディングに限られますが、静的ファイルはC<DATA>セクションの中に、インラインで記述することができます。
+
+  use Mojolicious::Lite;
+
+  app->start;
+  __DATA__
+
+  @@ something.js
+  alert('hello!');
+
+  @@ test.txt (base64)
+  dGVzdCAxMjMKbGFsYWxh
+
+外部に配置された静的ファイルは単一の拡張子に制限されず、
+C<public>ディレクトリが存在すれば自動的にサーブさｒます。
+
+  $ mkdir public
+  $ mv something.js public/something.js
+  $ mv mojolicious.tar.gz public/mojolicious.tar.gz
+
+両方ともルートよりも高い優先順位を持ちます。
+
+=head2 外部テンプレート
+
+外部テンプレートはC<templates>ディレクトリの中からレンダラーによって検索されます。
+
+  # "templates/foo/bar.html.ep"というテンプレートを描画する
+  any '/external' => sub {
+    my $self = shift;
+
+    # templates/foo/bar.html.ep
+    $self->render('foo/bar');
+  };
 
 =head2 条件
 
 [[Mojolicious::Plugin::HeaderCondition]]からC<agent>やC<host>のような条件
 を使用すればより強力なルートを構築することができます。
 
-  # /foo (Firefox)
+  use Mojolicious::Lite;
+
+  # Firefox
   get '/foo' => (agent => qr/Firefox/) => sub {
     my $self = shift;
     $self->render(text => 'Congratulations, you are using a cool browser.');
   };
 
-  # /foo (Internet Explorer)
+  # Internet Explorer
   get '/foo' => (agent => qr/Internet Explorer/) => sub {
     my $self = shift;
     $self->render(text => 'Dude, you really need to upgrade to Firefox.');
@@ -558,12 +654,15 @@ MIMEタイプのマッピンは、[[Mojolicious]]のC<types>によって、拡�
     $self->render(text => 'Hello Mojolicious.');
   };
 
+  app->start;
+
 =head2 セッション
 
 セッションの基礎となる署名つき(signed)クッキーは、それを使用し始めてすぐに活用できます。
 
   use Mojolicious::Lite;
 
+  # アクションとテンプレートの中のセッションデータへのアクセス
   get '/counter' => sub {
     my $self = shift;
     $self->session->{counter}++;
@@ -574,8 +673,6 @@ MIMEタイプのマッピンは、[[Mojolicious]]のC<types>によって、拡�
 
   @@ counter.html.ep
   Counter: <%= session 'counter' %>
-
-=head2 シークレット(Secret)
 
 署名付き(signed)クッキーを本当にセキュアなものにするためにカスタマイズした
 [[Mojolicious]]のC<secret>を必ず設定してください。
@@ -626,7 +723,7 @@ C<250KB>を超えるすべてのファイルは自動的に一時ファイルに
   </html>
 
 とても巨大なファイルのアップロードから守るために、
-デフォルトでC<5MB>のグローバルな制限があります。
+デフォルトでC<10MB>のグローバルな制限があります。
 これはC<MOJO_MAX_MESSAGE_SIZE>環境変数で変更することができます。
 
   # 制限を1GBに増やす
@@ -635,60 +732,118 @@ C<250KB>を超えるすべてのファイルは自動的に一時ファイルに
 =head2 ユーザーエージェント
 
 [[Mojo::UserAgent]]は、完全に機能を備えたHTTP 1.1とWebSocketの組み込みのユーザーエージェントです。
+[[Mojolicious::Plugin::DefaultHelpers]]のC<ua>を通して利用できます。
 特に[[Mojo::JSON]]と[[Mojo::DOM]]の組み合わせはとても強力なツールです。
 
-  get '/test' => sub {
+  use Mojolicious::Lite;
+
+  # ブロッキング
+  get '/headers' => sub {
     my $self = shift;
-    $self->render(data => $self->ua->get('http://mojolicio.us')->res->body);
+    my $url  = $self->param('url') || 'http://mojolicio.us';
+    my $dom  = $self->ua->get($url)->res->dom;
+    $self->render(json => [$dom->find('h1, h2, h3')->pluck('text')->each]);
   };
+
+  # ノンブロッキング
+  get '/title' => sub {
+    my $self = shift;
+    $self->ua->get('mojolicio.us' => sub {
+      my ($ua, $tx) = @_;
+      $self->render(data => $tx->res->dom->at('title')->text);
+    });
+  };
+
+  # 並列のノンブロッキング
+  get '/titles' => sub {
+    my $self = shift;
+    my $delay = Mojo::IOLoop->delay(sub {
+      my ($delay, @titles) = @_;
+      $self->render(json => \@titles);
+    });
+    for my $url ('http://mojolicio.us', 'https://metacpan.org') {
+      my $end = $delay->begin(0);
+      $self->ua->get($url => sub {
+        my ($ua, $tx) = @_;
+        $end->($tx->res->dom->html->head->title->text);
+      });
+    }
+  };
+
+  app->start;
+
+ユーザーエージェントについてのより多くの情報は[[Mojolicious::Guides::Cookbook]]のユーザーエージェントの項目にあります。
 
 =head2 WebSockets
 
 WebSocketアプリケーションはこれまでに見たこともないくらい簡単です。
+[[Mojo::Transaction::WebSocket]]のC<json>と同じイベントを、[[Mojolicious::Controller]]のC<on>を使って購読することによってメッセージを受信することができます。
+[[Mojolicious::Controller]]のC<send>を使ってメッセージを返却することもできます。
+
+  use Mojolicious::Lite;
 
   websocket '/echo' => sub {
     my $self = shift;
-    $self->on(message => sub {
-      my ($self, $message) = @_;
-      $self->send("echo: $message");
+    $self->on(json => sub {
+      my ($self, $hash) = @_;
+      $hash->{msg} = "echo: $hash->{msg}";
+      $self->send({json => $hash});
     });
   };
 
-[[Mojolicious::Controller]]のC<on>によって購読することができる
-[[Mojo::Transaction::WebSocket]]のC<message>イベントは
-受け取ったすべての新しいWebSocketメッセージで発行されます。
+  get '/' => 'index';
 
-=head2 外部テンプレート
+  app->start;
+  __DATA__
 
-外部テンプレートはC<templates>ディレクトリの中からレンダラーによって検索されます。
+  @@ index.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>Echo</title>
+      %= javascript begin
+        var ws = new WebSocket('<%= url_for('echo')->to_abs %>');
+        ws.onmessage = function (event) {
+          document.body.innerHTML += JSON.parse(event.data).msg;
+        };
+        ws.onopen = function (event) {
+          ws.send(JSON.stringify({msg: 'I ♥ Mojolicious!'}));
+        };
+      % end
+    </head>
+  </html>
 
-  # /external
-  any '/external' => sub {
+=head2 モード
+
+ポータブルにデバッグメッセージを収集するために、[[Mojo]]のC<log>メソッドで[[Mojo::Log]]オブジェクトを利用することができ、[[Mojolicious]]の処理モードを変更することによって、後にプロダクションへのセットアップする場合は、自動的に無効にすることができます。
+
+  use Mojolicious::Lite;
+
+  get '/' => sub {
     my $self = shift;
-
-    # templates/foo/bar.html.ep
-    $self->render('foo/bar');
+    $self->app->log->debug('Rendering "Hello World!" message.');
+    $self->render(text => 'Hello World!');
   };
 
-=head2 静的ファイル
+  app->log->debug('Starting application.');
+  app->start;
 
-静的ファイルは、もし存在すれば、自動的にC<DATA>セクション(Base 64でエンコードされたデータも可能)かC<public>ディレクトリからサーブされます。
+デフォルトの処理モードは通常はC<development>ですが、コマンドラインオプションかC<MOJO_MODE>あるいはC<PLACK_ENV>環境変数で変更することもできます。C<development>モード以外のモードでは、C<debug>からC<info>のログレベルにあがります。
 
-  @@ something.js
-  alert('hello!');
+  $ ./myapp.pl daemon -m production
 
-  @@ test.txt (base64)
-  dGVzdCAxMjMKbGFsYWxh
+すべてのメッセージはC<STDERR>に出力されるか、
+C<log>ディレクトリが存在している場合はC<log/$mode.log>に出力されます。
 
-  $ mkdir public
-  $ mv something.js public/something.js
+  $ mkdir log
 
 =head2 試験
 
 アプリケーションのテストをするのはとても簡単です。C<t>ディレクトリを作成して
-普通のPerlの単体テストを書くだけです。
+普通のPerlの単体テストを書くだけです。[[Test::Mojo]]のおかげで、
+とても楽しいです。
 
-  use Test::More tests => 3;
+  use Test::More;
   use Test::Mojo;
 
   use FindBin;
@@ -697,34 +852,16 @@ WebSocketアプリケーションはこれまでに見たこともないくら�
   my $t = Test::Mojo->new;
   $t->get_ok('/')->status_is(200)->content_like(qr/Funky/);
 
+  done_testing();
+
 C<test>コマンドを使ってすべての単体テストを実行できます。
 
   $ ./myapp.pl test
+  $ ./myapp.pl test -v
 
 テストでノイズを少なくするためにテストファイルの中でアプリケーションのログレベルを直接変更することができます。
 
   $t->app->log->level('debug');
-
-=head2 モード
-
-後に製品としてセットアップするときにデバッグメッセージを無効にするために、Mojoliciousのモードを変更することができます。デフォルトのモードはC<development>です。
-
-  $ ./myapp.pl -m production
-
-=head2 ロギング
-
-ログメッセージはC<log>ディレクトリが存在すれば、自動的にC<log/$mode.log>ファイルに書き込まれます。
-
-  $ mkdir log
-
-Mojoliciousのインスタンスをさらにコントロールするために直接アクセスすることができます。
-
-  app->log->level('error');
-  app->routes->get('/foo/:bar' => sub {
-    my $self = shift;
-    $self->app->log->debug('Got a request for "Hello Mojo!".');
-    $self->render(text => 'Hello Mojo!');
-  });
 
 =head2 さらに
 
@@ -739,8 +876,6 @@ L<Mojolicious::Lite>は次の関数を実装しています。
 
   my $route = any '/:foo' => sub {...};
   my $route = any [qw(GET POST)] => '/:foo' => sub {...};
-
-Generate route with "any" in Mojolicious::Routes::Route, matching any of the listed HTTP request methods or all. See also the tutorial above for more argument variations.
 
 [[Mojolicious::Routes::Route]]のC<any>によるルートを
 生成し、リストされたHTTPのリクエストメソッドにマッチします。
@@ -778,13 +913,13 @@ C<GET>リクエストにだけマッチします。
 
   helper foo => sub {...};
 
-[[Mojolicious]]のC<helper>のエイリアスです。
+[[Mojolicious]]のC<helper>を使って新しいヘルパーを追加します。
 
 =head2 C<hook>
 
   hook after_dispatch => sub {...};
 
-[[Mojolicious]]のC<hook>のエイリアスです。
+[[Mojolicious]]のC<hook>と同じです。
 
 =head2 C<options>
 
@@ -806,7 +941,7 @@ C<PATCH>リクエストにだけマッチします。
 
   plugin 'SomeThing';
 
-[[Mojolicious]]のC<plugin>のエイリアスです。
+[[Mojolicious]]のC<plugin>を使ってプラグインをロードしま。
 
 =head2 C<post>
 
@@ -849,6 +984,6 @@ C<WebSocket>ハンドシェイクにだけマッチします。
 
 [[Mojolicious::Lite]]は[[Mojolicious]]からすべてのメソッドを継承しています。
 
-(2012/6/6更新)
+(2013/6/20更新)
 
 =cut
