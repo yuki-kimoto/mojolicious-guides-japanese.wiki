@@ -51,6 +51,6 @@ Mojolicious::Command::routes - ルートコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/19更新)
 
 =cut
