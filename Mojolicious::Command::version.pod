@@ -18,6 +18,8 @@ Mojolicious::Command::version - バージョンコマンド
 [[Mojolicious::Command::version]]はインスールされているモジュールのバージョンを
 表示します。
 
+これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
 =head1 属性
 
 [[Mojolicious::Command::version]]は[[Mojo::Command]]からすべての属性を継承しており、
@@ -52,6 +54,6 @@ Mojolicious::Command::version - バージョンコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/19更新)
 
 =cut
