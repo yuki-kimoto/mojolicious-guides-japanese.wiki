@@ -18,6 +18,8 @@ Mojolicious::Command::inflate - Inflateコマンド
 [[Mojolicious::Command::inflate]]はアプリケーションのC<DATA>セクションに埋め込まれた
 テンプレートと静的ファイルを本当のファイルに出力します。
 
+これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
 =head1 属性
 
 [[Mojolicious::Command::inflate]]は
@@ -53,6 +55,6 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/5更新)
+(2013/6/19更新)
 
 =cut
