@@ -10,7 +10,7 @@ Mojolicious::Plugin::Config - Perl的なコンフィグプラグイン
 
 =head1 使い方
 
-  # myapp.conf
+  # myapp.conf (it's just Perl returning a hash)
   {
     foo       => "bar",
     music_dir => app->home->rel_dir('music')
@@ -18,25 +18,33 @@ Mojolicious::Plugin::Config - Perl的なコンフィグプラグイン
 
   # Mojolicious
   my $config = $self->plugin('Config');
+  say $config->{foo};
 
   # Mojolicious::Lite
   my $config = plugin 'Config';
+  say $config->{foo};
 
-  # Reads "myapp.conf" by default
+  # foo.html.ep
+  %= $config->{foo}
+
+  # 設定はアプリケーション全体で利用可能
   my $config = app->config;
+  say $config->{foo};
 
-  # Everything can be customized with options
+  # オプションですべてがカスタマイズ可能
   my $config = plugin Config => {file => '/etc/myapp.stuff'};
 
 =head1 説明
 
 L<Mojolicious::Plugin::Config>はPerl的なコンフィグプラグインです。
-C<app>ヘルパーを通して、アプリケーションオブジェクトにアクセスできます。
+
+C<$app>変数かC<app>関数を通して、アプリケーションオブジェクトにアクセスできます。
+L<strict>, L<warnings>, L<utf8>と Perl 5.10 L<features>が自動的に
+有効になっています。
 通常のコンフィグファイルC<myapp.conf>をC<myapp.$mode.conf>のように
 C<mode>を指定して拡張することができます。
-デフォルトのコンフィグのファイル名はアプリケーションクラスを[[Mojo::Util]]
-のC<decamelize>を使って、デキャメライズすることによって
-生成されたものか、アプリケーションのファイル名です。
+デフォルトのコンフィグのファイル名はアプリケーションクラスは
+[[Mojolicious]]のC<moniker>メソッドの値から生成されます。
 
 =head1 オプション
 
@@ -45,7 +53,7 @@ C<mode>を指定して拡張することができます。
   # Mojolicious::Lite
   plugin Config => {default => {foo => 'bar'}};
 
-デフォルトの設定。
+デフォルトの設定。設定ファイルをオプショナルなものにします。
 
 =head2 C<ext>
 
@@ -93,14 +101,15 @@ C<mode>を指定して拡張することができます。
 
 =head2 C<register>
 
-  $plugin->register;
+  my $config = $plugin->register(Mojolicious->new);
+  my $config = $plugin->register(Mojolicious->new, {file => '/etc/app.conf'});
 
-[[Mojolicious]]アプリケーションにプラグインを登録します。
+[[Mojolicious]]アプリケーションにプラグインを登録し、設定をマージします。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/6更新)
+(2013/6/21更新)
 
 =cut
