@@ -32,6 +32,8 @@ Mojolicious::Plugin::Mount - Applicationマウントプラグイン
 [[Mojolicious::Plugin::Mount]]は完全な[[Mojolicious]]アプリケーションを
 マウントするためのプラグインです。
 
+このプラグインのコードは新しいプラグインを構築するのを学ぶのによい助けとなります。
+
 =head1 メソッド
 
 [[Mojolicious::Plugin::Mount]]は[[Mojolicious::Plugin]]から
@@ -47,6 +49,6 @@ Mojolicious::Plugin::Mount - Applicationマウントプラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/22更新)
 
 =cut
