@@ -182,10 +182,6 @@
 
 =item * [[Mojolicious::Plugin::PODRenderer]] - PODレンダラープラグイン
 
-=item * [[Mojolicious::Plugin::PoweredBy]] - Powered Byプラグイン
-
-=item * [[Mojolicious::Plugin::RequestTimer]] - リクエストタイマープラグイン
-
 =item * [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
 
 =item * [[Mojolicious::Plugins]] - プラグイン
