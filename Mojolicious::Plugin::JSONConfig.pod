@@ -10,7 +10,7 @@ Mojolicious::Plugin::JSONConfig - JSONコンフィグプラグイン
 
 =head1 使い方
 
-  # myapp.json
+  # myapp.json (これは埋め込みのPerlが利用できるJSONです。)
   {
     "foo"       : "bar",
     "music_dir" : "<%= app->home->rel_dir('music') %>"
@@ -18,27 +18,30 @@ Mojolicious::Plugin::JSONConfig - JSONコンフィグプラグイン
 
   # Mojolicious
   my $config = $self->plugin('JSONConfig');
+  say $config->{foo};
 
   # Mojolicious::Lite
   my $config = plugin 'JSONConfig';
+  say $config->{foo};
 
-  # デフォルトでmyapp.jsonを読み込む
-  my $config = $self->stash('config');
+  # foo.html.ep
+  %= $config->{foo}
 
-  # すべてをオプションでカスタマイズできる
-  my $config = plugin JSONConfig => {
-    file      => '/etc/myapp.conf',
-    stash_key => 'conf'
-  };
+  # 設定はアプリケーション全体で利用可能
+  my $config = app->config;
+  say $config->{foo};
+
+  # オプションですべてをカスタマイズ可能
+  my $config = plugin JSONConfig => {file => '/etc/myapp.conf'};
 
 =head1 説明
 
 [[Mojolicious::Plugin::JSONConfig]]は[[Mojo::Template]]でその入力を前処理するJSONコンフィグプラグインです。
+
 アプリケーションオブジェクトはC<$app>あるいはC<app>ヘルパーを通してアクセスされます。
 通常のコンフィグファイルであるC<myapp.json>は、C<myapp.$mode.json>のようにモードを指定することによって拡張することができます。
-デフォルトのコンフィグのファイル名はアプリケーションクラスを[[Mojo::Util]]
-のC<decamelize>を使って、デキャメライズすることによって
-生成されたものか、アプリケーションのファイル名です。
+デフォルトのコンフィグのファイル名はアプリケーションクラスは[[Mojolicious]]
+のC<moniker>メソッドの値から生成されます。
 
 =head1 オプション
 
@@ -80,7 +83,8 @@ C<render>でコンテンツを処理し、[[Mojo::JSON]]で解析します。
 
 =head2 C<register>
 
-  $plugin->register;
+  my $config = $plugin->register(Mojolicious->new);
+  my $config = $plugin->register(Mojolicious->new, {file => '/etc/foo.conf'});
 
 [[Mojolicious]]アプリケーションにプラグインを登録します。
 
@@ -100,6 +104,6 @@ C<render>でコンテンツを処理し、[[Mojo::JSON]]で解析します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/22更新)
 
 =cut
