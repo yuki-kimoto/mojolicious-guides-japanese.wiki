@@ -10,7 +10,15 @@ Mojolicious::Plugin - プラグイン基底クラス
 
 =head1 使い方
 
+  # キャメルケースのプラグイン名
+  package Mojolicious::Plugin::MyPlugin;
   use Mojo::Base 'Mojolicious::Plugin';
+
+  sub register {
+    my ($self, $app, $conf) = @_;
+
+    # Magic here! :)
+  }
 
 =head1 説明
 
@@ -24,14 +32,16 @@ Mojolicious::Plugin - プラグイン基底クラス
 
 =head2 C<register>
 
-  $plugin->register;
+  $plugin->register(Mojolicious->new);
+  $plugin->register(Mojolicious->new, {foo => 'bar'});
 
-このメソッドはスタートアップ時に[[Mojolicious::Plugins]]から呼び出されます。アプリケーションにフックするために、あなたのプラグインはこのメソッドを使用する必要があります。
+このメソッドはスタートアップ時に[[Mojolicious::Plugins]]から呼び出されます。
+このメソッドはサブクラスでオーバーロードされます。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/6更新)
+(2013/6/21更新)
 
 =cut
