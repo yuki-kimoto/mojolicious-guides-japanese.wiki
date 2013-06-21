@@ -270,7 +270,7 @@ C<Javascript>資源のためのscriptタグを生成します。
   <input name="country" type="radio" value="germany" />
   <input id="foo" name="country" type="radio" value="germany" />
 
-=head C<range_field>
+=head2 C<range_field>
 
   %= range_field 'age'
   %= range_field age => 25
