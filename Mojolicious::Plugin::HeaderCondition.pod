@@ -27,7 +27,6 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
   get '/' => (agent => qr/Firefox/) => sub {...};
 
   # "host"条件は検知されるホストのためのショートカット
-  # (usually the "Host" or "X-Forwarded-Host" header)
   get '/' => (host => qr/mojolicio\.us/) => sub {...};
 
 =head1 説明
@@ -54,6 +53,6 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/22更新)
 
 =cut
