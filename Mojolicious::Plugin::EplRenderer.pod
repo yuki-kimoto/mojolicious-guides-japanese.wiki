@@ -38,6 +38,6 @@ C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/21更新)
 
 =cut
