@@ -176,8 +176,6 @@
 
 =item * [[Mojolicious::Plugin::HeaderCondition]] - ヘッダー条件プラグイン
 
-=item * [[Mojolicious::Plugin::I18N]] - 国際化プラグイン
-
 =item * [[Mojolicious::Plugin::JSONConfig]] - JSONコンフィグプラグイン
 
 =item * [[Mojolicious::Plugin::Mount]] - アプリケーションマウントプラグイン
