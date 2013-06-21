@@ -38,9 +38,15 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
 
 =head2 C<content>
 
+  %= content foo => begin
+    test
+  % end
+  %= content bar => 'Hello World!'
+  %= content 'foo'
+  %= content 'bar'
   %= content
 
-コンテンツをレイアウトのテンプレートに挿入します。
+名前つきのバッファの中に、部分的に描画されたコンテンツを保存し、取得します。
 
 =head2 C<content_for>
 
@@ -49,7 +55,7 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
   % end
   %= content_for 'foo'
 
-コンテンツを名前のついたバッファに追加し、またそれを読み出します。
+名前つきのバッファの中に、部分的に描画されたコンテンツを追加し、取得します。
 
   % content_for message => begin
     Hello
@@ -70,7 +76,7 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
 
 =head2 C<dumper>
 
-  %= dumper $foo
+  %= dumper {some => 'data'}
 
 L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
 
@@ -102,23 +108,6 @@ L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
 
 このテンプレートをレイアウトを使って描画します。
 
-=head2 C<memorize>
-
-  %= memorize begin
-    %= time
-  % end
-  %= memorize {expires => time + 1} => begin
-    %= time
-  % end
-  %= memorize foo => begin
-    %= time
-  % end
-  %= memorize foo => {expires => time + 1} => begin
-    %= time
-  % end
-
-ブロックの結果をメモリに記憶させ、未来の実行を阻止します。
-
 =head2 C<param>
 
   %= param 'foo'
@@ -145,6 +134,12 @@ L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
   %= title
 
 ページタイトル。すべての引数はスタッシュにマージされます。
+
+=head2 C<ua>
+
+  %= ua->get('mojolicio.us')->res->dom->at('title')->text
+
+[[Mojo]]のC<ua>のエイリアス。
 
 =head2 C<url_for>
 
@@ -177,6 +172,6 @@ L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2012/6/21更新)
 
 =cut
