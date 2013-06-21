@@ -40,9 +40,7 @@ Mojolicious::Plugin::Charset - 文字セットプラグイン
 
   $plugin->register;
 
-[[Mojolicious]]アプリケーションのプラグインフックを登録します。
-
-Mojoliciousアプリケーションの中のC<before_dispatch>フックで登録され、いくつかのデフォルト値を変更します。
+[[Mojolicious]]アプリケーションの中のC<before_dispatch>フックで登録され、いくつかのデフォルト値を変更します。
 
 =head1 参考
 
