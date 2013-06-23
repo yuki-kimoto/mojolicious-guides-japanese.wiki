@@ -121,7 +121,7 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
 コントローラーメソッドあるいは属性がルーターから隠されているかどうかをチェックします。
 
-=head2 lookup
+=head2 C<lookup>
 
   my $route = $r->lookup('foo');
 
