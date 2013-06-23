@@ -6,14 +6,14 @@
 
 =head1 名前
 
-Mojolicious::Plugins - プラグイン
+Mojolicious::Plugins - プラグインマネージャー
 
 =head1 使い方
 
   use Mojolicious::Plugins;
 
-  my $plugins = Mojolicious::Plugins->new;
-  $plugins->load_plugin('Config');
+  my $plugins = Mojolicious::Plugin->new;
+  push @{$plugins->namespaces}, 'MyApp::Plugin';
 
 =head1 説明
 
@@ -33,15 +33,65 @@ Mojolicious::Plugins - プラグイン
 
   push @{$plugins->namespaces}, 'MyApp::Plugins';
 
+=head1 プラグイン
+
+以下のプラグインが[[Mojolicious]]のディストリビューションにはサンプルとして含まれています。
+
+=head2 [[Mojolicious::Plugin::Charset]]
+
+アプリケーションの文字コードを変更します。
+
+=head2 [[Mojolicious::Plugin::Config]]
+
+Perlで書ける設定ファイル。
+
+=head2 [[Mojolicious::Plugin::DefaultHelpers]]
+
+自動的にロードされる一般的な目的のヘルパーの集合です。
+
+=head2 [[Mojolicious::Plugin::EPLRenderer]]
+
+自動的に読み込まれる、単純な埋め込みPerlのテンプレートのためのレンダラーです。
+
+=head2 [[Mojolicious::Plugin::EPRenderer]]
+
+自動的にロードされるより賢い埋め込みPerlのテンプレートのためのレンダラーです。
+
+=head2 [[Mojolicious::Plugin::HeaderCondition]]
+
+自動的にロードされるあらゆる種類のヘッダーのためのルート条件です。
+
+=head2 [[Mojolicious::Plugin::JSONConfig]]
+
+JSON設定ファイル。
+
+=head2 [[Mojolicious::Plugin::Mount]]
+
+[[Mojolicious]]アプリケーション全体をマウントします。
+
+=head2 [[Mojolicious::Plugin::PODRenderer]]
+
+Renderer for turning POD into HTML and documentation browser for Mojolicious::Guides.
+
+PODをHTMLに変換するためと、[[Mojolicious::Guides]]のドキュメンテーションブラウザのためのレンダラーです。
+
+=head2 [[Mojolicious::Plugin::TagHelpers]]
+
+自動的に読み込まれる、テンプレートの特別なヘルパーの集合です。
+
+=head2 イベント
+
+[[Mojolicious::Plugins]]は[[Mojo::EventEmitter]]からすべてのイベントを継承しています。
+
 =head1 メソッド
 
 [[Mojolicious::Plugins]]は、[[Mojo::EventEmitter]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
 =head2 C<emit_chain>
 
-  $plugins = $plugins->emit_chain('foo');
-  $plugins = $plugins->emit_chain(foo => 123);
-
+  $plugins->emit_chain('foo');
+  $plugins->emit_chain(foo => 123);
+  
 チェーンされたフックイベントを発行します。
 
 =head2 C<emit_hook>
@@ -68,15 +118,17 @@ Mojolicious::Plugins - プラグイン
 
 =head2 C<register_plugin>
 
-  $plugins->register_plugin('some_thing', $app);
-  $plugins->register_plugin('some_thing', $app, foo => 23);
-  $plugins->register_plugin('some_thing', $app, {foo => 23});
-  $plugins->register_plugin('SomeThing', $app);
-  $plugins->register_plugin('SomeThing', $app, foo => 23);
-  $plugins->register_plugin('SomeThing', $app, {foo => 23});
-  $plugins->register_plugin('MyApp::Plugin::SomeThing', $app);
-  $plugins->register_plugin('MyApp::Plugin::SomeThing', $app, foo => 23);
-  $plugins->register_plugin('MyApp::Plugin::SomeThing', $app, {foo => 23});
+  $plugins->register_plugin('some_thing', Mojolicious->new);
+  $plugins->register_plugin('some_thing', Mojolicious->new, foo => 23);
+  $plugins->register_plugin('some_thing', Mojolicious->new, {foo => 23});
+  $plugins->register_plugin('SomeThing', Mojolicious->new);
+  $plugins->register_plugin('SomeThing', Mojolicious->new, foo => 23);
+  $plugins->register_plugin('SomeThing', Mojolicious->new, {foo => 23});
+  $plugins->register_plugin('MyApp::Plugin::SomeThing', Mojolicious->new);
+  $plugins->register_plugin(
+    'MyApp::Plugin::SomeThing', Mojolicious->new, foo => 23);
+  $plugins->register_plugin(
+    'MyApp::Plugin::SomeThing', Mojolicious->new, {foo => 23});
 
 設定された名前空間かモジュールのフルネームからプラグインをロードし、C<register>を実行します。
 オプションの引数は、C<register>に渡されます。
@@ -85,6 +137,6 @@ Mojolicious::Plugins - プラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/23更新)
 
 =cut
