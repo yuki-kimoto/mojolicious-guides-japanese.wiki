@@ -4,22 +4,29 @@
 
 =head1 名前
 
-Mojolicious::Routes::Match - ルートビジター
+Mojolicious::Routes::Match - ルートを見つける
 
 =head1 使い方
 
+  use Mojolicious::Controller;
   use Mojolicious::Routes;
   use Mojolicious::Routes::Match;
 
-  # Routes
+  # ルート
   my $r = Mojolicious::Routes->new;
-  $r->route('/foo')->to(action => 'foo');
-  $r->route('/bar')->to(action => 'bar');
+  $r->get('/:controller/:action');
+  $r->put('/:controller/:action');
 
-  # Match
-  my $m = Mojolicious::Routes::Match->new(PUT => '/bar');
-  $m->match($r);
-  say $m->captures->{action};
+  # マッチ
+  my $c = Mojolicious::Controller->new;
+  my $match = Mojolicious::Routes::Match->new(root => $r);
+  $match->match($c => {method => 'PUT', path => '/foo/bar'});
+  say $match->stack->[0]{controller};
+  say $match->stack->[0]{action};
+
+  # 描画
+  say $match->path_for;
+  say $match->path_for(action => 'baz');
 
 =head1 説明
 
@@ -28,14 +35,7 @@ Mojolicious::Routes::Match - ルートビジター
 
 =head1 属性
 
-L<Mojolicious::Routes::Match>は次の属性を実装しています。
-
-=head2 C<captures>
-
-  my $captures = $m->captures;
-  $m           = $m->captures({foo => 'bar'});
-
-キャプチャされたパラメーター。
+[[Mojolicious::Routes::Match]]は次の属性を実装しています。
 
 =head2 C<endpoint>
 
@@ -64,13 +64,6 @@ L<Mojolicious::Routes::Match>は次の属性を実装しています。
 すべてのメソッドを実装しており、
 次のメソッドを実装しています。
 
-=head2 C<new>
-
-  my $m = Mojolicious::Routes::Match->new(get => '/foo');
-  my $m = Mojolicious::Routes::Match->new(get => '/foo', $ws);
-
-新しいマッチオブジェクトを構築します。
-
 =head2 C<match>
 
   $m->match(Mojolicious::Routes->new, Mojolicious::Controller->new);
@@ -79,18 +72,18 @@ L<Mojolicious::Routes::Match>は次の属性を実装しています。
 
 =head2 C<path_for>
 
-  my $path        = $m->path_for;
-  my $path        = $m->path_for(foo => 'bar');
-  my $path        = $m->path_for({foo => 'bar'});
-  my $path        = $m->path_for('named');
-  my $path        = $m->path_for('named', foo => 'bar');
-  my $path        = $m->path_for('named', {foo => 'bar'});
-  my ($path, $ws) = $m->path_for;
-  my ($path, $ws) = $m->path_for(foo => 'bar');
-  my ($path, $ws) = $m->path_for({foo => 'bar'});
-  my ($path, $ws) = $m->path_for('named');
-  my ($path, $ws) = $m->path_for('named', foo => 'bar');
-  my ($path, $ws) = $m->path_for('named', {foo => 'bar'});
+  my $path        = $match->path_for;
+  my $path        = $match->path_for(foo => 'bar');
+  my $path        = $match->path_for({foo => 'bar'});
+  my $path        = $match->path_for('named');
+  my $path        = $match->path_for('named', foo => 'bar');
+  my $path        = $match->path_for('named', {foo => 'bar'});
+  my ($path, $ws) = $match->path_for;
+  my ($path, $ws) = $match->path_for(foo => 'bar');
+  my ($path, $ws) = $match->path_for({foo => 'bar'});
+  my ($path, $ws) = $match->path_for('named');
+  my ($path, $ws) = $match->path_for('named', foo => 'bar');
+  my ($path, $ws) = $match->path_for('named', {foo => 'bar'});
 
 パラメーター付きのマッチしたルートパスに描画します。
 
@@ -98,6 +91,6 @@ L<Mojolicious::Routes::Match>は次の属性を実装しています。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/23更新)
 
 =cut
