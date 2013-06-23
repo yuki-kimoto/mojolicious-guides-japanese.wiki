@@ -10,12 +10,12 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
   use Mojolicious::Routes::Pattern;
 
-  # Create pattern
+  # パターンの生成
   my $pattern = Mojolicious::Routes::Pattern->new('/test/:name');
 
-  # Match routes
-  my $result  = $pattern->match('/test/sebastian');
-  say $result->{name};
+  # ルートのマッチ
+  my $captures = $pattern->match('/test/sebastian');
+  say $captures->{name};
 
 =head1 説明
 
@@ -26,6 +26,13 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 [[Mojolicious::Routes::Pattern]]は次の属性を実装しています。
 
+=head2 C<constraints>
+
+  my $constraints = $pattern->constraints;
+  $pattern        = $pattern->constraints({foo => qr/\w+/});
+
+正規表現による制約。
+
 =head2 C<defaults>
 
   my $defaults = $pattern->defaults;
@@ -33,13 +40,12 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 デフォルトのパラメーター。
 
-=head2 C<format>
+=head2 C<format_regex>
 
   my $regex = $pattern->format;
   $pattern  = $pattern->format($regex);
 
 フォーマットマッチングのためのコンパイルされた正規表現。
-デフォルトはC<\.([^/]+)$>です。
 
 =head2 C<pattern>
 
@@ -47,6 +53,20 @@ Mojolicious::Routes::Pattern - ルートのパターン
   $pattern    = $pattern->pattern('/(foo)/(bar)');
 
 生の解析されていないパターン。
+
+=head2 C<placeholder_start>
+
+  my $start = $pattern->placeholder_start;
+  $pattern  = $pattern->placeholder_start(':');
+
+プレースホルダーを示す文字。デフォルトはC<:>。
+
+=head2 C<placeholders>
+
+  my $placeholders = $pattern->placeholders;
+  $pattern         = $pattern->placeholders(['foo', 'bar']);
+
+プレースホルダーの名前。
 
 =head2 C<quote_end>
 
@@ -67,7 +87,7 @@ Mojolicious::Routes::Pattern - ルートのパターン
 =head2 C<regex>
 
   my $regex = $pattern->regex;
-  $pattern  = $pattern->regex(qr/\/foo/);
+  $pattern  = $pattern->regex($regex);
 
 コンパイルされた正規表現形式におけるパターン。
 
@@ -77,7 +97,7 @@ Mojolicious::Routes::Pattern - ルートのパターン
   $pattern    = $pattern->relaxed_start('*');
 
 リラックスプレースホルダーを示す文字。
-デフォルトはC<.>。
+デフォルトはC<#>。
 
 =head2 C<reqs>
 
@@ -85,20 +105,6 @@ Mojolicious::Routes::Pattern - ルートのパターン
   $pattern = $pattern->reqs({foo => qr/\w+/});
 
 正規表現の制約。
-
-=head2 C<symbol_start>
-
-  my $symbol = $pattern->symbol_start;
-  $pattern   = $pattern->symbol_start(':');
-
-プレースホルダを示す文字。デフォルトはC<:>。
-
-=head2 C<symbols>
-
-  my $symbols = $pattern->symbols;
-  $pattern    = $pattern->symbols(['foo', 'bar']);
-
-プレースホルダの名前。
 
 =head2 C<tree>
 
@@ -130,10 +136,18 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 =head2 C<match>
 
-  my $result = $pattern->match('/foo/bar');
-  my $result = $pattern->match('/foo/bar', 1);
+  my $captures = $pattern->match('/foo/bar');
+  my $captures = $pattern->match('/foo/bar', 1);
 
 パスに対してパターンをマッチします。
+
+=head2 C<match_partial>
+
+  my $captures = $pattern->match_partial(\$path);
+  my $captures = $pattern->match_partial(\$path, 1);
+
+パスに対するパターンにマッチし、マッチした部分を削除します。
+フォーマットの見地はデフォルトで無効になっています。
 
 =head2 C<parse>
 
@@ -150,17 +164,10 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 パターンをパラメータ付きのパスに描画します。
 
-=head2 C<shape_match>
-
-  my $result = $pattern->shape_match(\$path);
-  my $result = $pattern->shape_match(\$path, 1);
-
-パスに対してパターンをマッチし、マッチした部分を取り除きます。
-
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/23更新)
 
 =cut
