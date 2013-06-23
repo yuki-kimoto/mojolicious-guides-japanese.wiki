@@ -37,45 +37,63 @@ Mojolicious::Plugins - プラグインマネージャー
 
 以下のプラグインが[[Mojolicious]]のディストリビューションにはサンプルとして含まれています。
 
-=head2 [[Mojolicious::Plugin::Charset]]
+=head2 Mojolicious::Plugin::Charset
+
+[[Mojolicious::Plugin::Charset]]
 
 アプリケーションの文字コードを変更します。
 
-=head2 [[Mojolicious::Plugin::Config]]
+=head2 Mojolicious::Plugin::Config
+
+[[Mojolicious::Plugin::Config]]
 
 Perlで書ける設定ファイル。
 
-=head2 [[Mojolicious::Plugin::DefaultHelpers]]
+=head2 Mojolicious::Plugin::DefaultHelpers
+
+[[Mojolicious::Plugin::DefaultHelpers]]
 
 自動的にロードされる一般的な目的のヘルパーの集合です。
 
-=head2 [[Mojolicious::Plugin::EPLRenderer]]
+=head2 Mojolicious::Plugin::EPLRenderer
+
+[[Mojolicious::Plugin::EPLRenderer]]
 
 自動的に読み込まれる、単純な埋め込みPerlのテンプレートのためのレンダラーです。
 
-=head2 [[Mojolicious::Plugin::EPRenderer]]
+=head2 Mojolicious::Plugin::EPRenderer
+
+[[Mojolicious::Plugin::EPRenderer]]
 
 自動的にロードされるより賢い埋め込みPerlのテンプレートのためのレンダラーです。
 
-=head2 [[Mojolicious::Plugin::HeaderCondition]]
+=head2 Mojolicious::Plugin::HeaderCondition
+
+[[Mojolicious::Plugin::HeaderCondition]]
 
 自動的にロードされるあらゆる種類のヘッダーのためのルート条件です。
 
-=head2 [[Mojolicious::Plugin::JSONConfig]]
+=head2 Mojolicious::Plugin::JSONConfig
+
+[[Mojolicious::Plugin::JSONConfig]]
 
 JSON設定ファイル。
 
-=head2 [[Mojolicious::Plugin::Mount]]
+=head2 Mojolicious::Plugin::Mount
+
+[[Mojolicious::Plugin::Mount]]
 
 [[Mojolicious]]アプリケーション全体をマウントします。
 
-=head2 [[Mojolicious::Plugin::PODRenderer]]
+=head2 Mojolicious::Plugin::PODRenderer
 
-Renderer for turning POD into HTML and documentation browser for Mojolicious::Guides.
+[[Mojolicious::Plugin::PODRenderer]]
 
 PODをHTMLに変換するためと、[[Mojolicious::Guides]]のドキュメンテーションブラウザのためのレンダラーです。
 
-=head2 [[Mojolicious::Plugin::TagHelpers]]
+=head2 Mojolicious::Plugin::TagHelpers
+
+[[Mojolicious::Plugin::TagHelpers]]
 
 自動的に読み込まれる、テンプレートの特別なヘルパーの集合です。
 
