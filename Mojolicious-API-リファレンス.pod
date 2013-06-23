@@ -184,7 +184,7 @@
 
 =item * [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
 
-=item * [[Mojolicious::Plugins]] - プラグイン
+=item * [[Mojolicious::Plugins]] - プラグインマネージャー
 
 =item * [[Mojolicious::Renderer]] - MIMEタイプに基づく描画
 
