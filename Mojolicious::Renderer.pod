@@ -117,7 +117,7 @@ C<format>がスタッシュに設定されていない場合の描画のため�
     template       => 'foo/bar',
     format         => 'html',
     handler        => 'epl'
-  }, 'foo.html.ep');
+  });
 
 名前を指定してC<DATA>テンプレートを取得します。
 通常はハンドラで利用されます。
@@ -130,10 +130,9 @@ C<format>がスタッシュに設定されていない場合の描画のため�
     foo      => 'bar'
   });
 
+Render output through one of the renderers. See "render" in Mojolicious::Controller for a more user-friendly interface.
+
 Mojoのレンダラのひとつを通して出力を描画します。
-このレンダラはいくつかの設定を必要とします。
-C<template>やC<text>/C<json>と同様に
-少なくともデフォルトのC<format>とデフォルトのC<handler>を持っている必要があります。
 よりユーザーフレンドリーなインターフェースについては
 [[Mojolicious::Controller]]のC<render>を見てください。
 
@@ -163,6 +162,6 @@ C<template>, C<format>, C<handler>を持つオプションのハッシュに基�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/23更新)
 
 =cut
