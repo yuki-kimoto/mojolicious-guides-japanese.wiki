@@ -4,12 +4,15 @@
 
 =head1 名前
 
-Mojolicious::Sessions - 暗号化されたクッキーに基づくセッション
+Mojolicious::Sessions - 署名されたクッキーに基づくセッションマネージャー
 
 =head1 使い方
 
   use Mojolicious::Sessions;
+
   my $sessions = Mojolicious::Sessions->new;
+  $sessions->cookie_name('myapp');
+  $sessions->default_expiration(86400);
 
 =head1 説明
 
@@ -35,7 +38,7 @@ Mojolicious::Sessions - 暗号化されたクッキーに基づくセッショ�
   my $name = $session->cookie_name;
   $session = $session->cookie_name('session');
 
-セッションデータを保存するのに利用される暗号化されたクッキーの名前。
+セッションデータを保存するのに利用される署名されたクッキーの名前。
 デフォルトはC<mojolicious>。
 
 =head2 C<cookie_path>
@@ -57,10 +60,13 @@ Mojolicious::Sessions - 暗号化されたクッキーに基づくセッショ�
 セキュリティの問題を引き起こすかもしれません。
 より調節するには、セッションのC<expires>の値を利用して、有効期限の日付を特定の時間にエポック秒で指定してください。
 
-  # 今から一週間後
+  # 現在からの秒数で有効日付を指定 (リクエスト間で継続)
+  $c->session(expiration => 604800);
+
+  # 絶対的なエポック秒として有効日付を指定 (ひとつのリクエストに対してだけ有効)
   $c->session(expires => time + 604800);
 
-  # とてもとても過去に設定
+  # 有効日付を過去に設定してセッション全体を削除
   $c->session(expires => 1);
 
 =head2 C<secure>
@@ -78,20 +84,20 @@ Mojolicious::Sessions - 暗号化されたクッキーに基づくセッショ�
 
 =head2 C<load>
 
-  $session->load($c);
+  $sessions->load(Mojolicious::Controller->new);
 
-セッションデータを暗号化されたデータからロードします。
+セッションデータを署名されたデータからロードします。
 
 =head2 C<store>
 
-  $session->store($c);
+  $sessions->store(Mojolicious::Controller->new);
 
-暗号化されたクッキーにセッションのデータを保存します。
+署名されたクッキーにセッションのデータを保存します。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/23更新)
 
 =cut
