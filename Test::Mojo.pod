@@ -8,23 +8,29 @@ Test::Mojo - Mojoの試験
 
 =head1 使い方
 
-  use Test::More tests => 12;
+  use Test::More;
   use Test::Mojo;
 
   my $t = Test::Mojo->new('MyApp');
 
+  # HTML/XML
   $t->get_ok('/welcome')->status_is(200)->text_is('div#message' => 'Hello!');
 
-  $t->post_form_ok('/search.json' => {q => 'Perl'})
+  # JSON
+  $t->post_ok('/search.json' => form => {q => 'Perl'})
     ->status_is(200)
-    ->header_is('X-Powered-By' => 'Mojolicious (Perl)')
-    ->header_isnt('X-Bender' => 'Bite my shiny metal ass!');
+    ->header_is('Server' => 'Mojolicious (Perl)')
+    ->header_isnt('X-Bender' => 'Bite my shiny metal ass!')
     ->json_is('/results/4/title' => 'Perl rocks!');
 
+  # WebSocket
   $t->websocket_ok('/echo')
-    ->send_message_ok('hello')
+    ->send_ok('hello')
+    ->message_ok
     ->message_is('echo: hello')
     ->finish_ok;
+
+  done_testing();
 
 =head1 説明
 
@@ -34,6 +40,19 @@ Test::Mojo - Mojoの試験
 =head1 属性
 
 [[Test::Mojo]]は次の属性を実装しています。
+
+=head2 C<message>
+
+  my $msg = $t->message;
+  $t      = $t->message([text => $bytes]);
+
+現在のWebSocketメッセージ。
+
+  # Test custom message
+  $t->message([binary => $bytes])
+    ->json_message_has('/foo/bar')
+    ->json_message_hasnt('/bar')
+    ->json_message_is('/foo/baz' => {yada => [1, 2, 3]});
 
 =head2 C<tx>
 
@@ -48,11 +67,7 @@ Test::Mojo - Mojoの試験
   ok $t->tx->res->is_multipart, 'multipart content';
 
   # カスタムトランザクションを試験
-  my $tx = $t->ua->build_form_tx('/user/99' => {name => 'sri'});
-  $tx->req->method('PUT');
-  $t->tx($t->ua->start($tx))
-    ->status_is(200)
-    ->text_is('div#message' => 'User has been replaced.');
+  $t->tx($t->tx->previous)->status_is(302)->header_like(Location => qr/foo/);
 
 =head2 C<ua>
 
@@ -65,14 +80,17 @@ Test::Mojo - Mojoの試験
   # リダイレクトを許可
   $t->ua->max_redirects(10);
 
+  # ベーシック認証のリクエストに絶対URLを使う
+  my $url = $t->ua->app_url->userinfo('sri:secr3t')->path('/secrets.json');
+  $t->post_ok($url => json => {limit => 10})
+    ->status_is(200)
+    ->json_is('/1/content', 'Mojo rocks!');
+
   # すべてのトランザクションをカスタマイズ (続くリダイレクトを含む)
   $t->ua->on(start => sub {
     my ($ua, $tx) = @_;
     $tx->req->headers->accept_language('en-US');
   });
-
-  # ベーシック認証でリクエスト
-  $t->get_ok($t->ua->app_url->userinfo('sri:secr3t')->path('/secrets'));
 
 =head1 メソッド
 
@@ -107,6 +125,10 @@ Test::Mojo - Mojoの試験
     $self->render(text => 'This request did not reach the router.')
       if $self->req->url->path->contains('/user');
   });
+
+  # 追加の情報を抽出
+  my $stash;
+  $t->app->hook(after_dispatch => sub { $stash = shift->stash });
 
 =head2 C<content_is>
 
@@ -165,6 +187,9 @@ C<content_type_like>の否定です。
 =head2 C<delete_ok>
 
   $t = $t->delete_ok('/foo');
+  $t = $t->delete_ok('/foo' => {DNT => 1} => 'Hi!');
+  $t = $t->delete_ok('/foo' => {DNT => 1} => form => {a => 'b'});
+  $t = $t->delete_ok('/foo' => {DNT => 1} => json => {a => 'b'});
 
 C<DELETE> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<delete>と同じ引数を受け取ります。
@@ -187,7 +212,8 @@ C<element_exists>の否定です。
 =head2 C<finish_ok>
 
   $t = $t->finish_ok;
-  $t = $t->finish_ok('finished successfully');
+  $t = $t->finish_ok(1000);
+  $t = $t->finish_ok(1003 => 'Cannot accept data!');
 
 WebSocket接続が終了しているか。
 
@@ -195,6 +221,8 @@ WebSocket接続が終了しているか。
 
   $t = $t->get_ok('/foo');
   $t = $t->get_ok('/foo' => {DNT => 1} => 'Hi!');
+  $t = $t->get_ok('/foo' => {DNT => 1} => form => {a => 'b'});
+  $t = $t->get_ok('/foo' => {DNT => 1} => json => {a => 'b'});
 
 C<GET> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<get>と同じ引数を受け取ります。
@@ -203,6 +231,8 @@ C<GET> リクエストを実行し、成功するかどうかをチェックし�
 
   $t = $t->head_ok('/foo');
   $t = $t->head_ok('/foo' => {DNT => 1} => 'Hi!');
+  $t = $t->head_ok('/foo' => {DNT => 1} => form => {a => 'b'});
+  $t = $t->head_ok('/foo' => {DNT => 1} => json => {a => 'b'});
 
 C<HEAD> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<head>と同じ引数を受け取ります。
@@ -210,12 +240,14 @@ C<HEAD> リクエストを実行し、成功するかどうかをチェックし
 =head2 C<header_is>
 
   $t = $t->header_is(Expect => 'fun');
+  $t = $t->header_is(Expect => 'fun', 'right header');
 
 レスポンスヘッダが完全に一致するかどうかをチェックします。
 
 =head2 C<header_isnt>
 
   $t = $t->header_isnt(Expect => 'fun');
+  $t = $t->header_isnt(Expect => 'fun', 'different header');
 
 C<header_is>の否定です。
 
@@ -240,15 +272,6 @@ C<header_like>の否定です。
 
 JSONデータであるレスポンスのコンテンツをチェックします。
 
-=head2 C<json_is>
-
-  $t = $t->json_is('/foo' => {bar => [1, 2, 3]});
-  $t = $t->json_is('/foo/bar' => [1, 2, 3]);
-  $t = $t->json_is('/foo/bar/1' => 2, 'right value');
-
-[[Mojo::JSON::Pointer]]で与えられたJSONポインターを使って、
-JSONレスポンスから値を抽出してチェックします。
-
 =head2 C<json_has>
 
   $t = $t->json_has('/foo');
@@ -264,8 +287,46 @@ JSONレスポンスに識別される値が含まれているかどうかをチ�
 
 C<json_has>の否定。
 
+=head2 C<json_is>
+
+  $t = $t->json_is({foo => [1, 2, 3]});
+  $t = $t->json_is({foo => [1, 2, 3]}, 'right content');
+  $t = $t->json_is('/foo' => [1, 2, 3]);
+  $t = $t->json_is('/foo/1' => 2, 'right value');
+
+[[Mojo::JSON::Pointer]]で与えられたJSONポインタを使って、
+JSONレスポンスから抽出された値をチェックします。
+JSONポインタが省略された場合は、ルート(C</>)になります。
+
+=head2 C<json_message_has>
+
+  $t = $t->json_message_has('/foo');
+  $t = $t->json_message_has('/minibar', 'has a minibar');
+
+[[Mojo::JSON::Pointer]]によって与えられたJSONポインタをを使って、識別される値がJSON WebSocketメッセージに含まれているかどうかをチェックします。
+
+=head2 C<json_message_hasnt>
+
+  $t = $t->json_message_hasnt('/foo');
+  $t = $t->json_message_hasnt('/minibar', 'no minibar');
+
+C<json_message_has>の否定。
+
+=head2 C<json_message_is>
+
+  $t = $t->json_message_is({foo => [1, 2, 3]});
+  $t = $t->json_message_is({foo => [1, 2, 3]}, 'right content');
+  $t = $t->json_message_is('/foo' => [1, 2, 3]);
+  $t = $t->json_message_is('/foo/1' => 2, 'right value');
+
+[[Mojo::JSON::Pointer]]によって与えられたJSONポインタをを使って、
+JSON WebSocketメッセージから抽出された値をチェックします。
+JSONポインタが省略された場合は、ルート(C</>)になります。
+
 =head2 C<message_is>
 
+  $t = $t->message_is({binary => $bytes});
+  $t = $t->message_is({text   => $bytes});
   $t = $t->message_is('working!');
   $t = $t->message_is('working!', 'right message');
 
@@ -273,6 +334,8 @@ WebSocketメッセージが完全に一致するかをチェックします。
 
 =head2 C<message_isnt>
 
+  $t = $t->message_isnt({binary => $bytes});
+  $t = $t->message_isnt({text   => $bytes});
   $t = $t->message_isnt('working!');
   $t = $t->message_isnt('working!', 'different message');
 
@@ -280,13 +343,31 @@ C<message_is>の否定。
 
 =head2 C<message_like>
 
+  $t = $t->message_like({binary => qr/$bytes/});
+  $t = $t->message_like({text   => qr/$bytes/});
   $t = $t->message_like(qr/working!/);
   $t = $t->message_like(qr/working!/, 'right message');
 
 WebSocketメッセージが類似マッチするかどうかをチェックします。
 
+=head2 C<message_ok>
+
+  $t = $t->message_ok;
+  $t = $t->message_ok('got a message');
+
+次のWebSocketメッセージが到着するのを待ちます。
+
+  # メッセージを待って、複数の試験を実行する
+  $t->websocket_ok('/time')
+    ->message_ok
+    ->message_like(qr/\d+/)
+    ->message_unlike(qr/\w+/)
+    ->finish_ok;
+
 =head2 C<message_unlike>
 
+  $t = $t->message_unlike({binary => qr/$bytes/});
+  $t = $t->message_unlike({text   => qr/$bytes/});
   $t = $t->message_unlike(qr/working!/);
   $t = $t->message_unlike(qr/working!/, 'different message');
 
@@ -296,14 +377,28 @@ C<message_like>の否定。
 
   $t = $t->options_ok('/foo');
   $t = $t->options_ok('/foo' => {DNT => 1} => 'Hi!');
+  $t = $t->options_ok('/foo' => {DNT => 1} => form => {a => 'b'});
+  $t = $t->options_ok('/foo' => {DNT => 1} => json => {a => 'b'});
 
 C<OPTIONS> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<options>とまったく同じ引数を受け取ります。
+
+=head2 C<or>
+
+  $t = $t->or(sub {...});
+
+前の試験が失敗すれば、コールバックを実行します。
+
+  # 詳細を出力
+  $t->get_ok('/bad')->or(sub { diag 'Must have been Glen!' })
+    ->status_is(200)->or(sub { diag $t->tx->res->dom->at('title')->text });
 
 =head2 C<patch_ok>
 
   $t = $t->patch_ok('/foo');
   $t = $t->patch_ok('/foo' => {DNT => 1} => 'Hi!');
+  $t = $t->patch_ok('/foo' => {DNT => 1} => form => {a => 'b'});
+  $t = $t->patch_ok('/foo' => {DNT => 1} => json => {a => 'b'});
 
 C<PATCH> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<patch>とまったく同じ引数を受け取ります。
@@ -312,6 +407,8 @@ C<PATCH> リクエストを実行し、成功するかどうかをチェック�
 
   $t = $t->post_ok('/foo');
   $t = $t->post_ok('/foo' => {DNT => 1} => 'Hi!');
+  $t = $t->post_ok('/foo' => {DNT => 1} => form => {a => 'b'});
+  $t = $t->post_ok('/foo' => {DNT => 1} => json => {a => 'b'});
 
 C<POST> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<post>とまったく同じ引数を受け取ります。
@@ -324,13 +421,35 @@ C<POST> リクエストを実行し、成功するかどうかをチェックし
 C<POST> フォームを送信し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<post_form>とまったく同じ引数を受け取ります。
 
+  # ファイルアップロードの試験
+  $t->post_ok('/upload' => form => {foo => {content => 'bar'}})
+    ->status_is(200);
+
+  # JSON APIの試験
+  $t->post_json_ok('/hello.json' => json => {hello => 'world'})
+    ->status_is(200)
+    ->json_is({bye => 'world'});
+
 =head2 C<put_ok>
 
   $t = $t->put_ok('/foo');
   $t = $t->put_ok('/foo' => {DNT => 1} => 'Hi!');
+  $t = $t->put_ok('/foo' => {DNT => 1} => form => {a => 'b'});
+  $t = $t->put_ok('/foo' => {DNT => 1} => json => {a => 'b'});
 
 C<PUT> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<put>とまったく同じ引数を受け取ります。
+
+=head2 C<request_ok>
+
+  $t = $t->request_ok(Mojo::Transaction::HTTP->new);
+  $t = $t->request_ok(Mojo::Transaction::HTTP->new, 'request successful');
+
+リクエストを実行し、透過的なエラーのためのチェックを行います。
+
+  # カスタムメソッドによるリクエスト
+  my $tx = $t->ua->build_tx(FOO => '/test.json' => json => {foo => 1});
+  $t->request_ok($tx)->status_is(200)->json_is({success => 1});
 
 =head2 C<reset_session>
 
@@ -342,21 +461,31 @@ C<PUT> リクエストを実行し、成功するかどうかをチェックし�
 
   $t = $t->send_ok({binary => $bytes});
   $t = $t->send_ok({text   => $bytes});
+  $t = $t->send_ok({json   => {test => [1, 2, 3]}});
   $t = $t->send_ok([$fin, $rsv1, $rsv2, $rsv3, $op, $payload]);
-  $t = $t->send_ok('hello');
-  $t = $t->send_ok('hello', 'sent successfully');
+  $t = $t->send_ok($chars);
+  $t = $t->send_ok($chars, 'sent successfully');
 
 WebSocketメッセージあるいはフレームを送信します。
+
+  # JSONオブジェクトをテキストメッセージとして送信
+  $t->websocket_ok('/echo.json')
+    ->send_ok({json => {test => 'I ♥ Mojolicious!'}})
+    ->message_ok
+    ->json_message_is('/test' => 'I ♥ Mojolicious!')
+    ->finish_ok;
 
 =head2 C<status_is>
 
   $t = $t->status_is(200);
+  $t = $t->status_is(200, 'right status');
 
 レスポンスのステータスが完全に一致するかをチェックします。
 
 =head2 C<status_isnt>
 
   $t = $t->status_isnt(200);
+  $t = $t->status_isnt(200, 'different status');
 
 C<status_is>の否定です。
 
@@ -393,6 +522,7 @@ C<text_like>の否定です。
 =head2 C<websocket_ok>
 
   $t = $t->websocket_ok('/echo');
+  $t = $t->websocket_ok('/echo' => {DNT => 1} => ['v1.proto']);
 
 透過的なハンドシェイクでWebSocket接続がオープンするかをチェックします。
 [[Mojo::UserAgent]]のC<websocket>とまったく同じ引数を受け取ります。
@@ -401,6 +531,6 @@ C<text_like>の否定です。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/24更新)
 
 =cut
