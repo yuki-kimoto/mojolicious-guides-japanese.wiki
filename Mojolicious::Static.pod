@@ -9,7 +9,10 @@ Mojolicious::Static - 静的ファイルを提供
 =head1 使い方
 
   use Mojolicious::Static;
+
   my $static = Mojolicious::Static->new;
+  push @{$static->classes}, 'MyApp::Foo';
+  push @{$static->paths}, '/home/sri/public';
 
 =head1 説明
 
@@ -34,12 +37,12 @@ C<DATA> セクションにある静的ファイルを探すためのクラス。
 =head2 C<paths>
 
   my $paths = $static->paths;
-  $static   = $static->paths(['/foo/bar/public']);
+  $static   = $static->paths(['/home/sri/public']);
 
 静的ファイルを提供するディレクトリ。静的ファイルは、先頭にあるディレクトリから順に探します。
 
   # 別の public ディレクトリを追加
-  push @{$static->paths}, '/foo/bar/public';
+  push @{$static->paths}, '/home/sri/public';
 
 =head1 メソッド
 
@@ -48,9 +51,18 @@ C<DATA> セクションにある静的ファイルを探すためのクラス。
 
 =head2 C<dispatch>
 
-  my $success = $static->dispatch($c);
+  my $success = $static->dispatch(Mojolicious::Controller->new);
 
 [[Mojolicious::Controller]] オブジェクトをディスパッチします。
+
+=head2 C<file>
+
+  my $asset = $static->file('foo/bar.html');
+
+ファイルのための[[Mojo::Asset::File]]あるいは[[Mojo::Asset::Memory]]オブジェクト。
+C<paths>への相対か、C<classes>からの相対になります。
+
+  my $content = $static->file('foo/bar.html')->slurp;
 
 =head2 C<serve>
 
@@ -58,10 +70,17 @@ C<DATA> セクションにある静的ファイルを探すためのクラス。
 
 指定したファイルを提供します。
 
+=head2 C<serve_asset>
+
+  $static->serve_asset(Mojolicious::Controller->new, Mojo::Asset::File->new);
+
+C<Range>とC<If-Modified-Since>をサポートした
+[[Mojo::Asset::File]]あるいは[[Mojo::Asset::Memory]]オブジェクトをサーブします。
+
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/24更新)
 
 =cut
