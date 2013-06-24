@@ -59,15 +59,6 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 [[Mojo::UserAgent]]のC<delete>を使って、C<DELETE> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
-=head2 C<f>
-
-  my $res = f('http://kraih.com' => {a => 'b'});
-  my $res = f('kraih.com' => 'UTF-8' => {a => 'b'} => {DNT => 1});
-
-[[Mojo::UserAgent]]のC<post_form>を使って、
-フォームの C<POST> 要求を実行し、結果を含む [[Mojo::Message::Response]]
-オブジェクトを返却します。
-
 =head2 C<g>
 
   my $res = g('mojolicio.us');
@@ -84,6 +75,16 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 [[Mojo::UserAgent]]のC<head>を使って、C<HEAD> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
+=head2 C<j>
+
+  my $bytes = j({foo => 'bar'});
+  my $array = j($bytes);
+  my $hash  = j($bytes);
+
+Perlデータ構造を[[Mojo::JSON]]を使ってJSONにエンコードあるいはデコードします。
+
+  $ perl -Mojo -E 'b(j({hello => "world!"}))->spurt("hello.json")'
+
 =head2 C<o>
 
   my $res = o('mojolicio.us');
@@ -99,6 +100,14 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 
 [[Mojo::UserAgent]]のC<post>を使って、C<POST> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
+
+=head2 C<r>
+
+  my $perl = r({data => 'structure'});
+
+Perlのデータ構造を[[Data::Dumper]]を使ってダンプします。
+
+  perl -Mojo -E 'say r(g("example.com")->headers->to_hash)'
 
 =head2 C<t>
 
@@ -127,6 +136,6 @@ HTML5/XML の入力を [[Mojo::DOM]] オブジェクトに変換します。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/24更新)
 
 =cut
