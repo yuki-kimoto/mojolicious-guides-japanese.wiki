@@ -105,7 +105,7 @@ Perlデータ構造を[[Mojo::JSON]]を使ってJSONにエンコードあるい�
 
   my $perl = r({data => 'structure'});
 
-Perlのデータ構造を[[Data::Dumper]]を使ってダンプします。
+Perlのデータ構造をL<Data::Dumper>を使ってダンプします。
 
   perl -Mojo -E 'say r(g("example.com")->headers->to_hash)'
 
