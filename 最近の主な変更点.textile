@@ -21,8 +21,21 @@ h3. 機能の追加
 * Mojo::Serverにbuild_appメソッドが追加されました。
 * Mojo::Server::Hypnotoadにaccept_intervalの設定が追加されました。
 * Mojo::Templateにcompiled,escape属性が追加されました。
-* Mojo::HTTP::Transactionにunexpectedイベントが追加されました。
-* Mojo::HTTP::Transactionにis_emptyメソッド追加されました。
+* Mojo::Transaction::HTTPにunexpectedイベントが追加されました。
+* Mojo::Transaction::HTTPにis_emptyメソッド追加されました。
+* Mojo::Transaction::WebSocketにbinary,finish,json,textイベントが追加されました。
+* Mojo::Transaction::WebSocketにkept_alive, server_closeメソッドが追加されました。
+* Mojo::URLにprotocolメソッドが追加されました。
+* Mojo::UserAgent::Transactorにgeneratorsメソッドが追加されました。
+* Mojo::Utilクラスにclass_to_file,class_to_path, monkey_patch,slurp,split_header,spurt,squish,steady_timeメソッドが追加されました。
+* Mojoliciousにafter_dispatch,after_render,before_routesフックが追加されました。
+* Mojolicious::Controllerのsendメソッドでjsonのメッセージが送信できるようになりました。
+* Mojolicious::Plugin::DefaultHelperにuaヘルパーが追加されました。
+* Mojolicious::Plugin::TagHelperにcolor_field,date_field,datetime_field,email_field,month_field,number_field,range_field,search_field,time_field,url_field,week_fieldヘルパーが追加されました。
+* Mojolicious::Routesにis_hidden,looiupメソッドが追加されました。
+* Mojolicious::Staticにfile,serve_assetが追加されました。
+* Test::Mojoにmessage属性が追加されました。
+* Test::Mojoにjson_message_has, json_message_hasnt,json_message_is,message_ok,orが追加されました。
 
 h3. 互換性のない変更、削除など
 
@@ -31,8 +44,7 @@ h3. 互換性のない変更、削除など
 * Mojolicious::Controllerのrender_dataメソッドが廃止されました。代わりにrender(data => ...)を使ってください。
 * Mojo::CommandはMojolicious::Commandに変更されています。
 * Mojolicious::Comanndからmessage属性が削除されています。
-* Mojolicious::Commandからclass_to_path, class_to_file, get_data, get_all_data, detectメソッドが削除されています。
-* Mojo::Contentからhas_leftover,parse_until_body,parse_body_onceが削除されています。
+* Mojolicious::Commandからclass_to_path, class_to_file, get_data, get_all_data, detectメソッドが削除されています。* Mojo::Contentからhas_leftover,parse_until_body,parse_body_onceが削除されています。
 * Mojo::CookieJarはMojo::UserAgent::CookieJarに変更されました。
 * Mojo::DOMからcharset属性が削除されました。
 * Mojo::Headersからcontent_transfer_encoding, sec_websocket_origin, set_cookie2メソッドが削除されました。
@@ -51,6 +63,23 @@ h3. 互換性のない変更、削除など
 * Mojo::Server::HypnotoadがMojo::Server::Preforkの上に構築されるようになりました。
 * Mojo::Templateからrender_file_to_fileメソッドが削除されました。
 * Mojo::HTTP::Transactionからserver_leftoversメソッドが削除されました。
+* Mojo::UserAgentからbuild_form_txメソッドが削除されbuild_txメソッドにformオプションが追加されました。
+* Mojo::UserAgentからpost_formメソッドが削除され、postメソッドにformオプションが追加されました。
+* Mojo::UserAgent::Transactorからformメソッドが削除されました。
+* Mojo::Utilからhmac_md5_sum,html_escape,qp_encode,qp_decode関数が削除されました。
+* Mojoliciousからafter_static_dispatchフックが削除されました。
+* Mojolicious::Controllerからrender_content,render_json,render_text,render_data,uaメソッドが削除されました。
+* Mojolicious::Plugin::DefaultHelperのmemorizeヘルパーが削除されました。
+* Mojolicious::Plugin::RequestTimerは削除されました。 
+* Mojolicious::Plugin::PoweredByは削除されました。
+* Mojolicious::Plugin:::TagHelperからbase_tagヘルパーが削除されました。
+* Mojolicious::Routes::Matchからcaptures属性が削除されました。
+* Mojolicious::Routes::Patternのformatメソッドはformat_regexに変更されました。
+* Mojolicious::Routes::Patternのsymbol_startメソッドはplaceholder_startに変更されました。
+* Mojolicious::Routes::Patternのsymbolsメソッドはplaceholdersに変更されました。
+* Mojolicious::Routes::Patternからreqsメソッドが削除されました。
+* Mojolicious::Routes::Patternのshape_matchメソッドはmatch_partialに変更されました。
+* Test::Mojoのjson_content_isは削除されjson_isに統合されました。
 
 h2. 2012/6/7追記
 
