@@ -271,8 +271,11 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
 
 コントローラは可能であれば、いつでも名前空間を追加することができます。
 
-  # /bye -> MyApp::Controller::Foo->bye
-  $r->route('/bye')->to('foo#bye', namespace => 'MyApp::Controller');
+  # /bye -> MyApp::Controller::Foo::Bar->bye
+  $r->route('/bye')->to('foo-bar#bye', namespace => 'MyApp::Controller');
+
+  # /hey -> MyApp::Controller::Foo::Bar->hey
+  $r->route('/hey')->to('Foo::Bar#hey', namespace => 'MyApp::Controller');
 
 すべてのルートのためのデフォルトの名前空間を、
 [[Mojolicious::Routes]]のC<namespace>属性を使って変更することもできます。
@@ -387,15 +390,16 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 =head2 名前つきルート
 
 ルートに名前をつければフレームワーク全体をとおして、多くの種類のヘルパー関数によって逆参照することができます。
+これらのほとんどは、内部的には[[Mojolicious::Controller]]のC<url_for>を頼りにしています。
 
   # /foo/abc -> {controller => 'foo', action => 'bar', name => 'abc'}
   $r->route('/foo/:name')->name('test')
     ->to(controller => 'foo', action => 'bar');
 
-  # Generate URL "/foo/abc" for route "test"
+  # ルート"test"のためにURL "/foo/abc" を生成
   $self->url_for('test');
 
-  # Generate URL "/foo/sebastian" for route "test"
+  # "/foo/sebastian" for ルート"test"のためにURL "/foo/sebastian"を生成
   $self->url_for('test', name => 'sebastian');
 
 名前のないルートは自動的に生成された名前を割り当てられます。その名前は単純にルート名からワード文字(a-zA-Z0-9_)以外を取り除いたものになります。
@@ -437,9 +441,46 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   $r->route('/bye')->via('GET', 'POST')
     ->to(controller => 'foo', action => 'bye');
 
+ひとつの小さな例外として、HEADリクエストはGETリクエストと同じだとみなされ、
+レスポンスによるコンテンツは送られません。
+
+  # GET /test  -> {controller => 'bar', action => 'test'}
+  # HEAD /test -> {controller => 'bar', action => 'test'}
+  # PUT /test  -> undef
+  $r->route('/test')->via('GET')->to(controller => 'bar', action => 'test');
+
+=head2 WebSocket
+
+[[Mojolicious::Routes::Route]]のC<websocket>メソッドを使ってWebSocketハンドシェイクへアクセスを制限することができます。
+これは追加の情報がついた普通のGETリクエストです。
+
+  # /echo (WebSocket handshake)
+  $r->websocket('/echo')->to(controller => 'foo', action => 'echo');
+
+  # Controller
+  package MyApp::Foo;
+  use Mojo::Base 'Mojolicious::Controller';
+
+  # Action
+  sub echo {
+    my $self = shift;
+    $self->on(message => sub {
+      my ($self, $message) = @_;
+      $self->send("echo: $message");
+    });
+  }
+
+  1;
+
+WebSocketハンドシェイクリクエストに、C<101>レスポンスで応答したときに、コネクションは確立されます。
+これは[[Mojolicious::Controller]]のC<on>でイベントを購読したとき、また[[Mojolicious::Controller]]
+のC<send>でメッセージを送ったときにも、自動的に行われます。
+
 =head2 ブリッジ
 
-ブリッジはルートやネストされたルートと異なっていつでもマッチし、追加的なディスパッチサイクルをもたらします。
+ブリッジルートは複数のネストされたルートでコードを共有するときに利用されます。
+普通のネスとされたルートとは異なるので、
+これはいつでもマッチし、追加的なディスパッチサイクルをもたらします。
 
   # /foo     -> undef
   # /foo/bar -> {controller => 'foo', action => 'baz'}
@@ -460,7 +501,7 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
     # 認証されなかった
     $self->render(text => "You're not Bender.");
-    return;
+    return undef;
   });
   $foo->route('/bar')->to(controller => 'foo', action => 'bar');
 
@@ -540,6 +581,38 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
   1;
 
+追加のレスポンスヘッダを設定するような後処理の仕事などは一般的な使用方法でしょう。
+
+  # 静的ファイルがキャッシュされるようにする
+  $self->hook(after_static => sub {
+    my $c = shift;
+    $c->res->headers->cache_control('max-age=3600, must-revalidate');
+  });
+  
+モニタリングのタスクも同じようにできます。
+
+  # Webサービスに例外を通知する
+  $self->hook(after_dispatch => sub {
+    my $c = shift;
+    return unless my $e = $c->stash('exception');
+    $c->ua->post('https://example.com/bugs' => form => {exception => $e});
+  });
+  
+コアの機能の多くを拡張することも可能です。
+
+  # コントローラーオブジェクトをアクションの中で$_で利用できるようにする
+  $self->hook(around_action => sub {
+    my ($next, $c, $action, $last) = @_;
+    local $_ = $c;
+    return $next->();
+  });
+
+  # ルート名をアクションへの引数として渡す
+  $self->hook(around_action => sub {
+    my ($next, $c, $action, $last) = @_;
+    return $c->$action($c->current_route);
+  });
+  
 フックのすべてのリストについは[[Mojolicious]]のC<hook>をご覧ください。
 
 =head2 ショートカット
@@ -559,11 +632,19 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
     # GETリクエストの処理
     $resource->get->to('#show')->name("show_$name");
 
+    # OPTIONSリクエストの処理
+    $resource->options(sub {
+      my $self = shift;
+      $self->res->headers->allow('POST, GET, OPTIONS');
+      $self->render(data => '', status => 204);
+    });
+    
     return $resource;
   });
 
-  # POST /user -> {controller => 'user', action => 'create'}
-  # GET  /user -> {controller => 'user', action => 'show'}
+  # POST    /user -> {controller => 'user', action => 'create'}
+  # GET     /user -> {controller => 'user', action => 'show'}
+  # OPTIONS /user
   $r->resource('user');
 
 ショートカットはルートでも、ブリッジでも、さらに両方でも、なんにでもなります。
@@ -585,35 +666,25 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
 IRIsを透過的に扱うことができます。これはパスがアンエスケープされ、Perlの文字にデコードされることが保証されるということです。
 
-    use utf8;
+  # /&#9731; (unicode snowman) -> {controller => 'foo', action => 'snowman'}
+  $r->route('/&#9731;')->to(controller => 'foo', action => 'snowman');
 
-    # /&#9731; (unicode snowman) -> {controller => 'foo', action => 'snowman'}
-    $r->route('/&#9731;')->to(controller => 'foo', action => 'snowman');
+=head2 ルートのリアレンジ
 
-C<utf8>プラグマをuseすることを忘れないようにしてください。さもなれけば、Unicodeのスノーマン(snowman)がとても悲しみます。
+最初のリクエストが処理されるまでは、すべてのルートは移動させたり、削除することができます。
+特にプラグインによって生成されたリアレンジされたルートにとって、
+これはとても便利でしょう。
 
-=head2 WebSocket
+Until the first request has been handled, all routes can still be moved around or even removed. Especially for rearranging routes created by plugins this can be very useful.
 
-C<websocket>メソッドを使ってWebSocketハンドシェイクへアクセスを制限することができます。
+  # GET /example/show -> {controller => 'example', action => 'show'}
+  my $show = $r->get('/show')->to('example#show');
+  $r->any('/example')->add_child($show);
 
-  # /echo (WebSocket handshake)
-  $r->websocket('/echo')->to(controller => 'foo', action => 'echo');
-
-  # Controller
-  package MyApp::Foo;
-  use Mojo::Base 'Mojolicious::Controller';
-
-  # Action
-  sub echo {
-    my $self = shift;
-    $self->on(message => sub {
-      my ($self, $message) = @_;
-      $self->send("echo: $message");
-    });
-  }
-
-  1;
-
+  # Nothing
+  $r->get('/secrets/show')->to('secrets#show')->name('show_secrets');
+  $r->find('show_secrets')->remove;
+  
 =head2 条件
 
 時々もう少しの力が必要になるかもしれません。たとえば複数のルートでC<User-Agent>ヘッダをチェックしたりする場合です。こういうときは条件の出番です。これは基本的にルータのプラグインです。
@@ -783,6 +854,6 @@ C<websocket>メソッドを使ってWebSocketハンドシェイクへアクセ�
 
   1;
 
-(2012/6/7更新)
+(2013/6/25更新)
 
 =cut
