@@ -20,6 +20,6 @@ hypnotoad - Hypnotoad HTTP 1.1 and WebSocket サーバー
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/7更新)
+(2013/6/25更新)
 
 =cut
