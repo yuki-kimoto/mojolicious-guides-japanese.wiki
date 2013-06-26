@@ -54,13 +54,13 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 [[Mojolicious]] での料理、あらゆる風味のためのレシピ。
 
+=item * [[Mojolicious::Guides::CodingGuidelines]]
+
+進行中の[[Mojolicious]]開発に参加しよう。
+
 =item * [[Mojolicious::Guides::FAQ]]
 
 よくある質問と正しい回答。
-
-=item * [[Mojolicious::Guides::CodingGuidelines]]
-
-コーディングガイドラインと使命記述書。開発者と貢献者は必読!
 
 =back
 
@@ -89,27 +89,24 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 高度にポータブルな非同期 I/O HTTP 1.1 および WebSocket サーバ。
 開発とテストには申し分ありません。
 
-=item * [[Mojo::Server::Hypnotoad]]
+=item * [[Mojo::Server::Prefork]]
 
 完全な機能を備え、UNIXに最適化された、
 プレフォーキング非同期 I/O HTTP 1.1 および WebSocket サーバ。
+[[Mojo::Server::Hypnotoad]]を通して、
 停止時間なしでのソフトウェア更新(ホットデプロイメント)をサポートします。
 
-=item * [[Mojo::Server::CGI]], [[Mojo::Server::FastCGI]], [[Mojo::Server::PSGI]]
+=item * [[Mojo::Server::CGI]], [[Mojo::Server::PSGI]]
 
 そのままで CGI, FastCGI, PSGI を透過的にサポート。
+
+=item * [[Mojo::IOLoop]]
+
+複数のリアクターバックエンドをサポートした最小限のイベントループ。
 
 =item * [[Mojo::Template]]
 
 とても Perl 的、かつ最小限のテンプレートシステム。
-
-=item * [[Mojo::ByteStream]]
-
-無数の、ポータブルかつとても便利なバイトストリーム操作手段。
-
-=item * [[Mojolicious::Commands]]
-
-プラガブルなコマンドラインシステム、かつ C<mojo> スクリプトの背骨。
 
 =item * [[Test::Mojo]]
 
@@ -121,11 +118,16 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 =back
 
-=head1 さらに
+=head2 より学ぶには
 
-多くの異なる作者による、多くの文書と例を Mojolicious wiki
-(L<http://github.com/kraih/mojo/wiki>) で見つけることができます。
+[[Mojolicious::Guides]]を学び続けてください。またL<Mojolicious wiki|http://github.com/kraih/mojo/wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
 
-(2012/6/7更新)
+=head1 サポート
+
+ドキュメントに答えが見つからなくって質問があるときは、
+L<メーリングリスト|http://groups.google.com/group/mojolicious>か
+公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
+
+(2013/6/26更新)
 
 =cut
