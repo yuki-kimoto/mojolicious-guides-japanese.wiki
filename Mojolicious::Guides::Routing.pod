@@ -854,6 +854,16 @@ Until the first request has been handled, all routes can still be moved around o
 
   1;
 
+=head2 より学ぶには
+
+[[Mojolicious::Guides]]を学び続けてください。またL<http://github.com/kraih/mojo/wiki|Mojolicious wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
+
+=head1 サポート
+
+ドキュメントに答えが見つからなくって質問があるときは、
+L<http://groups.google.com/group/mojolicious|メーリングリスト>か
+公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
+
 (2013/6/25更新)
 
 =cut
