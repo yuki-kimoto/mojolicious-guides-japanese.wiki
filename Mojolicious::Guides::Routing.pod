@@ -856,12 +856,12 @@ Until the first request has been handled, all routes can still be moved around o
 
 =head2 より学ぶには
 
-[[Mojolicious::Guides]]を学び続けてください。またL<http://github.com/kraih/mojo/wiki|Mojolicious wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
+[[Mojolicious::Guides]]を学び続けてください。またL<Mojolicious wiki|http://github.com/kraih/mojo/wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
 
 =head1 サポート
 
 ドキュメントに答えが見つからなくって質問があるときは、
-L<http://groups.google.com/group/mojolicious|メーリングリスト>か
+L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
 (2013/6/25更新)
