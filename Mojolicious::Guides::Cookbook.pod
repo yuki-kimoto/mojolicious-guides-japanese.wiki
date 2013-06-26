@@ -99,7 +99,7 @@ After reading the [[Mojolicious::Lite]]チュートリアルを読んだら、
 
   app->start;
 
-[[Mojolicious::Plugin::Config]]か[[Mojolicious::Config::JSONConfig]]の設定ファイルにC<hypnotoad>セクションを追加することもできます。
+[[Mojolicious::Plugin::Config]]か[[Mojolicious::Plugin::JSONConfig]]の設定ファイルにC<hypnotoad>セクションを追加することもできます。
 
   # myapp.conf
   {
