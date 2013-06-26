@@ -1,5 +1,7 @@
 =encoding utf8
 
+B<このドキュメントは[[Mojolicious::Guides::Contributing]]に統合されました。
+
 [[Mojoliciosuガイド|Home]]
 
 =head1 名前
