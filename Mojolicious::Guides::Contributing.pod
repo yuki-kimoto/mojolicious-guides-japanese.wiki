@@ -1,10 +1,10 @@
 =encoding utf8
 
-=head1 NAME
+=head1 名前
 
 Mojolicious::Guides::Contributing - Mojoliciousへの貢献
 
-=head1 OVERVIEW
+=head1 概要
 
 [[Mojolicious]]に貢献する方法は
 たくさんあります。このガイドはそのうちの少しを紹介します。
