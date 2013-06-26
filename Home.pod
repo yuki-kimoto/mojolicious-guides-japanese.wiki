@@ -5,6 +5,7 @@
 =head1 Mojoliciousドキュメント 日本語訳
 
 Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。どなたでも翻訳に参加することができますので、ぜひご協力お願いします。[[翻訳はGithubにある最新版|https://github.com/kraih/mojo]]にあわせるようにします。何かわからないことなどあれば、[[Mojolicious日本ユーザーグループ|https://groups.google.com/group/mojolicious_ja]]のメーリングリスト質問を受け付けています。
+最近のドキュメントの更新は2013年6月ごろでMojolicious 4.0の変更を反映しています。
 
 =head1 Mojoliciousとは
 
@@ -20,22 +21,22 @@ Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojoliciou
 
 =over 2
 
-強力なツールを同梱。レストフルなルート(routes)、Perlスタイルのテンプレート、セッション管理、署名つき(signed)クッキー、テストフレームワーク、静的ファイルサーバ、I18N、最上のUnicodeサポート。その他探せばもっと見つかります。
+強力なツールを同梱。レストフルなルート(routes)、Perlスタイルのテンプレート、セッション管理、署名つきクッキー、テストフレームワーク、静的ファイルサーバ、最上のUnicodeサポート。その他探せばもっと見つかります。
 
 =back
 
 =item *
 
 とてもクリーンで、ポータブルで、オブジェクト指向の純粋なPerl API(隠れた魔術は使われていません)。必要な要件はPerl 5.10.1以上であることだけ。
-(ですが5.12以上をおすすめします。インストールされていれば、オプショナルなCPANモジュールが、より高度な機能を提供するために利用されるでしょう。)
+(ですが5.16以上をおすすめします。インストールされていれば、オプショナルなCPANモジュールが、より高度な機能を提供するために利用されるでしょう。)
 
 =item *
 
-フルスタックのHTTP 1.1とWebSocketを実装したクライアントとサーバの実装。IPv6、TLS, Bonjour, IDNA, Comet (long polling),チャンキング(chunking)、マルチパート(multipart)をサポート。
+フルスタックのHTTP 1.1とWebSocketを実装したクライアントとサーバの実装。IPv6、TLS, SNI, IDNA, Comet (long polling),キープアライブ、コネクションポーリング、タイムアウト、クッキー、マルチパート、プロキシ、gzip圧縮をサポート。
 
 =item *
 
-組み込みの非同期IOとプリフォークサーバ。libev、ホットデプロイメント。これらすべてが完全に埋め込まれています。
+組み込みのノンブロッキングIOのプリフォークサーバ。libev、ホットデプロイメント。これらすべてが完全に埋め込まれています。
 
 =item *
 
@@ -47,7 +48,7 @@ JSONとCSS3セレクタを持つXML/HTML5パーサをサポート。
 
 =item *
 
-Catalystを開発した長年の経験の上に構築された新鮮なコード 
+L<Catalyst>を開発した長年の経験の上に構築された新鮮なコード 
 
 =back
 
@@ -57,7 +58,7 @@ Catalystを開発した長年の経験の上に構築された新鮮なコード
 
 必要なのはワンライナーだけです。1分以内で大丈夫です。
 
-  $ sudo sh -c "curl -L cpanmin.us | perl - Mojolicious"
+    $ curl get.mojolicio.us | sh
 
 ([[README]]より)
 
@@ -111,13 +112,13 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 [[Mojolicious]] での料理、あらゆる風味のためのレシピ。
 
+=item * [[Mojolicious::Guides::Contributing]]
+
+進行中の[[Mojolicious]]開発へ参加しよう。
+
 =item * [[Mojolicious::Guides::FAQ]]
 
 よくある質問と正しい回答。
-
-=item * [[Mojolicious::Guides::CodingGuidelines]]
-
-コーディングガイドラインと使命記述書。開発者と貢献者は必読!
 
 =back
 
