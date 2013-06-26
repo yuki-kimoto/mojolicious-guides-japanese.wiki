@@ -14,6 +14,10 @@ Mojolicious::Guides::Cookbook - クックブック
 
 [[Mojolicious]] と [[Mojolicious::Lite]] アプリケーションをさまざまな
 プラットフォームで実行させます。
+多くのリアルタイムWebフレームワークは、
+[[Mojo::IOLoop]]のイベントループに基づいているので、
+組み込みWebサーバーのうちのひとつを使わなければ、
+イベントループの機能を完全には引き出せないことに注意してください。
 
 =head2 組み込みサーバ
 
@@ -31,13 +35,25 @@ Mojolicious::Guides::Cookbook - クックブック
   ...List of available options...
 
 もうひとつの大きな利点は、そのままで TLS と WebSoket をサポートして
-いることです。
+いることです。テスト目的のための開発証明書が適切に組み込まれているので、うまく動きます。
 
   $ ./script/myapp daemon --listen https://*:3000
   Server available at https://127.0.0.1:3000.
 
-テスト目的のための開発証明書が適切に組み込まれているので、うまく動きます。
+UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]によるプリフォークサーバーを実行することができます。
 
+  $ ./script/myapp prefork
+  Server available at http://127.0.0.1:3000.
+  
+組み込みのWebサーバーは[[Mojo::IOLoop]]のイベントループに基づいているので、
+ノンブロッキングの処理をスケールするのに最適です。
+けれども、アプリケーションが多くのブロッキング処理を実行する必要があるならば、
+それぞれのワーカーが処理を行えるように、
+ワーカープロセスを増やして、ひとつのワーカーあたりが同時に処理できる接続数を減らすことができます。
+
+  $ ./script/myapp prefork -m production -w 10 -c 1
+  Server available at http://127.0.0.1:3000.
+  
 =head2 Morbo
 
 After reading the [[Mojolicious::Lite]]チュートリアルを読んだら、
@@ -86,7 +102,12 @@ After reading the [[Mojolicious::Lite]]チュートリアルを読んだら、
 [[Mojolicious::Plugin::Config]]か[[Mojolicious::Config::JSONConfig]]の設定ファイルにC<hypnotoad>セクションを追加することもできます。
 
   # myapp.conf
-  {hypnotoad => {listen => ['http://*:80'], workers => 10}};
+  {
+    hypnotoad => {
+      listen  => ['https://*:443?cert=/etc/server.crt&key=/etc/server.key'],
+      workers => 10
+    }
+  };
 
 しかし、最も大きい利点の一つは、休止時間なしの楽なソフトウェア更新を
 サポートしていることです。
@@ -104,10 +125,25 @@ Perl、システムライブラリでさえ更新できることを意味して�
   # myapp.conf
   {hypnotoad => {proxy => 1}};
 
+スタートアップの間に、マネージャープロセスの中でアプリケーションのプリロードが行われます。
+新しいワーカープロセスがフォークされたときに必ずコードを実行するために、
+[[Mojo::IOLoop]]のタイマーを使うことができます。
+
+  use Mojolicious::Lite;
+
+  Mojo::IOLoop->timer(0 => sub {
+    app->log->info("Worker $$ star...ALL GLORY TO THE HYPNOTOAD!");
+  });
+
+  get '/' => {text => 'Hello Wor...ALL GLORY TO THE HYPNOTOAD!'};
+
+  app->start;
+
 =head2 Nginx
 
 最近の最も人気のある構成の一つは、 Nginx のリバースプロキシの後ろに
 組み込みプリフォークサーバを置くことです。
+新しいバージョンではWebSocketもサポートしています。
 
   upstream myapp {
     server 127.0.0.1:8080;
@@ -116,8 +152,10 @@ Perl、システムライブラリでさえ更新できることを意味して�
     listen 80;
     server_name localhost;
     location / {
-      proxy_read_timeout 300;
       proxy_pass http://myapp;
+      proxy_http_version 1.1;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
       proxy_set_header Host $host;
       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
       proxy_set_header X-Forwarded-HTTPS 0;
@@ -237,6 +275,9 @@ C<before_dispatch> フックを使用できます。
       shift @{$self->req->url->path->parts};
   }) if app->mode eq 'production';
 
+[[Mojo::URL]]オブジェクトは扱いやすいです。
+ルーティングの行き先を表現したURL (foo/bar?baz=yada)がいつでもベースURL(http://example.com/myapp/)からの相対的なものになるからです。このURLはは開発環境においての表現です。
+
 =head2 アプリケーションの埋め込み
 
 次から次へ、設定ファイル、データベース接続、他のスクリプトの中のヘルパーなどの[[Mojolicious]]アプリケーションのパーツを再利用したくなるかもしれません。
@@ -259,13 +300,11 @@ C<before_dispatch> フックを使用できます。
 組み込みのWebサーバーを利用することもできます。
 
   use Mojolicious::Lite;
+  use Mojo::IOLoop;
   use Mojo::Server::Daemon;
-
+  
   # 通常のアクション
-  get '/' => sub {
-    my $self = shift;
-    $self->render(text => 'Hello World!');
-  };
+  get '/' => {text => 'Hello World!'};
 
   # カスタムのdaemonでアプリケーションに接続
   my $daemon =
@@ -273,7 +312,7 @@ C<before_dispatch> フックを使用できます。
   $daemon->prepare_ioloop;
 
   # 外部の環境から"one_tick"を繰り返し呼び出す
-  $daemon->ioloop->one_tick while 1;
+  Mojo::IOLoop->one_tick while 1;
 
 =head1 リアルタイムWeb
 
@@ -292,64 +331,67 @@ Since [[Mojo::UserAgent]]は[[Mojo::IOLoop]]のリアクターをベースに作
 
   use Mojolicious::Lite;
 
-  # Search Twitter for "perl"
+  # MetaCPANで"mojolicious"を検索
   get '/' => sub {
     my $self = shift;
-    $self->ua->get('http://search.twitter.com/search.json?q=perl' => sub {
+    $self->ua->get('api.metacpan.org/v0/module/_search?q=mojolicious' => sub {
       my ($ua, $tx) = @_;
-      $self->render('twitter', results => $tx->res->json->{results});
+      $self->render('metacpan', hits => $tx->res->json->{hits}{hits});
     });
   };
 
   app->start;
   __DATA__
 
-  @@ twitter.html.ep
+  @@ metacpan.html.ep
   <!DOCTYPE html>
   <html>
-    <head><title>Twitter results for "perl"</title></head>
+    <head><title>MetaCPAN results for "mojolicious"</title></head>
     <body>
-      % for my $result (@$results) {
-        <p><%= $result->{text} %></p>
+      % for my $hit (@$hits) {
+        <p><%= $hit->{_source}{release} %></p>
       % }
     </body>
   </html>
 
-並列リクエストのような複数のイベントは[[Mojo::IOLoop]]のC<delay>で簡単に動機させることができます。
+並列リクエストのような複数のイベントは[[Mojo::IOLoop]]のC<delay>で簡単に同期させることができます。
 
   use Mojolicious::Lite;
   use Mojo::IOLoop;
+  use Mojo::URL;
 
-  # Search Twitter for "perl" and "python"
+  # MetaCPANで"mojo"と"mango"を検索
   get '/' => sub {
     my $self = shift;
 
-    # 遅らせた描画
-    my $delay = Mojo::IOLoop->delay(sub {
-      my ($delay, @results) = @_;
-      $self->render(json => {results => \@results});
-    });
+    # ふたつのステップででレスポンスを準備
+    Mojo::IOLoop->delay(
 
-    # 最初のリクエスト
-    $delay->begin;
-    $self->ua->get('http://search.twitter.com/search.json?q=perl' => sub {
-      my ($ua, $tx) = @_;
-      $delay->end($tx->res->json->{results}[0]{text});
-    });
+      # 並列リクエスト
+      sub {
+        my $delay = shift;
+        my $url   = Mojo::URL->new('api.metacpan.org/v0/module/_search');
+        $url->query({sort => 'date:desc'});
+        $self->ua->get($url->clone->query({q => 'mojo'})  => $delay->begin);
+        $self->ua->get($url->clone->query({q => 'mango'}) => $delay->begin);
+      },
 
-    # ふたつめのリクエスト
-    $delay->begin;
-    $self->ua->get('http://search.twitter.com/search.json?q=python' => sub {
-      my ($ua, $tx) = @_;
-      $delay->end($tx->res->json->{results}[0]{text});
-    });
+      # 遅らせた描画
+      sub {
+        my ($delay, $mojo, $mango) = @_;
+        $self->render(json => {
+          mojo  => $mojo->res->json('/hits/hits/0/_source/release'),
+          mango => $mango->res->json('/hits/hits/0/_source/release')
+        });
+      }
+    );
   };
 
   app->start;
 
 =head2 タイマー
 
-Another primary feature of the [[Mojo::IOLoop]]リアクターの主要なもうひとつの機能はタイマーです。
+[[Mojo::IOLoop]]イベントループの主要なもうひとつの機能はタイマーです。
 たとえば、レスポンスの遅らせた描画に利用することができます。
 C<sleep>とことなって、並列に処理される他のリクエストがブロックされることはありません。
 
@@ -489,19 +531,29 @@ WebSocketの接続の上でのメッセージのやり取りは動的なもの�
 しばしば予測可能なものです。
 これはむしろうれしいことで、[[Test::Mojo]]のAPIが利用できます。
 
-  use Test::More tests => 4;
+  use Test::More;
   use Test::Mojo;
 
-  # アプリケーションの取り込み
+  # アプリケーションを含む
   use FindBin;
   require "$FindBin::Bin/../echo.pl";
 
-  # エコーWebサーバーの試験
+  # エコーWebサービスの試験
   my $t = Test::Mojo->new;
   $t->websocket_ok('/echo')
     ->send_ok('Hello Mojo!')
+    ->message_ok
     ->message_is('echo: Hello Mojo!')
     ->finish_ok;
+
+  # JSON Webサービスの試験
+  $t->websocket_ok('/echo.json')
+    ->send_ok({json => {test => [1, 2, 3]}})
+    ->message_ok
+    ->json_message_is('/test', [1, 2, 3])
+    ->finish_ok;
+
+  done_testing();
 
 =head2 イベントソースによるWebサービス
 
@@ -513,7 +565,8 @@ Ajaxリクエストを使う必要があります。
 低レベルのインフラしか必要としないことです。
 
   use Mojolicious::Lite;
-
+  use Mojo::IOLoop;
+  
   # ブラウザサイドのコードによるテンプレート
   get '/' => 'index';
 
@@ -559,8 +612,8 @@ Ajaxリクエストを使う必要があります。
     </body>
   </html>
 
-C<message>イベントは、新しいログメッセージ毎に放出され、
-C<finish>イベントはトランザクションが終了したときに放出されます。
+[[Mojo::Log]]のC<message>イベントは、新しいログメッセージ毎に放出され、
+[[Mojo::Transaction]]のC<finish>イベントはトランザクションが終了したときに放出されます。
 
 =head2 マルチパートアップロードのストリーミング
 
@@ -627,33 +680,15 @@ C<finish>イベントはトランザクションが終了したときに放出�
 
 内部的に[[Mojo::IOLoop]]リアクターは複数のイベントループのバックエンドを利用できます。
 たとえばL<EV>はインストールされていれば自動的に利用されます。
-L<IO::Async>のようなイベントループも正しく動かすことができます。
-
-  use Mojolicious::Lite;
-  use EV;
-  use IO::Async::Loop::EV;
-  use IO::Async::Timer::Absolute;
-
-  my $loop = IO::Async::Loop::EV->new;
-
-  # レスポンスを描画する前に3秒待つ
-  get '/' => sub {
-    my $self = shift;
-    $loop->add(IO::Async::Timer::Absolute->new(
-      time      => time + 3,
-      on_expire => sub { $self->render(text => 'Delayed by 3 seconds!') }
-    ));
-  };
-
-  app->start;
-
-L<AnyEvent>で同じことを行う。
+L<AnyEvent>のようなイベントループも正しく動かすことができます。
 
   use Mojolicious::Lite;
   use EV;
   use AnyEvent;
 
-  # レスポンスを描画する前に3秒待つ。
+  my $loop = IO::Async::Loop::EV->new;
+
+  # レスポンスを描画する前に3秒待つ
   get '/' => sub {
     my $self = shift;
     my $w;
@@ -665,18 +700,18 @@ L<AnyEvent>で同じことを行う。
 
   app->start;
 
-だれがイベントループのバックエンドをコントロールかは重要ではありません。
+だれがイベントループのバックエンドをコントロールするかは重要ではありません。
 
   use Mojo::UserAgent;
   use EV;
   use AnyEvent;
 
-  # "perl"でTwitterを検索
+  # MetaCPANで"mojolicious"を検索
   my $cv = AE::cv;
   my $ua = Mojo::UserAgent->new;
-  $ua->get('http://search.twitter.com/search.json?q=perl' => sub {
+  $ua->get('api.metacpan.org/v0/module/_search?q=mojolicious' => sub {
     my ($ua, $tx) = @_;
-    $cv->send($tx->res->json->{results}[0]{text});
+    $cv->send($tx->res->json('/hits/hits/0/_source/release'));
   });
   say $cv->recv;
 
@@ -710,17 +745,33 @@ L<AnyEvent>で同じことを行う。
 組込みの XML/HTML5 パーサ [[Mojo::DOM]] は、スタンドアロンパーサに理解できる
 全ての CSS3 セレクタをサポートします。
 
-  # ウェブサイトを取得
+  use Mojo::UserAgent;
+
+  # Webサイトをフェッチ
   my $ua = Mojo::UserAgent->new;
   my $tx = $ua->get('mojolicio.us/perldoc');
 
-  # タイトルを抽出
+  # ファイルを抽出
   say 'Title: ', $tx->res->dom->at('head > title')->text;
 
-  # 見出しを抽出
-  $tx->res->dom('h1, h2, h3')->each(sub {
-    say 'Heading: ', shift->all_text;
-  });
+  # ヘッドを抽出
+  $tx->res->dom('h1, h2, h3')->each(sub { say 'Heading: ', shift->all_text });
+
+  # テイストより多くの者を抽出するためにすべての要素を再帰的に訪れる
+  for my $e ($tx->res->dom('*')->each) {
+
+    # この要素の前のテキスト
+    print $e->text_before(0);
+
+    # イメージのための代替のテキストを含める
+    print $e->{alt} if $e->type eq 'img';
+
+    # 子供を持たない要素のテキスト
+    print $e->text(0) unless $e->children->size;
+
+    # 最後の要素のテキスト
+    print $e->text_after(0) unless $e->next;
+  }
 
 特に、あなたの [[Mojolicious]] アプリケーションの単体テストでは、
 これは非常に強力なツールとなり得ます。
@@ -732,23 +783,17 @@ L<AnyEvent>で同じことを行う。
 それで、[[Mojolicious]] には、おそらく最速の pure-Perl 実装である
 [[Mojo::JSON]] が組み込まれています。
 
+  use Mojo::UserAgent;
+  use Mojo::URL;
+
   # 新しいユーザーエージェント
   my $ua = Mojo::UserAgent->new;
 
-  # Twitter から Mojolicious についての最新ニュースを取得
-  my $search = 'http://search.twitter.com/search.json?q=Mojolicious';
-  for $tweet (@{$ua->get($search)->res->json->{results}}) {
-
-    # Tweet の本文
-    my $text = $tweet->{text};
-
-    # Twitter ユーザ
-    my $user = $tweet->{from_user};
-
-    # 両方を表示
-    my $result = "$text --$user";
-    utf8::encode $result;
-    say $result;
+  # MetaCPANで"mojolicious"を検索して、最新のリリースをリストする
+  my $url = Mojo::URL->new('http://api.metacpan.org/v0/release/_search');
+  $url->query({q => 'mojolicious', sort => 'date:desc'});
+  for my $hit (@{$ua->get($url)->res->json->{hits}{hits}}) {
+    say "$hit->{_source}{name} ($hit->{_source}{author})";
   }
 
 =head2 基本認証
@@ -779,6 +824,45 @@ C<start>イベントによって、トランザクションが初期化された
   say 'Title: ', $ua->get('google.com')->res->dom->at('head > title')->text;
 
 これはプロキシへの C<CONNECT> リクエストに対してでさえも動作します。
+
+=head2 コンテンツジェネレーター
+
+複数のリクエストに対して、繰り返し同じ種類のコンテンツを生成できます。
+
+  use Mojo::UserAgent;
+  use Mojo::Asset::File;
+
+  # "stream"ジェネレーターを生成
+  my $ua = Mojo::UserAgent->new;
+  $ua->transactor->add_generator(stream => sub {
+    my ($transactor, $tx, $path) = @_;
+    $tx->req->content->asset(Mojo::Asset::File->new(path => $path));
+  });
+
+  # PUTとPOSTを通して複数のファイルのストリーミングを送信
+  $ua->put('http://example.com/upload'  => stream => '/home/sri/mojo.png');
+  $ua->post('http://example.com/upload' => stream => '/home/sri/mango.png');
+  
+C<json>とC<form>コンテンツジェネレーターがいつでも利用可能です。
+
+  use Mojo::UserAgent;
+
+  # PATCHを使って"application/json"コンテンツを送信
+  my $ua = Mojo::UserAgent->new;
+  my $tx = $ua->patch('http://api.example.com' => json => {foo => 'bar'});
+
+  # GETを通してクエリパラメーターを送信
+  my $tx2 = $ua->get('http://search.example.com' => form => {q => 'test'});
+
+  # POSTを通して"application/x-www-form-urlencoded"コンテンツを送信
+  my $tx3 = $ua->post('http://search.example.com' => form => {q => 'test'});
+
+  # PUTを通して"multipart/form-data"コンテンツを送信
+  my $tx4 = $ua->put('http://upload.example.com' =>
+    form => {test => {content => 'Hello World!'}});
+    
+コンテンツジェネレーターのより多くの情報については、
+[[Mojo::UserAgent::Transactor]]のC<tx>を見てください。
 
 =head2 ストリーミングレスポンス
 
@@ -846,78 +930,47 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
 大域的な限界があります。これは C<MOJO_MAX_MESSAGE_SIZE> 環境変数で
 調整することができます。
 
-  # Increase limit to 1GB
+  # 1GBに制限を増やす
   $ENV{MOJO_MAX_MESSAGE_SIZE} = 1073741824;
 
 =head2 大きなファイルのアップロード
 
 大きなファイルのアップロードはさらに簡単です。
 
+  use Mojo::UserAgent;
+
   # POST と "multipart/form-data" 経由でファイルをアップロード
   my $ua = Mojo::UserAgent->new;
-  $ua->post_form('mojolicio.us/upload',
-    {image => {file => '/Users/sri/hello.png'}});
+  $ua->post('example.com/upload' =>
+    form => {image => {file => '/home/sri/hello.png'}});
 
 メモリ使用量を心配する必要はなく、すべてのデータが
 ファイルから直接ストリーミングされるでしょう。
 
-  # PUT 経由でファイルをアップロード
-  my $ua     = Mojo::UserAgent->new;
-  my $asset  = Mojo::Asset::File->new(path => '/Users/sri/hello.png');
-  my $tx     = $ua->build_tx(PUT => 'mojolicio.us/upload');
-  $tx->req->content->asset($asset);
-  $ua->start($tx);
+=head2 ノンブロッキング
 
-=head2 非同期
-
-[[Mojo::UserAgent]] は根底から非同期になるように設計されており、
-全ての非同期API はただの簡単で便利なラッパーです。
+[[Mojo::UserAgent]] は根底からノンブロッキングになるように設計されており、
+全てのノンブロッキングAPI はただの簡単で便利なラッパーです。
 特に、ウェブクローリングのような待ち時間が大きな処理では、
 同時に多くの並列接続をアクティブに保つことができるので、
 これは非常に便利です。
 
-  # FIFO キュー
-  my @urls = ('google.com');
+  use Mojo::UserAgent;
+  use Mojo::IOLoop;
 
-  # 5つまでのリダイレクトを追跡するユーザーエージェント
-  my $ua = Mojo::UserAgent->new(max_redirects => 5);
+  # 並列のノンブロッキングリクエスト
+  my $ua = Mojo::UserAgent->new;
+  $ua->get('http://mojolicio.us' => sub {
+    my ($ua, $tx) = @_;
+    ...
+  });
+  $ua->get('http://mojolicio.us/perldoc' => sub {
+    my ($ua, $tx) = @_;
+    ...
+  });
 
-  # クロウラー
-  my $crawl;
-  $crawl = sub {
-    my $id = shift;
-
-    # さらに URL をキューから取り出すか、待機
-    return Mojo::IOLoop->timer(2 => sub { $crawl->($id) })
-      unless my $url = shift @urls;
-
-    # コールバックの追加により、非ブロッキングに取得
-    $ua->get($url => sub {
-      my ($ua, $tx) = @_;
-
-      # URL を抽出
-      say "[$id] $url";
-      $tx->res->dom('a[href]')->each(sub {
-        my $e = shift;
-
-        # 絶対URLを構築
-        my $url = Mojo::URL->new($e->{href})->to_abs($tx->req->url);
-        say " -> $url";
-
-        # キューに追加
-        push @urls, $url;
-      });
-
-      # 次
-      $crawl->($id);
-    });
-  };
-
-  # 一束の並行クロウラーを同じユーザーエージェントで共有開始
-  $crawl->($_) for 1 .. 3;
-
-  # イベントループを開始
-  Mojo::IOLoop->start;
+  # 必要であればイベントループを開始
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 あなたは [[Mojo::IOLoop]] イベントループを完全に制御できます。
 
@@ -1019,7 +1072,7 @@ JSONデータ構造から本当に必要な情報を抽出できます。
   sub run {
     my ($self, $whatever) = @_;
 
-    # Leak secret passphrase
+    # シークレットパスフレーズをリーク
     if ($whatever eq 'secret') {
       my $secret = $self->app->secret;
       say qq/The secret of this application is "$secret"./;
@@ -1036,6 +1089,22 @@ JSONデータ構造から本当に必要な情報を抽出できます。
 
   $ ./myapp.pl spy secret
   The secret of this application is "secret".
+
+アプリケーションに特有のコマンドにすることも可能です。
+異なる名前空間にそれらを加えてください。
+
+  # アプリケーション
+  package MyApp;
+  use Mojo::Base 'Mojolicious';
+
+  sub startup {
+    my $self = shift;
+
+    # コマンドが読み込まれる別の名前空間を追加
+    push @{$self->commands->namespaces}, 'MyApp::Command';
+  }
+
+  1;
 
 =head2 アプリケーションの上でコードを実行する
 
@@ -1132,9 +1201,15 @@ C<Hello World> アプリケーションです。
 
   $ perl -Mojo -E 'a({text => "Hello World!"})->start' get -v /
 
-あなたは今 [[Mojolicious::Guides]] を読み続けるか、
-より多くの著者による、さらに多くのドキュメントとサンプルを含む
-Mojolicious wiki L<http://github.com/kraih/mojo/wiki> を見ることができます。
+=head2 より学ぶには
+
+[[Mojolicious::Guides]]を学び続けてください。またL<Mojolicious wiki|http://github.com/kraih/mojo/wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
+
+=head1 サポート
+
+ドキュメントに答えが見つからなくって質問があるときは、
+L<メーリングリスト|http://groups.google.com/group/mojolicious>か
+公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
 (2012/6/7更新)
 
