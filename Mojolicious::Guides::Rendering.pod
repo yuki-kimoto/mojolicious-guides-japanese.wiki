@@ -147,21 +147,32 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 
 けれども大きなひとつの違いがあります。C<render>を手動で呼ぶことによって、テンプレートが現在のコントローラインスタンスを使用しており、アプリケーションクラスの[[Mojolicious]]のC<controller_class>属性の中で、指定されたデフォルトのコントローラを使用していないということを保証できます。
 
+  $self->render_later;
+
+[[Mojolicious::Controller]]のC<render_later>を使えば自動的な描画を無効にすることもできます。
+ノンブロッキングな処理が最初に行われなければならない場合に、遅れた描画を行うのに便利でしょう。
+
 =head2 テンプレートの描画
 
 レンダラはいつも正しいテンプレートを検知しようとしますが、スタッシュのtemplateの値を使って指定したテンプレートを描画することもできます。
 
-  $self->render(template => 'foo');
+  $self->render(template => 'foo/bar');
 
 指定したC<format>やC<handler>を選択することも同様に簡単です。
 
-  $self->render(template => 'foo', format => 'txt', handler => 'epl');
+  $self->render(template => 'foo/bar', format => 'txt', handler => 'epl');
 
 指定したテンプレートを描画することは、もっともよくある作業なのでショートカットもあります。
 
-  $self->render('foo');
+  $self->render('foo/bar');
 
 C<render>の呼び出しに渡されたすべての値は、一時的にスタッシュに保存され、いったん描画が終了した後にリセットされます。
+
+テンプレートが実際に存在するかどうかわからない場合には、
+いくつかの代わりのテンプレートを試すために
+[[Mojolicious::Controller]]のC<render_maybe>メソッドを使うこともできます。
+
+  $self->render_maybe('localized/bar') or $self->render('foo/bar');
 
 =head2 インラインテンプレートの描画
 
@@ -196,6 +207,11 @@ epのようないくつかのレンダラではテンプレートをインライ
 eメールを生成する場合など、ときどき描画された結果にアクセスしたいことがあるでしょう。これはスタッシュのC<partial>の値を使うことによって可能です。
 
   my $html = $self->render('mail', partial => 1);
+
+エンコーディングは実行されないので、
+他のテンプレートの結果を再利用したり、バイナリデータを生成するのが簡単でしょう。
+
+  $self->render(data => $self->render('pdf_invoice', partial => 1));
 
 =head2 ステータスコード
 
@@ -236,7 +252,7 @@ eメールを生成する場合など、ときどき描画された結果にア�
   %= $frameworks->[1]
   %= $examples->{tweetylicious}
 
-[以下の]すべてはPerlの制御構造なので、うまく動きます。
+以下のすべてはPerlの制御構造なので、うまく動きます。
 
   % for my $framework (@$frameworks) {
     <%= $framework %> was written by <%= $author %>.
@@ -292,6 +308,52 @@ C<Accept>リクエストヘッダ、スタッシュのC<format>値、GET/POSTパ
 実行可能な表現が見つからなかった場合は、C<any>によるフォールバックが行われるか、
 空のC<204>レスポンスが自動的に描画されます。
 
+=head2 例外と存在しないページの描画
+
+今まで、すでに組み込まれた404(Not Found)と500(Server Error)のページに遭遇したことがあるでしょう。
+あなたが間違いをしたときに自動的に描画されます。
+どくにデバッグをしている最中はとても役立と思いますが、
+[[Mojolicious::Controller]]のC<render_exception>メソッドとC<render_not_found>メソッドを使って
+手動で描画することもできます。
+
+  use Mojolicious::Lite;
+  use Scalar::Util 'looks_like_number';
+
+  get '/divide/:dividend/by/:divisor' => sub {
+    my $self = shift;
+    my ($dividend, $divisor) = $self->param(['dividend', 'divisor']);
+
+    # 404
+    return $self->render_not_found
+      unless looks_like_number $dividend && looks_like_number $divisor;
+
+    # 500
+    return $self->render_exception('Division by zero!') if $divisor == 0;
+
+    # 200
+    $self->render(text => $dividend / $divisor);
+  };
+
+  app->start;
+  
+製品においてあなたのアプリケーションにより関連したものをユーザーに表示したいと思うことが
+ほとんどだと思いますが、
+それらのページのテンプレートを変更することもできます。
+レンダラーは、組み込みのデフォルトのテンプレートを描画する前に、
+C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画しようとします。
+
+  @@ exception.production.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head><title>Server error</title></head>
+    <body>
+      <h1>Exception</h1>
+      <p><%= $exception->message %></p>
+      <h1>Stash</h1>
+      <pre><%= dumper $snapshot %></pre>
+    </body>
+  </html>
+  
 =head2 ヘルパー
 
 ヘルパーはレンダラの中に蓄えられた小さな関数です。
@@ -320,8 +382,8 @@ C<Accept>リクエストヘッダ、スタッシュのC<format>値、GET/POSTパ
 
   @@ layouts/mylayout.html.ep
   <!doctype html><html>
-      <head><title>MyApp!</title></head>
-      <body><%= content %></body>
+    <head><title>MyApp!</title></head>
+    <body><%= content %></body>
   </html>
 
 [[Mojolicious::Plugin::DefaultHelpers]]のC<layout>ヘルパーで適切なレイアウトを選択して、現
@@ -334,8 +396,8 @@ C<Accept>リクエストヘッダ、スタッシュのC<format>値、GET/POSTパ
 
   @@ layouts/mylayout.html.ep
   <!doctype html><html>
-      <head><title><%= $title %></title></head>
-      <body><%= content %></body>
+    <head><title><%= $title %></title></head>
+    <body><%= content %></body>
   </html>
 
 C<layout>ヘルパーを使う代わりに、スタッシュのC<layout>の値か
@@ -366,8 +428,8 @@ C<layout>引数を使ってrenderを呼び出すこともできます。
 
   @@ foo/bar.html.ep
   <!doctype html><html>
-      <%= include 'header' %>
-      <body>Bar!</body>
+    <%= include 'header' %>
+    <body>Bar!</body>
   </html>
 
   @@ header.html.ep
@@ -403,6 +465,7 @@ C<include>の代わりにC<partial>引数を持った[[Mojolicious]]のC<render>
 
 繰り返すのがどうしても楽しくないなら、epテンプレートの中で、通常のPerlの関数によく似た働きをする再利用可能なテンプレートブロックを構築することができます。
 
+  @@ welcome.html.ep
   <% my $block = begin %>
     <% my $name = shift; %>
     Hello <%= $name %>.
@@ -412,27 +475,31 @@ C<include>の代わりにC<partial>引数を持った[[Mojolicious]]のC<render>
 
 ブロックはいつも「begin」と「end」キーワードで区切られます。
 
+  @@ welcome.html.ep
   % my $block = begin
     % my $name = shift;
     Hello <%= $name %>.
   % end
   % for (1 .. 10) {
-    %= $block->('Sebastian')
+    %== $block->('Sebastian')
   % }
 
 Perlコードへの自然な変換は次のようになるでしょう。
 
+  @@ welcome.html.pl
   my $output = '';
   my $block  = sub {
     my $name   = shift;
     my $output = '';
-    $output .= "Hello $name.";
-    return $output;
+    $output .= 'Hello ';
+    $output .= xml_escape scalar $name;
+    $output .= '.';
+    return Mojo::ByteStream->new($output);
   }
   for (1 .. 10) {
-    $output .= $block->('Sebastian');
+    $output .= scalar $block->('Sebastian');
   }
-  print $output;
+  return $output;
 
 =head2 コンテントブロック
 
@@ -488,16 +555,6 @@ Perlコードへの自然な変換は次のようになるでしょう。
 
 この連鎖を進めれば、とてもハイレベルなテンプレートの再利用が可能になります。
 
-=head2 テンプレートブロックの保存
-
-コンパイルされたテンプレートはいつもメモリの中のキャッシュになっていますが、さらに一歩進んで、C<memorize>ヘルパーを使うことによって、テンプレートブロックが一回以上実行されるのを防ぐことができます。
-
-  @@ cached.html.ep
-  % use Time::Piece;
-  %= memorize begin
-    This template was compiled at <%= localtime->hms %>.
-  % end
-
 =head2 ヘルパーの追加
 
 ヘルパーの追加と再定義はとても簡単です。
@@ -506,20 +563,20 @@ Perlコードへの自然な変換は次のようになるでしょう。
   use Mojolicious::Lite;
 
   helper debug => sub {
-    my ($self, $string) = @_;
-    $self->app->log->debug($string);
+    my ($self, $str) = @_;
+    $self->app->log->debug($str);
   };
 
   get '/' => sub {
     my $self = shift;
-    $self->debug('action');
+    $self->debug('Hello from an action!');
   } => 'index';
 
   app->start;
   __DATA__
 
   @@ index.html.ep
-  % debug 'template';
+  % debug 'Hello from a template!';
 
 ヘルパーは最後の引数としてテンプレートブロックを受け取ることが可能です。
 たとえば、タグヘルパーとフィルターではとてもうれしいものとなります。
@@ -575,7 +632,7 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   get '/' => sub {
     my $self = shift;
     $self->debug('It works.');
-    $self->render_text('Hello.');
+    $self->render(text => 'Hello.');
   };
 
   app->start;
@@ -672,57 +729,67 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   @@ alertassets.html.ep
   %= javascript "/alertassets.js"
 
-=head2 モードに応じたC<exception>とC<not_found>テンプレート
-
-組み込みのC<exception>とC<not_found>のテンプレートは開発の間は
-とても便利ですが、製品版においては、ユーザーに
-アプリケーションとより関連のあるものを見せたいと思うことが
-ほとんどでしょう。
-そのために[[Mojolicious]]は、組み込みのデフォルトのテンプレートに
-フォールバックする前に、いつもC<exception.$mode.html.*>
-かC<not_found.$mode.html.*>を描画しようとします。
-
-  @@ not_found.production.html.ep
-  <!DOCTYPE html>
-  <html>
-    <head><title>Page Not Found</title></head>
-    <body>Page does not seem to exist.</body>
-  </html>
-
 =head1 応用的な機能
 
 利用頻度は小さいが、より強力な機能。
 
-=head2 国際化
+=head2 静的なファイルの描画
 
-L<Locale::Maketext>のおかげで、
-アプリケーションの基本的な国際化のために必要なものは、
-[[Mojolicious::Plugin::I18N]]と
-いくつかのレキシコンクラスだけです。
+自動的な静的ファイルの描画が十分でない場合は、
+[[Mojolicious::Controller]]のrender_staticメソッドを使って
+DATAセクションかpublicディレクトリから手動で
+テンプレートを描画することができます。
 
-  package MyApp::I18N::de;
-  use Mojo::Base -strict;
-  use base 'MyApp::I18N';
+  $self->res->headers->content_disposition('attachment; filename=bar.png;');
+  $self->render_static('foo/bar.png');
 
-  our %Lexicon = ('Hello World' => 'Hallo Welt');
+=head2 レスポンスのカスタマイズ
 
-  package main;
+完全にカスタマイズされたレスポンスのために、たとえば、ファイルから直接コンテンツをストリーミングした
+い場合もあるでしょう。
+レスポンスが生成されたことをレンダラーに伝えるために、
+[[Mojolicious::Controller]]のC<rendered>メソッドを使用することができます。
+
+  $self->res->headers->content_type('text/plain');
+  $self->res->content->asset(Mojo::Asset::File->new(path => '/etc/passwd'));
+  $self->rendered(200);
+
+=head2 動的なコンテンツの後処理
+
+一般的にC<after_dispatch>フックによる後処理はちても簡単ですが、
+レンダラーによって生成されたコンテンツのために、
+C<after_render>を使うのがより効率的です。
+
   use Mojolicious::Lite;
+  use IO::Compress::Gzip 'gzip';
 
-  plugin I18N => {namespace => 'MyApp::I18N'};
+  hook after_render => sub {
+    my ($c, $output, $format) = @_;
 
-  get '/' => 'hello';
+    # Check if "gzip => 1" has been set in the stash
+    return unless $c->stash->{gzip};
+
+    # Check if user agent accepts GZip compression
+    return unless ($c->req->headers->accept_encoding // '') =~ /gzip/i;
+    $c->res->headers->append(Vary => 'Accept-Encoding');
+
+    # Compress content with GZip
+    $c->res->headers->content_encoding('gzip');
+    gzip $output, \my $compressed;
+    $$output = $compressed;
+  };
+
+  get '/' => {template => 'hello', title => 'Hello', gzip => 1};
 
   app->start;
   __DATA__
 
   @@ hello.html.ep
-  <%=l 'Hello World' %>!
-
-好まれる言語は自動的にC<Accept-Language>ヘッダによって検知されるか、
-[[Mojolicious::Plugin::I18N]]のC<languages>ヘルパーによって変更できます。
-
-  $ ./myapp.pl get -H 'Accept-Language: de' /
+  <!DOCTYPE html>
+  <html>
+    <head><title><%= title %></title></head>
+    <body>Compressed content.</body>
+  </html>
 
 =head2 チャンク化されたトランスファーエンコーディング
 
@@ -746,7 +813,7 @@ L<Locale::Maketext>のおかげで、
   0
 
 ロングコネクションタイムアウトとの組み合わせは特にComet(ロングポーリング)で便利でしょう。
-いくつかのSebサーバーの制限のために、すべての環境では、完璧には動作しないかもしれません。
+いくつかのWebサーバーの制限のために、すべての環境では、完璧には動作しないかもしれません。
 
 =head2 エンコーディング
 
@@ -809,34 +876,45 @@ EPRendererプラグインをカスタム設定でロードすることにより�
 
 ep以外の異なったテンプレートシステムがもしお好みなら、行う必要があることは新しいハンドラを追加することだけです。
 
-  use Mojolicious::Lite;
+  package Mojolicious::Plugin::MyRenderer;
+  use Mojo::Base 'Mojolicious::Plugin';
 
-  app->renderer->add_handler(
-    mine => sub {
-      my ($r, $c, $output, $options) = @_;
+  sub register {
+    my ($self, $app) = @_;
 
-      # One time use inline template
+    # "mine"ハンドラーの追加
+    $app->renderer->add_handler(mine => sub {
+      my ($renderer, $c, $output, $options) = @_;
+
+      # インラインテンプレートの一度の使用のチェック
       my $inline = $options->{inline};
 
-      # Generate relative template path
-      my $name = $r->template_name($options);
+      # 完全なテンプレートパスをチェック
+      my $path = $renderer->template_path($options);
 
-      # Try to find appropriate template in DATA section
-      my $content = $r->get_data_template($options, $name);
-
-      # Generate absolute template path
-      my $path = $r->template_path($options);
+      # DATAセクションから適せk綱テンプレートをチェック
+      my $data = $renderer->get_data_template($options);
 
       # This part is up to you and your template system :)
       ...
 
-      # Pass the rendered result back to the renderer
-      $$output = 'The rendered result';
+      # エラーが起こった場合はdie
+      die 'Something went wrong';
 
-      # Return true if rendering succeeded and false if it didn't
+      # そうでなければ描画された結果を出力わたす
+      $$output = 'Hello World!';
+
+      # 何かが描画されれば真を返し、そうではなければ偽を返す
       return 1;
-    }
-  );
+    });
+  }
+
+  1;
+ほとんどのテンプレートシステムはDATAセクションの中のテンプレートをサポートしていないので、レンダラはそれを支援するためのメソッドを提供しています。
+
+  use Mojolicious::Lite;
+
+  plugin 'MyRenderer';
 
   get '/' => 'index';
 
@@ -846,8 +924,6 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
   @@ index.html.mine
   ...
 
-ほとんどのテンプレートシステムはDATAセクションの中のテンプレートをサポートしていないので、レンダラはそれを支援するためのメソッドを提供しています。
-
-(2012/6/7更新)
+(2013/6/26更新)
 
 =cut
