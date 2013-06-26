@@ -16,7 +16,6 @@ Mojolicious::Guides::FAQ - 頻繁に尋ねられる質問
 
 =head2 Mojoliciousは他のPerlのWebフレームワークとどのように比較することができますか
 
-
 「Webフレームワーク」という言葉は、他のよりもより逐語的に解釈されるので、
 短い答えとしては「できない」というものです。
 リアルタイムWebやWebSocketのような新しいテクノロジーが出現して、
@@ -34,8 +33,8 @@ LWPのように一般的に利用されてきたモジュールが設計され�
 すばやい苦労のないインストール処理を好むので、今のところオプショナルなものではないものを
 追加する気持ちは起きません。
 実際はすでに、高度な機能を提供するために、もしインストールされているのであれば、
-L<IO::KQueue>, L<IO::Epoll>, L<IO::Socket::IP>, L<IO::Socket::SSL>,
-L<Net::Rendezvous::Publish>, L<Plack>などのいくつかのオプショナルなモジュールを利用しています。
+L<EV>, L<IO::Socket::IP>, L<IO::Socket::SSL>,
+ L<Plack>などのいくつかのオプショナルなモジュールを利用しています。
 
 =head2 なぜ再発明をするのですか
 
@@ -49,7 +48,7 @@ L<Net::Rendezvous::Publish>, L<Plack>などのいくつかのオプショナル�
 
 =head2 後方互換性についてはどうですか
 
-[[Mojolicious::Guides::CodingGuidelines]]の要件の中では、
+[[Mojolicious::Guides::Contributing]]との一致において、
 互換性のない方法において、削除や変更がある前に、
 最新のひとつのメジャーリリースのなかで、その機能を
 いつも廃止予定にします。
@@ -66,14 +65,6 @@ L<Net::Rendezvous::Publish>, L<Plack>などのいくつかのオプショナル�
 モジュールの所有を新しいメンテナに渡せるときだけ意味があるかもしれませんが、
 わたしたちはすでに過去にそれを行っています。
 
-=head2 何らかの機能をコアディストリビューションに追加することができますか
-
-おそらくできません。Mojoliciousディストリビューションは広い範囲の機能をカバーしていますが、
-新しい機能を付け加えることについては保守的です。
-もっとも重要な基準は[[Mojolicious::Guides::CodingGuidelines]]で説明されています。
-けれどもがっかりする必要はなく、GitHubのissueかaskをオープンすることはかまいません。
-機会を増やすためには、メーリングリストで議論したり、アイデアを良くしていくことができます。
-
 =head2 "Maximum message size exceeded."のエラーは何を意味していますか
 
 アプリケーションをとても大きなリクエストとレスポンスから
@@ -89,7 +80,24 @@ L<Net::Rendezvous::Publish>, L<Plack>などのいくつかのオプショナル�
 これは、リクエスト行、ステータス行、ヘッダーなどの、HTTPメッセージのC<\r\n>で終わる部分の最大の長さの制限です。
 この制限はデフォルトでC<10KB>ですが、C<MOJO_MAX_LINE_SIZE>環境変数を使って、この値を変更することができます。
 
-=head2 "Your secret passphrase needs to be changed!!!"は何を意味していますか?
+=head2 "Maximum buffer size exceeded"のエラーは何を意味していますか
+
+この保護のメカニズムは前のふたつの答えとよく似ています。
+HTTPパーサーは、チャンク化、圧縮、マルチパートメッセージを解析しますが、
+どれくらいの量のコンテンツをバッファリングするかの制限です。
+この制限はデフォルトではC<256KB>ですが、C<MOJO_MAX_BUFFER_SIZE>環境変数
+を使って変更することができます。
+
+=head2 "EV does not work with ithreads"のエラーは何を意味していますか
+
+[[Mojolicious]]ユーザーエージエンととWebサーバーは複数のリアクターのバックエンドを基盤としています。
+そのバックエンドのひとつとしてL<EV>があり、これは高速で、インストールされている場合は自動的に利用されます。
+しかしながらWindowsにおいてはithreadsベースのフォークエミュレーションがそのインターフェースとなっています。
+C<MOJO_REACTOR>環境変数の値をよりポータブルなものにするためにする必要があるかもしれません。
+
+  MOJO_REACTOR=Mojo::Reactor::Poll
+  
+=head2 "Your secret passphrase needs to be changed!!!"は何を意味していますか
 
 [[Mojolicious]]は暗号化クッキーのようなセキュリティの機能のための秘密のパスフレーズを使用します。
 デフォルトではアプリケーション名ですが、これはあまり安全とはいえません。
@@ -97,6 +105,14 @@ L<Net::Rendezvous::Publish>, L<Plack>などのいくつかのオプショナル�
 [[Mojolicious]]のC<secret>属性でこのパスフレーズを変更することができます。
 
   app->secret('My very secret passphrase.');
+
+=head2 "What does "Nothing has been rendered, expecting delayed response"は何を意味していますか
+
+[[Mojolicious]]はノンブロッキングI/Oとイベントループの上に構築されるように設計されています。
+それで、リクエストが入ってきてすぐにレスポンスが返ってこないときは、
+それは意図的なものだと解釈してWebサーバーに応答を返します。
+Webサーバーは、タイマーのようなイベントを待っている間に、他のリクエストを処理し、
+レスポンスを生成します。
 
 =head2 "Inactivity timeout."は何を意味していますか。
 
@@ -125,20 +141,16 @@ Hypnotoadワーカープロセスは、マネージャプロセスに、まだ�
 このC<heartbeat_timeout>のデフォルトは20秒で
 アプリケーションが必要とすれば、増加させることができます。
 
-=head2 バグを発見したと思ったときはどうすべきですか
+=head2 より学ぶには
 
-バグを実証できるテストケースを用意してください。自分自身で修正する必要はないですが、開発者がその問題を確実に再現できるようにしてください。　アプリケーション全体を送信するのは一般的にいってよい面よりも悪い面のほうが多いです。このディストリビューションのtディレクトリにはどのようにするかを知るためのよいサンプルがたくさんあります。通常はテストを書くことはバグを修正することよりも大変なことなので、テストケースをよりよいものにすれば、修正も早くなるでしょう。
+[[Mojolicious::Guides]]を学び続けてください。またL<Mojolicious wiki|http://github.com/kraih/mojo/wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
 
-これで[[GitHub|http://github.com/kraih/mojo]], [[mailing list|http://groups.google.com/group/mojolicious]] or IRC (#mojo on irc.perl.org) などを通して開発者に連絡する準備が整いました。
+=head1 サポート
 
-もしバグを自分で修正することに決めたならば、必ず[[Mojolicious::Guides::CodingGuidelines]]も見るようにしてください。
+ドキュメントに答えが見つからなくって質問があるときは、
+L<メーリングリスト|http://groups.google.com/group/mojolicious>か
+公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-=head1 さらに
-
-これから[[Mojolicious::Guides]]を読み続けてゆくこともできますし、
-Mojolicious wiki L<http://github.com/kraih/mojo/wiki>を見ることもできます。
-Wikiにはたくさんの著者によるたくさんのドキュメンテーションとサンプルが含まれています。
-
-(2012/6/7更新)
+(2013/6/26更新)
 
 =cut
