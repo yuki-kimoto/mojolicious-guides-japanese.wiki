@@ -142,6 +142,7 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 =cut
 
-=head2 Mojoliciousの日本語の情報など
+=head2 Mojoliciousの情報など
 
 [[Webフレームワーク Mojolicious - サンプルコードによるPerl入門|http://d.hatena.ne.jp/perlcodesample/20101206/1298764341]]
+[[mojo-legacy|https://github.com/jamadam/mojo-legacy]] - MojoliciousをPerl5.8で動かすためののバックポート
