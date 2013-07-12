@@ -15,7 +15,7 @@ L<http://twitter.com/kraih> や L<http://github.com/kraih/mojo>
 
 =head1 Perlを学ぶ
 
-もしあなたがPerlが初めてばなら、すばやい学習のために
+もしあなたがPerlが初めてならば、すばやい学習のために
 L<Learn Perl in 2 hours 30 minutes|http://qntm.org/files/perl/perl.html> for
 を見るか、
 多くのフォーマットで自由に利用できるL<Modern Perl|http://onyxneon.com/books/modern_perl/>という本
