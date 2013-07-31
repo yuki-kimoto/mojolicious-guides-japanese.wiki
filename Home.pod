@@ -2,8 +2,6 @@
 
 =head1 Mojoliciousドキュメント 日本語訳
 
-=head1 Mojoliciousドキュメント 日本語訳
-
 Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。どなたでも翻訳に参加することができますので、ぜひご協力お願いします。[[翻訳はGithubにある最新版|https://github.com/kraih/mojo]]にあわせるようにします。何かわからないことなどあれば、[[Mojolicious日本ユーザーグループ|https://groups.google.com/group/mojolicious_ja]]のメーリングリスト質問を受け付けています。
 最近のドキュメントの更新は2013年6月ごろでMojolicious 4.0の変更を反映しています。
 
