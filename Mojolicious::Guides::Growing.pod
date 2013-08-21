@@ -258,7 +258,8 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
   require "$FindBin::Bin/../myapp.pl";
 
   # 302リダイレクトレスポンスの許可
-  my $t = Test::Mojo->new->max_redirects(1);
+  my $t = Test::Mojo->new;
+  $t->ua->max_redirects(1);
 
   # HTMLログインフォームが存在するかのテスト
   $t->get_ok('/')->status_is(200)
@@ -267,7 +268,7 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
     ->element_exists('form input[type="submit"]');
 
   # 正しい認証情報でログインしたかの試験
-  $t->post_form_ok('/' => {user => 'sri', pass => 'secr3t'})
+  $t->post_ok('/' => {user => 'sri', pass => 'secr3t'})
     ->status_is(200)->text_like('html body' => qr/Welcome sri/);
 
   # 保護されたベージへのアクセスの試験
