@@ -184,10 +184,38 @@ C<t>ディレクトリで試験を実行します。
 [[Mojolicious::Commands]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 C<detect>
+
+  my $env = $commands->detect;
+  my $env = $commands->detect($guess);
+
+環境を検出します。
+
+
+=head2 C<run>
+
+  $commands->run;
+  $commands->run(@ARGV);
+
+コマンドをロードし、実行します。デプロイ環境の自動検知は環境変数 MOJO_NO_DETECT により無効にされます。
+
+
+=head2 C<start_app>
+
+  Mojolicious::Commands->start_app('MyApp');
+  Mojolicious::Commands->start_app(MyApp => @ARGV);
+
+アプリケーションをロードし、そのコマンドライン・インターフェースを開始します。
+
+  # @ARGV を無視し、アプリケーションを常に daemon で開始します
+  Mojolicious::Commands->start_app('MyApp', 'daemon', '-l', 'http://*:8080');
+
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/19更新)
+
+(2013/10/4更新)
 
 =cut
