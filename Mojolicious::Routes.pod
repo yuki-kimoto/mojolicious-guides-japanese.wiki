@@ -63,10 +63,10 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
 ルートで隠されるコントローラーのメソッドと属性。
 
-=head2 C<namespace>
+=head2 C<namespaces>
 
-  my $namespace = $r->namespace;
-  $r            = $r->namespace('Foo::Bar::Controller');
+  my $namespaces = $r->namespaces;
+  $r             = $r->namespaces(['Foo::Bar::Controller']);
 
 コントローラーを探すための名前空間。
 
