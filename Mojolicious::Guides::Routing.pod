@@ -278,9 +278,9 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
   $r->route('/hey')->to('Foo::Bar#hey', namespace => 'MyApp::Controller');
 
 すべてのルートのためのデフォルトの名前空間を、
-[[Mojolicious::Routes]]のC<namespace>属性を使って変更することもできます。
+[[Mojolicious::Routes]]のC<namespaces>属性を使って変更することもできます。
 
-  $r->namespace('MyApp::Controller');
+  $r->namespaces(['MyApp::Controller']);
 
 =head2 コールバックへのルート(C<cb>)
 
