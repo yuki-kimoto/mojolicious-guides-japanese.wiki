@@ -105,6 +105,25 @@ C<Allow>ヘッダのショートカット。
 
   # "Vary: Accept"
   $headers->append(Vary => 'Accept')->to_string;
+ 
+  # "Vary: Accept, Accept-Encoding"
+  $headers->vary('Accept')->append(Vary => 'Accept-Encoding')->to_string;
+
+=head2 allow
+
+  my $allow = $headers->allow;
+  $headers  = $headers->allow('GET, POST');
+
+C<Allow>ヘッダのショートカット。
+
+=head2 append
+
+  $headers = $headers->append(Vary => 'Accept-Encoding');
+
+値をヘッダに追加して、必要であれば平らにします。
+
+  # "Vary: Accept"
+  $headers->append(Vary => 'Accept')->to_string;
 
   # "Vary: Accept, Accept-Encoding"
   $headers->vary('Accept')->append(Vary => 'Accept-Encoding')->to_string;
@@ -215,7 +234,8 @@ C<Expires>ヘッダへのショートカット。
 
 =head2 C<from_hash>
 
-  $headers = $headers->from_hash({'Content-Type' => 'text/html'});
+  $headers = $headers->from_hash({'Cookie' => 'a=b'});
+  $headers = $headers->from_hash({'Cookie' => ['a=b', 'c=d']});
   $headers = $headers->from_hash({});
   
 ハッシュからヘッダを解析します。
@@ -223,23 +243,12 @@ C<Expires>ヘッダへのショートカット。
 
 =head2 C<header>
 
-  my $value  = $headers->header('Foo');
-  my @values = $headers->header('Foo');
-  $headers   = $headers->header(Foo => 'one value');
-  $headers   = $headers->header(Foo => 'first value', 'second value');
-  $headers   = $headers->header(Foo => ['first line', 'second line']);
+my $value = $headers->header('Foo');
+$headers  = $headers->header(Foo => 'one value');
+$headers  = $headers->header(Foo => 'first value', 'second value');
+$headers  = $headers->header(Foo => ['first line', 'second line']);
 
 現在のヘッダの値を取得または置換します。
-このメソッドの動作ははコンテキスト依存であり、スカラーコンテキストでは
-全てのヘッダ行を1行に変換することに注意してください。
-
-  # 同じ名前を持つ複数のヘッダ
-  for my $header ($headers->header('Set-Cookie')) {
-    say 'Set-Cookie:';
-
-    # ヘッダごとの複数の行
-    say for @$header;
-  }
 
 =head2 C<host>
 
@@ -257,13 +266,13 @@ C<If-Modified-Since> ヘッダへのショートカット。
 
 =head2 C<is_finished>
 
-  my $success = $headers->is_finished;
+  my $bool = $headers->is_finished;
 
 ヘッダの解析が終了したかどうかをチェックします。
 
 =head2 C<is_limit_exceeded>
 
-  my $success = $headers->is_limit_exceeded;
+  my $bool = $headers->is_limit_exceeded;
 
 ヘッダがC<max_line_size>を超えたかどうかをチェックします。
 
@@ -287,6 +296,13 @@ C<Last-Modified> ヘッダへのショートカット。
 
 RFC 5988のC<Link>ヘッダのショートカット。
 
+=head2 link
+
+  my $link = $headers->link;
+  $headers = $headers->link('<http://127.0.0.1/foo/3>; rel="next"');
+
+C<RFC 5988>のC<Link>ヘッダへのショートカット。
+
 =head2 C<location>
 
   my $location = $headers->location;
@@ -298,7 +314,10 @@ C<Location> ヘッダへのショートカット。
 
   my $names = $headers->names;
 
-現在定義されている全てのヘッダ名のリストを生成します。
+すべての現在定義されているヘッダの一覧を返却します。
+
+  # Names of all headers
+  say for @{$headers->names};
 
 =head2 C<origin>
 
@@ -420,6 +439,8 @@ C<TE>ヘッダのショートカット。
 複数行の値を、入れ子になった配列リファレンスをとして
 出力することはデフォルトでは、無効になっています。
 
+  say $headers->to_hash->{DNT};
+
 =head2 C<to_string>
 
   my $string = $headers->to_string;
@@ -468,10 +489,10 @@ C<Vary>ヘッダのショートカット。
 
 C<WWW-Authenticate> ヘッダへのショートカット。
 
-=head1 X<SEE ALSO> 参考
+=head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
