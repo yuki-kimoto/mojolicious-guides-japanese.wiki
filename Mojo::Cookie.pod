@@ -51,15 +51,30 @@ Mojo::Cookie - HTTPクッキーの基底クラス
 =head2 C<to_string>
 
   my $str = $cookie->to_string;
-  my $str = "$cookie";
 
 クッキーを描画します。
 サブクラスでオーバーロードされることを想定しています。
+
+=head1 演算子
+
+[[Mojo::Cookie]]は次の演算子をオーバーロードしています。
+
+=head2 ブール
+
+  my $bool = !!$cookie;
+
+いつでも真です。
+
+=head2 文字列化
+
+  my $str = "$cookie";
+
+[[to_string]]の別名。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/4更新)
+(Mojolicious 5.03を反映)
 
 =cut
