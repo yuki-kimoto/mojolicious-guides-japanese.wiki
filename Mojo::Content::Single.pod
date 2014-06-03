@@ -3,7 +3,7 @@
 [[Mojolicious API リファレンス]]
 
 =head1 Mojo::Content::Single
-
+my $bool = $single->auto_upgrade;
 =head1 名前
 
 Mojo::Content::Single - HTTPコンテンツのコンテナ
@@ -54,21 +54,15 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 
 =head2 C<auto_upgrade>
 
-  my $upgrade = $single->auto_upgrade;
-  $single     = $single->auto_upgrade(0);
+  my $bool = $single->auto_upgrade;
+  $single  = $single->auto_upgrade($bool);
 
-マルチパートコンテンツを検知し、自動的に[[Mojo::Content::MultiPart]]オブジェクトにアップグレードしようとします。デフォルトはC<1>です。
+マルチパートコンテンツを検知し、自動的に[[Mojo::Content::MultiPart]]オブジェクトにアップグレードしようとします。デフォルトは真です。
 
 =head1 メソッド
 
 [[Mojo::Content::Single]]は[[Mojo::Content]]からすべてのメソッドを
 継承しており、次の新しいメソッドを実装しています。
-
-=head2 C<new>
-
-  my $single = Mojo::Content::Single->new;
-
-新しい[[Mojo::Content::Single]]オブジェクトを生成し、デフォルトのコンテンツパーサーでC<read>イベントを購読します。
 
 =head2 C<body_contains>
 
@@ -94,16 +88,22 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 
 特定の位置から始まるコンテンツの断片を取得します。
 
+=head2 C<new>
+
+  my $single = Mojo::Content::Single->new;
+
+新しい[[Mojo::Content::Single]]オブジェクトを生成し、デフォルトのコンテンツパーサーでC<read>イベントを購読します。
+
 =head2 C<parse>
 
   $content = $content->parse("Content-Length: 12\r\n\r\nHello World!");
 
-コンテンツを解析します。
+コンテンツの断片を解析し、必要であれば[[Mojo::Content::MultiPart]]オブジェクトにアップグレードします。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/5更新)
+(Mojolicious 5.03を反映)
 
 =cut
