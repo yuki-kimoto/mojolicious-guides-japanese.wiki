@@ -49,7 +49,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
     ...
   });
 
-コネクション時にエラーが発生したときに、安全に発行されます。
+コネクション時にエラーが発生したときに発行されます。処理されなければ、致命的です。
 
 =head1 属性
 
@@ -72,7 +72,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
   $client->connect(address => '127.0.0.1', port => 3000);
 
-リモートホストに対してTCPコネクションを開きます。 TLSのサポートはL<IO::Socket::SSL> (1.75+) に、IPv6のサポートはL<IO::Socket::INET6>(0.16+) に依存していることに注意してください。
+リモートホストに対してTCPコネクションを開きます。 TLSのサポートはL<IO::Socket::SSL> (1.84+) に、IPv6のサポートはL<IO::Socket::INET6>(0.20+) に依存していることに注意してください。
 
 下記のオプションが現在利用できます。
 
@@ -80,38 +80,56 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
 =item C<address>
 
+  address => 'mojolicio.us'
+
 接続先のアドレス、あるいはホスト名。
 
 =item C<handle>
+
+  handle => $handle
 
 すでに準備されているハンドルを使用します。
 
 =item C<local_address>
 
+  local_address => '127.0.0.1'
+
 バインドされるローカルアドレス
 
 =item C<port>
 
-接続先のポート
+  port => 80
+
+接続先のポート。デフォルトはC<80>。C<tls>オプションがあればC<443>。
 
 =item C<timeout>
+
+  timeout => 15
 
 確立されつつある接続がキャンセルされるまでの最大の秒数。
 デフォルトはC<10>。
 
 =item C<tls>
 
+  tls => 1
+
 TLSを有効にする。
 
 =item C<tls_ca>
+
+  tls_ca => '/etc/tls/ca.crt'
 
 TLS認証局ファイルへのパス。 ホスト名の検査も有効になります。
 
 =item C<tls_cert>
 
+  tls_cert => '/etc/tls/client.crt'
+
 TLS証明書ファイルへのパス。
 
 =item C<tls_key>
+
+  tls_key => '/etc/tls/client.key'
 
 TLSキーファイルへのパス。
 
@@ -121,6 +139,6 @@ TLSキーファイルへのパス。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
