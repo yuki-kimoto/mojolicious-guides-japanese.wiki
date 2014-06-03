@@ -26,15 +26,15 @@ Mojo::DOM::HTML - HTML5/XMLエンジン
 =head2 C<tree>
 
   my $tree = $html->tree;
-  $html    = $html->tree(['root', ['text', 'lalala']]);
+  $html    = $html->tree(['root']);
 
 ドキュメントオブジェクトモデル。
 この構造は、とても動的なので、とても慎重に利用されるべきです。
 
 =head2 C<xml>
 
-  my $xml = $html->xml;
-  $html   = $html->xml(1);
+  my $bool = $html->xml;
+  $html    = $html->xml($bool);
 
 パーサーのHTML5の動作を無効にして、ケースセンシティビティを有効にします。
 デフォルトでは動作命令に基づいて自動的に検知されます。
@@ -46,20 +46,20 @@ Mojo::DOM::HTML - HTML5/XMLエンジン
 
 =head2 C<parse>
 
-  $html = $html->parse('<foo bar="baz">test</foo>');
+  $html = $html->parse('<foo bar="baz">I ♥ Mojolicious!</foo>');
 
-HTML5/XMLドキュメントを解析します。
+HTML5/XMLの断片を解析します。
 
 =head2 C<render>
 
-  my $xml = $html->render;
+  my $str = $html->render;
 
-DOMをXMLに描画します。
+DOMをHTML/XMLに描画します。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
