@@ -10,14 +10,21 @@ Mojo::Collection - コレクション
 
 =head1 使い方
 
-  # 複数のコレクション
   use Mojo::Collection;
+
+  # コレクションの操作
   my $collection = Mojo::Collection->new(qw(just works));
   unshift @$collection, 'it';
-  $collection->map(sub { ucfirst })->each(sub {
+
+  # チェーンメソッド
+  $collection->map(sub { ucfirst })->shuffle->each(sub {
     my ($word, $count) = @_;
     say "$count: $word";
   });
+
+  # コレクションの文字列化
+  say $collection->join("\n");
+  say "$collection";
 
   # もうひとつのコンストラクタを使用
   use Mojo::Collection 'c';
@@ -25,11 +32,16 @@ Mojo::Collection - コレクション
 
 =head1 説明
 
-[[Mojo::Collection]]はコレクションのコンテナです。
+[[Mojo::Collection]]は、配列ベースのコレクションのコンテナです。
+
+  # コレクションを扱うために配列に直接アクセスする
+  my $collection = Mojo::Collection->new(1 .. 25);
+  $collection->[23] += 100;
+  say for @$collection;
 
 =head1 関数
 
-[[Mojo::Collection]]は次の関数を実装しています。
+[[Mojo::Collection]]は次の関数を実装しています。個々にインポートすることもできます。
 
 =head2 C<c>
 
@@ -39,21 +51,21 @@ Mojo::Collection - コレクション
 
 =head1 メソッド
 
-[[Mojo::Collection]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
-次の新しいメソッドを実装しています。
+[[Mojo::Collection]]は次の新しいメソッドを実装しています。
 
-=head2 C<new>
+=head2 compact
 
-  my $collection = Mojo::Collection->new(1, 2, 3);
+  my $new = $collection->compact;
 
-新しい[[Mojo::Collection]]オブジェクトを生成します。
+定義されている、あるいは空ではない文字列のすべてのすべての要素で新しいコレクションを作成します。
 
 =head2 C<each>
 
   my @elements = $collection->each;
   $collection  = $collection->each(sub {...});
 
-コレクションの中の、それぞれの要素にクロージャを適用します。
+コレクションの中の、それぞれの要素にクロージャを適用します。もし何も引数がなければ、すべての要素をリストとして返却します。
+要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
   $collection->each(sub {
     my ($e, $count) = @_;
@@ -68,8 +80,15 @@ Mojo::Collection - コレクション
 
 コレクションの中のそれぞれの要素にクロージャーあるいは正規表現を適用し、
 正規表現がマッチあるいはクロージャーが真を返した最初の要素を返却します。
+要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
   my $five = $collection->first(sub { $_ == 5 });
+
+=head2 flatten
+
+  my $new = $collection->flatten;
+
+ネストされた「コレクション/配列」を平らにし、すべての要素で新しいコレクションを作成します。
 
 =head2 C<grep>
 
@@ -79,24 +98,39 @@ Mojo::Collection - コレクション
 コレクションの中のそれぞれの要素に正規表現あるいはクロージャを適用し、
 正規表現がマッチあるいは、クロージャーが真を返したすべての要素
 をもつ新しいコレクションを生成します。
+要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
   my $interesting = $collection->grep(sub { /mojo/i });
 
 =head2 C<join>
 
+  my $stream = $collection->join;
   my $stream = $collection->join("\n");
 
 コレクションを結合して[[Mojo::ByteStream]]に変換します。
 
   $collection->join("\n")->say;
 
+=head2 last
+
+  my $last = $collection->last;
+
+コレクションの最後の要素を返却します。
+
 =head2 C<map>
 
   my $new = $collection->map(sub {...});
 
 コレクションのそれぞれの要素にクロージャーを適用し、結果から新しいコレクションを生成します。
+要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
   my $doubled = $collection->map(sub { $_ * 2 });
+
+=head2 new
+
+  my $collection = Mojo::Collection->new(1, 2, 3);
+
+新しい配列ベースの[[Mojo::Collection]]オブジェクトを生成します。
 
 =head2 C<pluck>
 
