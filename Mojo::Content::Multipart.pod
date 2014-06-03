@@ -59,16 +59,9 @@ HTTP 1.1マルチパートコンテンツのための
 [[Mojo::Content::MultiPart]]は[[Mojo::Content]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<new>
-
-  my $multi = Mojo::Content::MultiPart->new;
-
-新しい[[Mojo::Content::MultiPart]]オブジェクトを生成し、デフォルトのコンテンツパーサー
-でC<read>イベントを購読します。
-
 =head2 C<body_contains>
 
-  my $found = $content->body_contains('foobarbaz');
+  my $bool = $content->body_contains('foobarbaz');
 
 コンテンツが指定した文字列を含んでいるかチェックします。
 
@@ -102,10 +95,17 @@ HTTP 1.1マルチパートコンテンツのための
 
 常に真になります。
 
+=head2 C<new>
+
+  my $multi = Mojo::Content::MultiPart->new;
+
+新しい[[Mojo::Content::MultiPart]]オブジェクトを生成し、デフォルトのコンテンツパーサー
+でC<read>イベントを購読します。
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/5更新)
+(Mojolicious 5.03を反映)
 
 =cut
