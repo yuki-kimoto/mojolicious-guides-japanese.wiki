@@ -48,7 +48,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
     ...
   });
 
-ストリームが閉じられれば、安全に発行されます。
+ストリームが閉じられれば、安全にこのイベントが発行されます。
 
 =head2 C<drain>
 
@@ -57,7 +57,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
     ...
   });
 
-すべてのデータが書き込まれれたときに一度だけ、安全に発行されます。
+すべてのデータが書き込まれれたときに一度だけ、安全にこのイベントが発行されます。
 
 =head2 C<error>
 
@@ -66,7 +66,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
     ...
   });
 
-ストリームでエラーが起これば、安全に発行されます。
+ストリームでエラーが起これば、このイベントが発行されます。処理されなかった場合は、致命的です。
 
 =head2 C<read>
 
@@ -75,7 +75,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
     ...
   });
 
-新しいデータがストリームに到達すれば、安全に発行されます。
+新しいデータがストリームに到達すれば、安全にこのイベントが発行されます。
 
 =head2 C<timeout>
 
@@ -122,12 +122,6 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 [[Mojo::IOLoop::Stream]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<new>
-
-  my $stream = Mojo::IOLoop::Stream->new($handle);
-
-新しい[[Mojo::IOLoop::Stream]]オブジェクトを生成します。
-
 =head2 C<close>
 
   $stream->close;
@@ -148,16 +142,22 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 =head2 C<is_readable>
 
-  my $success = $stream->is_readable;
+  my $bool = $stream->is_readable;
 
 ストリームが読み込み可能であるかどうかをすばやくノンブロッキングでチェックします。
 汚染されたソケットを識別するのに役立ちます。
 
 =head2 C<is_writing>
 
-  my $success = $stream->is_writing;
+  my $bool = $stream->is_writing;
 
 ストリームが書き込み可能かどうかをチェックします。
+
+=head2 C<new>
+
+  my $stream = Mojo::IOLoop::Stream->new($handle);
+
+新しい[[Mojo::IOLoop::Stream]]オブジェクトを生成します。
 
 =head2 C<start>
 
@@ -198,6 +198,6 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
