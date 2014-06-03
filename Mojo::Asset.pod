@@ -38,7 +38,7 @@ Mojo::Asset - HTTPコンテンツのストレージの基底クラス
 =head2 C<start_range>
 
   my $start = $asset->start_range;
-  $asset    = $asset->start_range(0);
+  $asset    = $asset->start_range(3);
 
 より後でファイルが始まるように見せかけます。
 
@@ -78,7 +78,7 @@ C<131072>バイトが最大のチャンクサイズのデフォルトです。
 
 =head2 C<is_range>
 
-  my $success = $asset->is_range;
+  my $bool = $asset->is_range;
 
 アセットがC<start_range>あるいはC<end_range>を持つかどうかをチェックします。
 
@@ -107,6 +107,6 @@ C<131072>バイトが最大のチャンクサイズのデフォルトです。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/4 更新)
+(Mojolicious 5.03を反映)
 
 =cut
