@@ -457,12 +457,48 @@ HTML/XMLの断片をこのノードのコンテンツの周囲にラップしま
 解析において、HTMLセマンティクスを無効にし、
 ケースセンシティブを有効にします。
 デフォルトでは、構築の過程で
-自動的に、検知さｒます。
+自動的に、検知されます。
+
+=head1 オートロード
+
+上記のメソッドに加えて、多くの子要素はオブジェクトメソッドとして自動的に利用可能です。それらは、要素の数に応じて[[Mojo::DOM]]あるいは[[Mojo::Collection]]オブジェクトを返却します。より強力で一定の結果を取得する場合は、C<children>を使用してください。
+
+  say $dom->p->text;
+  say $dom->div->[23]->text;
+  say $dom->div->text;
+
+=head1 演算子
+
+[[Mojo::DOM]]は次の演算子をオーバーロードしています。
+
+=head2 array
+
+  my @nodes = @$dom;
+
+C<contents>の別名。
+
+  # "<!-- test -->"
+  $dom->parse('<!-- test --><b>123</b>')->[0];
+
+=head2 ブール
+
+  my $bool = !!$dom;
+
+いつでも真です。
+
+=head2 hash
+
+  my %attrs = %$dom;
+
+C<attr>の別名。
+
+  # "test"
+  $dom->parse('<div id="test">A</div>')->at('div')->{id};
 
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
