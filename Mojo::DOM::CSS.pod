@@ -39,7 +39,7 @@ Mojo::DOM::CSS - CSSセレクタエンジン
 
 C<foo> 属性を持つ C<E> 要素。
 
-  my $links = $dom->find('a[href]');
+  my $links = $css->select('a[foo^=b][foo$=ar]');
 
 =head2 C<E[foo="bar"]>
 
@@ -226,7 +226,7 @@ C<E> 要素の子である C<F> 要素。
 =head2 C<tree>
 
   my $tree = $css->tree;
-  $css     = $css->tree(['root', ['text', 'foo']]);
+  $css     = $css->tree(['root']);
 
 ドキュメントオブジェクトモデル。
 この構造は、とても動的なので、とても慎重に利用されるべきです。
@@ -236,16 +236,28 @@ C<E> 要素の子である C<F> 要素。
 [[Mojo::DOM::CSS]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 match
+
+  my $bool = $css->match('head > title');
+
+C<tree>における最初のノードに対応するCSSセレクタにマッチします。
+
 =head2 C<select>
 
   my $results = $css->select('head > title');
 
 C<tree>に対してCSSセレクタを実行します。
 
+=head2 select_one
+
+  my $result = $css->select_one('head > title');
+
+C<tree>に対してCSSセレクタを実行し、最初のノードがマッチするとすぐに停止します。
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
