@@ -67,12 +67,25 @@ Mojo::IOLoop::Server - ノンブロッキングなTCPサーバー
 [[Mojo::IOLoop::Server]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承し、
 次の新しいメソッドを実装しています。
 
+=head2 C<generate_port>
+
+  my $port = $server->generate_port;
+
+フリーのTCPポートを検索します。
+主に試験のためのユーティリティ機能として利用されます。
+
+=head2 handle
+
+  my $handle = $server->handle;
+
+サーバーのためのハンドルを取得します。
+
 =head2 C<listen>
 
   my $id = $loop->listen(port => 3000);
 
 新しいリッスン(listen)ソケットを生成します。
-TLSのサポートはL<IO::Socket::SSL>(1.75+) にIPv6のサポートはL<IO::Socket::INET6> (0.16+)
+TLSのサポートはL<IO::Socket::SSL>(1.84+) にIPv6のサポートはL<IO::Socket::INET6> (0.20+)
 に依存していることに注意してください。
 
 下記のオプションが現在利用できます。
@@ -81,44 +94,67 @@ TLSのサポートはL<IO::Socket::SSL>(1.75+) にIPv6のサポートはL<IO::So
 
 =item C<address>
 
+  address => '127.0.0.1'
+
 リッスンするローカルアドレス。デフォルトはすべてをリッスンします。
 
 =item C<backlog>
+
+  backlog => 128
 
 最大のバックログサイズ。デフォルトはC<SOMAXCONN>。
 
 =item C<port>
 
+  port => 80
+
 リッスンするポート。
 
+=item reuse
+
+  reuse => 1
+
+C<SO_REUSEPORT>ソケットオプションで、複数サーバーが同じポートを利用することを許可する。
+
 =item C<tls>
+
+  tls => 1
 
 TLSを有効にします。
 
 =item C<tls_ca>
 
+  tls_ca => '/etc/tls/ca.crt'
+
 TLS認証局ファイルへのパス。
 
 =item C<tls_cert>
 
+  tls_cert => '/etc/tls/server.crt'
+
 TLS証明書ファイルのパス。デフォルトは組み込みのテスト証明書です。
 
+=item tls_ciphers
+
+  tls_ciphers => 'AES128-GCM-SHA256:RC4:HIGH:!MD5:!aNULL:!EDH'
+
+チッパー仕様文字列。
+
 =item C<tls_key>
+
+  tls_key => '/etc/tls/server.key'
 
 TLSキーファイルへのパス。デフォルトは組み込みのテストキーです。
 
 =item C<tls_verify>
 
+  tls_verify => 0x00
+
 TLSバリフィケーションモード。デフォルトはC<0x03>.
 
 =back
 
-=head2 C<generate_port>
 
-  my $port = $server->generate_port;
-
-フリーのTCPポートを検索します。
-主に試験のためのユーティリティ機能として利用されます。
 
 =head2 C<start>
 
@@ -136,6 +172,6 @@ TLSバリフィケーションモード。デフォルトはC<0x03>.
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolciious 5.03を反映)
 
 =cut
