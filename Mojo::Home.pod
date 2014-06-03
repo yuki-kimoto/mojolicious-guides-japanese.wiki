@@ -27,17 +27,17 @@ Mojo::Home - ホーム、スゥートホーム!
 
 [[Mojo::Home]]は次の属性を実装しています。
 
+=head2 parts
+
+  my $parts = $home->parts;
+  $home     = $home->parts([]);
+
+ホームディレクトリのパーツ。
+
 =head1 メソッド
 
 [[Mojo::Home]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 C<new>
-
-  my $home = Mojo::Home->new;
-  my $home = Mojo::Home->new('/home/sri/myapp');
-
-新しい[[Mojo::Home]]オブジェクトを構築します。
 
 =head2 C<detect>
 
@@ -67,6 +67,13 @@ C<lib>ディレクトリのパス。
 
 [[Mojolicious]]がインストールされているlibディレクトリのパス。
 
+=head2 C<new>
+
+  my $home = Mojo::Home->new;
+  my $home = Mojo::Home->new('/home/sri/myapp');
+
+新しい[[Mojo::Home]]オブジェクトを構築します。
+
 =head2 C<parse>
 
   $home = $home->parse('/home/sri/myapp');
@@ -88,14 +95,29 @@ C<lib>ディレクトリのパス。
 =head2 C<to_string>
 
   my $string = $home->to_string;
-  my $string = "$home";
 
 ホームディレクトリ。
+
+=head1 演算子
+
+[[Mojo::Home]]は次の演算子をオーバーロードしています。
+
+=head2 ブール
+
+  my $bool = !!$home;
+
+いつでも真。
+
+=head2 文字列化
+
+  my $str = "$home";
+
+C<to_string>のエイリアス。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
