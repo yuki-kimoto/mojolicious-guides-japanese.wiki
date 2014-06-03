@@ -72,14 +72,29 @@ L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装し
 =head2 C<to_string>
 
   my $str = $date->to_string;
-  my $str = "$date";
 
 HTTPメッセージのために適切に日付を描画します。
+
+=head1 演算子
+
+[[Mojo::Date]]は次の演算子をオーバーロードしています。
+
+=head2 ブール
+
+  my $bool = !!$date;
+
+いつでも真。
+
+=head2 文字列化
+
+  my $str = "$date";
+
+[[to_string]]のエイリアス。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
