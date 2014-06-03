@@ -42,7 +42,7 @@ Mojo::EventEmitter - イベントエミッターの基底クラス
     ...
   });
 
-イベントのエラーのために安全に発行されます。
+イベントのエラーのために安全に発行されます。処理できなければ致命的です。
 
   $e->on(error => sub {
     my ($e, $err) = @_;
@@ -54,12 +54,21 @@ Mojo::EventEmitter - イベントエミッターの基底クラス
 [[Mojo::EventEmitter]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 catch
+
+  $e = $e->catch(sub {...});
+
+C<error>イベントを購読します。
+
+  # Longer version
+  $e->on(error => sub {...});
+
 =head2 C<emit>
 
   $e = $e->emit('foo');
   $e = $e->emit('foo', 123);
 
-イベントを発行します。
+イベントを安全に発行し、失敗した場合はC<error>イベントを発行します。
 
 =head2 C<emit_safe>
 
@@ -70,7 +79,7 @@ Mojo::EventEmitter - イベントエミッターの基底クラス
 
 =head2 C<has_subscribers>
 
-  my $success = $e->has_subscribers('foo');
+  my $bool = $e->has_subscribers('foo');
 
 イベントが購読者を持っているかをチェックします。
 
@@ -121,6 +130,6 @@ C<MOJO_EVENTEMITTER_DEBUG>環境変数を設定すれば、
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
