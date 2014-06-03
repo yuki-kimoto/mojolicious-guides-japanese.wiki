@@ -176,18 +176,29 @@ Mojo::Collection - コレクション
 
   my $insensitive = $collection->sort(sub { uc(shift) cmp uc(shift) });
 
-=head1 エレメント
+=head2 tap
 
-エレメントにアクセスするために直接配列のリファレンス
-を利用することも可能です。
+  $collection = $collection->tap(sub {...});
 
-  say $collection->[23];
-  say for @$collection;
+[[Mojo::Base]]のC<tap>の別名です。
+
+=head2 uniq
+
+  my $new = $collection->uniq;
+
+重複した要素をなくしたコレクションを作成します。
+
+=head1 オートロード
+
+上記のメソッドに加えて、直接コレクションのすべての要素のために提供されるメソッドを呼び出すことができ、C<pluck>と似た方法で、結果から新しいコレクションを作成することができます。
+
+  push @$collection, Mojo::DOM->new("<div><h1>$_</h1></div>") for 1 .. 9;
+  say $collection->find('h1')->type('h2')->prepend_content('Test ')->root;
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/5更新)
+(Mojolicious 5.03を反映)
 
 =cut
