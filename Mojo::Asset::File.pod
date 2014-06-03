@@ -34,8 +34,8 @@ Mojo::Asset::File - HTTPコンテンツのファイルストレージ
 
 =head2 C<cleanup>
 
-  my $cleanup = $asset->cleanup;
-  $asset      = $asset->cleanup(1);
+  my $bool = $file->cleanup;
+  $file    = $file->cleanup($bool);
 
 もはやファイルが利用されなくなると、ファイルを自動的に削除します。
 
@@ -115,6 +115,6 @@ C<cleanup>を無効にします。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/4 更新)
+(Mojolicious 5.03の内容を反映)
 
 =cut
