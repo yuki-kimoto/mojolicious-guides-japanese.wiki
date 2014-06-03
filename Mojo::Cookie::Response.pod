@@ -35,8 +35,8 @@ Mojo::Cookie::Response - HTTPレスポンスのクッキーのコンテナ
 
 =head2 C<httponly>
 
-  my $httponly = $cookie->httponly;
-  $cookie      = $cookie->httponly(1);
+  my $bool = $cookie->httponly;
+  $cookie  = $cookie->httponly($bool);
 
 HTTPのみフラグ。
 クライアント側のスクリプトが
@@ -50,6 +50,13 @@ HTTPのみフラグ。
 
 クッキーの最大保持秒。
 
+=head2 origin
+
+  my $origin = $cookie->origin;
+  $cookie    = $cookie->origin('mojolicio.us');
+
+クッキーのオリジン。
+
 =head2 C<path>
 
   my $path = $cookie->path;
@@ -59,8 +66,8 @@ HTTPのみフラグ。
 
 =head2 C<secure>
 
-  my $secure = $cookie->secure;
-  $cookie    = $cookie->secure(1);
+  my $bool = $cookie->secure;
+  $cookie  = $cookie->secure($bool);
 
 セキュアフラグ。ブラウザーが
 HTTPS接続のみでこのクッキーを
@@ -95,6 +102,6 @@ HTTPS接続のみでこのクッキーを
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/5更新)
+(Mojolicious 5.03を反映)
 
 =cut
