@@ -195,6 +195,22 @@ Mojo::Collection - コレクション
   push @$collection, Mojo::DOM->new("<div><h1>$_</h1></div>") for 1 .. 9;
   say $collection->find('h1')->type('h2')->prepend_content('Test ')->root;
 
+=head1 演算子
+
+[[Mojo::Collection]]は次の演算子をオーバーロードしています。
+
+=head2 bool
+
+  my $bool = !!$collection;
+
+コレクションが空であるかどうかに応じて、真あるいは偽を返します。
+
+=head2 文字列化
+
+  my $str = "$collection";
+
+コレクションの中の要素を文字列化して、改行をつけてC<join>を使って結合します。
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
