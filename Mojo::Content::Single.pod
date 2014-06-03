@@ -3,7 +3,7 @@
 [[Mojolicious API リファレンス]]
 
 =head1 Mojo::Content::Single
-my $bool = $single->auto_upgrade;
+
 =head1 名前
 
 Mojo::Content::Single - HTTPコンテンツのコンテナ
