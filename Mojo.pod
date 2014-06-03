@@ -31,9 +31,7 @@ Mojo - HTML5 Webのためのダクトテープ
 
 =head1 説明
 
-[[Mojo]]はPerlのリアルタイムWebフレームワークのための柔軟な実行環境を提供します。
-[[Mojo]]は簡単なWebアプリケーションや[[Mojolicious]]のような高レベルのフレームワーク
-を書くために必要なすべての基本的なツールとヘルパーを提供します。
+PerlのリアルタイムWebフレームワークのための柔軟な実行環境。簡単なWebアプリケーションと[[Mojolicious]]のような高いレベルのWebフレームワークを書くための機能がそろっています。
 
 もっとよく知りたいなら[[Mojolicious]]を見てください。
 
@@ -69,13 +67,9 @@ Mojo - HTML5 Webのためのダクトテープ
 
 アプリケーションで利用するための完全な機能を持つHTTP1.1ユーザーエージェント。
 デフォルトは[[Mojo::UserAgent]]オブジェクトです。
-このユーザーエージェントはプラグインの中では使うべきでは
-ないということに注意してください。
-すでに進行中のノンブロッキングなリクエスト
-が新しいブロッキングリクエストと衝突するからです。
 
   # ブロッキングなリクエストを実行
-  my $body = $app->ua->get('example.com')->res->body;
+  say $app->ua->get('example.com')->res->body;
 
 =head1 メソッド
 
@@ -98,10 +92,10 @@ C<log/mojo.log>へのロギングをセットアップします。
 
 =head2 C<config>
 
-  my $config = $app->config;
-  my $foo    = $app->config('foo');
-  $app       = $app->config({foo => 'bar'});
-  $app       = $app->config(foo => 'bar');
+  my $hash = $app->config;
+  my $foo  = $app->config('foo');
+  $app     = $app->config({foo => 'bar'});
+  $app     = $app->config(foo => 'bar');
 
 アプリケーションの設定。
 
