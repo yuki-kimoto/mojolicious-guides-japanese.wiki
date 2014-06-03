@@ -63,8 +63,8 @@ Mojo::Exception - 状況つきの例外
 
 =head2 C<verbose>
 
-  my $verbose = $e->verbose;
-  $e          = $e->verbose(1);
+  my $bool = $e->verbose;
+  $e       = $e->verbose($bool);
 
 詳細な描画を有効にします。デフォルトはC<MOJO_EXCEPTION_VERBOSE>の値かC<0>です。
 
@@ -90,7 +90,6 @@ Mojo::Exception - 状況つきの例外
 =head2 C<to_string>
 
   my $string = $e->to_string;
-  my $string = "$e";
 
 例外を描画します。
 
@@ -101,10 +100,26 @@ Mojo::Exception - 状況つきの例外
 
 スタックトレースを保存します。
 
+=head1 演算子
+
+[[Mojo::Exception]]は次の演算子をオーバーロードしています。
+
+=head2 ブール
+
+  my $bool = !!$e;
+
+いつでも真。
+
+=head2 文字列化
+
+  my $str = "$e";
+
+C<to_string>のエイリアス。
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
