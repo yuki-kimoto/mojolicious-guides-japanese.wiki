@@ -14,8 +14,8 @@ Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
   my $dom = Mojo::DOM->new('<div><p id="a">A</p><p id="b">B</p></div>');
 
   # 探索
-  say $dom->at('#b')->text;
-  say $dom->find('p')->pluck('text');
+  say $dom->find('p')->text;
+  say $dom->find('[id]')->attr('id');
 
   # たどる
   say $dom->div->p->[0]->text;
@@ -30,7 +30,8 @@ Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
   }
 
   # 修正
-  $dom->div->p->[1]->append('<p id="c">C</p>');
+  $dom->div->p->last->append('<p id="c">C</p>');
+  $dom->find(':not(p)')->strip;
 
   # 描画
   say "$dom";
@@ -66,16 +67,13 @@ XMLの検知はC<xml>メソッドで無効にすることも可能です。
 
 =head1 メソッド
 
-[[Mojo::DOM]] は [[Mojo::Base]] の全てのメソッドを継承しており、
-以下の新しいメソッドを実装しています。
+[[Mojo::DOM]] は以下のメソッドを実装しています。
 
-=head2 C<new>
+=head2 all_contents
 
-  my $dom = Mojo::DOM->new;
-  my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>');
+  my $collection = $dom->all_contents;
 
-新しい配列ベースの[[Mojo::DOM]]オブジェクトを構築し、
-必要であればHTML/XMLドキュメントを解析します。
+[[Mojo::DOM]]としてDOM構造の中のすべてのノードを含んでいる[[Mojo::Collection]]オブジェクトを返却します。
 
 =head2 C<all_text>
 
@@ -91,23 +89,42 @@ DOM構造からすべてのテキストの内容を抽出します。
   # "foo\nbarbaz\n"
   $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->all_text(0);
 
+=head2 ancestors
+
+  my $collection = $dom->ancestors;
+  my $collection = $dom->ancestors('div > p');
+
+CSSセレクタにマッチするこのノードのすべての祖先を探索し、
+[[Mojo::DOM]]オブジェクトとしてこれらの要素を含んでいる[[Mojo::Collection]]オブジェクト
+を返却します。
+[[Mojo::DOM::CSS]]のC<SELECTORS>のすべてのセレクタをサポートしています。
+
+  # 祖先の要素のタイプを一覧する
+  say $dom->ancestors->type;
+
 =head2 C<append>
 
-  $dom = $dom->append('<p>Hi!</p>');
+  $dom = $dom->append('<p>I ♥ Mojolicious!</p>');
 
-要素の後ろに追加します。
+HTML/XMLの断片をこのノードに追加します。
 
   # "<div><h1>A</h1><h2>B</h2></div>"
   $dom->parse('<div><h1>A</h1></div>')->at('h1')->append('<h2>B</h2>')->root;
 
+  # "<p>test 123</p>"
+  $dom->parse('<p>test</p>')->at('p')->contents->first->append(' 123')->root;
+
 =head2 C<append_content>
 
-  $dom = $dom->append_content('<p>Hi!</p>');
+  $dom = $dom->append_content('<p>I ♥ Mojolicious!</p>');
 
-要素の内容の後ろに追加します。
+新しいコンテンツをこのノードのコンテンツに追加します。
 
   # "<div><h1>AB</h1></div>"
   $dom->parse('<div><h1>A</h1></div>')->at('h1')->append_content('B')->root;
+
+  # "<!-- A B --><br>"
+  $dom->parse('<!-- A --><br>')->contents->first->append_content('B ')->root;
 
 =head2 C<at>
 
@@ -116,39 +133,68 @@ DOM構造からすべてのテキストの内容を抽出します。
 CSSセレクタにより一つの要素を見つけ、
 [[Mojo::DOM]]オブジェクトとして
 返却します。何も見つからなければ未定義値が返却されます。
-[[Mojo::DOM::CSS]]からのすべてのセレクタがサポートされます。
+[[Mojo::DOM::CSS]]のセレクタの項目に記述されているセレクタがサポートされます。
 
   # svg名前空間定義で最初の要素を見つける
   my $namespace = $dom->at('[xmlns\:svg]')->{'xmlns:svg'};
 
-=head2 C<attrs>
+=head2 attr
 
-  my $attrs = $dom->attrs;
-  my $foo   = $dom->attrs('foo');
-  $dom      = $dom->attrs({foo => 'bar'});
-  $dom      = $dom->attrs(foo => 'bar');
+  my $attrs = $dom->attr;
+  my $foo   = $dom->attr('foo');
+  $dom      = $dom->attr({foo => 'bar'});
+  $dom      = $dom->attr(foo => 'bar');
 
-要素の属性。
+この要素の属性。
+
+  # id属性を一覧する
+  say $dom->find('*')->attr('id')->compact;
 
 =head2 C<children>
 
   my $collection = $dom->children;
-  my $collection = $dom->children('div')
+  my $collection = $dom->children('div > p');
 
 C<find>と似ていて、この要素の子供を含む[[Mojo::Collection]]オブジェクトを返却します。
 [[Mojo::DOM]]オブジェクトの集まりです。
+[[Mojo::DOM::CSS]]のセレクタの項目に記述されているセレクタがサポートされます。
 
   # ランダムな子要素のtypeを表示する
   say $dom->children->shuffle->first->type;
 
-=head2 C<content_xml>
+=head2 content
 
-  my $xml = $dom->content_xml;
+  my $str = $dom->content;
+  $dom    = $dom->content('<p>I ♥ Mojolicious!</p>');
 
-このエレメントの内容をXMLに描画します。
+このエレメントのコンテンツを返却、あるいは新しいコンテンツに置換します。
 
   # "<b>test</b>"
-  $dom->parse('<div><b>test</b></div>')->div->content_xml;
+  $dom->parse('<div><b>test</b></div>')->div->content;
+
+  # "<div><h1>B</h1></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->content('B')->root;
+
+  # "<div><h1></h1></div>"
+  $dom->parse('<div><h1>A</h1></div>')->at('h1')->content('')->root;
+
+  # " A "
+  $dom->parse('<!-- A --><br>')->contents->first->content;
+
+  # "<!-- B --><br>"
+  $dom->parse('<!-- A --><br>')->contents->first->content(' B ')->root;
+
+=head2 contents
+
+  my $collection = $dom->contents;
+
+[[Mojo::DOM]]オブジェクトとして、この要素の子ノードを含んでいる[[Mojo::Collection]]オブジェクトを返却します。
+
+  # "<p><b>123</b></p>"
+  $dom->parse('<p>test<b>123</b></p>')->at('p')->contents->first->remove;
+
+  # "<!-- test -->"
+  $dom->parse('<!-- test --><b>123</b>')->contents->first;
 
 =head2 C<find>
 
@@ -157,6 +203,7 @@ C<find>と似ていて、この要素の子供を含む[[Mojo::Collection]]オ�
 CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジェクトを返却します。
 [[Mojo::DOM]]オブジェクトの集まりです。
 [[Mojo::DOM::CSS]]のすべてのセレクタがサポートされています。
+[[Mojo::DOM::CSS]]のセレクタの項目に記述されているセレクタがサポートされます。
 
   # 特定の要素を検索し、情報を抽出します。
   my $id = $dom->find('div')->[23]{id};
@@ -185,7 +232,15 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
 
   # "<h2>B</h2>"
   $dom->parse('<div><h1>A</h1><h2>B</h2></div>')->at('h1')->next;
-  
+
+=head2 C<new>
+
+  my $dom = Mojo::DOM->new;
+  my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>');
+
+新しい配列ベースの[[Mojo::DOM]]オブジェクトを構築し、
+必要であればHTML/XMLドキュメントを解析します。
+
 =head2 C<parent>
 
   my $parent = $dom->parent;
