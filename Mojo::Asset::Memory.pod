@@ -45,8 +45,8 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 
 =head2 C<auto_upgrade>
 
-  my $upgrade = $mem->auto_upgrade;
-  $mem        = $mem->auto_upgrade(1);
+  my $bool = $mem->auto_upgrade;
+  $mem     = $mem->auto_upgrade($bool);
 
 コンテンツのサイズがC<max_memory_size>の限界を超えたときに
 自動的に[[Mojo::Asset::File]]オブジェクトにアップロードするかどうかを設定。
@@ -114,6 +114,6 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/4更新)
+(Mojolicious 5.03を反映)
 
 =cut
