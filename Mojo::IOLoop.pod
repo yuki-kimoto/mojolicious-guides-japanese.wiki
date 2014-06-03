@@ -55,10 +55,21 @@ Mojo::IOLoop - 最小限のイベントループ
 堅固でスケーラブルな非同期TPCクライアントとサーバーを構築するために
 必要とされる完全な最小限の機能を備えています。
 
-オプションのモジュールL<EV>(4.0+), L<IO::Socket::INET6> (0.16+),
-L<IO::Socket::SSL>(1.75+)は透過的にサポートされ、もしインストールされているならば、
-利用されます。
-個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+Depending on operating system, the default per-process and system-wide file
+descriptor limits are often very low and need to be tuned for better
+scalability. The C<LIBEV_FLAGS> environment variable should also be used to
+select the best possible L<EV> backend, which usually defaults to the not very
+scalable C<select>.
+
+オペレーティングシステムに依存して、デフォルトのプロセスあたりとシステムワイドのファイルディスクリプタの制限が
+しばしばとても低く、よいスケーラビリティのために調整することが必要になります。
+C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選択されるようにすべきです。
+通常のデフォルトはあまりスケーラブルではないC<select>です。
+
+  LIBEV_FLAGS=1   # select
+  LIBEV_FLAGS=2   # poll
+  LIBEV_FLAGS=4   # epoll (Linux)
+  LIBEV_FLAGS=8   # kqueue (*BSD, OS X)
 
 イベントループはL<Time::HiRes>を通して、モノトニック時刻が利用可能であれば、
 時間ジャンプに対して回復力があるでしょう。
@@ -66,6 +77,14 @@ L<IO::Socket::SSL>(1.75+)は透過的にサポートされ、もしインスト�
 テストサーバーをできるだけ簡単に記述するためにTLS証明書とキーも組み込まれています。
 利便性のために、C<PIPE>シグナルが[[Mojo::IOLoop]]を読み込んだときにC<IGNORE>
 に設定されることに注意してください。
+
+よりよいスケーラビリティ(epoll, kqueue)とTLSサポートと同様にIPv6の提供のためには、
+オプショナルなモジュールのL<EV> (4.0+)、 L<IO::Socket::IP> (0.20+)とL<IO::Socket::SSL> (1.84+) 
+が、インストールされていれば、自動的に利用されます。
+
+個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+
+[[Mojolicious::Guides::Cookbook]]のC<REAL-TIME WEB>の項目も見てください。
 
 =head1 属性
 
@@ -92,7 +111,7 @@ L<IO::Socket::SSL>(1.75+)は透過的にサポートされ、もしインスト�
 コールバックの例外はキャッチされないことに注意してください。
 
   $loop->lock(sub {
-    my ($loop, $blocking) = @_;
+    my $blocking = shift;
 
     # ロックを得て、新しい接続のためにリッスンする
     return 1;
@@ -134,7 +153,7 @@ L<IO::Socket::SSL>(1.75+)は透過的にサポートされ、もしインスト�
   my $reactor = $loop->reactor;
   $loop       = $loop->reactor(Mojo::Reactor->new);
 
-低レベルのイベント装置。通常は[[Mojo::Reactor::Poll]]あるいは[[Mojo::Reactor::EV]]オブジェクト。
+低レベルのイベント装置。通常は[[Mojo::Reactor::Poll]]あるいは[[Mojo::Reactor::EV]]オブジェクト。これらは、デフォルトで[[Mojo::Reactor]]のC<error>イベントを購読します。
 
   # I/Oイベントのためにハンドルを監視
   $loop->reactor->io($handle => sub {
@@ -197,6 +216,11 @@ C<client_class>でTCPコネクションをオープンします。
 ひとつのコールバックは、終わったイベントへのサブスクライバーとして扱われ、
 複数のコールバックは、このステップのチェーンです。
 
+コールバックを管理するための[[Mojo::IOLoop::Delay]]オブジェクトが構築され、
+このイベントループのためのイベントの流れが制御されます。
+これらは、しばしば継続パッシングスタイルに由来する深くネストされたクロージャーを避けるのを助けます。
+コールバックは[[Mojo::IOLoop::Delay]]のC<steps>に渡されます。
+
   # 複数のイベントを同期
   my $delay = Mojo::IOLoop->delay(sub { say 'BOOM!' });
   for my $i (1 .. 10) {
@@ -206,31 +230,44 @@ C<client_class>でTCPコネクションをオープンします。
       $end->();
     });
   }
-
-  # 連続する複数のイベント
-  my $delay = Mojo::IOLoop->delay(
-
-    # 最初のステップ(簡単なタイマー)
+  $delay->wait;
+   
+  # 複数のイベントを直列化
+  Mojo::IOLoop->delay(
+   
+    # 最初のステップ (単純なタイマー)
     sub {
       my $delay = shift;
       Mojo::IOLoop->timer(2 => $delay->begin);
       say 'Second step in 2 seconds.';
     },
-
-    # 二個目のステップ (並列タイマー)
+   
+    # 二回目のステップ (並列タイマー)
     sub {
       my $delay = shift;
       Mojo::IOLoop->timer(1 => $delay->begin);
       Mojo::IOLoop->timer(3 => $delay->begin);
       say 'Third step in 3 seconds.';
     },
-
-    # 三個目のステップ (終わり)
+   
+    # 三回目のステップ (終わり)
     sub { say 'And done after 5 seconds total.' }
-  );
-
-  # 必要であればイベントが終わるのを待つ
-  $delay->wait unless Mojo::IOLoop->is_running;
+  )->wait;
+   
+  # すべてのステップデ、例外を処理
+  Mojo::IOLoop->delay(
+    sub {
+      my $delay = shift;
+      die 'Intentional error!';
+    },
+    sub {
+      my ($delay, @args) = @_;
+      say 'Never actually reached.';
+    }
+  )->catch(sub {
+    my ($delay, $err) = @_;
+    say "Something went wrong: $err";
+  })->wait;
 
 =head2 C<generate_port>
 
@@ -242,12 +279,27 @@ C<client_class>でTCPコネクションをオープンします。
 
 =head2 C<is_running>
 
-  my $success = Mojo::IOLoop->is_running;
-  my $success = $loop->is_running;
+  my $bool = Mojo::IOLoop->is_running;
+  my $bool = $loop->is_running;
 
 ループが実行されているかどうかをチェックします。
 
   exit unless Mojo::IOLoop->is_running;
+
+=head2 next_tick
+
+  my $undef = Mojo::IOLoop->next_tick(sub {...});
+  my $undef = $loop->next_tick(sub {...});
+
+できるだけすぐにコールバックを呼び出します。
+しかし、リターンする前ではありません。
+いつもC<undef>を返します。
+
+  # 次のリアクターのチックに処理を実行
+  Mojo::IOLoop->next_tick(sub {
+    my $loop = shift;
+    ...
+  });
 
 =head2 C<one_tick>
 
@@ -257,16 +309,25 @@ C<client_class>でTCPコネクションをオープンします。
 ひとつのイベントが起こるまで、あるいはもやはイベントが監視されなくなるまで、リアクターを実行します。
 このメソッドはリアクターに戻るので、注意して利用する必要があります。
 
+  # 0.5秒以上はブロックしない。
+  my $id = Mojo::IOLoop->timer(0.5 => sub {});
+  Mojo::IOLoop->one_tick;
+  Mojo::IOLoop->remove($id);
+
 =head2 C<recurring>
 
-  my $id = Mojo::IOLoop->recurring(0.5 => sub {...});
-  my $id = $loop->recurring(3 => sub {...});
+  my $id = Mojo::IOLoop->recurring(3 => sub {...});
+  my $id = $loop->recurring(0 => sub {...});
+  my $id = $loop->recurring(0.25 => sub {...});
 
 すべての装置の1目盛ごとに実行されるコールバック。
 これはたとえば複数の装置を順番に実行することが可能になります。
 
-  # できる限り早く実行する
-  Mojo::IOLoop->recurring(0 => sub { say 'Reactor tick.' });
+  # 5秒ごとに処理を実行する
+  Mojo::IOLoop->recurring(5 => sub {
+    my $loop = shift;
+    ...
+  });
 
 =head2 C<remove>
 
@@ -291,6 +352,13 @@ C<server_class>でTCPコネクションを受け入れます。
     my ($loop, $stream, $id) = @_;
   });
 
+  # ランダムポートでリッスン
+  my $id = Mojo::IOLoop->server({address => '127.0.0.1'} => sub {
+    my ($loop, $stream, $id) = @_;
+    ...
+  });
+  my $port = Mojo::IOLoop->acceptor($id)->handle->sockport;
+
 =head2 C<singleton>
 
   my $loop = Mojo::IOLoop->singleton;
@@ -305,7 +373,11 @@ C<server_class>でTCPコネクションを受け入れます。
   # アクティブなタイマーの再起動
   my $id = Mojo::IOLoop->timer(3 => sub { say 'Timeout!' });
   Mojo::IOLoop->singleton->reactor->again($id);
-  
+
+  # アクティブタイマーをリスタート
+  my $id = Mojo::IOLoop->timer(3 => sub { say 'Timeout!' });
+  Mojo::IOLoop->singleton->reactor->again($id);
+
 =head2 C<start>
 
   Mojo::IOLoop->start;
@@ -338,19 +410,22 @@ IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
 
 =head2 C<timer>
 
-  my $id = Mojo::IOLoop->timer(5 => sub {...});
-  my $id = $loop->timer(5 => sub {...});
+  my $id = Mojo::IOLoop->timer(3 => sub {...});
+  my $id = $loop->timer(0 => sub {...});
   my $id = $loop->timer(0.25 => sub {...});
 
 新しいタイマーを生成します。指定した秒数が経過後にコールバックは実行されます。
 
-  # できるだけ早く実行する
-  Mojo::IOLoop->timer(0 => sub { say 'Next tick.' });
-  
+  # 5秒のうちに処理を実行する
+  Mojo::IOLoop->timer(5 => sub {
+    my $loop = shift;
+    ...
+  });
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/6更新)
+(Mojolicious 5.03を反映)
 
 =cut
