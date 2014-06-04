@@ -30,7 +30,7 @@ Mojo::Message::Request - HTTPリクエストのコンテナ
 
 =head1 説明
 
-[[Mojo::Message::Request]]はRFC 2616で説明されている
+[[Mojo::Message::Request]]はRFC 2616とRFC 2817で説明されている
 HTTPリクエストのコンテナです。
 
 =head1 属性
@@ -70,6 +70,13 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
   say $req->url->to_abs->host;
   say $req->url->to_abs->path;
 
+=head2 reverse_proxy
+
+  my $bool = $req->reverse_proxy;
+  $req     = $req->reverse_proxy($bool);
+
+リクエストがリバースプロキシを通して実行されます。
+
 =head1 メソッド
 
 [[Mojo::Message::Request]]は[[Mojo::Message]]のすべてのメッセージを
@@ -93,7 +100,7 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 
 =head2 C<extract_start_line>
 
-  my $success = $req->extract_start_line(\$str);
+  my $bool = $req->extract_start_line(\$str);
 
 文字列からリクエストを抽出します。
 
@@ -110,21 +117,30 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 
 特定の位置からリクエストラインのデータを取得します。
 
+=head2 is_handshake
+
+  my $bool = $req->is_handshake;
+
+C<websocket>の値のためにC<Upgrade>ヘッダをチェックします。
+
 =head2 C<is_secure>
 
-  my $secure = $req->is_secure;
+  my $bool = $req->is_secure;
 
 コネクションがセキュアかどうかをチェックします。
 
 =head2 C<is_xhr>
 
-  my $xhr = $req->is_xhr;
+  my $bool = $req->is_xhr;
 
 C<XMLHttpRequest>の値をあらわすためのC<X-Requested-With>ヘッダーをチェックします。
 
 =head2 C<param>
 
-  my $param = $req->param('foo');
+  my @names       = $req->param;
+  my $foo         = $req->param('foo');
+  my @foo         = $req->param('foo');
+  my ($foo, $bar) = $req->param(['foo', 'bar']);
 
 C<GET>とC<POST>のパラメーターにアクセスします。
 このメソッドはすべてのデータをキャッシュするので、
@@ -132,6 +148,7 @@ C<GET>とC<POST>のパラメーターにアクセスします。
 注意する必要があります。
 リクエストボディの各部分は、POSTパラメーターを解析するために、
 メモリ上に展開されるので、大きすぎないようにする必要があります。
+これには、デフォルトで10MBの制限があります。
 
 =head2 C<params>
 
@@ -176,6 +193,6 @@ HTTPリクエストの断片、あるいは環境のハッシュを解析しま�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/10更新)
+(Mojolicious 5.03を反映)
 
 =cut
