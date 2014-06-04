@@ -45,22 +45,11 @@ Mojo::Parameters - パラメーター
 [[Mojo::Parameters]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<new>
-
-  my $params = Mojo::Parameters->new;
-  my $params = Mojo::Parameters->new('foo=b%3Bar&baz=23');
-  my $params = Mojo::Parameters->new(foo => 'b;ar');
-  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az']);
-  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az'], bar => 23);
-
-新しい[[Mojo::Parameters]]オブジェクトを生成するか、
-必要であれば、パラメーターを解析します。
-
 =head2 C<append>
 
-  $p = $p->append(foo => 'ba;r');
-  $p = $p->append(foo => ['ba;r', 'b;az']);
-  $p = $p->append(foo => ['ba;r', 'b;az'], bar => 23);
+  $params = $params->append(foo => 'ba&r');
+  $params = $params->append(foo => ['ba&r', 'baz']);
+  $params = $params->append(foo => ['bar', 'baz'], bar => 23);
 
 パラメーターを追加します。
 
@@ -81,17 +70,20 @@ Mojo::Parameters - パラメーター
 
 =head2 C<merge>
 
-  $p = $p->merge(Mojo::Parameters->new(foo => 'b;ar', baz => 23));
+  $params = $params->merge(Mojo::Parameters->new(foo => 'b&ar', baz => 23));
 
 パラメーターをマージします。
 
 =head2 C<param>
 
-  my @names = $p->param;
-  my $foo   = $p->param('foo');
-  my @foo   = $p->param('foo');
-  my $foo   = $p->param(foo => 'ba;r');
-  my @foo   = $p->param(foo => qw(ba;r ba;z));
+  my @names       = $params->param;
+  my $foo         = $params->param('foo');
+  my @foo         = $params->param('foo');
+  my ($foo, $bar) = $params->param(['foo', 'bar']);
+  $params         = $params->param(foo => 'ba&r');
+  $params         = $params->param(foo => qw(ba&r baz));
+  $params         = $params->param(foo => ['ba;r', 'baz']);
+
 
 パラメーターの値をチェックします。
 スカラコンテキストでパラメーター名を指定したら、
@@ -100,10 +92,21 @@ Mojo::Parameters - パラメーター
 リストコンテキストであれば名前を指定してすべての値を受け取ります。
 このメソッドはパラメーターをノーマライズすることに注意してください。
 
+=head2 C<new>
+
+  my $params = Mojo::Parameters->new;
+  my $params = Mojo::Parameters->new('foo=b%3Bar&baz=23');
+  my $params = Mojo::Parameters->new(foo => 'b;ar');
+  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az']);
+  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az'], bar => 23);
+
+新しい[[Mojo::Parameters]]オブジェクトを生成するか、
+必要であれば、パラメーターを解析します。
+
 =head2 C<params>
 
-  my $parameters = $params->params;
-  $params        = $params->params([foo => 'b;ar', baz => 23]);
+  my $array = $params->params;
+  $params   = $params->params([foo => 'b&ar', baz => 23]);
 
 解析されたパラメーター。
 このメソッドはパラメーターをノーマライズすることに注意してください。
@@ -136,22 +139,38 @@ Mojo::Parameters - パラメーター
 =head2 C<to_string>
 
   my $str = $params->to_string;
-  my $str = "$params";
 
 パラメーターを文字列に変換します。
 
-=head2 PARAMETERS 
+=head1 演算子
 
-解析されたパラメータへのアクセスは配列のリファレンスへの直接アクセスによっても可能です。
-のメソッドはパラメーターをノーマライズすることに注意してください。
+[[Mojo::Parameters]]は次の演算子をオーバーロードしています。
+
+=head2 配列
+
+  my @params = @$params;
+
+C<params>のエイリアス。これはパラメーターを正規化することに注意していください。
 
   say $params->[0];
   say for @$params;
+
+=head2 真偽値
+
+  my $bool = !!$params;
+
+いつでも真です。
+
+=head2 文字列化
+
+  my $str = "$params";
+
+C<to_string>のエイリアス。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/10更新)
+(Mojolicious 5.03を反映)
 
 =cut
