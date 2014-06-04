@@ -51,12 +51,32 @@ Mojo::Log - シンプルなロガー
 
 [[Mojo::Log]]は次の属性を実装しています。
 
-=head2 C<handle>
+=head2 format
+
+  my $cb = $log->format;
+  $log   = $log->format(sub {...});
+
+ログメッセージをフォーマットするためのコールバック
+
+  $log->format(sub {
+    my ($time, $level, @lines) = @_;
+    return "[Thu May 15 17:47:04 2014] [info] I ♥ Mojolicious.\n";
+  });
+
+=head2 handle
 
   my $handle = $log->handle;
-  $log       = $log->handle(IO::File->new);
+  $log       = $log->handle(IO::Handle->new);
 
-ログファイルのハンドル。
+デフォルトのC<message>イベントによって利用されるファイルハンドル。
+デフォルトで、C<path>かC<STDERR>がオープンされます。
+
+=head2 history
+
+  my $history = $log->history;
+  $log        = $log->history([[time, 'debug', 'That went wrong.']]);
+
+最後のいくつかのログメッセージ。
 
 =head2 C<level>
 
