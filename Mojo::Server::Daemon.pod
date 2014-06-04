@@ -39,7 +39,7 @@ Mojo::Server::Daemon - ノンブロッキングI/OのHTTPとWebSocketのサー�
 クッキー、マルチパート、複数のイベントループをサポートしています。
 
 オプションのモジュールとしてL<EV>(4.0+), 
-L<IO::Socket::SSL>(0.16+), L<IO::Socket::INET6>(1.75+)が
+L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 透過的にサポートされ、インストールされていれば利用されます。
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
