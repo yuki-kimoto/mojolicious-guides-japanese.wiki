@@ -26,9 +26,11 @@ HTTPとWebSocketのサーバーです。よく試験され信頼できる[[Mojo:
   $ morbo myapp.pl
   Server available at http://127.0.0.1:3000.
 
-オプションのモジュールとしてL<EV>(4.0+), L<IO::Socket::SSL>(0.16+), L<IO::Socket::INET6>(1.75+)が 透過的にサポートされ、インストールされていれば利用されます。 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+オプションのモジュールとしてL<EV>(4.0+), L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が 透過的にサポートされ、インストールされていれば利用されます。 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+
+[[Mojolicious::Guides::Cookbook]]のC<デプロイメント>の項目も見てください。
 
 =head1 属性
 
@@ -48,11 +50,14 @@ HTTPとWebSocketのサーバーです。よく試験され信頼できる[[Mojo:
 [[Mojo::Server::Morbo]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<check_file>
+=head2 C<check>
 
-  my $success = $morbo->check_file('/home/sri/lib/MyApp.pm');
+  my $file = $morbo->check;
 
 最後のチェックからファイルが修正されているかどうかをチェックします。
+
+C<watch>からのファイルが、最後のチェックより後に修正されているかをチェックし、
+その名前を返却します。変更がなければC<undef>が返ります。
 
 =head2 C<run>
 
@@ -64,6 +69,6 @@ HTTPとWebSocketのサーバーです。よく試験され信頼できる[[Mojo:
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolicious 5.03)
 
 =cut
