@@ -61,7 +61,7 @@ I/Oイベントのためのハンドルを監視します。
 
 =head2 C<is_running>
 
-  my $success = $reactor->is_running;
+  my $bool = $reactor->is_running;
 
 リアクターが実行されているかどうかをチェックします。
 
@@ -81,8 +81,8 @@ I/Oイベントのためのハンドルを監視します。
 
 =head2 C<remove>
 
-  my $success = $reactor->remove($handle);
-  my $success = $reactor->remove($id);
+  my $bool = $reactor->remove($handle);
+  my $bool = $reactor->remove($id);
 
 ハンドル、あるいはタイマーを取り除きます。
 
@@ -115,6 +115,6 @@ I/Oとタイマーイベントの監視を停止します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolicious 5.03を反映)
 
 =cut
