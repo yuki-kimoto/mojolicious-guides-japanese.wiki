@@ -55,6 +55,13 @@ L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 [[Mojo::Server::Daemon]]は[[Mojo::Server]]のすべてのメソッドを
 実装しており、次の新しいメソッドを実装しています。
 
+=head2 acceptors
+
+  my $acceptors = $daemon->acceptors;
+  $daemon       = $daemon->acceptors([]);
+
+アクティブなアクセプター。
+
 =head2 C<backlog>
 
   my $backlog = $daemon->backlog;
@@ -94,8 +101,20 @@ L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 ポートのリストとリッスンのためのファイル。
 デフォルトはC<http://*:3000>。
 
+  # すべてのIPv4インターフェースでリッスン
+  $daemon->listen(['http://*:3000']);
+
+  # すべてのIPv4とIPv6のインターフェースでリッスン
+  $daemon->listen(['http://[::]:3000']);
+
   # IPv6インターフェースでリッスン
   $daemon->listen(['http://[::1]:4000']);
+
+  # IPv4とIPv6インターフェースでリッスン
+  $daemon->listen(['http://127.0.0.1:3000', 'http://[::1]:3000']);
+
+  # 同じポート(SO_REUSEPORT)を使うために、複数のサーバーを許可する
+  $daemon->listen(['http://*:8080?reuse=1']);
 
   # 同時にHTTPとHTTPSの二つのポートでリッスン
   $daemon->listen(['http://*:3000', 'https://*:4000']);
@@ -113,20 +132,33 @@ L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 
 =item C<ca>
 
+  ca=/etc/tls/ca.crt
+
 TLS認証局ファイルへのパス。
 
 =item C<cert>
+
+  cert=/etc/tls/server.crt
 
 TLS証明書ファイルへのパス。デフォルトは組み込みの証明書です。
 
 =item C<key>
 
+  key=/etc/tls/server.key
+
 TLSキーファイルへのパス。デフォルトは組み込みの試験用のキーです。
+
+=item reuse
+
+  reuse=1
+
+C<SO_REUSEPORT>ソケットオプションで同じポートを使うために、複数のサーバーを許可する
 
 =item C<verify>
 
-TLSバリフィケーションモード。デフォルトはC<0x03>。
+  verify=0x00
 
+TLSバリフィケーションモード。デフォルトはC<0x03>。
 
 =back
 
@@ -146,10 +178,18 @@ TLSバリフィケーションモード。デフォルトはC<0x03>。
 コネクションあたりのキープアライブリクエストの最大数。
 デフォルトはC<25>。
 
++=head2 reverse_proxy
+ 
+  my $bool = $daemon->reverse_proxy;
+  $daemon  = $daemon->reverse_proxy($bool);
+ 
+このサーバーリバースプロキシの後ろで実行されているか。
+デフォルトの値は、C<MOJO_REVERSE_PROXY>環境変数。
+
 =head2 C<silent>
 
-  my $silent = $daemon->silent;
-  $daemon    = $daemon->silent(1);
+  my $bool = $daemon->silent;
+  $daemon  = $daemon->silent($bool);
 
 コンソールのメッセージを無効にする。
 
@@ -183,6 +223,10 @@ TLSバリフィケーションモード。デフォルトはC<0x03>。
 
 接続の受け入れを開始します。
 
+  # ランダムポートでリッスン
+  my $id   = $daemon->listen(['http://127.0.0.1'])->start->acceptors->[0];
+  my $port = $daemon->ioloop->acceptor($id)->handle->sockport;
+
 =head2 C<stop>
 
   $daemon = $daemon->stop;
@@ -199,6 +243,6 @@ C<MOJO_DAEMON_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolicious 5.03を反映)
 
 =cut
