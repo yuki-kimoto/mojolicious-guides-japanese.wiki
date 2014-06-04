@@ -9,9 +9,9 @@ Mojo::Template - Perlで書けるテンプレート!
 =head1 使い方
 
   use Mojo::Template;
-  my $mt = Mojo::Template->new;
-
+  
   # シンプル
+  my $mt = Mojo::Template->new;
   my $output = $mt->render(<<'EOF');
   <!doctype html><html>
     <head><title>Simple</title></head>
@@ -124,8 +124,8 @@ Perlの行においても自由にインデントすることができます。
 
 =head2 C<auto_escape>
 
-  my $auto_escape = $mt->auto_escape;
-  $mt             = $mt->auto_escape(1);
+  my $bool = $mt->auto_escape;
+  $mt      = $mt->auto_escape($bool);
 
 自動的なXMLエスケープを有効にします。
 
@@ -193,10 +193,15 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 =head2 C<escape>
 
   my $cb = $mt->escape;
-  $mt    = $mt->escape(sub { reverse $_[0] });
+  $mt    = $mt->escape(sub {...});
 
 エスケープ表現の結果をエスケープするために利用されるコールバック。
 デフォルトは[[Mojo::Util]]のC<xml_escape>です。
+
+  $mt->escape(sub {
+    my $str = shift;
+    return reverse $str;
+  });
 
 =head2 C<escape_mark>
 
@@ -283,7 +288,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
   my $template = $mt->template;
   $mt          = $mt->template($template);
 
-生のテンプレート。
+生の未解析のテンプレート。
 
 =head2 C<tree>
 
@@ -311,20 +316,20 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   $mt = $mt->build;
 
-テンプレートを構築します。
+C<tree>からPerlのコード(C<code>)を構築します。
 
 =head2 C<compile>
 
   my $exception = $mt->compile;
 
-テンプレートをコンパイルします。
+テンプレートをPerlのコード(C<code>)にコンパイルします。
 
 =head2 C<interpret>
 
   my $output = $mt->interpret;
   my $output = $mt->interpret(@arguments);
 
-テンプレートを解釈します。
+コンパイルされたテンプレートのコード(C<compiled>)を解釈します。
 
   # テンプレートの再利用
   say $mt->render('Hello <%= $_[0] %>!', 'Bender');
@@ -335,7 +340,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   $mt = $mt->parse($template);
 
-テンプレートを解析します。
+テンプレートを解析してC<tree>に設定します。
 
 =head2 C<render>
 
@@ -364,6 +369,6 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/14更新)
+(Mojolicious 5.03を反映)
 
 =cut
