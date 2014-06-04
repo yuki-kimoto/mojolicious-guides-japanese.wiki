@@ -49,8 +49,8 @@ Mojo::Server::CGI - CGIサーバー
 
 =head2 C<nph>
 
-  my $nph = $cgi->nph;
-  $cgi    = $cgi->nph(1);
+  my $bool = $cgi->nph;
+  $cgi     = $cgi->nph($bool);
 
 ノンパースヘッダーモードを有効にします。
 
@@ -69,6 +69,6 @@ CGIを処理します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolicious 5.03を反映)
 
 =cut
