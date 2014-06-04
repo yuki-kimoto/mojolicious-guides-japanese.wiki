@@ -58,6 +58,14 @@ Mojo::Server - HTTPサーバーの基底クラス
 このサーバーが扱うアプリケーション。
 デフォルトは[[Mojo::HelloWorld]]オブジェクト。
 
+=head2 group
+
+  my $group = $server->group;
+  $server   = $server->group('users');
+
+サーバープロセスのグループ。
+
+
 =head1 メソッド
 
 [[Mojo::Server]]は[[ Mojo::EventEmitter]]からすべてのメソッドを継承しており、
