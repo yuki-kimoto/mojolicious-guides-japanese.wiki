@@ -65,18 +65,17 @@ Mojo::Server - HTTPサーバーの基底クラス
 
 サーバープロセスのグループ。
 
+=head2 user
+
+  my $user = $server->user;
+  $server  = $server->user('web');
+
+サーバープロセスのユーザー。
 
 =head1 メソッド
 
 [[Mojo::Server]]は[[ Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 C<new>
-
-  my $server = Mojo::Server->new;
-
-新しい[[Mojo::Server]]オブジェクトを構築し、デフォルトのリクエストの処理で
-C<request>イベントを購読します。
 
 =head2 C<build_app>
 
@@ -90,6 +89,12 @@ C<request>イベントを購読します。
 
 アプリケーションにトランザクションを構築させます。
 
+=head2 daemonize
+
+  $server->daemonize;
+
+サーバープロセスをデーモン化します。
+
 =head2 C<load_app>
 
   my $app = $server->load_app('/home/sri/myapp.pl');
@@ -98,16 +103,29 @@ C<request>イベントを購読します。
 
   say Mojo::Server->new->load_app('./myapp.pl')->home;
 
+=head2 C<new>
+
+  my $server = Mojo::Server->new;
+
+新しい[[Mojo::Server]]オブジェクトを構築し、デフォルトのリクエストの処理で
+C<request>イベントを購読します。
+
 =head2 C<run>
 
   $server->run;
 
 サーバーを開始します。
 
+=head2 setuidgid
+
+  $server = $server->setuidgid;
+
+プロセスのためにC<user>とC<group>を設定。
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolicious 5.03を反映)
 
 =cut
