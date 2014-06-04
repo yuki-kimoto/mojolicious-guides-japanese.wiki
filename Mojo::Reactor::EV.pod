@@ -40,12 +40,6 @@ Mojo::Reactor::EV - libevを使った低レベルのイベントリアクター
 [[Mojo::Reactor::EV]]は[[Mojo::Reactor::Poll]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<new>
-
-  my $watcher = Mojo::Reactor::EV->new;
-
-新しい[[Mojo::Reactor::EV]]オブジェクトを生成します。
-
 =head2 C<again>
 
   $reactor->again($id);
@@ -54,9 +48,15 @@ Restart active timer.
 
 =head2 C<is_running>
 
-  my $success = $reactor->is_running;
+  my $bool = $reactor->is_running;
 
 リアクターが実行されているかどうかをチェックします。
+
+=head2 C<new>
+
+  my $watcher = Mojo::Reactor::EV->new;
+
+新しい[[Mojo::Reactor::EV]]オブジェクトを生成します。
 
 =head2 C<one_tick>
 
@@ -102,6 +102,6 @@ I/Oとタイマーイベントの監視を停止します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolicious 5.03を反映)
 
 =cut
