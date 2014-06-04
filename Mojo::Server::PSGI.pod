@@ -33,7 +33,7 @@ Mojo::Server::PSGI - PSGIサーバー
 
 =head1 説明
 
-[[Mojo::Server::PSGI]]は[[Mojo]]アプリケーションが
+[[Mojo::Server::PSGI]]は[[Mojolicious]]アプリケーションが
 すべてのPSGI互換サーバーで実行できるようにします。
 
 デプロイメントのレシピについては[[Mojolicious::Guides::Cookbook]]
@@ -61,6 +61,6 @@ PSGIを開始します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolcious 5.03を反映)
 
 =cut
