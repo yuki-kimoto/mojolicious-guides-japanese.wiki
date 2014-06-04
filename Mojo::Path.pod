@@ -34,13 +34,6 @@ Mojo::Path - パス
 [[Mojo::Path]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次のすべてのメソッドを実装しています。
 
-=head2 C<new>
-
-  my $path = Mojo::Path->new;
-  my $path = Mojo::Path->new('/foo/bar%3B/baz.html');
-
-新しい[[Mojo::Path]]オブジェクトを構築します。
-
 =head2 C<canonicalize>
 
   $path = $path->canonicalize;
@@ -50,6 +43,9 @@ Mojo::Path - パス
   # "/foo/baz"
   Mojo::Path->new('/foo/./bar/../baz')->canonicalize;
 
+  # "/../baz"
+  Mojo::Path->new('/foo/../bar/../../baz')->canonicalize;
+
 =head2 C<clone>
 
   my $clone = $path->clone;
@@ -58,7 +54,7 @@ Mojo::Path - パス
 
 =head2 C<contains>
 
-  my $success = $path->contains('/i/♥/mojolicious');
+  my $bool = $path->contains('/i/♥/mojolicious');
 
 パスが与えられたプレフィックスを含んでいるかどうかチェックします。
 
@@ -74,8 +70,9 @@ Mojo::Path - パス
 
 =head2 C<leading_slash>
 
-  my $leading_slash = $path->leading_slash;
-  $path             = $path->leading_slash(1);
+  my $bool = $path->leading_slash;
+  $path    = $path->leading_slash($bool);
+
 
 パスは先頭にスラッシュを持ちます。
 このメソッドはパスをノーマライズし、
@@ -102,6 +99,13 @@ C</>として扱われることに注意してください。
   # "/foo/bar/baz/yada"
   Mojo::Path->new('/foo/bar/')->merge('baz/yada');
 
+=head2 C<new>
+
+  my $path = Mojo::Path->new;
+  my $path = Mojo::Path->new('/foo/bar%3B/baz.html');
+
+新しい[[Mojo::Path]]オブジェクトを構築します。
+
 =head2 C<parse>
 
   $path = $path->parse('/foo/bar%3B/baz.html');
@@ -120,17 +124,6 @@ C</>として扱われることに注意してください。
 
   # スラッシュつきの部分
   push @{$path->parts}, 'foo/bar';
-
-=head2 C<trailing_slash>
-
-  my $trailing_slash = $path->trailing_slash;
-  $path              = $path->trailing_slash(1);
-
-パスは終わりにスラッシュを持ちます。
-パスは先頭にスラッシュを持ちます。
-このメソッドはパスをノーマライズし、
-C<%2F>はセキュリティ的な理由のために、
-C</>として扱われることに注意してください。
 
 =head2 C<to_abs_string>
 
@@ -167,7 +160,6 @@ C</>として扱われることに注意してください。
 =head2 C<to_string>
 
   my $str = $path->to_string;
-  my $str = "$path";
 
 パスを文字列に変換します。
 
@@ -177,21 +169,47 @@ C</>として扱われることに注意してください。
   # "i/%E2%99%A5/mojolicious"
   Mojo::Path->new('i/%E2%99%A5/mojolicious')->to_string;
 
-=head1 パスの部分
+=head2 C<trailing_slash>
 
-パスの部分へのアクセスは配列のリファレンスへの直接のアクセスによっても
-行うことができます。
-これはパスをノーマライズし、
-C<%2F>はセキュリティの理由のためにC</>として扱われることに
-注意してください。
+  my $bool = $path->trailing_slash;
+  $path    = $path->trailing_slash($bool);
+
+パスは終わりにスラッシュを持ちます。
+パスは先頭にスラッシュを持ちます。
+このメソッドはパスをノーマライズし、
+C<%2F>はセキュリティ的な理由のために、
+C</>として扱われることに注意してください。
+
+=head1 演算子
+
+[[Mojo::Path]]は次の演算子をオーバーロードしています。
+
+=head2 配列
+
+  my @parts = @$path;
+
+C<parts>のエイリアス。これはパスを正規化し、セキュリティ上の理由のためにC<%2F>はC</>として
+扱われることに注意してください。
 
   say $path->[0];
   say for @$path;
+
+=head2 真偽値
+
+  my $bool = !!$path;
+
+いつでも真
+
+=head2 文字列化
+
+  my $str = "$path";
+
+C<to_string>のエイリアス。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/10更新)
+(Mojolicious 5.03を反映)
 
 =cut
