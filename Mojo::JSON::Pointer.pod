@@ -18,13 +18,26 @@ Mojo::JSON::Pointer - JSONポインタ
 
 [[Mojo::JSON::Pointer]]は、RFC 6901の緩やかな実装です。
 
+=head1 属性
+
+L<Mojo::JSON::Pointer>は次の属性を実装しています。
+
+=head2 data
+
+  my $data = $pointer->data;
+  $pointer = $pointer->data({foo => 'bar'});
+
+処理されるデータ。
+
 =head1 メソッド
 
 =head2 C<contains>
 
-  my $success = $p->contains($data, '/foo/1');
+  my $bool = $pointer->contains('/foo/1');
+  my $bool = $pointer->contains($data, '/foo/1');
 
-データ構造が与えられたJSONポインタで識別できる値を含んでいるかをチェックします。
+Perlのデータ構造が与えられたJSONポインタで識別できる値を含んでいるかをチェックします。
+デフォルトではC<data>の値が利用されます。
 
   # 真
   $pointer->contains({'♥' => 'mojolicious'}, '/♥');
@@ -38,9 +51,9 @@ Mojo::JSON::Pointer - JSONポインタ
 
 =head2 C<get>
 
-  my $value = $p->get($data, '/foo/bar');
+  my $value = $pointer->get('/foo/bar');
 
-与えられたJSONポインタによって値を抽出します。
+与えられたJSONポインタによって値を抽出します。デフォルトではC<data>の値が利用されます。
 
   # "bar"
   $p->get({foo => 'bar', baz => [4, 5, 6]}, '/foo');
@@ -51,10 +64,17 @@ Mojo::JSON::Pointer - JSONポインタ
   # "6"
   $p->get({foo => 'bar', baz => [4, 5, 6]}, '/baz/2');
 
+=head2 new
+
+  my $pointer = Mojo::JSON::Pointer->new;
+  my $pointer = Mojo::JSON::Pointer->new({foo => 'bar'});
+
+新しい[[Mojo::JSON::Pointer]]オブジェクトを生成します。
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/7更新)
+(Mojolicious 5.03を反映)
 
 =cut
