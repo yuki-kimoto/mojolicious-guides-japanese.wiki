@@ -40,58 +40,48 @@ Mojo::Server::Prefork - ノンブロッキングIOのHTTPとWebSocketのプリ�
 修正するのは避けるべきです。
 
 オプションのモジュールとしてL<EV>(4.0+), 
-L<IO::Socket::SSL>(0.16+), L<IO::Socket::INET6>(1.75+)が
+L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 透過的にサポートされ、インストールされていれば利用されます。
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
-より知りたい場合は[[Mojolicious::Guides::Cookbook]]
+より知りたい場合は[[Mojolicious::Guides::Cookbook]]のC<デプロメント>の項目
 をみてください。
 
-=head1 シグナル
+=head1 マネージャーシグナル
 
 [[Mojo::Server::Prefork]]は次の
 シグナルで実行時にコントロールすることができます。
 
-=head2 マネージャー
-
-=over 2
-
-=item C<INT>, C<TERM>
+=head2 C<INT>, C<TERM>
 
 すぐにサーバーをシャットダウンします。
 
-=item C<QUIT>
+=head2 C<QUIT>
 
 緩やかにサーバーをシャットダウンします。
 
-=item C<TTIN>
+=head2 C<TTIN>
 
 ワーカープールをひとつ増やします。
 
-=item C<TTOU>
+=head2 C<TTOU>
 
 ワーカープールをひとつ減らします。
 
-=back
+=head1 ワーカーシグナル
 
-=head2 ワーカー
-
-=over 2
-
-=item C<INT>, C<TERM>
+=head2 C<INT>, C<TERM>
 
 すぐにワーカーを停止します。
 
-=item C<QUIT>
+=head2 C<QUIT>
 
 緩やかにワーカーを停止します。
 
-=back
-
 =head1 イベント
 
-[[Mojo::Server::Prefork]]は[[Mojo::Server::Daemon]] and
-can emit the following new ones.
+[[Mojo::Server::Prefork]]は[[Mojo::Server::Daemon]]からイベントを継承し、
+次の新しいイベントを発行します。
 
 =head2 finish
 
@@ -262,6 +252,8 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
 
 ワーカープロセスの数。デフォルトはC<4>。
 経験則では、CPUコアあたり2ワーカープロセスを設定するのがよいでしょう。
+ブロッキングする処理ではこの値を増やし、
+[[Mojo::Server::Daemon]]の並列C<clients>の数を減らす(C<1>と同程度に低く)のがよいでしょう。
 
 =head1 メソッド
 
@@ -278,6 +270,12 @@ C<pid_file>から実行されているサーバーのために
 
   say 'Server is not running' unless $prefork->check_pid;
 
+=head2 ensure_pid_file
+
+  $prefork->ensure_pid_file;
+
+C<pid_file>が存在することを確実にします。
+
 =head2 run
 
   $prefork->run;
@@ -288,6 +286,6 @@ C<pid_file>から実行されているサーバーのために
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolicious 5.03を反映)
 
 =cut
