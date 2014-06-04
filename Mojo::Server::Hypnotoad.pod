@@ -12,8 +12,8 @@ Mojo::Server::Hypnotoad - ノンブロッキングIOのHTTPとWebSocketのプリ
 
   use Mojo::Server::Hypnotoad;
 
-  my $toad = Mojo::Server::Hypnotoad->new;
-  $toad->run('./myapp.pl');
+  my $hypnotoad = Mojo::Server::Hypnotoad->new;
+  $hypnotoad->run('/home/sri/myapp.pl');
 
 =head1 説明
 
@@ -26,6 +26,11 @@ Mojo::Server::Hypnotoad - ノンブロッキングIOのHTTPとWebSocketのプリ
 サーバーはプロセス管理のためにシグナルを使用しているので
 シグナルハンドラーをアプリケーションの中で
 修正するのは避けるべきです。
+
+これを使ってアプリケーションをスタートするには、
+[[hypnotoad]]スクリプトを使用してください。
+[[Mojolicious]]と[[Mojolicious::Lite]]アプリケーションは、デフォルト
+でC<production>モードで実行されます。
 
 オプションのモジュールとしてL<EV>(4.0+), 
 L<IO::Socket::SSL>(0.16+), L<IO::Socket::INET6>(1.75+)が
@@ -42,41 +47,38 @@ C<hypnotoad>スクリプトを使ってアプリケーションをスタート�
   $ hypnotoad myapp.pl
   Starting hot deployment for Hypnotoad server 31841.
 
-[[Mojolicious]]と[[Mojolicious::Lite]]アプリケーションは
-C<production>モードで開始します。
+二回目の実行は、プロセスIDファイルを検知して、
+すでに実行されているサーバーにC<USR2>シグナルを送り
+再びアプリケーションをロードします。
 
-オプションのモジュールであるL<EV>(4.0+), L<IO::Socket::IP>(0.16+),
-L<IO::Socket::SSL>(1.75+)は
+オプションのモジュールであるL<EV>(4.0+), L<IO::Socket::IP>(0.20+),
+L<IO::Socket::SSL>(1.84+)は
 L< Mojo::IOLoop>を通して透過的にサポートされ、インストールされていれば利用されます。
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 デプロイメントのレシピは[[Mojolicious::Guides::Cookbook]]を見てください。
 
-=head1 シグナル
+=head1 マネージャーシグナル
 
 シグナルを使って実行中にC<hypnotoad>を制御することができます。
 
-=head2 マネージャー
-
-=over 2
-
-=item C<INT>, C<TERM>
+=head2 INT, TERM
 
 すぐにサーバーをシャットダウンします。
 
-=item C<QUIT>
+=head2 QUIT
 
 緩やかにサーバーをシャットダウンします。
 
-=item C<TTIN>
+=head2 TTIN
 
 ワーカープールをひとつ増やします。
 
-=item C<TTOU>
+=head2 TTOU
 
 ワーカープールをひとつ減らします。
 
-=item C<USR2>
+=head2 USR2
 
 入ってくる接続をひとつも失うことなく、ゼロダウンタイムのソフトウェア
 アップグレード(ホットデプロイメント)を試みます。
@@ -95,21 +97,15 @@ L< Mojo::IOLoop>を通して透過的にサポートされ、インストール�
 新しいマネージャは古いマネージャに自動的にC<QUIT>シグナルを送信し、
 スタートアップに成功した後リクエストのサーブを引き継ぎます。
 
-=back
+=head1 ワーカーシグナル
 
-=head2 ワーカー
-
-=over 2
-
-=item C<INT>, C<TERM>
+=head2 INT, TERM
 
 すぐにワーカーを停止します。
 
-=item C<QUIT>
+=head2 QUIT
 
 緩やかにワーカーを停止します。
-
-=back
 
 =head1 設定
 
@@ -235,7 +231,7 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
   proxy => 1
 
 リバースプロキシのサポートを有効にします。
-C<X-Forwarded-For>とC<X-Forwarded-HTTPS>ヘッダを
+C<X-Forwarded-For>とC<X-Forwarded-Proto>ヘッダを
 自動的に認識します。
 デフォルトはC<MOJO_REVERSE_PROXY>環境変数の値です。
 
@@ -257,7 +253,29 @@ C<X-Forwarded-For>とC<X-Forwarded-HTTPS>ヘッダを
   workers => 10
 
 ワーカープロセスの数。デフォルトはC<4>。
-経験則では、CPUコアあたり2ワーカープロセスを設定するのがよいでしょう。
+経験則では、ほとんどがノンブロックの処理の場合は、
+CPUコアあたり2ワーカープロセスを設定するのがよいでしょう。
+ブロックする処理ではより多くの値を設定し、
+並列のC<clients>の値を減らすこと(C<1>程度に小さく)で利益を受けられます。
+
+=head1 属性
+
+L<Mojo::Server::Hypnotoad> implements the following attributes.
+
+=head2 prefork
+
+  my $prefork = $hypnotoad->prefork;
+  $hypnotoad  = $hypnotoad->prefork(Mojo::Server::Prefork->new);
+
+L<Mojo::Server::Prefork> object this server manages.
+
+=head2 upgrade_timeout
+
+  my $timeout = $hypnotoad->upgrade_timeout;
+  $hypnotoad  = $hypnotoad->upgrade_timeout(15);
+
+Maximum amount of time in seconds a zero downtime software upgrade may take
+before getting canceled, defaults to C<60>.
 
 =head1 メソッド
 
@@ -265,9 +283,15 @@ C<X-Forwarded-For>とC<X-Forwarded-HTTPS>ヘッダを
 メソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 configure
+
+  $hypnotoad->configure('hypnotoad');
+
+アプリケーションの設定を元にサーバーを設定します。
+
 =head2 C<run>
 
-    $toad->run('script/myapp');
+  $hypnotoad->run('script/myapp');
 
 サーバーを開始します。
 
@@ -275,6 +299,6 @@ C<X-Forwarded-For>とC<X-Forwarded-HTTPS>ヘッダを
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/13更新)
+(Mojolicious 5.03を反映)
 
 =cut
