@@ -76,7 +76,7 @@ HTTPレスポンスメッセージ。
 
 =head2 C<extract_start_line>
 
-  my $success = $res->extract_start_line(\$str);
+  my $bool = $res->extract_start_line(\$str);
 
 文字列からスタートラインを抽出します。
 
@@ -94,13 +94,13 @@ HTTPレスポンスメッセージ。
 
 =head2 C<is_empty>
 
-  my $success = $res->is_empty;
+  my $bool = $res->is_empty;
 
 これが、C<1xx>, C<204>あるいはCK304>レスポンスかどうかチェックします。
 
 =head2 C<is_status_class>
 
-  my $is_2xx = $res->is_status_class(200);
+  my $bool = $res->is_status_class(200);
 
 レスポンスのステータスクラスをチェックします。
 
@@ -108,6 +108,6 @@ HTTPレスポンスメッセージ。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/10更新)
+(Mojolicious 5.03を反映)
 
 =cut
