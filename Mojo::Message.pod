@@ -109,6 +109,7 @@ Mojo::Message - HTTPメッセージの基底クラス
   $msg      = $msg->body('Hello!');
 
 C<content>を取得あるいは置換します。
+[[Mojo::Content::MultiPart]]は自動的に[[Mojo::Content::Single]]をダウングレードされます。
 
 =head2 C<body_params>
 
@@ -152,8 +153,9 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 
 =head2 C<cookie>
 
-  my $cookie  = $msg->cookie('foo');
-  my @cookies = $msg->cookie('foo');
+  my $foo         = $msg->cookie('foo');
+  my @foo         = $msg->cookie('foo');
+  my ($foo, $bar) = $msg->cookie(['foo', 'bar']);
 
 メッセージのクッキーにアクセスします。
 通常は[[Mojo::Cookie::Request]]か[[Mojo::Cookie::Response]]オブジェクトです。
@@ -188,20 +190,18 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 
   # それ以外はMojo::DOMが提供するものを使う
   say $msg->dom->at('title')->text;
-  say $msg->dom->html->body->children->pluck('type')->uniq;
+  say $msg->dom->html->body->children->type->uniq;
 
 =head2 C<error>
 
-  my $err          = $msg->error;
-  my ($err, $code) = $msg->error;
-  $msg             = $msg->error('Parser error');
-  $msg             = $msg->error('Parser error', 500);
+  my $err = $msg->error;
+  $msg    = $msg->error({message => 'Parser error', advice => 500});
 
-パーサーのエラーとコード。
+メッセージのエラー。
 
 =head2 C<extract_start_line>
 
-  my $success = $msg->extract_start_line(\$str);
+  my $bool = $msg->extract_start_line(\$str);
 
 文字列からスタートラインを抽出します。
 これはサブクラスでオーバーロードされます。
@@ -251,21 +251,20 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 
 =head2 C<is_finished>
 
-  my $success = $msg->is_finished;
+  my $bool = $msg->is_finished;
 
 メッセージの解析/生成が終了しているかどうかをチェックします。
 
 =head2 C<is_limit_exceeded>
 
-  my $limit = $msg->is_limit_exceeded;
+  my $bool = $msg->is_limit_exceeded;
 
 メッセージがC<max_line_size>あるいはC<max_message_size>を
 超えていないかをチェックします。
 
 =head2 C<json>
 
-  my $hash  = $msg->json;
-  my $array = $msg->json;
+  my $value = $msg->json;
   my $value = $msg->json('/foo/bar');
 
 可能であれば[[Mojo::JSON]]を使ってJSONのメッセージボディを直接でコードします。
@@ -275,6 +274,7 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 完全なメッセージボディが到着するまで、呼び出してはいけません。
 メッセージボデ全体がメモリ上にロードされるので、
 大きすぎないようにする必要があります。
+これにはデフォルトで10BMの制限があります。
 
   # JSONの値の抽出
   say $msg->json->{foo}{bar}[23];
@@ -282,14 +282,18 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 
 =head2 C<param>
 
-  my @names = $msg->param;
-  my $foo   = $msg->param('foo');
-  my @foo   = $msg->param('foo');
+  my @names       = $msg->param;
+  my $foo         = $msg->param('foo');
+  my @foo         = $msg->param('foo');
+  my ($foo, $bar) = $msg->param(['foo', 'bar']);
 
 C<POST>のパラメーターにアクセスします。
 このメソッドはすべてのデータをキャッシュするので、
 完全なメッセージボディが到着する前に呼び出さないように
 注意する必要があります。
+メッセージボデ全体がメモリ上にロードされるので、
+大きすぎないようにする必要があります。
+これにはデフォルトで10BMの制限があります。
 
 =head2 C<parse>
 
@@ -303,6 +307,12 @@ C<POST>のパラメーターにアクセスします。
 
 スタートラインのバイトサイズ。
 
+=head2 text
+
+  my $str = $msg->text;
+
+C<body>を取り出して、キャラクターセットが[[Mojo::Content]]のC<charset>で抽出できれば、デコードしようと試みます。
+
 =head2 C<to_string>
 
   my $string = $msg->to_string;
@@ -311,8 +321,9 @@ C<POST>のパラメーターにアクセスします。
 
 =head2 C<upload>
 
-  my $upload  = $msg->upload('foo');
-  my @uploads = $msg->upload('foo');
+  my $foo         = $msg->upload('foo');
+  my @foo         = $msg->upload('foo');
+  my ($foo, $bar) = $msg->upload(['foo', 'bar']);
 
 C<multipart/form-data>でアップロードされたファイルにアクセスします。
 通常は[[Mojo::Upload]]です。
@@ -334,6 +345,6 @@ C<multipart/form-data>アップロードされたすべてのファイル。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/8更新)
+(Mojolicious 5.03を反映)
 
 =cut
