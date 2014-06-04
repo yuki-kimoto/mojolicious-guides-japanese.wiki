@@ -84,22 +84,18 @@ Mojo::Log - シンプルなロガー
   $log      = $log->level('debug');
 
 アクティブなログレベル。デフォルトは<debug>です。
+利用可能なログレベルはC<debug>,
+C<info>, C<warn>, C<error>とC<fatal>です。
+C<MOJO_LOG_LEVEL>環境変数でこの値を
+オーバーライドすることができます。
 
-以下のレベルが現在利用可能です。
+=head2 max_history_size
 
-=over 4
+  my $size = $log->max_history_size;
+  $log     = $log->max_history_size(5);
 
-=item debug
-
-=item info
-
-=item warn
-
-=item error
-
-=item fatal
-
-=back
+C<history>の中に保存するログメッセージの最大数。
+デフォルトは、C<10>.
 
 =head2 C<path>
 
@@ -112,12 +108,6 @@ C<handle>によって利用されるログファイルのパス。
 
 [[Mojo::Log]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 C<new>
-
-  my $log = Mojo::Log->new;
-
-新しい[[Mojo::Log]]オブジェクトを生成し、デフォルトのロガーのC<message>イベントを購読します。
 
 =head2 C<debug>
 
@@ -140,13 +130,6 @@ C<handle>によって利用されるログファイルのパス。
 
 致命的な(fatal)メッセージをログ出力する。
 
-=head2 C<format>
-
-  my $msg = $log->format(debug => 'Hi there!');
-  my $msg = $log->format(debug => 'Hi', 'there!');
-
-ログメッセージをフォーマットします。
-
 =head2 C<info>
 
   $log = $log->info('You are bad, but you prolly know already.');
@@ -156,13 +139,13 @@ C<handle>によって利用されるログファイルのパス。
 
 =head2 C<is_level>
 
-  my $is = $log->is_level('debug');
+  my $bool = $log->is_level('debug');
 
 ログレベルのチェック。
 
 =head2 C<is_debug>
 
-  my $is = $log->is_debug;
+  my $bool = $log->is_debug;
 
 デバッグ(debug)ログレベルかどうかのチェック。
 
@@ -174,19 +157,19 @@ C<handle>によって利用されるログファイルのパス。
 
 =head2 C<is_fatal>
 
-  my $is = $log->is_fatal;
+  my $bool = $log->is_fatal;
 
 致命的な(fatal)ログレベルかどうかのチェック。
 
 =head2 C<is_info>
 
-  my $is = $log->is_info;
+  my $bool = $log->is_info;
 
 情報(info)ログレベルかどうかのチェック。
 
 =head2 C<is_warn>
 
-  my $is = $log->is_warn;
+  my $bool = $log->is_warn;
 
 警告(warn)ログレベルかどうかのチェック。
 
@@ -196,6 +179,12 @@ C<handle>によって利用されるログファイルのパス。
   $log = $log->log(debug => 'This', 'too!');
 
 メッセージをログ出力する。
+
+=head2 C<new>
+
+  my $log = Mojo::Log->new;
+
+新しい[[Mojo::Log]]オブジェクトを生成し、デフォルトのロガーのC<message>イベントを購読します。
 
 =head2 C<warn>
 
@@ -208,6 +197,6 @@ C<handle>によって利用されるログファイルのパス。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/8更新)
+(Mojolicious 5.03を反映)
 
 =cut
