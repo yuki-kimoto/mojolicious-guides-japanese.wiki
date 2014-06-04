@@ -39,8 +39,15 @@ Mojo::Loader - ローダー
   my $index = $loader->data('Foo::Bar', 'index.html');
 
 クラスのC<DATA>セクションから埋め込まれたファイルを抽出します。
+最初にアクセスされたときに、すべてのファイルがキャッシュされます。
 
   say for keys %{$loader->data('Foo::Bar')};
+
+=head2 is_binary
+
+  my $bool = $loader->is_binary('Foo::Bar', 'test.png');
+
+クラスのC<DATA>セクション埋め込まれたファイルがBase64エンコードされているかをチェックします。
 
 =head2 C<load>
 
@@ -63,6 +70,6 @@ Mojo::Loader - ローダー
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/8更新)
+(Mojolicious 5.03を反映)
 
 =cut
