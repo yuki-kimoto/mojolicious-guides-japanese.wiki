@@ -15,13 +15,13 @@ Mojolicious::Command - コマンド基底クラス
   use Mojo::Base 'Mojolicious::Command';
 
   # 短い説明
-  has description => "My first Mojo command.\n";
+  has description => 'My first Mojo command.';
 
   # 短い使用方法のメッセージ
-  has usage => <<"EOF";
-  usage: $0 mycommand [OPTIONS]
+  has usage => <<EOF;
+  Usage: APPLICATION mycommand [OPTIONS]
 
-  These options are available:
+  Options:
     -s, --something   Does something.
   EOF
 
@@ -35,7 +35,7 @@ Mojolicious::Command - コマンド基底クラス
 
 [[Mojolicious::Command]]は[[Mojo]]コマンドの抽象基底クラスです。
 
-デフォルトで利用できるコマンドのリストについては[[Mojolicious::Commands]]を見てください。
+デフォルトで利用できるコマンドのリストについては[[Mojolicious::Commands]]のC<コマンド>の項目を見てください。
 
 =head1 属性
 
@@ -61,8 +61,8 @@ Mojolicious::Command - コマンド基底クラス
 
 =head2 C<quiet>
 
-  my $quiet = $command->quiet;
-  $command  = $command->quiet(1);
+  my $bool = $command->quiet;
+  $command = $command->quiet($bool);
 
 コマンドの出力の制限。
 
@@ -116,6 +116,14 @@ Mojolicious::Command - コマンド基底クラス
   $command = $command->create_rel_dir('foo/bar/baz');
 
 ポータブルに作業ディレクトリに対する相対ディレクトリを作成します。
+
+=head2 extract_usage
+
+  my $usage = $command->extract_usage;
+
+Extract usage message from the ファイルの
+
+このメソッドが呼び出されるファイルのSYNOPSISセクションから使用方法のメッセージを抽出します。
 
 =head2 C<help>
 
@@ -187,6 +195,6 @@ Mojolicious::Command - コマンド基底クラス
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/17更新)
+(Mojolicious 5.03を反映)
 
 =cut
