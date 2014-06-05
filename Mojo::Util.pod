@@ -58,10 +58,17 @@ C<->はC<::>に変換されます。
 
 クラス名をファイル名に変換します。
 
-  Foo::Bar -> foo_bar
-  FOO::Bar -> foobar
-  FooBar   -> foo_bar
-  FOOBar   -> foobar
+  # "foo_bar"
+  class_to_file 'Foo::Bar';
+
+  # "foobar"
+  class_to_file 'FOO::Bar';
+
+  # "foo_bar"
+  class_to_file 'FooBar';
+
+  # "foobar"
+  class_to_file 'FOOBar';
 
 =head2 C<class_to_path>
 
@@ -69,8 +76,11 @@ C<->はC<::>に変換されます。
 
 クラス名をパス名に変換します。
 
-  Foo::Bar -> Foo/Bar.pm
-  FooBar   -> FooBar.pm
+  # "Foo/Bar.pm"
+  class_to_path 'Foo::Bar';
+
+  # "FooBar.pm"
+  class_to_path 'FooBar';
 
 =head2 C<decamelize>
 
@@ -103,11 +113,17 @@ C<::>はC<->に変換されます。
 L<MOJO_FATAL_DEPRECATIONS>環境変数を設定すれば、
 変わりに例外を発生させることができます。
 
+=head2 dumper
+
+my $perl = dumper {some => 'data'};
+
+Perlのデータ構造を[[Data::Dumper]]でダンプします。
+
 =head2 C<encode>
 
   my $bytes = encode 'UTF-8', $chars;
 
-文字列をエンコードします。
+文字列をバイトにエンコードします。
 
 =head2 C<get_line>
 
@@ -118,9 +134,9 @@ L<MOJO_FATAL_DEPRECATIONS>環境変数を設定すれば、
 
 =head2 C<hmac_sha1_sum>
 
-  my $checksum = hmac_sha1_sum $str, $secret;
+  my $checksum = hmac_sha1_sum $bytes, 'passw0rd';
 
-文字列の HMAC-SHA1 チェックサムを生成します。
+バイトのためにHMAC-SHA1チェックサムを生成します。
 
 =head2 C<html_unescape>
 
@@ -132,13 +148,13 @@ L<MOJO_FATAL_DEPRECATIONS>環境変数を設定すれば、
 
   my $checksum = md5_bytes $bytes;
 
-バイナリ MD5 チェックサムを生成します。
+バイトのためにバイナリ MD5 チェックサムを生成します。
 
 =head2 C<md5_sum>
 
   my $checksum = md5_sum $bytes;
 
-MD5 チェックサムを生成します。
+バイトのためにMD5 チェックサムを生成します。
 
 =head2 C<monkey_patch>
 
@@ -156,13 +172,13 @@ MD5 チェックサムを生成します。
 
   my $str = punycode_decode $punycode;
 
-Punycode デコードします。
+RFC 3492で解説されているPunycode デコードします。
 
 =head2 C<punycode_encode>
 
   my $punycode = punycode_encode $str;
 
-Punycodeエンコードします。
+RFC 3492で解説されているPunycodeエンコードします。
 
 =head2 C<quote>
 
@@ -172,7 +188,7 @@ Punycodeエンコードします。
 
 =head2 C<secure_compare>
 
-  my $success = secure_compare $str1, $str2;
+  my $bool = secure_compare $str1, $str2;
 
 タイミングアタックを防ぐための定数時間比較アルゴリズム。
 
@@ -180,17 +196,17 @@ Punycodeエンコードします。
 
   my $checksum = sha1_bytes $bytes;
 
-バイナリ SHA1 チェックサムを生成します。
+バイトのためにバイナリ SHA1 チェックサムを生成します。
 
 =head2 C<sha1_sum>
 
   my $checksum = sha1_sum $bytes;
 
-SHA1 チェックサムを生成します。
+バイトのためにSHA1 チェックサムを生成します。
 
 =head2 C<slurp>
 
-  my $content = slurp '/etc/passwd';
+  my $bytes = slurp '/etc/passwd';
 
 ファイルからすべてのデータを一度に読み込みます。
 
@@ -211,7 +227,7 @@ HTTPヘッダの値を分割します。
 
 =head2 C<spurt>
 
-  $content = spurt $content, '/etc/passwd';
+  $bytes = spurt $bytes, '/etc/passwd';
 
 すべてのデータを一度にファイルに書き込みます。
 
@@ -229,11 +245,26 @@ HTTPヘッダの値を分割します。
 これはL<Time::HiRes>をとおしてモノトニッククロックが利用可能であれば、
 回復力のあるタイムジャンプを提供します。
 
+=head2 tablify
+
+  my $table = tablify [['foo', 'bar'], ['baz', 'yada']];
+
+テキストテーブルのための、行指向ジェネレーター。
+
+  # "foo   bar\nyada  yada\nbaz   yada\n"
+  tablify [['foo', 'bar'], ['yada', 'yada'], ['baz', 'yada']];
+
 =head2 C<trim>
 
   my $trimmed = trim $str;
 
 文字列の両端にある空白文字を除去します。
+
+=head2 unindent
+
+  my $unindented = unindent $str;
+
+複数行の文字列をアンインデントします。
 
 =head2 C<unquote>
 
@@ -246,13 +277,16 @@ HTTPヘッダの値を分割します。
   my $escaped = url_escape $str;
   my $escaped = url_escape $str, 'A-Za-z0-9\-\.\_\~';
 
-文字列を URL エスケープします。
+RFC 3986で解説されている文字列において、安全でない文字を
+パーセントエンコードします。
+このパターンのデフォルトはC<^A-Za-z0-9\-._~>です。
 
 =head2 C<url_unescape>
 
   my $str = url_unescape $escaped;
 
-文字列を URL アンエスケープします。
+RFC 3986で解説されている文字列のおいて
+パーセントエンコーディングされた文字をデコードします。
 
 =head2 C<xml_escape>
 
@@ -265,6 +299,6 @@ HTTPヘッダの値を分割します。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2013/6/16更新)
+(Mojolicious 5.03を反映)
 
 =cut
