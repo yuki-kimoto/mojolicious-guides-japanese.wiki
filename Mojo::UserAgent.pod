@@ -102,8 +102,12 @@ WebSocketのユーザーエージェントです。
 IPv6, TLS, SNI, IDNA, Comet (ロングポーリング), キープアライブ, コネクションポーリング, タイムアウト,
 クッキー、マルチパート、プロシキ、gzip圧縮、複数のイベントループをサポートしています。
 
-オプショナルなモジュール L<EV> (4.0+), L<IO::Socket::IP>(0.16+)
-L<IO::Socket::SSL>(1.75+) がもしインストールされているなら、
+すべての接続は、新しいプロセスがフォークされれば、自動的にリセットされます。
+これは複数のプロセスが、同じ[[Mojo::UserAgent]]オブジェクトを安全に共有する
+ことを許可します。
+
+オプショナルなモジュール L<EV> (4.0+), L<IO::Socket::IP>(0.20+)
+L<IO::Socket::SSL>(1.84+) がもしインストールされているなら、
 [[Mojo::IOLoop]]を通して透過的にサポートされます。
 個々の機能はL<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数によって無効にすることができます。
 
@@ -119,6 +123,7 @@ L<IO::Socket::SSL>(1.75+) がもしインストールされているなら、
   });
 
 トランザクションに関連させられないエラーが発生したときに発生します。
+処理できなければ、致命的です。
 
   $ua->on(error => sub {
     my ($ua, $err) = @_;
@@ -183,20 +188,6 @@ TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の�
   # クッキージャーを無効にする
   $ua->cookie_jar(0);
 
-=head2 C<http_proxy>
-
-  my $proxy = $ua->http_proxy;
-  $ua       = $ua->http_proxy('http://sri:secret@127.0.0.1:8080');
-
-HTTP と WebSocket のリクエストのために利用されるプロキシサーバ。
-
-=head2 C<https_proxy>
-
-  my $proxy = $ua->https_proxy;
-  $ua       = $ua->https_proxy('http://sri:secret@127.0.0.1:8080');
-
-HTTPSとWebSocketのリクエストのために利用されるプロキシサーバ。
-
 =head2 C<inactivity_timeout>
 
   my $timeout = $ua->inactivity_timeout;
@@ -244,19 +235,15 @@ TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境�
 ユーザーエージェントが、失敗する前までに辿るリダイレクトの最大数。
 デフォルトは C<MOJO_MAX_REDIRECTS> の値、または C<0> です。
 
-=head2 C<name>
+=head2 proxy
 
-  my $name = $ua->name;
-  $ua      = $ua->name('Mojolicious');
+  my $proxy = $ua->proxy;
+  $ua       = $ua->proxy(Mojo::UserAgent::Proxy->new);
 
-C<User-Agent> リクエストヘッダの値。デフォルトは C<Mojolicious (Perl)>。
+プロキシマネージャー。デフォルトは[[Mojo::UserAgent::Proxy]]オブジェクト。
 
-=head2 C<no_proxy>
-
-  my $no_proxy = $ua->no_proxy;
-  $ua          = $ua->no_proxy([qw(localhost intranet.mojolicio.us)]);
-
-プロキシサーバの使用を必要としないドメイン。
+  # 環境からプロキシサーバーを検知します。
+  $ua->proxy->detect;
 
 =head2 C<request_timeout>
 
@@ -271,6 +258,26 @@ C<User-Agent> リクエストヘッダの値。デフォルトは C<Mojolicious 
   # 全体の制限は5秒、接続には3秒が費やされるかもしれない。
   $ua->max_redirects(0)->connect_timeout(3)->request_timeout(5);
 
+=head2 server
+
+  my $server = $ua->server;
+  $ua        = $ua->server(Mojo::UserAgent::Server->new);
+
+アプリケーションサーバーの相対URLが一緒に処理されます。
+デフォルトは[[Mojo::UserAgent::Server]]です。
+
+  # 覗く
+  say for @{$ua->server->app->secrets};
+
+  # ログレベルの変更
+  $ua->server->app->log->level('fatal');
+
+  # 相対URLのブロッキングを処理するために現在利用されているポート
+  say $ua->server->url->port;
+
+  # 相対URLのノンブロッキングを処理するために現在利用されているポート
+  say $ua->server->nb_url->port;
+
 =head2 C<transactor>
 
   my $t = $ua->transactor;
@@ -278,6 +285,9 @@ C<User-Agent> リクエストヘッダの値。デフォルトは C<Mojolicious 
 
 トランザクションビルダー。
 デフォルトは[[Mojo::UserAgent::Transactor]]オブジェクトです。
+
+  # ユーザーエージェントの名前を変更
+  $ua->transactor->name('MyUA 1.0');
 
 =head1 メソッド
 
@@ -327,16 +337,28 @@ C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、�
 [[Mojo::UserAgent::Transactor]]のC<tx>メソッドで
 [[Mojo::Transaction::HTTP]]オブジェクトを生成します。
 
-  # クッキーを持ったリクエスト
-  my $tx = $ua->build_tx(GET => 'kraih.com');
-  $tx->req->cookies({name => 'foo', value => 'bar'});
-  $ua->start($tx);
+  # カスタムクッキーを持ったリクエスト
+$tx = $ua->start($tx);
+
+  # gzip圧縮を非アクティブにする
+  my $tx = $ua->build_tx(GET => 'example.com');
+  $tx->req->headers->remove('Accept-Encoding');
+  $tx = $ua->start($tx);
+
+  # ひとつのエラーを発生することによって、レスポンスを中断する
+  my $tx = $ua->build_tx(GET => 'example.com');
+  $tx->res->on(progress => sub {
+    my $res = shift;
+    return unless my $server = $res->headers->server;
+    $res->error({message => 'Oh noes, it is IIS!'}) if $server =~ /IIS/;
+  });
+  $tx = $ua->start($tx);
 
 =head2 C<build_websocket_tx>
 
   my $tx = $ua->build_websocket_tx('ws://example.com');
-  my $tx =
-    $ua->build_websocket_tx('ws://example.com' => {DNT => 1} => ['v1.proto']);
+  my $tx = $ua->build_websocket_tx(
+    'ws://example.com' => {DNT => 1} => ['v1.proto']);
 
 [[Mojo::UserAgent::Transactor]]のC<websocket>メソッドで
 [[Mojo::Transaction::HTTP]]オブジェクトを生成します。
@@ -350,7 +372,7 @@ C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、�
   my $tx = $ua->delete(
     'http://example.com' => {DNT => 1} => json => {a => 'b'});
 
-ブロッキングするHTTP C<DELETE>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
+ブロッキングするC<DELETE>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
 (メソッドを除いて)[[Mojo::UserAgent::Transactor]]のC<tx>とまったく同じ引数を受け取ります。
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
@@ -361,14 +383,6 @@ C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、�
     say $tx->res->body;
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
-
-=head2 C<detect_proxy>
-
-  $ua = $ua->detect_proxy;
-
-プロキシ情報のために C<HTTP_PROXY>, C<http_proxy>, C<HTTPS_PROXY>,
-C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
-自動的なプロキシの検知がC<MOJO_PROXY>環境変数で有効になります。
 
 =head2 C<get>
 
@@ -410,12 +424,6 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<need_proxy>
-
-  my $success = $ua->need_proxy('intranet.example.com');
-
-ドメインへのリクエストがプロキシサーバーを使用するかどうかをチェックします。
-
 =head2 C<options>
 
   my $tx = $ua->options('example.com');
@@ -425,7 +433,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   my $tx = $ua->options(
     'http://example.com' => {DNT => 1} => json => {a => 'b'});
 
-ブロッキングするHTTP C<OPTIONS>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
+ブロッキングするC<OPTIONS>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
 (メソッドを除いて)[[Mojo::UserAgent::Transactor]]のC<tx>とまったく同じ引数を受け取ります。
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
@@ -446,7 +454,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   my $tx = $ua->patch(
     'http://example.com' => {DNT => 1} => json => {a => 'b'});
 
-ブロッキングするHTTP C<PATCH>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
+ブロッキングするC<PATCH>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
 (メソッドを除いて)[[Mojo::UserAgent::Transactor]]のC<tx>とまったく同じ引数を受け取ります。
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
@@ -467,7 +475,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   my $tx = $ua->post(
     'http://example.com' => {DNT => 1} => json => {a => 'b'});
 
-ブロッキングするHTTP C<POST>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
+ブロッキングするC<POST>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
 (メソッドを除いて)[[Mojo::UserAgent::Transactor]]のC<tx>とまったく同じ引数を受け取ります。
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
@@ -483,7 +491,7 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
 
   my $tx = $ua->put('http://kraih.com');
 
-ブロッキングするHTTP C<PUT>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
+ブロッキングするC<PUT>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
 (メソッドを除いて)[[Mojo::UserAgent::Transactor]]のC<tx>とまったく同じ引数を受け取ります。
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
@@ -534,10 +542,25 @@ C<https_proxy>, C<NO_PROXY>, C<no_proxy> 環境変数をチェックします。
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
+C<Sec-WebSocket-Extensions>を設定することによって、
+C<permessage-deflate>圧縮をアクティブにすることができます。
+これはよりよりパフォーマンスをもたらすでしょう。
+しかし、コネクションあたりメモリ使用率は300KB上昇します。
+
+  my $headers = {'Sec-WebSocket-Extensions' => 'permessage-deflate'};
+  $ua->websocket('ws://example.com/foo' => $headers => sub {...});
+
+=head1 デバッグ
+
+いくらかの発展的な詳細な情報をC<STDERR>に出力するために、
+C<MOJO_USERAGENT_DEBUG>環境変数を設定することができます。
+
+  MOJO_USERAGENT_DEBUG=1
+
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2013/6/15)
+(Mojolicious 5.03を反映)
 
 =cut
