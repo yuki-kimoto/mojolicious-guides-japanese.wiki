@@ -134,6 +134,13 @@ WebSocketのメッセージが到達したときに発行されます。
 [[Mojo::Transaction::WebSocket]]は[[Mojo::Transaction]]からすべての属性
 を継承しており、次の新しい属性を実装しています。
 
+=head2 compressed
+
+  my $bool = $ws->compressed;
+  $ws      = $ws->compressed($bool);
+
+C<permessage-deflate>拡張でメッセージを圧縮します。
+
 =head2 C<handshake>
 
   my $handshake = $ws->handshake;
@@ -143,8 +150,8 @@ WebSocketのメッセージが到達したときに発行されます。
 
 =head2 C<masked>
 
-  my $masked = $ws->masked;
-  $ws        = $ws->masked(1);
+  my $bool = $ws->masked;
+  $ws      = $ws->masked($bool);
 
 XOR暗号文とランダムな32ビットのキーを持った外に出てゆくフレームのマスク。
 
@@ -161,14 +168,6 @@ WebSocketメッセージの最大バイトサイズ。
 [[Mojo::Transaction::WebSocket]]は[[Mojo::Transaction]]
 のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 C<new>
-
-  my $ws = Mojo::Transaction::WebSocket->new;
-
-新しい[[Mojo::Transaction::WebSocket]]オブジェクトを構築し、
-デフォルトのメッセージパーサーでC<frame>イベントを購読します。
-C<PING>とC<Close>フレームも自動的に処理されます。
 
 =head2 C<build_frame>
 
@@ -194,9 +193,18 @@ WebSocketのフレームを構築します。
   # Pong frame with FIN bit and payload
   say $ws->build_frame(1, 0, 0, 0, 10, 'Test 123');
 
+=head2 build_message
+
+  my $bytes = $ws->build_message({binary => $bytes});
+  my $bytes = $ws->build_message({text   => $bytes});
+  my $bytes = $ws->build_message({json   => {test => [1, 2, 3]}});
+  my $bytes = $ws->build_message($chars);z
+
+WebSocketメッセージを構築します。
+
 =head2 C<client_challenge>
 
-  my $success = $ws->client_challenge;
+  my $bool = $ws->client_challenge;
 
 WebSocketハンドシェイクのチャレンジをチェックします。
 エージェントのみによって利用されます。
@@ -260,6 +268,14 @@ WebSocketの接続を緩やかに終了する。
 
 ローカルインターフェースのポート。
 
+=head2 new
+
+  my $ws = Mojo::Transaction::WebSocket->new;
+
+新しい[[Mojo::Transaction::WebSocket]]オブジェクトを構築し、
+デフォルトのメッセージパーサーでC<frame>イベントを購読します。
+C<PING>とC<Close>フレームも自動的に処理されます。
+
 =head2 C<parse_frame>
 
   my $frame = $ws->parse_frame(\$bytes);
@@ -310,8 +326,7 @@ WebSocketのフレームを解析します。
   $ws = $ws->send({binary => $bytes});
   $ws = $ws->send({text   => $bytes});
   $ws = $ws->send({json   => {test => [1, 2, 3]}});
-  $ws = $ws->send([$fin, $rsv1, $rsv2, $rsv3, $op, $bytes]);
-  $ws = $ws->send(Mojo::ByteStream->new($chars));
+  $ws = $ws->send([$fin, $rsv1, $rsv2, $rsv3, $op, $payload]);
   $ws = $ws->send($chars);
   $ws = $ws->send($chars => sub {...});
 
@@ -342,6 +357,12 @@ Webサーバーの実装に利用されます。
 サーバー側でWebSocketデータを書き込みます。
 Webサーバーの実装に利用されます。
 
+=head2 with_compression
+
+  $ws->with_compression;
+
+Negotiate このWebSocket接続のためにC<permessage-deflate>拡張をネゴーシエイトします。
+
 =head1 デバッグ
 
 C<MOJO_WEBSOCKET_DEBUG>環境変数を設定すれば、さらなる詳細な情報をC<STDERR>
@@ -353,6 +374,6 @@ C<MOJO_WEBSOCKET_DEBUG>環境変数を設定すれば、さらなる詳細な情
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/15更新)
+(Mojolicious 5.03を反映)
 
 =cut
