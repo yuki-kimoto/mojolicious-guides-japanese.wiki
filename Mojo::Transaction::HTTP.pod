@@ -70,6 +70,18 @@ HTTPトランザクションのコンテナです。
 すべての属性を継承しており、次の新しい属性を
 実装しています。
 
+=head2 previous
+
+  my $previous = $tx->previous;
+  $tx          = $tx->previous(Mojo::Transaction::HTTP->new);
+
+この後に続いて起こったトランザクションの引きがねとなった
+以前のトランザクション。通常は[[Mojo::Transaction::HTTP]] オブジェクト。
+
+  # 前のリクエストのパス
+  say $tx->previous->previous->req->url->path;
+  say $tx->previous->req->url->path;
+
 =head1 メソッド
 
 [[Mojo::Transaction::HTTP]]は[[Mojo::Transaction]]からすべての
@@ -91,15 +103,24 @@ HTTPトランザクションのコンテナです。
 
 =head2 C<is_empty>
 
-  my $success = $tx->is_empty;
+  my $bool = $tx->is_empty;
 
 ヘッダリクエストあるいは、C<1xx>, C<204>,C<304>レスポンスかどうかをチェックします。
 
 =head2 C<keep_alive>
 
-  my $success = $tx->keep_alive;
+  my $bool = $tx->keep_alive;
 
 接続がキープアライブかどうかをチェックします。
+
+=head2 redirects
+
+  my $redirects = $tx->redirects;
+
+この後に続いて起こったトランザクションの引きがねとなった、すべての前のトランザクションのリストを返却します。
+
+  # すべての以前のリクエストのパス
+  say $_->req->url->path for @{$tx->redirects};
 
 =head2 C<server_read>
 
@@ -119,6 +140,6 @@ Webサーバーの実装に利用されます。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/15更新)
+(Mojolicious 5.03を反映)
 
 =cut
