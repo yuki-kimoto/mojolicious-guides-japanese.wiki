@@ -118,6 +118,8 @@
 
 =item * [[Mojo::UserAgent::CookieJar]] - HTTPユーザーエージェントのためのクッキージャー 
 
+=item * Mojo::UserAgent::Proxy - ユーザーエージェントのためのプロキシサーバー
+
 =item * [[Mojo::UserAgent::Transactor]] - ユーザーエージェントトランザクター
 
 =item * [[Mojo::Util]] - ポータブルなユーティリティ関数
