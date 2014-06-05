@@ -10,10 +10,9 @@ Mojolicious::Command::cgi - CGIコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::cgi;
-
-  my $cgi = Mojolicious::Command::cig->new;
-  $cgi->run(@ARGV);
+  Usage: APPLICATION cgi [OPTIONS]
+  Options:
+  --nph   Enable non-parsed-header mode.
 
 =head1 説明
 
@@ -22,6 +21,9 @@ Mojolicious::Command::cgi - CGIコマンド
 これはコアのコマンドです。
 いつでも有効になっていて、
 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドのリストについては[[Mojolicious::Commands]]のC<コマンド>の
+項目を見てください。
 
 =head1 属性
 
@@ -57,6 +59,6 @@ Mojolicious::Command::cgi - CGIコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/17更新)
+(Mojolicious 5.03を反映)
 
 =cut
