@@ -118,7 +118,7 @@
 
 =item * [[Mojo::UserAgent::CookieJar]] - HTTPユーザーエージェントのためのクッキージャー 
 
-=item * [[Mojo::UserAgent::Proxy]] - ユーザーエージェントのためのプロキシサーバー
+=item * [[Mojo::UserAgent::Proxy]] - ユーザーエージェントのプロキシマネージャー
 
 =item * [[Mojo::UserAgent::Transactor]] - ユーザーエージェントトランザクター
 
