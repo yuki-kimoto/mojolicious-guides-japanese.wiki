@@ -32,6 +32,150 @@ Mojolicious - リアルタイムWebフレームワーク
 
 素晴らしいドキュメントである[[Mojolicious::Guides]]を見てください。
 
+=head1 フック
+
+[[Mojolicious]]は並べられた順で次のフックを発行します。
+
+  $app->hook(after_dispatch => sub {...});
+
+=head2 after_build_tx
+
+トランザクションが構築された直後、かつ HTTP リクエストが解析される前に
+発生します。
+
+  $app->hook(after_build_tx => sub {
+    my ($tx, $app) = @_;
+    ...
+  });
+
+これはとても強力なフックで簡単には利用されるべきではないでしょう。より進んだ機能としてアップロードの
+進捗バーなどに利用できますが、埋め込まれたアプリケーションでは機能しないということに
+注意してください。
+(トランザクションとアプリケーションのインスタンスが渡されます。)
+
+=head2 before_dispatch
+
+静的ファイルサーバーとルーターが仕事を開始する直前に発生します。
+
+  $app->hook(before_dispatch => sub {
+    my $c = shift;
+    ...
+  });
+
+入ってくるリクエストや、その他の前処理タスクを書き換えるのにとても有用です。
+(デフォルトのコントローラオブジェクトが渡されます)
+
+=head2 after_static
+
+静的ファイルサーバーが生成した静的ファイルの応答の後に発生します。
+
+  $app->hook(after_static => sub {
+    my $c = shift;
+    ...
+  });
+
+ほとんどの場合は静的ファイルのレスポンスの後処理のために利用されます。
+(デフォルトのコントローラーオブジェクトを渡されます。)
+
+=head2 before_routes
+
+静的ファイルサーバーが静的ファイルをサーブすべきかどうか決定した後、
+ルーターが仕事を開始する前に発生します。
+
+  $app->hook(before_routes => sub {
+    my $c = shift;
+    ...
+  });
+
+ほとんどの場合はカスタムディスパッチャーのためか、
+メトリクスを収集するために利用されます。
+(デフォルトのコントローラーオブジェクトが渡されます。)
+
+=head2 around_action
+
+アクションが実行されたすぐ後にフックが発行され、それをラップします。
+チェーンを続けたい場合は、次のフックヘ手動で進めなければなりません。
+デフォルトのアクションのディスパッチはチェーンの最後のフックです。
+あなたのものは、その前に実行されます。
+
+  $app->hook(around_action => sub {
+    my ($next, $c, $action, $last) = @_;
+    ...
+    return $next->();
+  });
+
+これはとても強力なフックで、軽い気持ちで利用されるべきではありません。
+たとえば、追加の引数をアクションに渡したり、
+戻り値を違った方法で処理したりすることができます。
+(次のフックに導くコールバック、現在のコントローラーオブジェクト、
+アクションコールバック、このアクションがエンドポイントである場合の
+フラグが渡されます。)
+
+=head2 before_render
+
+レンダラーによって生成されたコンテンツの前に、フックが発行されます。
+このフックは動的な性質のために、順序がばらばらで呼びだれることに
+注意してください。
+埋め込みのアプリケーションでは、描画しているアプリケーションでだけ
+動くでしょう。
+
+  $app->hook(before_render => sub {
+    my ($c, $args) = @_;
+    ...
+  });
+
+ほとんどの場合、レンダラーに渡される引数を
+事前に処理するために利用されます。
+(現在のコントローラーオブジェクトと描画の引数が渡されます。)
+
+=head2 after_render
+
+部分的ではないコンテンツがレンダラーによって生成された後に発生します。
+このフックは動的な性質のために、適切でなく実行される可能性があり、
+埋め込みのアプリケーションの場合はレンダリングしているアプリケーションのため
+だけに働くことに注意してください。
+
+  $app->hook(after_render => sub {
+    my ($c, $output, $format) = @_;
+    ...
+  });
+
+ほとんどの場合は、動的に生成されたコンテンツの後処理に利用されます。
+(現在のコントローラーオブジェクト、コンテンツへのリファレンス、フォーマットが渡されます。)
+
+=head2 after_dispatch
+
+描画されたコンテンツの後に、逆順で発生します。
+このフックは動的な性質のために、適切でなく実行される可能性があり、
+埋め込みのアプリケーションの場合はレンダリングしているアプリケーションのため
+だけに働くことに注意してください。
+
+  $app->hook(after_dispatch => sub {
+    my $c = shift;
+    ...
+  });
+
+外にでていくレスポンスを再編集し、タスクを後処理するのに便利です。
+(コントローラーオブジェクトが渡されます。)
+
+=head2 around_dispatch
+
+C<before_dispatch>の直前に発生し、ディスパッチプロセス全体をラップします。
+ですので、チェーンを続けたいときは手動でC<next>フックを進めなければなりません。
+[[Mojolicious::Controller]]のC<render_exception>メソッドによるデフォルトの例外処理は、
+チェーンの最初フックと最後のディスパッチの呼び出しです。
+あなたのものはその間にあります。
+
+  $app->hook(around_dispatch => sub {
+    my ($next, $c) = @_;
+    $next->();
+  });
+
+これはとても強力なフックで簡単には利用されるべきではありませんが、
+たとえば、アプリケーションの広い例外をカスタマイズすることができます。
+ツールボックスの中でとても強力なものと考えられます。
+(次のフックに続くクロージャーと現在のコントローラーのオブジェクトが渡されます。)
+
 =head1 属性
 
 [[Mojolicious]] は [[Mojo]] から全ての属性を継承しており、 以下の新しい
@@ -61,27 +205,24 @@ Mojolicious - リアルタイムWebフレームワーク
   my $mode = $app->mode;
   $app     = $app->mode('production');
 
-あなたのアプリケーションの動作モード。
-デフォルトは、環境変数 C<MOJO_MODE> の値、または C<development> です。
-Mojo は現在のモードを元にしてログファイルに名前をつけ、
-C<development> 以外のモードでは制限されたログ出力となるでしょう。
+アプリケーションのオペレーションモード、
+デフォルトは、C<MOJO_MODE>とC<PLACK_ENV>からの値、
+あるいはC<development>です。
 
-アプリケーションにモードごとのロジックを追加したいのであれば、
-アプリケーションに C<$mode_mode> という名前のサブルーチンを加えることが
-できます。
+C<startup>が呼ばれる直前に、Mojoliciousは現在のモード
+をピックアップし、その後にログファイルに名前をつけます、
+C<development>以外の値の場合は、ログのレベルはC<debug>からC<info>に
+上げらます。
 
-  sub development_mode {
-    my $self = shift;
-  }
+=head2 moniker
 
-  sub production_mode {
-    my $self = shift;
-  }
+  my $moniker = $app->moniker;
+  $app        = $app->moniker('foo_bar');
 
-C<startup>とモード指定のメソッドが呼び出される直前に、Mojoliciousは現在のモードを取得し
-ログファイルの名前を決定し、その後に、
-C<development>以外の値であれば
-ログレベルをC<debug>からC<info>に上げるでしょう。
+このアプリケーションのモニカー。設定ファイルのためのデフォルトの
+ファイル名としてしばしば利用されます。
+[[Mojo::Util]]のC<decamelize>でアプリケーションクラスを
+デキャメライズしたものがデフォルトの値です。
 
 =head2 C<plugins>
 
@@ -129,15 +270,21 @@ startup メソッドの中で、アプリケーションに URL のエンドポ�
   # コントローラーをロードするために他の名前空間を追加
   push @{$app->routes->namespaces}, 'MyApp::Controller';
 
-=head2 C<secret>
+=head2 secrets
 
-  my $secret = $app->secret;
-  $app       = $app->secret('passw0rd');
+  my $secrets = $app->secrets;
+  $app        = $app->secrets(['passw0rd']);
 
-署名付きクッキーなどに使われる秘密のパスフレーズで、それほど安全ではない
-アプリケーション名をデフォルトとします。ですので、変更すべきです!!!
-安全でないデフォルトを使用している限り、ログファイルには、パスフレーズを
-変えるようあなたに注意するデバッグメッセージがあるでしょう。
+署名付きクッキーのための秘密のパスフレーズで、
+デフォルトはこのアプリケーションのC<moniker>の値です。
+これはあまりセキュアではありませんので、変更すべきです。
+セキュアではないデフォルトを使っている限り、
+ログファイルの中に、パスフレーズを変えるように思い起こさせる
+デバッグメッセージが出力されます。
+けれども、それらすべては確認のためです。
+パスフレーズを回転させることによって存在しているすべての書名つきクッキーを
+無効にすることなしに、セキュリティを向上させることができます。
+新しいものは先頭に追加し、後ろから取り除いてください。
 
 =head2 C<sessions>
 
@@ -151,6 +298,14 @@ L<Mojolicious::Sessions> オブジェクトです。
 
   # すべてのセッションのために利用されるクッキー名を変更する
   $app->sessions->cookie_name('mysession');
+
+=head2 validator
+
+  my $validator = $app->validator;
+  $app          = $app->validator(Mojolicious::Validator->new);
+
+パラメーターを検証します。
+デフォルトは[[Mojolicious::Validator]]オブジェクトです。
 
 =head2 C<static>
 
@@ -180,14 +335,17 @@ L<Mojolicious::Static> オブジェクトです。
 [[Mojolicious]] は [[Mojo]] から全てのメソッドを継承しており、以下の新しい
 メソッドを実装しています。
 
-=head2 C<new>
+=head2 build_controller
+ 
+  my $c = $app->build_controller;
+  my $c = $app->build_controller(Mojo::Transaction::HTTP->new);
+  my $c = $app->build_controller(Mojolicious::Controller->new);
 
-  my $app = Mojolicious->new;
+C<controller_class>でデフォルトのコントローラーオブジェクトを
+構築します。
 
-新しい [[Mojolicious]] アプリケーションを構築します。
-ホームディレクトリを自動的に検知し、現在の実行モードに基いてロギングを
-準備します。
-レンダラ、静的ディスパッチャ、プラグインのデフォルトセットも準備します。
+  # アプリケーションからテンプレートを描画
+  my $foo = $app->build_controller->render_to_string(template => 'foo');
 
 =head2 C<build_tx>
 
@@ -195,24 +353,27 @@ L<Mojolicious::Static> オブジェクトです。
 
 トランザクションビルダー。デフォルトは[[Mojo::Transaction::HTTP]]オブジェクト。
 
+[[Mojo::Transaction::HTTP]]オブジェクトを構築し、
+C<after_build_tx>フックを発行します。
+
 =head2 C<defaults>
 
-  my $defaults = $app->defaults;
-  my $foo      = $app->defaults('foo');
-  $app         = $app->defaults({foo => 'bar'});
-  $app         = $app->defaults(foo => 'bar');
+  my $hash = $app->defaults;
+  my $foo  = $app->defaults('foo');
+  $app     = $app->defaults({foo => 'bar'});
+  $app     = $app->defaults(foo => 'bar');
 
 [[Mojolicious::Controller]]のC<stash>のための
 デフォルト値です。新しいリクエストのたびに設定されます。
 
-  # 値の削除
+  # 値を取り除く
   my $foo = delete $app->defaults->{foo};
 
 =head2 C<dispatch>
 
   $app->dispatch($c);
 
-Mojolicious アプリケーションの心臓部で、リクエストごとに静的ディスパッチャ、
+[[Mojolicious]]アプリケーションの心臓部で、リクエストごとに静的ディスパッチャ、
 ルートディスパッチャを呼び出し、それらに [[Mojolicious::Controller]]
 オブジェクトを渡します。
 
@@ -221,7 +382,7 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
   $app->handler(Mojo::Transaction::HTTP->new);
   $app->handler(Mojolicious::Controller->new);
 
-デフォルトコントローラを準備し、リクエストごとの処理を呼び出します。
+デフォルトコントローラを準備し、リクエストごとにC<around_dispatch>フックを発行します。
 
 =head2 C<helper>
 
@@ -241,139 +402,30 @@ Mojolicious アプリケーションの心臓部で、リクエストごとに�
   % cache->{foo} = 'bar';
   %= cache->{foo}
 
-=head2 C<hook>
+=head2 hook
 
   $app->hook(after_dispatch => sub {...});
 
-名前付きイベントへのフックを追加することにより [[Mojolicious]] を拡張します。
+フックで[[Mojolicious]]を拡張します。
+すべてのリクエストで無差別にコードを共有することを可能にします。
+利用できるフックのすべてのリストはC<フック>を見てください。
 
-  # すでにレスポンスコードが定義されていれば、ディスパッチャは実行されない。
+  # すでに定義されているレスポンスコードがあれば、ディスパッチャーは実行されません
   $app->hook(before_dispatch => sub {
     my $c = shift;
-    $c->render(text => 'Skipped dispatchers!')
-      if $c->req->url->path->contains('/do_not_dispatch');
+    $c->render(text => 'Skipped static file server and router!')
+      if $c->req->url->path->to_route =~ /do_not_dispatch/;
   });
 
-以下のイベントが利用でき、記載された順序で実行されます。
+=head2 C<new>
 
-=over 2
+  my $app = Mojolicious->new;
 
-=item B<after_build_tx>
-
-トランザクションが構築された直後、かつ HTTP リクエストが解析される前に
-発生します。
-
-  $app->hook(after_build_tx => sub {
-    my ($tx, $app) = @_;
-    ...
-  });
-
-これはとても強力なフックで簡単には利用されるべきではないでしょう。より進んだ機能としてアップロードの
-進捗バーなどに利用できますが、埋め込まれたアプリケーションでは機能しないということに
-注意してください。
-(トランザクションとアプリケーションのインスタンスが渡されます。)
-
-=item B<before_dispatch>
-
-静的ファイルサーバーとルーターが仕事を開始する直前に発生します。
-
-  $app->hook(before_dispatch => sub {
-    my $c = shift;
-    ...
-  });
-
-入ってくるリクエストや、その他の前処理タスクを書き換えるのにとても有用です。
-(デフォルトのコントローラオブジェクトが渡されます)
-
-=item B<after_static>
-
-静的ファイルサーバーが生成した静的ファイルの応答の後に発生します。
-
-  $app->hook(after_static => sub {
-    my $c = shift;
-    ...
-  });
-
-ほとんどの場合は静的ファイルのレスポンスの後処理のために利用されます。
-(デフォルトのコントローラーオブジェクトを渡されます。)
-
-=item B<after_dispatch>
-
-レスポンスが表示された後に発行されます。このフックのコールバックは
-逆順で実行されます。
-このフックは、その動的な性質により、 C<after_static_dispatch> の前に
-起動できることに注意してください。
-
-  $app->hook(after_dispatch => sub {
-    my $c = shift;
-  });
-
-全ての種類の後処理タスクに有用です。
-(現在のコントローラインスタンスが渡されます)
-
-=item B<before_routes>
-
-静的ファイルサーバーが静的ファイルをサーブすべきかどうか決定した後、
-ルーターが仕事を開始する前に発生します。
-
-  $app->hook(before_routes => sub {
-    my $c = shift;
-    ...
-  });
-
-ほとんどの場合はカスタムディスパッチャーのためか、
-メトリクスを収集するために利用されます。
-(デフォルトのコントローラーオブジェクトが渡されます。)
-
-=item B<after_render>
-
-部分的ではないコンテンツがレンダラーによって生成された後に発生します。
-このフックは動的な性質のために、適切でなく実行される可能性があり、
-埋め込みのアプリケーションの場合はレンダリングしているアプリケーションのため
-だけに働くことに注意してください。
-
-  $app->hook(after_render => sub {
-    my ($c, $output, $format) = @_;
-    ...
-  });
-
-ほとんどの場合は、動的に生成されたコンテンツの後処理に利用されます。
-(現在のコントローラーオブジェクト、コンテンツへのリファレンス、フォーマットが渡されます。)
-
-=item B<after_dispatch>
-
-描画されたコンテンツの後に、逆順で発生します。
-このフックは動的な性質のために、適切でなく実行される可能性があり、
-埋め込みのアプリケーションの場合はレンダリングしているアプリケーションのため
-だけに働くことに注意してください。
-
-  $app->hook(after_dispatch => sub {
-    my $c = shift;
-    ...
-  });
-
-外にでていくレスポンスを再編集し、タスクを後処理するのに便利です。
-(コントローラーオブジェクトが渡されます。)
-
-=item B<around_dispatch>
-
-C<before_dispatch>の直前に発生し、ディスパッチプロセス全体をラップします。
-ですので、チェーンを続けたいときは手動でC<next>フックを進めなければなりません。
-[[Mojolicious::Controller]]のC<render_exception>メソッドによるデフォルトの例外処理は、
-チェーンの最初フックと最後のディスパッチの呼び出しです。
-あなたのものはその間にあります。
-
-  $app->hook(around_dispatch => sub {
-    my ($next, $c) = @_;
-    $next->();
-  });
-
-これはとても強力なフックで簡単には利用されるべきではありませんが、
-たとえば、アプリケーションの広い例外をカスタマイズすることができます。
-ツールボックスの中でとても強力なものと考えられます。
-(次のフックに続くクロージャーと現在のコントローラーのオブジェクトが渡されます。)
-
-=back
+新しい [[Mojolicious]] アプリケーションを構築し、C<startup>を呼び出します。
+ホームディレクトリを自動的に検知し、現在の実行モードに基いてロギングを
+準備します。
+レンダラ、静的ディスパッチャ、プラグインのデフォルトセット、
+デフォルトの例外を処理するC<around_dispatch>フックを準備します。
 
 =head2 C<plugin>
 
@@ -415,7 +467,7 @@ C<プラグイン>の項目で見ることができます。
     my $self = shift;
   }
 
-=head1 ヘルパー
+=head1 オートロード
 
 上記の属性とメソッドに加えて、Mojoliciousのインスタンスにおいてヘルパーを呼び出すことができます。
 これは[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]からすべての
@@ -426,6 +478,6 @@ C<プラグイン>の項目で見ることができます。
 
   $app->log->debug($app->dumper({foo => 'bar'}));
 
-(2013/6/16更新)
+(Mojolicious 5.03を反映)
 
 =cut
