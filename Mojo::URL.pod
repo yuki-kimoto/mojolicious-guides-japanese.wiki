@@ -81,8 +81,8 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 
 =head2 C<userinfo>
 
-  my $userinfo = $url->userinfo;
-  $url         = $url->userinfo('root:pass%3Bw0rd');
+  my $info = $url->userinfo;
+  $url     = $url->userinfo('root:pass%3Bw0rd');
 
 このURLのユーザー情報の部分。
 
@@ -90,13 +90,6 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 
 [[Mojo::URL]]は[[Mojo::Base]]のすべてのメソッドを継承し、
 次の新しいメソッドを実装しています。
-
-=head2 C<new>
-
-  my $url = Mojo::URL->new;
-  my $url = Mojo::URL->new('http://127.0.0.1:3000/foo?f=b&baz=2#foo');
-
-新しい[[Mojo::URL]]オブジェクトを構築します。
 
 =head2 C<authority>
 
@@ -111,6 +104,15 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 
 URLを複製します。
 
+=head2 host_port
+
+  my $host_port = $url->host_port;
+
+C<host>とC<port>の正規化されたバージョンです。
+
+  # "xn--da5b0n.net:8080"
+  Mojo::URL->new('http://☃.net:8080/test')->host_port;
+
 =head2 C<ihost>
 
   my $ihost = $url->ihost;
@@ -123,9 +125,16 @@ punycode形式のこのURLのホストの部分。
 
 =head2 C<is_abs>
 
-  my $is_abs = $url->is_abs;
+  my $bool = $url->is_abs;
 
 絶対 URL であるかどうかのチェック。
+
+=head2 C<new>
+
+  my $url = Mojo::URL->new;
+  my $url = Mojo::URL->new('http://127.0.0.1:3000/foo?f=b&baz=2#foo');
+
+新しい[[Mojo::URL]]オブジェクトを構築します。
 
 =head2 C<parse>
 
@@ -160,6 +169,12 @@ URLの解析。
 
   # "http://mojolicio.us/perldoc/Mojo/DOM/HTML"
   Mojo::URL->new('http://mojolicio.us/perldoc/Mojo/')->path('DOM/HTML');
+
+=head2 path_query
+
+  my $path_query = $url->path_query;
+
+C<path">とC<query>の正規化されたバージョンです。
 
 =head2 C<protocol>
 
@@ -211,19 +226,46 @@ URLの解析。
   my $rel = $url->to_rel;
   my $rel = $url->to_rel(Mojo::URL->new('http://kraih.com/foo'));
 
-絶対URLを相対URLに変換します。
+C<base>か提供されたベースURLを使って絶対URLを相対URLに変換します。
+
+  # "http://example.com/foo/baz.xml?test=123"
+  Mojo::URL->new('baz.xml?test=123')
+    ->to_abs(Mojo::URL->new('http://example.com/foo/bar.html'));
+
+  # "http://examplze.com/baz.xml?test=123"
+  Mojo::URL->new('/baz.xml?test=123')
+    ->to_abs(Mojo::URL->new('http://example.com/foo/bar.html'));
+
+  # "http://example.com/foo/baz.xml?test=123"
+  Mojo::URL->new('//example.com/foo/baz.xml?test=123')
+    ->to_abs(Mojo::URL->new('http://example.com/foo/bar.html'));
 
 =head2 C<to_string>
 
   my $str = $url->to_string;
-  my $str = "$url";
 
 URLを文字列に変換します。
+
+=head1 演算子
+
+[[Mojo::URL]]は次の演算子をオーバーロードしています。
+
+=head2 真偽値
+
+  my $bool = !!$url;
+
+いつでも真。
+
+=head2 文字列化
+
+  my $str = "$url";
+
+C<to_string>のエイリアス。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/15更新)
+(Mojolicious 5.03を反映)
 
 =cut
