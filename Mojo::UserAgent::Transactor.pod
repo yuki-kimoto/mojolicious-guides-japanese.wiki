@@ -38,18 +38,12 @@ Mojo::UserAgent::Transactor - ユーザーエージェントトランザクタ�
   $t             = $t->generators({foo => sub {...}});
 
 コンテンツのジェネレーターを登録します。
+デフォルトでC<form>とC<json>がすでに定義されています。
 
 =head1 メソッド
 
 [[Mojo::UserAgent::Transactor]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 C<new>
-
-  my $t = Mojo::UserAgent::Transactor->new;
-
-新しいトランザクターを構築して、
-C<form>とC<json>コンテンツジェネレーターを登録します。
 
 =head2 C<add_generator>
 
@@ -62,6 +56,13 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
   my ($proto, $host, $port) = $t->endpoint(Mojo::Transaction::HTTP->new);
 
 トランザクションの実際のエンドポイント。
+
+=head2 C<new>
+
+  my $t = Mojo::UserAgent::Transactor->new;
+
+新しいトランザクターを構築して、
+C<form>とC<json>コンテンツジェネレーターを登録します。
 
 =head2 C<peer>
 
@@ -102,44 +103,63 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
 リクエストのための、用途の広い一般的な目的の
 [[Mojo::Transaction::HTTP]]トランザクションビルダー。
 
-  # 生成されたリクエストを調査する
+  # DNTヘッダーとコンテンツを持ったカスタムGETリクエストを生成して覗く。
   say $t->tx(GET => 'example.com' => {DNT => 1} => 'Bye!')->req->to_string;
 
-  # レスポンスのストリーミング
-  my $tx = $t->tx(GET => 'http://example.com');
-  $tx->res->content->unsubscribe('read')->on(read => sub { say $_[1] });
-
-  # カスタムソケット
+  # このトランザクションを処理するためにカスタムソケットを使う
   my $tx = $t->tx(GET => 'http://example.com');
   $tx->connection($sock);
 
-  # クエリパラメーターを生成する
+  # レスポンスコンテンツをSTDOUTにストリームする
+  my $tx = $t->tx(GET => 'http://example.com');
+  $tx->res->content->unsubscribe('read')->on(read => sub { say $_[1] });
+
+  # ファイルからコンテンツをストリームしたPUTリクエスト
+  my $tx = $t->tx(PUT => 'http://example.com');
+  $tx->req->content->asset(Mojo::Asset::File->new(path => '/foo.txt'));
+
+  # クエリパラメーターのついたGETリクエスト
   my $tx = $t->tx(GET => 'http://example.com' => form => {a => 'b'});
 
-  # カスタム文字コードでフォームジェネレータを使う
+  # "application/json"コンテンツのついたPOSTリクエスト
   my $tx = $t->tx(
-    PUT => 'http://example.com' => form => {a => 'b'} => charset => 'UTF-8');
+    POST => 'http://example.com' => json => {a => 'b', c => [1, 2, 3]});
 
-  # 同じ名前の複数のフォームの値
-  my $tx = $t->tx(PUT => 'http://example.com' => form => {a => [qw(b c d)]});
-
-  # ファイルからストリームしてマルチパートでアップロードする
+  # P"application/x-www-form-urlencoded"コンテンツがついたPOSTリクエスト
   my $tx = $t->tx(
-    PUT => 'http://example.com' => form => {mytext => {file => '/foo.txt'}});
+    POST => 'http://example.com' => form => {a => 'b', c => 'd'});
 
-  # メモリ上のコンテンツをマルチパートでアップロードする
+  # SHIFT_JISにエンコードされたフォームの値がついたPUTリクエスト
+  my $tx = $t->tx(
+    PUT => 'example.com' => form => {a => 'b'} => charset => 'Shift_JIS');
+
+  # 同じ名前を共有しているフォームの値を持ったPOSTリクエスト
+  my $tx = $t->tx(POST => 'http://example.com' => form => {a => [qw(b c d)]});
+
+  # "multipart/form-data"コンテンツのついたPOSTリクエスト
   my $tx = $t->tx(
     POST => 'http://example.com' => form => {mytext => {content => 'lala'}});
 
-  # 同じ名前でマルチパートでファイルをアップロードする
+  # アップロードがファイルからストリームされるPOSTリクエスト
+  my $tx = $t->tx(
+    POST => 'http://example.com' => form => {mytext => {file => '/foo.txt'}});
+
+  # アップロードがアッセトからストリームされるPOSTリクエスト
+  my $asset = Mojo::Asset::Memory->new->add_chunk('lalala');
+  my $tx    = $t->tx(
+    POST => 'http://example.com' => form => {mytext => {file => $asset}});
+
+  # 複数のファイルが同じ名前を共有するPOSTリクエスト
   my $tx = $t->tx(POST => 'http://example.com' =>
     form => {mytext => [{content => 'first'}, {content => 'second'}]});
 
-  # ファイル名とヘッダーを持ったカスタマイズされたアップロード
+  # フォームの値とカスタマイズされたアップロード(ファイル名とヘッダ)がついたPOSTリクエスト
   my $tx = $t->tx(POST => 'http://example.com' => form => {
-    myzip => {
-      file           => Mojo::Asset::Memory->new->add_chunk('lalala'),
-      filename       => 'foo.zip',
+    a      => 'b',
+    c      => 'd',
+    mytext => {
+      content        => 'lalala',
+      filename       => 'foo.txt',
       'Content-Type' => 'text/plain'
     }
   });
@@ -155,8 +175,8 @@ C<multipart/form-data>コンテンツタイプに自動的にアップロード�
 
 =head2 C<websocket>
 
-  my $tx = $t->websocket('ws://localhost:3000');
-  my $tx = $t->websocket('ws://localhost:3000' => {DNT => 1});
+  my $tx = $t->websocket('ws://example.com');
+  my $tx = $t->websocket('ws://example.com' => {DNT => 1} => ['v1.proto']);
 
 WebSocketハンドシェイクリクエストのための
 多用途の[[Mojo::Transaction::WebSocket]]のビルダー。
@@ -165,6 +185,6 @@ WebSocketハンドシェイクリクエストのための
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/15更新)
+(Mojolicious 5.03を反映)
 
 =cut
