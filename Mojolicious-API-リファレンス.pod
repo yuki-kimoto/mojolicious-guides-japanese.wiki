@@ -120,6 +120,8 @@
 
 =item * [[Mojo::UserAgent::Proxy]] - ユーザーエージェントのプロキシマネージャー
 
+=item * [[Mojo::UserAgent::Server]] - アプリケーションサーバー
+
 =item * [[Mojo::UserAgent::Transactor]] - ユーザーエージェントトランザクター
 
 =item * [[Mojo::Util]] - ポータブルなユーティリティ関数
