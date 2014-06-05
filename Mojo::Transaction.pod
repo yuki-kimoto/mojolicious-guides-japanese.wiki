@@ -77,18 +77,6 @@ Mojo::Transaction - トランザクションの基底クラス
 
 ローカルインターフェースのポート。
 
-=head2 C<previous>
-
-  my $previous = $tx->previous;
-  $tx          = $tx->previous(Mojo::Transaction->new);
-
-この後に続いて起こったトランザクションの引きがねとなった
-以前のトランザクション。
-
-  # 以前のリクエストのパス
-  my $previous = $tx->previous;
-  $tx          = $tx->previous(Mojo::Transaction->new);
-
 =head2 C<remote_port>
 
   my $remote_port = $tx->remote_port;
@@ -115,9 +103,11 @@ Mojo::Transaction - トランザクションの基底クラス
 
 =head2 C<client_close>
 
-  $tx->client_close;
+  $tx->client_close(1);
 
-トランザクションが閉じられた。
+トランザクションが閉じられた。デフォルトでは実際のコネクションを閉じることは
+想定されていません。ユーザーエージェントを実装するために、
+利用されます。
 
 =head2 C<client_read>
 
@@ -140,20 +130,20 @@ Mojo::Transaction - トランザクションの基底クラス
 
 =head2 C<error>
 
-  my $message          = $message->error;
-  my ($message, $code) = $message->error;
+  my $err = $tx->error;
 
 パーサーのエラーとコード。
+トランザクションのエラー。通常はC<success>と一緒に利用されます。
 
 =head2 C<is_finished>
 
-  my $success = $tx->is_finished;
+  my $bool = $tx->is_finished;
 
 トランザクションが終了したかどうかをチェックします。
 
 =head2 C<is_websocket>
 
-  my $is_websocket = $tx->is_websocket;
+  my $bool = $tx->is_writing;
 
 トランザクションがWebSocketかどうかをチェックします。
 
@@ -209,8 +199,9 @@ Webサーバーを実装するのに利用されます。
   # 意味のある例外処理
   if (my $res = $tx->success) { say $res->body }
   else {
-    my ($err, $code) = $tx->error;
-    say $code ? "$code response: $err" : "Connection error: $err";
+    my $err = $tx->error;
+    die "$err->{code} response: $err->{message}" if $err->{code};
+    die "Connection error: $err->{message}";
   }
 
 エラーメッセージはトランザクションオブジェクトのC<error>メソッドから
@@ -220,6 +211,6 @@ Webサーバーを実装するのに利用されます。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/14更新)
+(Mojolicious 5.03を反映)
 
 =cut
