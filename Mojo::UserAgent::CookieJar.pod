@@ -68,19 +68,19 @@ HTTPユーザーエージェントのための最小限で緩やかなのクッ�
 
 =head2 C<extract>
 
-  $jar = $jar->extract($tx);
+  $jar->extract(Mojo::Transaction::HTTP->new);
 
 トランザクションからクッキーを抽出します。
 
 =head2 C<find>
 
-  my @cookies = $jar->find($url);
+  my @cookies = $jar->find(Mojo::URL->new);
 
 入れ物の中から[[Mojo::URL]]オブジェクトに対応する[[Mojo::Cookie::Request]]オブジェクトを探します。
 
 =head2 C<inject>
 
-  $jar = $jar->inject($tx);
+  $jar->inject(Mojo::Transaction::HTTP->new);
 
 トランザクションの中にクッキーを注入します。
 
@@ -88,6 +88,6 @@ HTTPユーザーエージェントのための最小限で緩やかなのクッ�
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/15更新)
+(Mojolicious 5.03を反映)
 
 =cut
