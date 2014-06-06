@@ -6,16 +6,23 @@ Mojolicious::Command::eval - Evalコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::eval;
+  Usage: APPLICATION eval [OPTIONS] CODE
 
-  my $eval = Mojolicious::Command::eval->new;
-  $eval->run;
+  ./myapp.pl eval 'say app->ua->get("/")->res->body'
+  ./myapp.pl eval -v 'app->home'
+  ./myapp.pl eval -V 'app->renderer->paths'
+
+  Options:
+    -v, --verbose   Print return value to STDOUT.
+    -V              Print returned data structure to STDOUT.
 
 =head1 説明
 
 [[Mojolicious::Command::eval]]はアプリケーションのコードを実行します。
 
 いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
@@ -51,6 +58,6 @@ Mojolicious::Command::eval - Evalコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/18更新)
+(Mojolicious 5.03を反映)
 
 =cut
