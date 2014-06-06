@@ -8,16 +8,15 @@ Mojolicious::Command::generate - 生成コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::generate;
-
-  my $generator = Mojolicious::Command::generate->new;
-  $generator->run(@ARGV);
+  Usage: APPLICATION generate GENERATOR [OPTIONS]
 
 =head1 説明
 
 [[Mojolicious::Command::generate]]は利用可能なジェネレータを一覧表示します。
 
 いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
@@ -38,13 +37,6 @@ Mojolicious::Command::generate - 生成コマンド
   $generator = $generator->hint('Foo!');
 
 利用可能なジェネレーターコマンドの後に表示される短いヒント。
-
-=head2 C<usage>
-
-  my $usage  = $generator->usage;
-  $generator = $generator->usage('Foo!');
-
-ヘルプ画面で利用されるこのコマンドの使用方法の情報。
 
 =head2 C<message>
 
@@ -78,6 +70,6 @@ Mojo::Command::Generateです。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/18更新)
+(Mojolicious 5.03を反映)
 
 =cut
