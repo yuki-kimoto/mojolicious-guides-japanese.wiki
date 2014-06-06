@@ -8,16 +8,22 @@ Mojolicious::Command::test - 試験コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::test;
+  Usage: APPLICATION test [OPTIONS] [TESTS]
 
-  my $test = Mojolicious::Command::test->new;
-  $test->run(@ARGV);
+    ./myapp.pl test -v
+    ./myapp.pl test t/foo.t
+    ./myapp.pl test t/foo/*.t
+
+  Options:
+    -v, --verbose   詳細なデバッグ情報をSTDERRに出力
 
 =head1 説明
 
 [[Mojolicious::Command::test]]はtディレクトリにあるアプリケーションの試験を実行します。
 
 これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
@@ -53,6 +59,6 @@ Mojolicious::Command::test - 試験コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/19更新)
+(Mojolicious 5.03を反映)
 
 =cut
