@@ -8,11 +8,17 @@ Mojolicious::Commands - コマンドラインインターフェース
 
 =head1 使い方
 
-  use Mojolicious::Commands;
+  Usage: APPLICATION COMMAND [OPTIONS]
 
-  # コマンドラインインターフェース
-  my $commands = Mojolicious::Commands->new;
-  $commands->run(@ARGV);
+  Tip: CGI and PSGI environments can be automatically detected very often and
+       work without commands.
+
+  Options (for all commands):
+    -h, --help          特定のコマンドのより多くの情報を取得する
+        --home <path>   アプリケーションのホームディレクトリのパス。
+                        デフォルトはMOJO_HOMEの値か、自動的に検知される。
+    -m, --mode <name>   アプリケーションのオペレーティングモード。デフォルトは
+                        MOJO_MODE/PLACK_ENVの値か「development」
 
 =head1 説明
 
@@ -20,47 +26,37 @@ Mojolicious::Commands - コマンドラインインターフェース
 
 これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
 
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
+
 =head1 コマンド
 
 以下のコマンドがデフォルトで利用できます。
-
-=head2 C<help>
-
-  $ mojo
-  $ mojo help
-  $ ./myapp.pl help
-
-短い説明と共に利用できるコマンドを一覧表示します。
-
-  $ mojo help <command>
-  $ ./myapp.pl help <command>
-
-短い説明とともにコマンドの利用できるオプションを一覧表示します。
 
 =head2 C<cgi>
 
   $ script/myapp cgi
 
-CGIをバックエンドにしてアプリケーションを開始します。
+CGIをバックエンドにしてアプリケーションを開始するために[[Mojolicious::Command::cgi]]を使用します。
+通常は自動的に検知されます。
 
 =head2 C<cpanify>
 
   $ mojo cpanify -u sri -p secr3t Mojolicious-Plugin-Fun-0.1.tar.gz
 
-ファイルのCPANへのアップロード
+ファイルのCPANへのアップロードするために[[Mojolicious::Command::cpanify]]を使用する。
 
 =head2 C<daemon>
 
   $ ./myapp.pl daemon
 
 スタンドアロンのHTTP 1.1サーバーをバックエンドにして
-アプリケーションを開始します。
+アプリケーションを開始するために[[Mojolicious::Command::daemon]]を使用します。
 
 =head2 C<eval>
 
   $ ./myapp.pl eval 'say app->home'
 
-アプリケーションのコードを実行します。
+アプリケーションのコードを実行しするために[[Mojolicious::Command::eval]]を使用します。
 
 =head2 C<generate>
 
@@ -80,58 +76,77 @@ CGIをバックエンドにしてアプリケーションを開始します。
   $ mojo generate app <AppName>
 
 完全な機能を備えた[[Mojolicious]]アプリケーションのために
-アプリケーションのディレクトリ構造を生成します。
+アプリケーションのディレクトリ構造を生成するために[[Mojolicious::Command::generate::app]]を使用します。
 
 =head2 C<generate lite_app>
 
   $ mojo generate lite_app
 
-完全な機能を持つ[[Mojolicious::Lite]]アプリケーションを生成します。
+完全な機能を持つ[[Mojolicious::Lite]]アプリケーションを生成するために[[Mojolicious::Command::generate::lite_app]]
+を使用します。
 
 =head2 C<generate makefile>
 
   $ mojo generate makefile
 
-アプリケーションのためにC<Makefile.PL>ファイルを生成します。
+アプリケーションのためにC<Makefile.PL>ファイルを生成するために、
+[[Mojolicious::Command::generate::makefile]]を使用します。
 
 =head2 C<generate plugin>
 
   $ mojo generate plugin <PluginName>
 
-完全な機能を持つ[[Mojolicious]]プラグインのディレクトリ構造を生成します。
+完全な機能を持つ[[Mojolicious]]プラグインのディレクトリ構造を生成するために、
+[[Mojolicious::Command::generate::plugin]]を使用します。
 
 =head2 C<get>
 
   $ mojo get http://mojolicio.us
   $ script/myapp get /foo
 
-リモートホストあるいはローカルアプリケーションにGETリクエストを実行します。
+リモートホストあるいはローカルアプリケーションにGETリクエストを実行するために、
+[[Mojolicious::Command::get]]を使用します。
+
+=head2 C<help>
+
+  $ mojo
+  $ mojo help
+  $ ./myapp.pl help
+
+短い説明と共に利用できるコマンドを一覧表示します。
+
+  $ mojo help <command>
+  $ ./myapp.pl help <command>
+
+短い説明とともにコマンドの利用できるオプションを一覧表示します。
 
 =head2 C<inflate>
 
   $ myapp.pl inflate
 
 C<DATA>セクションの埋め込みファイルを
-本当のファイルに変換します。
+本当のファイルに変換するために[[Mojolicious::Command::inflate]]を使用します。
 
 =head2 C<prefork>
 
   $ ./myapp.pl prefork
 
-スタンドアロンのプリフォークのHTTPとWebSocketサーバーでアプリケーションを開始します。
+スタンドアロンのプリフォークのHTTPとWebSocketサーバーでアプリケーションを開始するために
+[[Mojolicious::Command::prefork]]を使用します。
 
 =head2 C<psgi>
 
   $ ./myapp.pl psgi
 
-C<PSGI>をバックエンドにしてアプリケーションを開始します。
+C<PSGI>をバックエンドにしてアプリケーションを開始するために、
+[[Mojolicious::Command::psgi]]を使用します。
 
 =head2 C<routes>
 
   $ myapp.pl routes
   $ script/myapp routes
 
-アプリケーションのルートを一覧表示します。
+アプリケーションのルートを一覧表示するために[[Mojolicious::Command::routes]]を使用します。
 
 =head2 C<test>
 
@@ -139,7 +154,7 @@ C<PSGI>をバックエンドにしてアプリケーションを開始します�
   $ script/myapp test
   $ script/myapp test t/foo.t
 
-C<t>ディレクトリで試験を実行します。
+C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::test]]を使用します。
 
 =head2 C<version>
 
@@ -147,7 +162,7 @@ C<t>ディレクトリで試験を実行します。
   $ ./myapp.pl version
 
 インストールされているコアあるいはオプショナルなモジュールのバージョン情報
-を一覧表示します。デバッグのときにとても便利です。
+を一覧表示するために[[Mojolicious::Command::version]]を使用します。デバッグのときにとても便利です。
 
 =head1 属性
 
@@ -215,7 +230,6 @@ C<t>ディレクトリで試験を実行します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-
-(2013/10/4更新)
+(Mojolicious 5.03を反映)
 
 =cut
