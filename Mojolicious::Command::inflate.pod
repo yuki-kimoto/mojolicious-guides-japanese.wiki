@@ -8,10 +8,7 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::inflate;
-
-  my $inflate = Mojolicious::Command::inflate->new;
-  $inflate->run(@ARGV);
+  Usage: APPLICATION inflate
 
 =head1 説明
 
@@ -19,6 +16,8 @@ Mojolicious::Command::inflate - Inflateコマンド
 テンプレートと静的ファイルを本当のファイルに出力します。
 
 これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
@@ -55,6 +54,6 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/19更新)
+(Mojolicious 5.03を反映)
 
 =cut
