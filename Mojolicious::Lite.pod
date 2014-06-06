@@ -62,8 +62,14 @@ Mojolicious::Lite - 小さなリアルタイムWebフレームワーク
   $ ./myapp.pl cgi
   ...CGI output...
 
+  $ ./myapp.pl get /
+  Hello World!
+
   $ ./myapp.pl
   ...利用可能なコマンドが表示(あるいは自動的に環境が検知される)...
+
+アプリケーションをどのようにデプロイするかの情報は、
+[[Mojolicious::Guides::Cookbook]]のC<デプロイメント>の項目を見てください。
 
 =head2 スタート
 
@@ -129,16 +135,48 @@ C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicio
 
   use Mojolicious::Lite;
 
-  # リクエストとレスポンスの情報にアクセス
+  # リクエストの情報にアクセス
   get '/agent' => sub {
     my $self = shift;
     my $host = $self->req->url->to_abs->host;
     my $ua   = $self->req->headers->user_agent;
-    $self->res->headers->header('X-Bender' => 'Bite my shiny metal ass!');
     $self->render(text => "Request by $ua reached $host.");
   };
 
+  # リクエストボディをエコーして、レスポンスのついたカスタムヘッダを送信
+  post '/echo' => sub {
+    my $self = shift;
+    $self->res->headers->header('X-Bender' => 'Bite my shiny metal ass!');
+    $self->render(data => $self->req->body);
+  };
+
   app->start;
+
+You can test the more advanced examples right from the command line with
+L<Mojolicious::Command::get>.
+
+  $ ./myapp.pl get -v -M POST -c 'test' /echo
+
+=head2 Built-in C<exception> and C<not_found> pages
+
+During development you will encounter these pages whenever you make a mistake,
+they are gorgeous and contain a lot of valuable information that will aid you
+in debugging your application.
+
+  use Mojolicious::Lite;
+
+  # Not found (404)
+  get '/missing' => sub { shift->render('does_not_exist') };
+
+  # Exception (500)
+  get '/dies' => sub { die 'Intentional error' };
+
+  app->start;
+
+You can even use CSS selectors with L<Mojolicious::Command::get> to extract
+only the information you're actually interested in.
+
+  $ ./myapp.pl get /dies '#error'
 
 =head2 ルート名
 
