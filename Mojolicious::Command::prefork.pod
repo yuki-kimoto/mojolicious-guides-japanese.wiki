@@ -1,10 +1,10 @@
 =encoding utf8
 
+[[Mojolicious API リファレンス]]
+
 =head1 名前
 
 Mojolicious::Command::prefork - プリフォークコマンド
-
-[[Mojolicious API リファレンス]]
 
 =head1 使い方
 
