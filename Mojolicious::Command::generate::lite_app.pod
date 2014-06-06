@@ -8,16 +8,15 @@ Mojolicious::Command::generate::lite_app - Liteアプリケーションの生成
 
 =head1 使い方
 
-  use Mojolicious::Command::generate::lite_app;
-
-  my $app = Mojolicious::Command::generate::lite_app->new;
-  $app->run(@ARGV);
+  Usage: APPLICATION generate lite_app [NAME]
 
 =head1 説明
 
 [[Mojolicious::Command::generate::lite_app]]はアプリケーションのジェネレーターです。
 
 いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
@@ -55,6 +54,6 @@ L<Mojo::Command>からすべてのメソッドを継承しており、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/18更新)
+(Mojolicious 5.03を反映)
 
 =cut
