@@ -14,6 +14,7 @@ Mojolicious::Command::Generate::app - アプリケーション生成コマンド
 
 [[Mojolicious::Command::Generate::app]]はアプリケーションのジェネレーターです。
 
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
