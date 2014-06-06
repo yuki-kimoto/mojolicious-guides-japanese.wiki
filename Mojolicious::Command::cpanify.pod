@@ -8,10 +8,14 @@ Mojolicious::Command::cpanify - Cpanifyコマンド
 
 =head1 SYNOPSIS
 
-  use Mojolicious::Command::cpanify;
+  Usage: APPLICATION cpanify [OPTIONS] [FILE]
 
-  my $cpanify = Mojolicious::Command::cpanify->new;
-  $cpanify->run(@ARGV);
+  mojo cpanify -u sri -p secr3t Mojolicious-Plugin-MyPlugin-0.01.tar.gz
+
+  Options:
+    -p, --password <password>   PAUSE password.
+    -u, --user <name>           PAUSE username.
+
 
 =head1 DESCRIPTION
 
@@ -19,6 +23,9 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 
 いつでも有効になっていて、
 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目
+をみてください。
 
 =head1 属性
 
@@ -55,6 +62,6 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/17更新)
+(Mojolicious 5.03を反映)
 
 =cut
