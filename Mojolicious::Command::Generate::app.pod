@@ -8,14 +8,12 @@ Mojolicious::Command::Generate::app - アプリケーション生成コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::Generate::app;
-
-  my $app = Mojolicious::Command::Generate::app->new;
-  $app->run(@ARGV);
+  Usage: APPLICATION generate app [NAME]
 
 =head1 説明
 
 [[Mojolicious::Command::Generate::app]]はアプリケーションのジェネレーターです。
+
 
 =head1 属性
 
