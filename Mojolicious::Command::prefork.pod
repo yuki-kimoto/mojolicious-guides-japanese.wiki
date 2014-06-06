@@ -4,6 +4,8 @@
 
 Mojolicious::Command::prefork - プリフォークコマンド
 
+[[Mojolicious API リファレンス]]
+
 =head1 使い方
 
   Usage: APPLICATION prefork [OPTIONS]
@@ -45,44 +47,44 @@ Mojolicious::Command::prefork - プリフォークコマンド
 [[Mojolicious::Command::prefork]]は[[Mojo::Server::Prefork]]のバックエンドで
 アプリケーションを開始します。
 
-This is a core command, that means it is always enabled and its code a good
-example for learning to build new commands, you're welcome to fork it.
+いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
 
-See L<Mojolicious::Commands/"COMMANDS"> for a list of commands that are
-available by default.
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
-=head1 ATTRIBUTES
+=head1 属性
 
-L<Mojolicious::Command::prefork> inherits all attributes from
-L<Mojolicious::Command> and implements the following new ones.
+[[Mojolicious::Command::prefork]]は[[Mojolicious::Command]]を継承しており、
+次の新しいものを実装しています。
 
-=head2 description
+=head2 説明
 
   my $description = $prefork->description;
   $prefork        = $prefork->description('Foo!');
 
-Short description of this command, used for the command list.
+このコマンドの短い説明。コマンドの一覧のために利用されます。
 
 =head2 usage
 
   my $usage = $prefork->usage;
   $prefork  = $prefork->usage('Foo!');
 
-Usage information for this command, used for the help screen.
+このコマンドの使用方法。ヘルプ画面のために使用されます。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojolicious::Command::prefork> inherits all methods from
-L<Mojolicious::Command> and implements the following new ones.
+[[Mojolicious::Command::prefork]]は[[Mojolicious::Command]]のすべてのメソッド
+を継承しており、次の新しいメソッドを実装しています。
 
 =head2 run
 
   $prefork->run(@ARGV);
 
-Run this command.
+このコマンドを実行します。
 
-=head1 SEE ALSO
+=head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(Mojolicious 5.03を反映)
 
 =cut
