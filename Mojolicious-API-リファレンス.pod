@@ -152,6 +152,8 @@
 
 =item * [[Mojolicious::Command::inflate]] - Inflateコマンド
 
+=item * [[Mojolicious::Command::prefork]] - プリフォークコマンド
+
 =item * [[Mojolicious::Command::psgi]] - PSGIコマンド
 
 =item * [[Mojolicious::Command::routes]] - ルート(Routes)コマンド
