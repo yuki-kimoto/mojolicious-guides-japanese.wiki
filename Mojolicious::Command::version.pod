@@ -8,10 +8,7 @@ Mojolicious::Command::version - バージョンコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::version;
-
-  my $v = Mojolicious::Command::version->new;
-  $v->run(@ARGV);
+  Usage: APPLICATION version
 
 =head1 説明
 
@@ -19,6 +16,10 @@ Mojolicious::Command::version - バージョンコマンド
 表示します。
 
 これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
@@ -54,6 +55,6 @@ Mojolicious::Command::version - バージョンコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/19更新)
+(Mojolicious 5.03を反映)
 
 =cut
