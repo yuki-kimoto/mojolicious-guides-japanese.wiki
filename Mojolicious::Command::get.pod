@@ -8,16 +8,36 @@ Mojolicious::Command::get - Getコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::get;
+  Usage: APPLICATION get [OPTIONS] URL [SELECTOR|JSON-POINTER] [COMMANDS]
 
-  my $get = Mojolicious::Command::get->new;
-  $get->run(@ARGV);
+  ./myapp.pl get /
+  mojo get mojolicio.us
+  mojo get -v -r google.com
+  mojo get -v -H 'Host: mojolicious.org' -H 'DNT: 1' mojolicio.us
+  mojo get -M POST -c 'trololo' mojolicio.us
+  mojo get mojolicio.us 'head > title' text
+  mojo get mojolicio.us .footer all
+  mojo get mojolicio.us a attr href
+  mojo get mojolicio.us '*' attr id
+  mojo get mojolicio.us 'h1, h2, h3' 3 text
+  mojo get https://api.metacpan.org/v0/author/SRI /name
+
+  Options:
+    -C, --charset <charset>     Charset of HTML/XML content, defaults to auto
+                                detection.
+    -c, --content <content>     Content to send with request.
+    -H, --header <name:value>   Additional HTTP header.
+    -M, --method <method>       HTTP method to use, defaults to "GET".
+    -r, --redirect              Follow up to 10 redirects.
+    -v, --verbose               Print request and response headers to STDERR.
 
 =head1 説明
 
 [[Mojolicious::Command::get]]は[[Mojo::UserAgent]]のコマンドインターフェースです。
 
 これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
@@ -53,6 +73,6 @@ Mojolicious::Command::get - Getコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/18更新)
+(Mojolicious 5.03を反映)
 
 =cut
