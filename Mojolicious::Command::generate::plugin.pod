@@ -8,15 +8,14 @@ Mojolicious::Command::generate::plugin - プラグイン生成コマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::generate::plugin;
-
-  my $plugin = Mojolicious::Command::generate::plugin->new;
-  $plugin->run(@ARGV);
+  Usage: APPLICATION generate plugin [NAME]
 
 =head1 説明
 
 [[Mojolicious::Command::generate::plugin]]は完全に機能する[[Mojolicious]]
 プラグインのディレクトリ構造を生成します。
+
+デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
@@ -52,6 +51,6 @@ Mojolicious::Command::generate::plugin - プラグイン生成コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/18更新)
+(Mojolicious 5.03を反映)
 
 =cut
