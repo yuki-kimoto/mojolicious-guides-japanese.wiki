@@ -12,38 +12,29 @@ Mojolicious::Command::prefork - プリフォークコマンド
     ./myapp.pl prefork -l http://127.0.0.1:8080 -l https://[::]:8081
 
   Options:
-    -A, --accepts <number>               Number of connections for workers to
-                                         accept, defaults to 1000.
-    -a, --accept-interval <seconds>      Accept interval, defaults to 0.025.
-    -b, --backlog <size>                 Listen backlog size, defaults to
-                                         SOMAXCONN.
-    -c, --clients <number>               Maximum number of concurrent clients,
-                                         defaults to 1000.
-    -G, --graceful-timeout <seconds>     Graceful timeout, defaults to 20.
-    -g, --group <name>                   Group name for process.
-        --heartbeat-interval <seconds>   Heartbeat interval, defaults to 5.
-    -H, --heartbeat-timeout <seconds>    Heartbeat timeout, defaults to 20.
-    -i, --inactivity <seconds>           Inactivity timeout, defaults to the
-                                         value of MOJO_INACTIVITY_TIMEOUT or
-                                         15.
-        --lock-file <path>               Path to lock file, defaults to a
-                                         random file.
-    -L, --lock-timeout <seconds>         Lock timeout, defaults to 1.
-    -l, --listen <location>              One or more locations you want to
-                                         listen on, defaults to the value of
-                                         MOJO_LISTEN or "http://*:3000".
-        --multi-accept <number>          Number of connection to accept at
-                                         once, defaults to 50.
-    -P, --pid-file <path>                Path to process id file, defaults to
-                                         a random file.
-    -p, --proxy                          Activate reverse proxy support,
-                                         defaults to the value of
-                                         MOJO_REVERSE_PROXY.
-    -r, --requests <number>              Maximum number of requests per
-                                         keep-alive connection, defaults to
-                                         25.
-    -u, --user <name>                    Username for process.
-    -w, --workers <number>               Number of workers, defaults to 4.
+    -A, --accepts <number>               アクセプトするワーカーのためのコネクションの数。
+                                         デフォルトは1000。
+    -a, --accept-interval <seconds>      アクセプトの間隔、デフォルトは0.025.
+    -b, --backlog <size>                 リッスンバックログのサイズ、デフォルトはSOMAXCONN。
+    -c, --clients <number>               並列クライアントの最大数。デフォルトは1000。
+    -G, --graceful-timeout <seconds>     グレースフルタイムアウト、デフォルトは20。
+    -g, --group <name>                   プロセスのためのグループ名。
+        --heartbeat-interval <seconds>   ハートビートの間隔。デフォルトは5。
+    -H, --heartbeat-timeout <seconds>    ハートビートのタイムアウト。デフォルトは20。
+    -i, --inactivity <seconds>           インアクティビティタイムアウト。デフォルトは
+                                         MOJO_INACTIVITY_TIMEOUTの値か15。
+        --lock-file <path>               ロックファイルのパス。デフォルトはランダムなファイル。
+    -L, --lock-timeout <seconds>         ロックのタイムアウト。デフォルトは、1。
+    -l, --listen <location>              リッスンしたいひとつかひとつ以上の位置。
+                                         デフォルトはMOJO_LISTENの値か"http://*:3000".
+        --multi-accept <number>          一度に受け付けるアクセプトの接続の数。デフォルトは50。
+    -P, --pid-file <path>                プロセスIDファイルのパス。デフォルトはランダムなファイル。
+    -p, --proxy                          アクティブなリバースプロキシのサポート。デフォルトは、
+                                         MOJO_REVERSE_PROXYの値。
+    -r, --requests <number>              キープアライブコネクションあたりのリクエスト数の最大。
+                                         デフォルトは25。
+    -u, --user <name>                    プロセスのユーザー名。
+    -w, --workers <number>               ワーカーの数。デフォルトは4。
 
 =head1 説明
 
