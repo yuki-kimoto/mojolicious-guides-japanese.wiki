@@ -4,17 +4,17 @@
 
 =head1 名前
 
-Mojolicious::Routes - いつでもルートで行き先を発見する
+Mojolicious::Routes - いつでもルーティングで行き先を発見する
 
 =head1 使い方
 
   use Mojolicious::Routes;
 
-  # 簡単なルート
+  # 簡単なルーティング
   my $r = Mojolicious::Routes->new;
   $r->route('/')->to(controller => 'blog', action => 'welcome');
 
-  # より高度なルート
+  # 高度なルーティング
   my $blog = $r->under('/blog');
   $blog->get('/list')->to('blog#list');
   $blog->get('/:id' => [id => qr/\d+/])->to('blog#show', id => 23);
@@ -22,7 +22,7 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
 =head1 説明
 
-[[Mojolicious::Routes]]は有名なルートパターンのとても強力な実装で、
+[[Mojolicious::Routes]]は有名なルーティングパターンのとても強力な実装で、
 [[Mojolicious]] Webフレームワークの中心です。
 より多くのことを知りたいなら、[[Mojolicious::Guides::Routing]]を見てください。
 
@@ -61,7 +61,7 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
   my $hidden = $r->hidden;
   $r         = $r->hidden([qw(attr has new)]);
 
-ルートで隠されるコントローラーのメソッドと属性。
+ルーティングで隠されるコントローラーのメソッドと属性。
 
 =head2 C<namespaces>
 
@@ -78,7 +78,7 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
   my $shortcuts = $r->shortcuts;
   $r            = $r->shortcuts({foo => sub { ... }});
 
-このルートのためにすべての追加的なルートのショートカットを格納します。
+このルーティングのためにすべての追加的なルーティングのショートカットを格納します。
 
 =head1 メソッド
 
@@ -89,13 +89,13 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
   $r = $r->add_condition(foo => sub { ... });
 
-新しい条件をこのルートのために追加します。
+新しい条件をこのルーティングのために追加します。
 
 =head2 C<add_shortcut>
 
   $r = $r->add_shortcut(foo => sub { ... });
 
-新しいショートカットをこのルートのために追加します。
+新しいショートカットをこのルーティングのために追加します。
 
 =head2 C<auto_render>
 
@@ -103,21 +103,27 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
 自動的な描画。
 
+=head2 continue
+
+  $r->continue(Mojolicious::Controller->new);
+
+ディスパッチチェーンを継続して、すべてのアクションのために[[Mojolicious]]のC<around_action>フックを発行します。
+
 =head2 C<dispatch>
 
-  my $e = $r->dispatch(Mojolicious::Controller->new);
+   my $bool = $r->dispatch(Mojolicious::Controller->new);
 
-[[Mojolicious::Routes::Match]]でルートをマッチし、ディスパッチします。
+C<match>でルーティングをマッチし、C<continue>ディスパッチします。
 
 =head2 C<hide>
 
   $r = $r->hide('new');
 
-コントローラーのメソッドあるいは属性をルートから隠します。
+コントローラーのメソッドあるいは属性をルーティングから隠します。
 
 =head2 C<is_hidden>
 
-  my $success = $r->is_hidden('foo');
+  my $bool = $r->is_hidden('foo');
 
 コントローラーメソッドあるいは属性がルーターから隠されているかどうかをチェックします。
 
@@ -125,8 +131,14 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
 
   my $route = $r->lookup('foo');
 
-[[Mojolicious::Routes::Route]]のC<find>を使って名前によってルートを見つけ、
+[[Mojolicious::Routes::Route]]のC<find>を使って名前によってルーティングを見つけ、
 次の参照のために、すべての結果をキャッシュします。
+
+=head2 match
+
+  $r->match(Mojolicious::Controller->new);
+
+[[Mojolicious::Routes::Match]]を使ってルートをマッチします。
 
 =head2 C<route>
 
@@ -135,12 +147,15 @@ Mojolicious::Routes - いつでもルートで行き先を発見する
   my $route = $r->route('/:action', action => qr/\w+/);
   my $route = $r->route(format => 0);
 
-新しいネストされた子供をこのルートに追加します。
+新しいネストされた子供をこのルーティングに追加します。
+
+すべてのHTTPリクエストメソッドにマッチするルーティングのための低レベルなジェネレーター。
+[[Mojolicious::Routes::Route]]オブジェクトを返却します。
 
 =head1 参照
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/23更新)
+(Mojolicious 5.03を反映)
 
 =cut
