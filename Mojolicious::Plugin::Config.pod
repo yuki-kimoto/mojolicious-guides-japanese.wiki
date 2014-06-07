@@ -46,6 +46,8 @@ C<mode>を指定して拡張することができます。
 デフォルトのコンフィグのファイル名はアプリケーションクラスは
 [[Mojolicious]]のC<moniker>メソッドの値から生成されます。
 
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
 =head1 オプション
 
 =head2 C<default>
@@ -68,7 +70,8 @@ C<mode>を指定して拡張することができます。
   plugin Config => {file => 'myapp.conf'};
   plugin Config => {file => '/etc/foo.stuff'};
 
-コンフィグファイル。デフォルトはC<MOJO_CONFIG>の値かアプリケーションのホームディレクトリの中のC<myapp.conf>。
+コンフィグファイル。デフォルトはC<MOJO_CONFIG>の値かアプリケーションのホームディレクトリの中のC<$moniker.conf>
+です。
 
 =head1 メソッド
 
@@ -110,6 +113,6 @@ C<mode>を指定して拡張することができます。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/21更新)
+(Mojolicious 5.03を反映)
 
 =cut
