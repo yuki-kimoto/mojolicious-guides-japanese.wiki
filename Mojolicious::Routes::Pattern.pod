@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojolicious::Routes::Pattern - ルートのパターン
+Mojolicious::Routes::Pattern - ルーティングのパターン
 
 =head1 使い方
 
@@ -13,13 +13,13 @@ Mojolicious::Routes::Pattern - ルートのパターン
   # パターンの生成
   my $pattern = Mojolicious::Routes::Pattern->new('/test/:name');
 
-  # ルートのマッチ
+  # ルーティングのマッチ
   my $captures = $pattern->match('/test/sebastian');
   say $captures->{name};
 
 =head1 説明
 
-[[Mojolicious::Routes::Pattern]]はパスのマッチに利用されるルートパターンの
+[[Mojolicious::Routes::Pattern]]はパスのマッチに利用されるルーティングパターンの
 ためのコンテナです。
 
 =head1 属性
@@ -125,15 +125,6 @@ Mojolicious::Routes::Pattern - ルートのパターン
 [[Mojolicious::Routes::Pattern]]は[[Mojo::Base]]のすべてのメソッドを
 継承しており、次のメソッドを実装しています。
 
-=head2 C<new>
-
-  my $pattern = Mojolicious::Routes::Pattern->new('/:action');
-  my $pattern
-    = Mojolicious::Routes::Pattern->new('/:action', action => qr/\w+/);
-  my $pattern = Mojolicious::Routes::Pattern->new(format => 0);
-
-新しいパターンオブジェクトを構築します。
-
 =head2 C<match>
 
   my $captures = $pattern->match('/foo/bar');
@@ -148,6 +139,15 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 パスに対するパターンにマッチし、マッチした部分を削除します。
 フォーマットの見地はデフォルトで無効になっています。
+
+=head2 C<new>
+
+  my $pattern = Mojolicious::Routes::Pattern->new('/:action');
+  my $pattern
+    = Mojolicious::Routes::Pattern->new('/:action', action => qr/\w+/);
+  my $pattern = Mojolicious::Routes::Pattern->new(format => 0);
+
+新しいパターンオブジェクトを構築します。
 
 =head2 C<parse>
 
@@ -168,6 +168,6 @@ Mojolicious::Routes::Pattern - ルートのパターン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/23更新)
+(Mojoliciosu 5.03を反映)
 
 =cut
