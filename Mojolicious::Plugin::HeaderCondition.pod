@@ -37,6 +37,8 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
 いつでも有効になっており、そのコードは新しいプラグインを構築する
 ことを学ぶための良いサンプルです。
 
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
 =head1 メソッド
 
 [[Mojolicious::Plugin::HeaderCondition]]は[[Mojolicious::Plugin]]
@@ -53,6 +55,6 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/22更新)
+(Mojolicious 5.03を反映)
 
 =cut
