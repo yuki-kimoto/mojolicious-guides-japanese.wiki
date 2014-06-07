@@ -21,6 +21,8 @@ Mojolicious::Plugin::Charset - 文字セットプラグイン
 [[Mojolicious]]のすべての層のためのエンコーディングを
 行うためのプラグインです。
 
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
 =head1 オプション
 
 =head2 C<charset>
@@ -46,6 +48,6 @@ Mojolicious::Plugin::Charset - 文字セットプラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/21更新)
+(Mojolicious 5.03を反映)
 
 =cut
