@@ -29,8 +29,8 @@ Mojolicious::Routes::Route - ルートコンテナ
 
 =head2 C<inline>
 
-  my $inline = $r->inline;
-  $r         = $r->inline(1);
+  my $bool = $r->inline;
+  $r       = $r->inline($bool);
 
 ルートのためにC<bridge>の動作を許可する。
 
@@ -40,12 +40,12 @@ Mojolicious::Routes::Route - ルートコンテナ
   $r         = $r->parent(Mojolicious::Routes->new);
 
 このルートの親。
-ネストするルートで利用されます。
+ネストするルートで利用されます。通常は[[Mojolicious::Routes::Route]]オブジェクト。
 
 =head2 C<partial>
 
-  my $partial = $r->partial;
-  $r          = $r->partial('path');
+  my $bool = $r->partial;
+  $r       = $r->partial($bool);
 
 ルートは特定の終端を持っていない。C<path>において、
 残されている文字列がキャプチャされるでしょう。
@@ -81,7 +81,7 @@ Mojolicious::Routes::Route - ルートコンテナ
 
 =head2 C<any>
 
-  my $route = $r->any('/:foo' => sub {...});
+  my $route = $r->any('/:foo' => [foo => qr/\w+/] => sub {...});
   my $route = $r->any([qw(GET POST)] => '/:foo' => sub {...});
 
 あらゆる与えられたHTTPリクエスト、あるいはすべてのHTTPリクエストの
@@ -99,6 +99,7 @@ Mojolicious::Routes::Route - ルートコンテナ
   my $bridge = $r->bridge(format => 0);
 
 ネストされたルートとしてこのルートに新しいブリッジを追加します。
+[[Mojolicious::Routes::Route]]オブジェクトを返却します。
 
   my $auth = $r->bridge('/user')->to('user#auth');
   $auth->get('/show')->to('#show');
@@ -106,7 +107,7 @@ Mojolicious::Routes::Route - ルートコンテナ
 
 =head2 C<delete>
 
-  my $del = $route->delete('/:foo' => sub {...});
+  my $route = $r->delete('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<DELETE>リクエストにだけマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
@@ -137,7 +138,7 @@ C<to>と同じ引数をとります。
 
 =head2 C<get>
 
-  my $get = $route->get('/:foo' => sub {...});
+  my $route = $r->get('/:foo' => [foo => qr/\w+/] => sub {...});
 
 リクエストだけにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
@@ -147,32 +148,32 @@ C<to>と同じ引数をとります。
 
 =head2 C<has_conditions>
 
-  my $has_conditions = $r->has_conditions;
+  my $bool = $r->has_conditions;
 
 ルートが条件を含んでいたら真を返却します。
 
 =head2 C<has_custom_name>
 
-  my $has_custom_name = $r->has_custom_name;
+  my $bool = $r->has_custom_name;
 
 ルートがユーザーが定義したカスタム名を持っていれば、
 真を返却します。
 
 =head2 C<has_websocket>
 
-  my $has_websocket = $r->has_websocket;
+  my $bool = $r->has_websocket;
 
 このルートがWebSocketの祖先を持っている場合は真を返却します。
 
 =head2 C<is_endpoint>
 
-  my $is_endpoint = $r->is_endpoint;
+  my $bool = $r->is_endpoint;
 
 このルートが終点として評価されれば真を返却します。
 
 =head2 C<is_websocket>
 
-  my $is_websocket = $r->is_websocket;
+  my $bool = $r->is_websocket;
 
 ルートがWebSocketならば真を返却します。
 
@@ -189,7 +190,7 @@ C<current>という名前は現在のルートを参照するために予約さ�
 
 =head2 C<options>
 
-  my $route = $r->options('/:foo' => sub {...});
+  my $route = $r->options('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<OPTIONS>リクエストにだけマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
@@ -218,7 +219,7 @@ C<OPTIONS>リクエストにだけマッチするルートを生成します。
 
 =head2 C<patch>
 
-  my $route = $r->patch('/:foo' => sub {...});
+  my $route = $r->patch('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<PATCH>リクエストのみにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
@@ -228,7 +229,7 @@ C<PATCH>リクエストのみにマッチするルートを生成します。
 
 =head2 C<post>
 
-  my $post = $route->post('/:foo' => sub {...});
+  my $route = $r->post('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<POST>リクエストのみにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
@@ -238,7 +239,7 @@ C<POST>リクエストのみにマッチするルートを生成します。
 
 =head2 C<put>
 
-  my $put = $route->put('/:foo' => sub {...});
+  my $route = $r->put('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<PUT>リクエストのみにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
@@ -307,8 +308,8 @@ C<PUT>リクエストのみにマッチするルートを生成します。
 
 =head2 C<under>
 
-  my $under = $route->under(sub {...});
-  my $under = $route->under('/:foo');
+  my $bridge = $r->under(sub {...});
+  my $bridge = $r->under('/:foo');
 
 ブリッジを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
@@ -332,13 +333,13 @@ C<PUT>リクエストのみにマッチするルートを生成します。
 
 =head2 C<websocket>
 
-  my $websocket = $route->websocket('/:foo' => sub {...});
+  my $route = $r->websocket('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<WebSocket>ハンドシェイクにだけマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Lite]]
 のチュートリアルも見てください。
 
-=head1 ショートカット
+=head1 オートロード
 
 上記の属性やメソッドに加えて、[[Mojolicious::Routes]]のインスタンスからショートカットを呼ぶこともできます。
 
@@ -348,12 +349,12 @@ C<WebSocket>ハンドシェイクにだけマッチするルートを生成し�
   });
 
   $r->firefox('/welcome')->to('firefox#welcome');
-  $r->firefox('/bye')->to('firefox#bye);
+  $r->firefox('/bye')->to('firefox#bye');
 
 =head1 参照
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/23更新)
+(Mojolicious 5.03を反映)
 
 =cut
