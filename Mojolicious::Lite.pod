@@ -1,6 +1,6 @@
 =encoding utf8
 
-[[Home]] | [[Mojoliciosu API リファレンス]]
+[[Home]] | [[Mojolicious API リファレンス]]
 
 =head1 Mojolicious::Lite
 
