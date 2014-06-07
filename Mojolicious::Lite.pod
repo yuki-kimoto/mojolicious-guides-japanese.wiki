@@ -1,5 +1,7 @@
 =encoding utf8
 
+[[Home]] | [[Mojoliciosu API リファレンス]]
+
 =head1 Mojolicious::Lite
 
 =head1 名前
