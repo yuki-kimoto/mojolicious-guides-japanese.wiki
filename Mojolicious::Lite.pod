@@ -11,7 +11,7 @@ Mojolicious::Lite - 小さなリアルタイムWebフレームワーク
   # Mojolicious::Liteを使うと"strict","warnings","utf8","Perl 5.10 feature"が有効になる
   use Mojolicious::Lite;
 
-  # プレースホルダーを使ったルート
+  # プレースホルダーを使ったルーティング
   get '/:foo' => sub {
     my $self = shift;
     my $foo  = $self->param('foo');
@@ -86,9 +86,9 @@ Mojoliciousコマンドシステムを開始するための「app->start」の�
   $ morbo myapp.pl
   Server available at http://127.0.0.1:3000.
 
-=head2 ルート(Routes)
+=head2 ルーティング(Routes)
 
-ルート(routes)は一般的にいうと異なる種類のプレースホルダを含むことのできる仮想的なパスです。
+ルーティング(routes)は一般的にいうと異なる種類のプレースホルダを含むことのできる仮想的なパスです。
 C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicious::Controller]]のインスタンスです。
 
   # /foo
@@ -152,16 +152,17 @@ C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicio
 
   app->start;
 
-You can test the more advanced examples right from the command line with
-L<Mojolicious::Command::get>.
+[[Mojolicious::Command::get]]を使って、
+コマンドラインからより発展的なサンプルをすぐにテストすることができます。
 
   $ ./myapp.pl get -v -M POST -c 'test' /echo
 
-=head2 Built-in C<exception> and C<not_found> pages
+=head2 組み込みの例外(C<exception>)とノットファウンド(C<not_found>)ページ
 
-During development you will encounter these pages whenever you make a mistake,
-they are gorgeous and contain a lot of valuable information that will aid you
-in debugging your application.
+開発中は、間違いを犯したときはいつでも、
+このページに遭遇するでしょう。
+これは、すばらしく、アプリケーションのデバックを助けるための
+たくさんの変数の情報を含んでいます。
 
   use Mojolicious::Lite;
 
@@ -173,14 +174,12 @@ in debugging your application.
 
   app->start;
 
-You can even use CSS selectors with L<Mojolicious::Command::get> to extract
-only the information you're actually interested in.
+実際に興味がある情報だけを取り出すために、[[Mojolicious::Command::get]]
+を使って必要な情報だけを取り出すこともできます。
 
-  $ ./myapp.pl get /dies '#error'
+=head2 ルーティング名
 
-=head2 ルート名
-
-すべてのルート(routes)は関連付けられた名前を持つことができます。名前を付けておけばテンプレートの自動的な検索や[[Mojolicious::Controller]]のC<url_for>によるバックリファレンスや[[Mojolicious::Plugin::TagHelpers]]のC<link_to>などの多くのヘルパーを使ったりすることができます。ルート名を指定しない場合は自動的にルート名が設定されます。ルート名は、ワード文字以外の文字を取り除いたルートと等しくなります。
+すべてのルーティング(routes)は関連付けられた名前を持つことができます。名前を付けておけばテンプレートの自動的な検索や[[Mojolicious::Controller]]のC<url_for>によるバックリファレンスや[[Mojolicious::Plugin::TagHelpers]]のC<link_to>などの多くのヘルパーを使ったりすることができます。ルーティング名を指定しない場合は自動的にルーティング名が設定されます。ルーティング名は、ワード文字以外の文字を取り除いたルーティングと等しくなります。
 
   # "index.html.ep"というテンプレートを描画
   get '/' => sub {
@@ -228,9 +227,12 @@ only the information you're actually interested in.
     <body><%= content %></body>
   </html>
 
+スタッシュや[[Mojolicious::Plugin::DefaultHelpers]]のC<title>のようなヘルパー/"title">
+は追加的なデータをレイアウトに渡すために利用されます。
+
 =head2 ブロック
 
-テンプレートブロックはPerlスクリプトにおける関数のように利用され、いつもC<begin>とC<end>というキーワードで区分されています。
+テンプレートブロックはPerlスクリプトにおける関数のように利用され、いつもC<begin>とC<end>というキーワードで区分されています。これらは、多くのヘルパーの基盤です。
 
   use Mojolicious::Lite;
 
@@ -251,38 +253,6 @@ only the information you're actually interested in.
       %= $link->('http://mojolicio.us', 'Mojolicious')
       %= $link->('http://catalystframework.org', 'Catalyst')
     </body>
-  </html>
-
-=head2 キャプチャーされたコンテンツ
-
-[[Mojolicious::Plugin::TagHelpers]]のC<content_for>ヘルパーは
-キャプチャーされたブロックを渡す(pass around)のに利用されます。
-
-  use Mojolicious::Lite;
-
-  get '/captured';
-
-  app->start;
-  __DATA__
-
-  @@ captured.html.ep
-  % layout 'blue', title => 'Green';
-  % content_for header => begin
-    <meta http-equiv="Pragma" content="no-cache">
-  % end
-  Hello World!
-  % content_for header => begin
-    <meta http-equiv="Expires" content="-1">
-  % end
-
-  @@ layouts/blue.html.ep
-  <!DOCTYPE html>
-  <html>
-    <head>
-      <title><%= title %></title>
-      %= content_for 'header'
-    </head>
-    <body><%= content %></body>
   </html>
 
 =head2 ヘルパー
@@ -313,7 +283,7 @@ only the information you're actually interested in.
 
 =head2 プレースホルダー
 
-ルート(routes)プレースホルダを使用すると、区切り文字である/あるいは.が出現するまでの、
+ルーティング(routes)プレースホルダを使用すると、区切り文字である/あるいは.が出現するまでの、
 リクエストパスの一部分をキャプチャすることができます。結果は[[Mojolicious::Controller]]の
 C<stash>とC<param>を通して利用できます。
 
@@ -372,7 +342,7 @@ C</>が出現するまでのすべてにマッチさせることができます�
 =head2 HTTPメソッド
 
 異なったキーワードを使って、
-ルートを特定のリクエストメソッドに制限することができます。
+ルーティングを特定のリクエストメソッドに制限することができます。
 
   use Mojolicious::Lite;
 
@@ -406,13 +376,19 @@ C</>が出現するまでのすべてにマッチさせることができます�
 
 =head2 オプショナルなプレースホルダー
 
-ルート(routes)では、プレースホルダをオプションにするために、デフォルト値を与えることができます。
+ルーティング(routes)では、プレースホルダをオプションにするために、デフォルト値を与えることができます。
+
+すべてのプレースホルダーは値を必要としますが、
+プレースホルダーにデフォルト値を設定することにより
+キャプチャをオプショナルなものにすることができます。
+プレースホルダーに属していないデフォルト値は
+単純にスタッシュにマージされます。
 
   use Mojolicious::Lite;
 
   # /hello
   # /hello/Sara
-  get '/hello/:name' => {name => 'Sebastian'} => sub {
+  get '/hello/:name' => {name => 'Sebastian', day => 'Monday'} => sub {
     my $self = shift;
     $self->render('groovy', format => 'txt');
   };
@@ -421,7 +397,7 @@ C</>が出現するまでのすべてにマッチさせることができます�
   __DATA__
 
   @@ groovy.txt.ep
-  My name is <%= $name %>.
+  My name is <%= $name %> and it is <%= $day %>.
 
 =head2 制約的なプレースホルダー
 
@@ -461,7 +437,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
 
 =head2 アンダー(Under)
 
-認証や複数のルートの間でコードの共有はC<under>構文を使うことで簡単に実現できます。すべての続くルートはunderコールバックが真値を返したときだけ評価されます。
+認証や複数のルーティングの間でコードの共有はC<under>構文を使うことで簡単に実現できます。すべての続くルーティングはunderコールバックが真値を返したときだけ評価されます。
 
   use Mojolicious::Lite;
 
@@ -490,7 +466,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
   @@ index.html.ep
   Hi Bender.
 
-プレフィックスをつけた複数のルートはC<under>のよい利用方法です。
+プレフィックスをつけた複数のルーティングはC<under>のよい利用方法です。
 
   use Mojolicious::Lite;
 
@@ -504,14 +480,14 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
   get '/baz' => {text => 'foo baz'};
 
   # /
-  under '/' => {message => 'whatever'};
+  under '/' => {msg => 'whatever'};
 
   # /bar
-  get '/bar' => {inline => '<%= $message %> works'};
+  get '/bar' => {inline => '<%= $msg %> works'};
 
   app->start;
 
-関連したルートをグループ化(C<group>)することもできます。
+関連したルーティングをグループ化(C<group>)することもできます。
 ネストされた複数のC<under>を可能にします。
 
   use Mojolicious::Lite;
@@ -653,11 +629,12 @@ C<public>ディレクトリが存在すれば自動的にサーブさｒます�
   $ mv something.js public/something.js
   $ mv mojolicious.tar.gz public/mojolicious.tar.gz
 
-両方ともルートよりも高い優先順位を持ちます。
+両方ともルーティングよりも高い優先順位を持ちます。
 
 =head2 外部テンプレート
 
 外部テンプレートはC<templates>ディレクトリの中からレンダラーによって検索されます。
+これはC<DATA>セクションよりも高い優先順位を持ちます。
 
   # "templates/foo/bar.html.ep"というテンプレートを描画する
   any '/external' => sub {
@@ -670,7 +647,7 @@ C<public>ディレクトリが存在すれば自動的にサーブさｒます�
 =head2 条件
 
 [[Mojolicious::Plugin::HeaderCondition]]からC<agent>やC<host>のような条件
-を使用すればより強力なルートを構築することができます。
+を使用すればより強力なルーティングを構築することができます。
 
   use Mojolicious::Lite;
 
@@ -715,7 +692,7 @@ C<public>ディレクトリが存在すれば自動的にサーブさｒます�
 署名付き(signed)クッキーを本当にセキュアなものにするためにカスタマイズした
 [[Mojolicious]]のC<secret>を必ず設定してください。
 
-  app->secret('My secret passphrase here');
+  app->secrets(['My secret passphrase here']);
 
 =head2 ファイルアップロード
 
@@ -780,7 +757,7 @@ C<250KB>を超えるすべてのファイルは自動的に一時ファイルに
     my $self = shift;
     my $url  = $self->param('url') || 'http://mojolicio.us';
     my $dom  = $self->ua->get($url)->res->dom;
-    $self->render(json => [$dom->find('h1, h2, h3')->pluck('text')->each]);
+    $self->render(json => [$dom->find('h1, h2, h3')->text->each]);
   };
 
   # ノンブロッキング
@@ -810,7 +787,7 @@ C<250KB>を超えるすべてのファイルは自動的に一時ファイルに
 
   app->start;
 
-ユーザーエージェントについてのより多くの情報は[[Mojolicious::Guides::Cookbook]]のユーザーエージェントの項目にあります。
+ユーザーエージェントについてのより多くの情報は[[Mojolicious::Guides::Cookbook]]のC<ユーザーエージェント>の項目にあります。
 
 =head2 WebSockets
 
@@ -839,7 +816,7 @@ WebSocketアプリケーションはこれまでに見たこともないくら�
   <html>
     <head>
       <title>Echo</title>
-      %= javascript begin
+      <script>
         var ws = new WebSocket('<%= url_for('echo')->to_abs %>');
         ws.onmessage = function (event) {
           document.body.innerHTML += JSON.parse(event.data).msg;
@@ -847,20 +824,24 @@ WebSocketアプリケーションはこれまでに見たこともないくら�
         ws.onopen = function (event) {
           ws.send(JSON.stringify({msg: 'I ♥ Mojolicious!'}));
         };
-      % end
+      </script>
     </head>
   </html>
 
 =head2 モード
 
 ポータブルにデバッグメッセージを収集するために、[[Mojo]]のC<log>メソッドで[[Mojo::Log]]オブジェクトを利用することができ、[[Mojolicious]]の処理モードを変更することによって、後にプロダクションへのセットアップする場合は、自動的に無効にすることができます。
+これらは[[Mojolicious]]のC<mode>属性によっても変更することができます。
 
   use Mojolicious::Lite;
 
+  # startupの間にモードに特有のメッセージを準備する
+  my $msg = app->mode eq 'development' ? 'Development!' : 'Something else!';
+
   get '/' => sub {
     my $self = shift;
-    $self->app->log->debug('Rendering "Hello World!" message.');
-    $self->render(text => 'Hello World!');
+    $self->app->log->debug('Rendering mode specific message.');
+    $self->render(text => $msg);
   };
 
   app->log->debug('Starting application.');
@@ -874,6 +855,9 @@ WebSocketアプリケーションはこれまでに見たこともないくら�
 C<log>ディレクトリが存在している場合はC<log/$mode.log>に出力されます。
 
   $ mkdir log
+
+モードの変更は、特定のC<exception>やC<not_found>テンプレートなどの、
+フレームワークの他の側面にも少し影響を与えます。
 
 =head2 試験
 
@@ -892,7 +876,7 @@ C<log>ディレクトリが存在している場合はC<log/$mode.log>に出力�
 
   done_testing();
 
-C<test>コマンドを使ってすべての単体テストを実行できます。
+[[Mojolicious::Command::test]]コマンドを使ってすべての単体テストを実行できます。
 
   $ ./myapp.pl test
   $ ./myapp.pl test -v
@@ -908,14 +892,14 @@ C<test>コマンドを使ってすべての単体テストを実行できます�
 
 =head1 関数
 
-L<Mojolicious::Lite>は次の関数を実装しています。
+[[Mojolicious::Lite]]は次の関数を実装しています。
 
 =head2 C<any>
 
   my $route = any '/:foo' => sub {...};
-  my $route = any [qw(GET POST)] => '/:foo' => sub {...};
+  my $route = any '/:foo' => [foo => qr/\w+/] => sub {...};
 
-[[Mojolicious::Routes::Route]]のC<any>によるルートを
+[[Mojolicious::Routes::Route]]のC<any>によるルーティングを
 生成し、リストされたHTTPのリクエストメソッドにマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
@@ -927,17 +911,17 @@ L<Mojolicious::Lite>は次の関数を実装しています。
 
 =head2 C<del>
 
-  my $route = del '/:foo' => sub {...};
+  my $route = del '/:foo' => [foo => qr/\w+/] => sub {...};
 
-[[Mojolicious::Routes::Route]]のC<delete>によるルートを生成し、
+[[Mojolicious::Routes::Route]]のC<delete>によるルーティングを生成し、
 C<DELETE>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
 =head2 C<get>
 
-  my $route = get '/:foo' => sub {...};
+  my $route = get '/:foo' => [foo => qr/\w+/] => sub {...};
 
-[[Mojolicious::Routes::Route]]のC<get>によるルートを生成し、
+[[Mojolicious::Routes::Route]]のC<get>によるルーティングを生成し、
 C<GET>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
@@ -945,7 +929,7 @@ C<GET>リクエストにだけマッチします。
 
   group {...};
 
-新しいルートのグループを開始します。
+新しいルーティングのグループを開始します。
 
 =head2 C<helper>
 
@@ -961,17 +945,17 @@ C<GET>リクエストにだけマッチします。
 
 =head2 C<options>
 
-  my $route = options '/:foo' => sub {...};
+  my $route = options '/:foo' => [foo => qr/\w+/] => sub {...};
 
-[[Mojolicious::Routes::Route]]のC<options>によるルートを生成し、
+[[Mojolicious::Routes::Route]]のC<options>によるルーティングを生成し、
 C<OPTIONS>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
 =head2 C<patch>
 
-  my $route = patch '/:foo' => sub {...};
+  my $route = patch '/:foo' => [foo => qr/\w+/] => sub {...};
 
-[[Mojolicious::Routes::Route]]のC<patch>によるルートを生成し、
+[[Mojolicious::Routes::Route]]のC<patch>によるルーティングを生成し、
 C<PATCH>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
@@ -983,34 +967,34 @@ C<PATCH>リクエストにだけマッチします。
 
 =head2 C<post>
 
-  my $route = post '/:foo' => sub {...};
+  my $route = post '/:foo' => [foo => qr/\w+/] => sub {...};
 
-[[Mojolicious::Routes::Route]]のC<post>によるルートを生成し、
+[[Mojolicious::Routes::Route]]のC<post>によるルーティングを生成し、
 C<POST>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
 =head2 C<put>
 
-  my $route = put '/:foo' => sub {...};
+  my $route = put '/:foo' => [foo => qr/\w+/] => sub {...};
 
-[[Mojolicious::Routes::Route]]のC<put>によるルートを生成し、
+[[Mojolicious::Routes::Route]]のC<put>によるルーティングを生成し、
 C<PUT>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
 =head2 C<under>
 
-  my $route = under sub {...};
-  my $route = under '/:foo';
+  my $bridge = under sub {...};
+  my $bridge = under '/:foo';
 
 [[Mojolicious::Routes::Route]]のC<under>でブリッジを生成し、
-すべての続くルートに自動的に処理が追加されます。
+すべての続くルーティングに自動的に処理が追加されます。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
 =head2 C<websocket>
 
-  my $route = websocket '/:foo' => sub {...};
+  my $route = websocket '/:foo' => [foo => qr/\w+/] => sub {...};
 
-[[Mojolicious::Routes::Route]]のC<websocket>でルートを生成し、
+[[Mojolicious::Routes::Route]]のC<websocket>でルーティングを生成し、
 C<WebSocket>ハンドシェイクにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
@@ -1022,6 +1006,6 @@ C<WebSocket>ハンドシェイクにだけマッチします。
 
 [[Mojolicious::Lite]]は[[Mojolicious]]からすべてのメソッドを継承しています。
 
-(2013/6/20更新)
+(Mojolicious 5.03を反映)
 
 =cut
