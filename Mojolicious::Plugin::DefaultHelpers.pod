@@ -22,13 +22,52 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
 そのコードは新しいプラグインを構築する
 ことを学ぶための良いサンプルです。
 
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
 =head1 ヘルパー
 
-=head2 C<app>
+=head2 accepts
+
+  %= accepts->[0] // 'html'
+  %= accepts('html', 'json', 'txt') // 'html'
+
+[[Mojolicious::Renderer]]のC<accepts>を使って
+C<Accept>リクエストヘッダー、スタッシュのC<format>の値、
+あるいはから、リソースのためにもっともよい可能な表現
+を選択します。C<GET>/C<POST>パラメーターのC<format>の値
+デフォルトでは優先順位が検知できなかった場合は、最初の拡張子が返却されます。
+
+  # JSONが受け入れかのうかチェック
+  $self->render(json => {hello => 'world'}) if $self->accepts('json');
+
+  # JSONが明確にリクエストされたかどうかのチェック
+  $self->render(json => {hello => 'world'}) if $self->accepts('', 'json');
+
+  # サポートしない表現
+  $self->render(data => '', status => 204)
+    unless my $format = $self->accepts('html', 'json');
+
+  # 選択するための表現を検知
+  my @formats = @{$self->accepts};
+
+=head2 app
 
   %= app->secret
+  %= app->secrets->[0]
 
-[[Mojolicious::Controller]]のC<app>のエイリアスです。
+[[Mojolicious::Controller]]のC<app>のエイリアス。
+
+=head2 b
+
+  %= b('test 123')->b64_encode
+
+文字列を[[Mojo::ByteStream]]オブジェクトに変換。
+
+=head2 c
+
+  %= c(qw(a b c))->shuffle->join
+
+リストを[[Mojo::Collection]]オブジェクトに変換。
 
 =head2 C<config>
 
@@ -47,6 +86,9 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
   %= content
 
 名前つきのバッファの中に、部分的に描画されたコンテンツを保存し、取得します。
+一般的にはC<layout>とC<extends>を描画するために利用されます。
+新しいコンテンツは名前つきバッファがすでに利用されていた場合は、
+無視されることに注意してください。
 
 =head2 C<content_for>
 
@@ -65,6 +107,13 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
   % end
   %= content_for 'message'
 
+=head2 csrf_token
+
+  %= csrf_token
+
+C<session>からCSRFトークンを取得します。
+もしなけえれば、生成します。
+
 =head2 C<current_route>
 
   % if (current_route 'login') {
@@ -78,7 +127,7 @@ Mojolicious::Plugin::DefaultHelpers - デフォルトヘルパープラグイン
 
   %= dumper {some => 'data'}
 
-L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
+[[Mojo::Util]]のC<dumper>を使ってPerlのデータ構造をダンプします。
 
 =head2 C<extends>
 
@@ -98,8 +147,7 @@ L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
   %= include 'menubar'
   %= include 'menubar', format => 'txt'
 
-部分的なテンプレートを取り込みます。
-すべての引数は自動的にローカライズされ、部分的なテンプレートの中でだけ利用可能です。
+[[Mojolicious::Controller]]のC<render_to_string>のエイリアスです。
 
 =head2 C<layout>
 
@@ -126,6 +174,8 @@ L<Data::Dumper>を使ってPerlのデータ構造をダンプします。
   % stash foo => 'bar';
 
 [[Mojolicious::Controller]]のC<stash>のエイリアス。
+
+  %= stash('name') // 'Somebody'
 
 =head2 C<title>
 
@@ -156,6 +206,12 @@ C<url_for>と同じですが、現在のリクエストから
 
   %= url_with->query([page => 2])
 
+=head2 validation
+
+  %= validation->param('foo')
+
+[[Mojolicious::Controller]]のC<validation>のエイリアス。
+
 =head1 メソッド
 
 [[Mojolicious::Plugin::DefaultHelpers]]は
@@ -172,6 +228,6 @@ L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2012/6/21更新)
+(Mojolicious 5.03を反映)
 
 =cut
