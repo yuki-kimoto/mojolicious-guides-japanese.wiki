@@ -18,8 +18,6 @@ Mojolicious::Plugin::TagHelpers - タグヘルパープラグイン
 
 [[Mojolicious::Plugin::TagHelpers]] は、 [[Mojolicious]] 用の
 HTML5 タグヘルパーの集合です。
-これはコアプラグインなので、いつでも使用可能であり、
-新しくプラグインを作成する方法を学ぶための良いコード例となります。
 
 ほとんどのフォームヘルパーは、自動的に以前の入力値を拾うことができ、
 それらをデフォルトとして表示するでしょう。
@@ -31,6 +29,19 @@ HTML5 タグヘルパーの集合です。
   <%= radio_button country => 'france'  %> France
   <%= radio_button country => 'uk'      %> UK
 
+For fields that failed validation with 
+[[Mojolicious::Controller]]のC<validation>で失敗したバリデーションの
+フィールドのためにC<field-with-error>クラスが自動的に
+C<tag_with_error>ヘルパーを通して追加されます。
+CSSでスタイルするのを簡単にします。
+
+  <input class="field-with-error" name="age" type="text" value="250" />
+
+これはコアプラグインなので、いつでも使用可能であり、
+新しくプラグインを作成する方法を学ぶための良いコード例となります。
+
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
 =head1 ヘルパー
 
 [[Mojolicious::Plugin::TagHelpers]]は次のヘルパーを実装しています。
@@ -38,13 +49,13 @@ HTML5 タグヘルパーの集合です。
 =head2 C<check_box>
 
   %= check_box employed => 1
-  %= check_box employed => 1, id => 'foo'
+  %= check_box employed => 1, disabled => 'disabled'
 
 チェックボックスとなる input 要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
   <input name="employed" type="checkbox" value="1" />
-  <input id="foo" name="employed" type="checkbox" value="1" />
+  <input disabled="disabled" name="employed" type="checkbox" value="1" />
 
 =head2 C<color_field>
 
@@ -58,6 +69,15 @@ HTML5 タグヘルパーの集合です。
   <input name="background" type="color" />
   <input name="background" type="color" value="#ffffff" />
   <input id="foo" name="background" type="color" value="#ffffff" />
+
+=head2 csrf_field
+
+  %= csrf_field
+
+[[Mojolicious::Plugin::DefaultHelpers]]のC<csrf_token>を使って、
+C<hidden>タイプのC<input>タグを生成します。
+
+  <input name="csrf_token" type="hidden" value="fa6a08..." />
 
 =head2 C<date_field>
 
@@ -110,19 +130,19 @@ Eメール入力エレメントを生成します。
 
 =head2 C<form_for>
 
-  %= form_for login => (method => 'post') => begin
+  %= form_for login => (method => 'POST') => begin
     %= text_field 'first_name'
     %= submit_button
   % end
-  %= form_for login => {foo => 'bar'} => (method => 'post') => begin
+  %= form_for login => {foo => 'bar'} => (method => 'POST') => begin
     %= text_field 'first_name'
     %= submit_button
   % end
-  %= form_for '/login' => (method => 'post') => begin
-    %= text_field 'first_name'
+  %= form_for '/login' => (enctype => 'multipart/form-data') => begin
+    %= text_field 'first_name', disabled => 'disabled'
     %= submit_button
   % end
-  %= form_for 'http://kraih.com/login' => (method => 'post') => begin
+  %= form_for 'http://example.com/login' => (method => 'POST') => begin
     %= text_field 'first_name'
     %= submit_button
   % end
@@ -131,22 +151,23 @@ Eメール入力エレメントを生成します。
 GETではなくPOSTを許可するルートのために、
 C<method>属性は自動的に追加されます。
 
-  <form action="/path/to/login" method="post">
-    <input name="first_name" />
+  <form action="/path/to/login">
+    <input name="first_name" type="text" />
     <input value="Ok" type="submit" />
   </form>
-  <form action="/path/to/login/bar" method="post">
-    <input name="first_name" />
+  <form action="/path/to/login.txt" method="POST">
+    <input name="first_name" type="text" />
     <input value="Ok" type="submit" />
   </form>
-  <form action="/login" method="post">
-    <input name="first_name" />
+  <form action="/path/to/login" enctype="multipart/form-data">
+    <input disabled="disabled" name="first_name" type="text" />
     <input value="Ok" type="submit" />
   </form>
-  <form action="http://kraih.com/login" method="post">
-    <input name="first_name" />
+  <form action="http://example.com/login" method="POST">
+    <input name="first_name" type="text" />
     <input value="Ok" type="submit" />
   </form>
+
 
 =head2 C<hidden_field>
 
@@ -165,8 +186,8 @@ C<method>属性は自動的に追加されます。
 
 画像タグ (訳注: img 要素) を生成します。
 
-  <img src="/images/foo.png" />
-  <img alt="Foo" src="/images/foo.png" />
+  <img src="/path/to/images/foo.png" />
+  <img alt="Foo" src="/path/to/images/foo.png" />
 
 =head2 C<input_tag>
 
@@ -183,7 +204,7 @@ C<method>属性は自動的に追加されます。
 
 =head2 C<javascript>
 
-  %= javascript '/script.js'
+  %= <script src="/path/to/script.js" />
   %= javascript begin
     var a = 'b';
   % end
@@ -195,16 +216,38 @@ C<Javascript>資源のためのscriptタグを生成します。
     var a = 'b';
   ]]></script>
 
+=head2 label_for
+
+  %= label_for first_name => 'First name'
+  %= label_for first_name => 'First name', class => 'user'
+  %= label_for first_name => begin
+    First name
+  % end
+  %= label_for first_name => (class => 'user') => begin
+    First name
+  % end
+
+C<label>タグを生成します。
+
+  <label for="first_name">First name</label>
+  <label class="user" for="first_name">First name</label>
+  <label for="first_name">
+    First name
+  </label>
+  <label class="user" for="first_name">
+    First name
+  </label>
+
 =head2 C<link_to>
 
   %= link_to Home => 'index'
-  %= link_to Home => 'index' => {format => 'txt'} => (class => 'links')
-  %= link_to index => {format => 'txt'} => (class => 'links') => begin
+  %= link_to Home => 'index' => {format => 'txt'} => (class => 'menu')
+  %= link_to index => {format => 'txt'} => (class => 'menu') => begin
     Home
   % end
   %= link_to Contact => 'mailto:sri@example.com'
   <%= link_to index => begin %>Home<% end %>
-  <%= link_to '/path/to/file' => begin %>File<% end %>
+  <%= link_to '/file.txt' => begin %>File<% end %>
   <%= link_to 'http://mojolicio.us' => begin %>Mojolicious<% end %>
   <%= link_to url_for->query(foo => 'bar')->to_abs => begin %>Retry<% end %>
 
@@ -213,13 +256,13 @@ C<Javascript>資源のためのscriptタグを生成します。
 リンク文字列として使用されます。
 
   <a href="/path/to/index">Home</a>
-  <a class="links" href="/path/to/index.txt">Home</a>
-  <a class="links" href="/path/to/index.txt">
+  <a class="menu" href="/path/to/index.txt">Home</a>
+  <a class="menu" href="/path/to/index.txt">
     Home
   </a>
   <a href="mailto:sri@example.com">Contact</a>
   <a href="/path/to/index">Home</a>
-  <a href="/path/to/file">File</a>
+  <a href="/path/to/file.txt">File</a>
   <a href="http://mojolicio.us">Mojolicious</a>
   <a href="http://127.0.0.1:3000/current/path?foo=bar">Retry</a>
 
@@ -298,36 +341,43 @@ C<Javascript>資源のためのscriptタグを生成します。
   
 =head2 C<select_field>
 
-  %= select_field language => [qw/de en/]
-  %= select_field language => [qw/de en/], id => 'lang'
-  %= select_field country => [ [Germany => 'de'], 'en']
-  %= select_field country => [ {Europe => [ [Germany => 'de'], 'en']}]
-  %= select_field country => [ [Germany => 'de', class => 'europe'], 'en']
+  %= select_field country => [qw(de en)]
+  %= select_field country => [[Germany => 'de'], 'en'], id => 'eu'
+  %= select_field country => [[Germany => 'de', disabled => 'disabled'], 'en']
+  %= select_field country => [c(EU => [[Germany => 'de'], 'en'], id => 'eu')]
+  %= select_field country => [c(EU => [qw(de en)]), c(Asia => [qw(cn jp)])]
+
 
 select, option, optgroup 要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <select name="language">
-    <option value="de">de</option>
-    <option value="en">en</option>
-  </select>
-  <select id="lang" name="language">
-    <option value="de">de</option>
-    <option value="en">en</option>
-  </select>
   <select name="country">
+    <option value="de">de</option>
+    <option value="en">en</option>
+  </select>
+  <select id="eu" name="country">
     <option value="de">Germany</option>
     <option value="en">en</option>
   </select>
-  <select id="lang" name="language">
-    <optgroup label="Europe">
+  <select name="country">
+    <option disabled="disabled" value="de">Germany</option>
+    <option value="en">en</option>
+  </select>
+  <select name="country">
+    <optgroup id="eu" label="EU">
       <option value="de">Germany</option>
       <option value="en">en</option>
     </optgroup>
   </select>
   <select name="country">
-    <option class="europe" value="de">Germany</option>
-    <option value="en">en</option>
+    <optgroup label="EU">
+      <option value="de">de</option>
+      <option value="en">en</option>
+    </optgroup>
+    <optgroup label="Asia">
+      <option value="cn">cn</option>
+      <option value="jp">jp</option>
+    </optgroup>
   </select>
 
 =head2 C<stylesheet>
@@ -339,7 +389,7 @@ select, option, optgroup 要素を生成します。
 
 C<CSS>資源のためのstyleタグかlinkタグを生成します。
 
-  <link href="/foo.css" media="screen" rel="stylesheet" type="text/css" />
+  <link href="/path/to/foo.css" rel="stylesheet" />
   <style type="text/css"><![CDATA[
     body {color: #000}
   ]]></style>
@@ -356,25 +406,35 @@ C<CSS>資源のためのstyleタグかlinkタグを生成します。
 
 =head2 C<t>
 
-  %=t div => 'some & content'
+   %=t div => 'test & 123'
 
 C<tag>のエイリアス。
 
-  <div>some &amp; content</div>
+  <div>test &amp; 123</div>
 
 =head2 C<tag>
 
   %= tag 'div'
   %= tag 'div', id => 'foo'
-  %= tag div => 'some & content'
-  <%= tag div => begin %>some & content<% end %>
+  %= tag div => 'test & 123'
+  %= tag div => (id => 'foo') => 'test & 123'
+  %= tag div => (data => {my_id => 1, Name => 'test'}) => 'test & 123'
+  %= tag div => begin
+    test & 123
+  % end
+  <%= tag div => (id => 'foo') => begin %>test & 123<% end %>
 
 HTML5タグジェネレータ。
 
   <div />
   <div id="foo" />
-  <div>some &amp; content</div>
-  <div>some & content</div>
+  <div>test &amp; 123</div>
+  <div id="foo">test &amp; 123</div>
+  <div data-my-id="1" data-name="test">test &amp; 123</div>
+  <div>
+    test & 123
+  </div>
+  <div id="foo">test & 123</div>
 
 より特定のタグヘルパーにおいて再利用するために便利です。
 
@@ -383,6 +443,14 @@ HTML5タグジェネレータ。
   $self->tag(div => sub { 'Content' });
 
 結果は、不注意のダブルエスケープを阻止するために、自動的に[[Mojo::ByteStream]]オブジェクトにラップされます。
+
+=head2 tag_with_error
+
+  %= tag_with_error 'input', class => 'foo'
+
+c<tag>と同じだが、C<field-with-error>を追加します。
+
+  <input class="foo field-with-error" />
 
 =head2 C<tel_field>
 
@@ -482,6 +550,6 @@ URL入力要素を生成します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/22更新)
+(Mojolicious 5.03を反映)
 
 =cut
