@@ -24,7 +24,7 @@ Mojolicious::Plugin - プラグイン基底クラス
 
 [[Mojolicious::Plugin]]は、[[Mojolicious]]プラグインの抽象基底クラスです。
 
-詳細な情報は[[Mojolicious::Plugins]]を見てください。
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
 
 =head1 メソッド
 
@@ -42,6 +42,6 @@ Mojolicious::Plugin - プラグイン基底クラス
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/21更新)
+(Mojolicious 5.03を更新)
 
 =cut
