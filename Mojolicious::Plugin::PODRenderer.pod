@@ -29,6 +29,8 @@ Mojolicious::Plugin::PODRenderer - PODレンダラープラグイン
 
 このプラグインは新しいプラグインを構築を学ぶためのよいサンプルとなっています。
 
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
 =head1 オプション
 
 =head2 C<name>
@@ -76,6 +78,6 @@ PODをHTMLに変換します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/22更新)
+(Mojolicious 5.03を反映)
 
 =cut
