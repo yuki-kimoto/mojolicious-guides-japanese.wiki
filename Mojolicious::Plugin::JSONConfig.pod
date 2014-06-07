@@ -43,6 +43,8 @@ Mojolicious::Plugin::JSONConfig - JSONコンフィグプラグイン
 デフォルトのコンフィグのファイル名はアプリケーションクラスは[[Mojolicious]]
 のC<moniker>メソッドの値から生成されます。
 
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
 =head1 オプション
 
 [[Mojolicious::Plugin::JSONConfig]]は[[Mojolicious::Plugin::Config]]と同じオプションを
@@ -104,6 +106,6 @@ C<render>でコンテンツを処理し、[[Mojo::JSON]]で解析します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/22更新)
+(Mojolicious 5.03を反映)
 
 =cut
