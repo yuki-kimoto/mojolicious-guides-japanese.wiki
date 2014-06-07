@@ -17,6 +17,8 @@ Mojolicious::Plugin::Mount - Applicationマウントプラグイン
   # 生成されたルートを調整
   my $example = plugin Mount => {'/example' => '/home/sri/example.pl'};
   $example->to(message => 'It works great!');
+  my $app = $example->pattern->defaults->{app};
+  $app->config(foo => 'bar');
 
   # ホストと一緒にアプリケーションをマウント
   plugin Mount => {'mojolicio.us' => '/home/sri/myapp.pl'};
@@ -34,6 +36,8 @@ Mojolicious::Plugin::Mount - Applicationマウントプラグイン
 
 このプラグインのコードは新しいプラグインを構築するのを学ぶのによい助けとなります。
 
+デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
 =head1 メソッド
 
 [[Mojolicious::Plugin::Mount]]は[[Mojolicious::Plugin]]から
@@ -49,6 +53,6 @@ Mojolicious::Plugin::Mount - Applicationマウントプラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/22更新)
+(Mojolicious 5.03を反映)
 
 =cut
