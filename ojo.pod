@@ -26,14 +26,17 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 
 =head1 関数
 
-[[ojo]] は以下の機能を実装します。
+[[ojo]] は以下の機能を実装します。これらは自動的にエクスポートされます。
 
 =head2 C<a>
 
-  my $app = a('/' => sub { shift->render(json => {hello => 'world'}) });
+  my $app = a('/hello' => sub { $_->render(json => {hello => 'world'}) });
 
 [[Mojolicious::Lite]]のC<any>を使ってルートを生成し、
 現在の[[Mojolicious::Lite]]オブジェクトを返します。
+現在のコントローラーオブジェクトは$_として利用可能です。
+引数のバリエーションについては[[Mojolicious::Lite]]の
+チュートリアルを見てください。
 
   $ perl -Mojo -E 'a("/" => {text => "Hello Mojo!"})->start' daemon
 
@@ -43,7 +46,7 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 
 入力を [[Mojo::ByteStream]] オブジェクトに変換します。
 
-  $ perl -Mojo -E 'b(g("mojolicio.us")->body)->html_unescape->say'
+  $ $ perl -Mojo -E 'say g("mojolicio.us")->dom("h1, h2, h3")->text'
 
 =head2 C<c>
 
@@ -77,11 +80,10 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 
 =head2 C<j>
 
-  my $bytes = j({foo => 'bar'});
-  my $array = j($bytes);
-  my $hash  = j($bytes);
+  my $bytes = j([1, 2, 3]);
+  my $value = j($bytes);
 
-Perlデータ構造を[[Mojo::JSON]]を使ってJSONにエンコードあるいはデコードします。
+Perlデータ構造を[[Mojo::JSON]]のC<j>を使ってJSONにエンコードあるいはデコードします。
 
   $ perl -Mojo -E 'b(j({hello => "world!"}))->spurt("hello.json")'
 
@@ -105,7 +107,7 @@ Perlデータ構造を[[Mojo::JSON]]を使ってJSONにエンコードあるい�
 
   my $perl = r({data => 'structure'});
 
-Perlのデータ構造をL<Data::Dumper>を使ってダンプします。
+Perlのデータ構造を[[Mojo::Util]]のC<dumper>を使ってダンプします。
 
   perl -Mojo -E 'say r(g("example.com")->headers->to_hash)'
 
@@ -136,6 +138,6 @@ HTML5/XML の入力を [[Mojo::DOM]] オブジェクトに変換します。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2013/6/24更新)
+(Mojolicious 5.03を反映)
 
 =cut
