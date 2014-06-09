@@ -1,5 +1,7 @@
 =encoding utf8
 
+[[Mojolicious API リファレンス]]
+
 =head1 NAME
 
 Mojolicious::Validator::Validation - 検証の実行
