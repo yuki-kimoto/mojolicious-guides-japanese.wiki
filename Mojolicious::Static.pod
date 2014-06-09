@@ -51,24 +51,28 @@ C<DATA> セクションにある静的ファイルを探すためのクラス。
 
 =head2 C<dispatch>
 
-  my $success = $static->dispatch(Mojolicious::Controller->new);
+  my $bool = $static->dispatch(Mojolicious::Controller->new);
 
 [[Mojolicious::Controller]] オブジェクトをディスパッチします。
 
 =head2 C<file>
 
-  my $asset = $static->file('foo/bar.html');
+  my $asset = $static->file('images/logo.png');
+  my $asset = $static->file('../lib/MyApp.pm');
 
 ファイルのための[[Mojo::Asset::File]]あるいは[[Mojo::Asset::Memory]]オブジェクト。
 C<paths>への相対か、C<classes>からの相対になります。
+このメソッドは親ディレクトリへのトラバーサルを保護しないので注意してください。
 
   my $content = $static->file('foo/bar.html')->slurp;
 
 =head2 C<serve>
 
-  my $success = $static->serve($c, 'foo/bar.html');
+  my $bool = $static->serve(Mojolicious::Controller->new, 'images/logo.png');
+  my $bool = $static->serve(Mojolicious::Controller->new, '../lib/MyApp.pm');
 
-指定したファイルを提供します。
+指定したファイルを提供します。C<paths>かC<classes>への相対パスです。
+このメソッドは親ディレクトリへのトラバーサルを保護しないので注意してください。
 
 =head2 C<serve_asset>
 
@@ -81,6 +85,6 @@ C<Range>とC<If-Modified-Since>をサポートした
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(2013/6/24更新)
+(Mojolicious 5.03を反映)
 
 =cut
