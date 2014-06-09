@@ -62,7 +62,7 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
   /user/show/:id -> qr/(?-xism:^\/user\/show/([^\/\.]+))/
 
-末尾のスラッシュは任意です。
+パスの末尾のスラッシュは任意です。
 
   /user/show/23/ -> /user/:action/:id -> {action => 'show', id => 23}
 
@@ -72,6 +72,8 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
   /sebastian -> /:name -> {name => 'sebastian'}
   {name => 'sebastian'} -> /:name -> /sebastian
+
+たとえ空の文字列であっても、すべてのプレースホルダーは名前を持ちます。
 
 =head2 一般的なプレースホルダー
 
@@ -84,7 +86,7 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   /sebastian23/hello  -> /:name/hello -> {name => 'sebastian23'}
   /sebastian 23/hello -> /:name/hello -> {name => 'sebastian 23'}
 
-一般的なプレースホルダーは、周囲のテキストから区別するために、括弧「()」で囲むことができます。
+一般的なプレースホルダーは、周囲のテキストから区別するために、括弧「()」で囲むことができます。正規表現のC<([^/.]+)>に似ています。
 
   /hello             -> /(:name)hello -> undef
   /sebastian/23hello -> /(:name)hello -> undef
@@ -93,9 +95,13 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   /sebastian23hello  -> /(:name)hello -> {name => 'sebastian23'}
   /sebastian 23hello -> /(:name)hello -> {name => 'sebastian 23'}
 
+コロンのプレフィックスは、括弧で囲まれた一般的なプレースホルダーのための任意のものです。
+
+  /i♥mojolicious -> /(one)♥(two) -> {one => 'i', two => 'mojolicious'}
+
 =head2 リラックスプレースホルダー
 
-リラックスプレースホルダーは、上記のふたつのプレースホルダーに似ていますが、「/」を除いたすべての文字にマッチする点が異なります。
+リラックスプレースホルダーは、上記のふたつのプレースホルダーに似ていますが、「/」を除いたすべての文字にマッチする点が異なります。正規表現のC<([^/]+)>に似ています。
 
   /hello              -> /#name/hello -> undef
   /sebastian/23/hello -> /#name/hello -> undef
@@ -107,7 +113,7 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 =head2 ワイルドカードプレースホルダー
 
 ワイルドカードプレースホルダーは、ジェネリックプレースホルダーに似ていますが、
-c</>とc<.>を含むすべてにマッチします。
+c</>とc<.>を含むすべてにマッチします。C<(.+)>
 
   /hello              -> /*name/hello -> undef
   /sebastian/23/hello -> /*name/hello -> {name => 'sebastian/23'}
@@ -122,7 +128,9 @@ c</>とc<.>を含むすべてにマッチします。
 
 =head2 最小のルート
 
-すべての[[Mojolicious]]アプリケーションはルート構造を生成するのに利用されるルートオブジェクトを持ちます。
+[[Mojolicious]]のC<routes>属性はルーティング構造を生成するために
+使用することができるルーターを含みます。
+これらは定義された順番にマッチします。
 
   # アプリケーション
   package MyApp;
@@ -166,7 +174,9 @@ c</>とc<.>を含むすべてにマッチします。
     # /welcome -> {controller => 'foo', action => 'welcome'}
     $r->route('/welcome')->to(controller => 'foo', action => 'welcome');
 
-やってきたリクエストにルートがマッチすれば、このハッシュの内容を使ってレスポンスを生成するために適切なコードを見つけようとするでしょう。
+[[Mojolicious::Routes::Route]]のC<route>メソッドで、やってきたリクエストにルートがマッチすれば、
+[[Mojolicious::Routes::Route]]のC<to>メソッドを使ったハッシュの内容を使って
+レスポンスを生成するために適切なコードを見つけようとするでしょう。
 
 =head2 スタッシュ
 
@@ -302,7 +312,7 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
   $r->route('/:mymessage')
     ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
 
-さらにもうひとつの興味深い効果として、プレースホルダーがルートの最後にあって、同じ名前のスタッシュの値がすでに存在していれば、自動的に補助的なものになります。
+さらにもうひとつの興味深い効果として、プレースホルダーがルートの最後にあって、同じ名前のスタッシュの値がすでに存在していれば、自動的に補助的なものになります。正規表現C<([^/.]+)?>に似ています。
 
   # / -> {controller => 'foo', action => 'bar', mymessage => 'hi'}
   $r->route('/:mymessage')
@@ -316,7 +326,26 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
   $r->route('/:controller/:action')
     ->to(controller => 'foo', action => 'bar');
 
+  # /test/123     -> {controller => 'foo', action => 'bar', mymessage => 'hi'}
+  # /test/bye/123 -> {controller => 'foo', action => 'bar', mymessage => 'bye'}
+  $r->route('/test/:mymessage/123')
+    ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
+
 C<controller>やC<action>などの特別なスタッシュの値もまたプレースホルダーとなりえます。これによってきわめて柔軟なルートの構築が可能になります。
+
+Special stash values like C<controller> and C<action> can also be
+placeholders, this allows for extremely flexible routes constructs.
+placeholders, which is very convenient especially during development, but
+should only be used very carefully, because every controller method becomes a
+potential route. All uppercase methods as well as those starting with an
+underscore are automatically hidden from the router and you can use
+L<Mojolicious::Routes/"hide"> to add additional ones.
+
+  # Hide "create" method in all controllers
+  $r->hide('create');
+
+This has already been done for all attributes and methods from
+L<Mojolicious::Controller>.
 
 =head2 より制約的なプレースホルダー
 
