@@ -208,6 +208,8 @@
 
 =item * [[Mojolicious::Types]] - MIMEタイプ
 
+=item * [[Mojolicious::Validator]] - パラメーターの検証
+
 =item * [[Test::Mojo]] - Mojoの試験
 
 =item * [[ojo]] - Mojoを使った楽しいワンライナー
