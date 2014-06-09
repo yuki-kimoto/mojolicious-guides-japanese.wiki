@@ -210,6 +210,8 @@
 
 =item * [[Mojolicious::Validator]] - パラメーターの検証
 
+=item * [[Mojolicious::Validator::Validation]] - Mojolicious::Validatorによる検証チェックを行う
+
 =item * [[Test::Mojo]] - Mojoの試験
 
 =item * [[ojo]] - Mojoを使った楽しいワンライナー
