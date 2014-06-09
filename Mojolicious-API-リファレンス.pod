@@ -156,7 +156,7 @@
 
 =item * [[Mojolicious::Command::psgi]] - PSGIコマンド
 
-=item * [[Mojolicious::Command::routes]] - ルート(Routes)コマンド
+=item * [[Mojolicious::Command::routes]] - ルーティングコマンド
 
 =item * [[Mojolicious::Command::test]] - 試験コマンド
 
@@ -194,13 +194,13 @@
 
 =item * [[Mojolicious::Renderer]] - MIMEタイプに基づく描画
 
-=item * [[Mojolicious::Routes]] - いつもルート(Routes)によって行き先を発見する
+=item * [[Mojolicious::Routes]] - いつもルーティングによって行き先を発見する
 
-=item * [[Mojolicious::Routes::Match]] - ルート(Routes)の訪問
+=item * [[Mojolicious::Routes::Match]] - ルーティングのマッチ
 
-=item * [[Mojolicious::Routes::Pattern]] - ルート(Routes)のパターン
+=item * [[Mojolicious::Routes::Pattern]] - ルーティングのパターン
 
-=item * [[Mojolicious::Routes::Route]] - ルート
+=item * [[Mojolicious::Routes::Route]] - ルーティング
 
 =item * [[Mojolicious::Sessions]] - 暗号化クッキーに基づくセッション
 
