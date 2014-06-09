@@ -41,7 +41,7 @@ Mojolicious::Types - MIMEタイプ
   png      -> image/png
   rss      -> application/rss+xml
   svg      -> image/svg+xml
-  txt      -> text/plain
+  txt      -> text/plain;charset=UTF-8
   webm     -> video/webm
   woff     -> application/font-woff
   xml      -> application/xml,text/xml
@@ -90,6 +90,6 @@ C<Accept>ヘッダーからファイルの拡張子を検知します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/24更新)
+(Mojolicious 5.03を反映)
 
 =cut
