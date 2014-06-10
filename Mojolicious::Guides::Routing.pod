@@ -332,20 +332,18 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
     ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
 
 C<controller>やC<action>などの特別なスタッシュの値もまたプレースホルダーとなりえます。これによってきわめて柔軟なルートの構築が可能になります。
+これは開発の間は特にとても便利ですが、
+すべてのコントローラーメソッドがルーティングになる可能性
+があるので、注意深く利用すべきです。
+アンダースコアで始まるこれらのメソッドと同じように、すべての大文字のメソッドは
+自動的にルーターから隠されます。
+追加的に隠すために[[Mojolicious::Routes]]のC<hide>を使うこともできます。
 
-Special stash values like C<controller> and C<action> can also be
-placeholders, this allows for extremely flexible routes constructs.
-placeholders, which is very convenient especially during development, but
-should only be used very carefully, because every controller method becomes a
-potential route. All uppercase methods as well as those starting with an
-underscore are automatically hidden from the router and you can use
-L<Mojolicious::Routes/"hide"> to add additional ones.
-
-  # Hide "create" method in all controllers
+  # すべてのコントローラーで「create」メソッドを隠す
   $r->hide('create');
 
-This has already been done for all attributes and methods from
-L<Mojolicious::Controller>.
+[[Mojolicious::Controller]]のすべての属性とメソッドでは、
+これはすでに行われています。
 
 =head2 より制約的なプレースホルダー
 
