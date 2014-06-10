@@ -618,6 +618,18 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 [[Mojolicious]]を拡張することができます。
 プラグインにとって特に強力なツールになります。
 
+Hooks operate outside the routing system and allow you to extend
+the framework itself by sharing code with all requests indiscriminately
+through L<Mojolicious/"hook">, which makes them a very powerful tool
+especially for plugins.
+
+フックはルーティングシステムの外側で実行され、
+[[Mojolicious]]のC<hook>を使って、
+すべてのリクエストでコードを共有することによって
+フレームワーク自体を拡張
+することを可能にします。
+これはプラグインのためのとても強力なツールです。
+
   # アプリケーション
   package MyApp;
   use Mojo::Base 'Mojolicious';
@@ -627,9 +639,9 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 
     # "/test"プレフィックスのつくすべてのリクエストをチェック
     $self->hook(before_dispatch => sub {
-      my $self = shift;
-      $self->render(text => 'This request did not reach the router.')
-        if $self->req->url->path->contains('/test');
+      my $c = shift;
+      $c->render(text => 'This request did not reach the router.')
+        if $c->req->url->path->contains('/test');
     });
 
     # 上記のフックがレスポンスを描画すれば、こちらには到着しないでしょう
@@ -647,7 +659,23 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
     my $c = shift;
     $c->res->headers->cache_control('max-age=3600, must-revalidate');
   });
-  
+
+リクエストを前処理する
+
+  # 「_method」クエリパラメーターがリクエストメソッドをオーバーライドするのを許可する
+  $self->hook(before_dispatch => sub {
+    my $c = shift;
+    return unless my $method = $c->req->url->query->param('_method');
+    $c->req->method($method);
+  });
+
+  # リクエストヘッダーに基づいて、テンプレートバリアントを選択する
+  $self->hook(before_dispatch => sub {
+    my $c = shift;
+    return unless my $agent = $c->req->headers->user_agent;
+    $c->stash(variant => 'ie') if $agent =~ /Internet Explorer/;
+  });
+
 モニタリングのタスクも同じようにできます。
 
   # Webサービスに例外を通知する
@@ -676,7 +704,9 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 
 =head2 ショートカット
 
-ルーティングの生成をより表現豊かにするために、ショートカットを追加することもできます。
+ルーティングの生成をより表現豊かにするために、
+[[Mojolicious::Routes]]のC<add_shortcut>で
+ショートカットを追加することもできます。
 
   # シンプルな"resource"ショートカット
   $r->add_shortcut(resource => sub {
@@ -711,11 +741,12 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 
 =head2 内観
 
-すべての利用可能なルーティングとその実体である正規表現を列挙するために、コマンドラインからC<routes>コマンドが利用できます。
+すべての利用可能なルーティングとその実体である正規表現を列挙するために、コマンドラインから[[Mojolicious::Command::routes]]のコマンドが利用できます。
 
-  $ ./myapp.pl routes -v
-  /foo/:name  GET   fooname  ^/foo/([^/\.]+))(?:\.([^/]+)$)?
-  /bar        POST  bar      ^/bar(?:\.([^/]+)$)?
+  /foo/:name  ....  POST  fooname  ^/foo/([^/\.]+))(?:\.([^/]+)$)?
+  /bar        B...  *     bar      ^/bar
+    +/baz     ...W  GET   baz      ^/baz(?:\.([^/]+)$)?
+  /yada       ....  *     yada     ^/yada(?:\.([^/]+)$)?
 
 =head1 高度な機能
 
