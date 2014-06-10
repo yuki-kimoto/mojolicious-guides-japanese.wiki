@@ -100,7 +100,7 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 
 =over 2
 
-=item * [[ルーティング(Mojolicious::Guides::Routing)|Mojolicious::Guides::Routing]] - 
+=item * [[ルーティング(Mojolicious::Guides::Routing)|Mojolicious::Guides::Routing]]
 
 簡単で楽しいMojoliciousルーティングの入門。
 
