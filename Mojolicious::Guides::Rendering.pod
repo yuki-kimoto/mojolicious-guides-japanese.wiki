@@ -252,7 +252,11 @@ epのようないくつかのレンダラではテンプレートをインライ
 
 レスポンスのC<Content-Type>ヘッダは、実際にはスタッシュのC<format>の値に対応するMIMEタイプが元になっています。
 
+  # Content-Type: text/plain
   $self->render(text => 'Hello!', format => 'txt');
+
+  # Content-Type: image/png
+  $self->render(data => $bytes, format => 'png');
 
 この対応は、[[Mojolicious]]のC<types>を使って、簡単に拡張したり、変更したりすることができます。
 
@@ -287,8 +291,8 @@ epのようないくつかのレンダラではテンプレートをインライ
     <%= $framework %> was written by <%= $author %>.
   % }
 
-  % while (my ($app, $description) = each %$examples) {
-    <%= $app %> is a <%= $description %>.
+  % if (my $description = $examples->{tweetylicious}) {
+    Tweetylicious is a <%= $description %>.
   % }
 
 =head2 コンテントネゴシエーション
@@ -307,12 +311,15 @@ epのようないくつかのレンダラではテンプレートをインライ
   );
 
 C<Accept>リクエストヘッダ、スタッシュのC<format>値、GET/POSTパラメーターのC<format>の値から、
-利用可能な最もよい表現が自動的に選択されます。
+利用可能な最もよい表現が自動的に選択され、スタッシュのC<format>の中に保存されます。
+C<Accept>リクエストヘッダやC<Content-Type>レスポンスヘッダのために
+MIMEタイプのマッピングを変更するのに、
+[[Mojolicious]]のC<types>を使用することができます。
 
   $self->respond_to(
     json => {json => {hello => 'world'}},
     html => sub {
-      $self->content_for(head => '<meta name="author" content="sri" />');
+      $self->content_for(head => '<meta name="author" content="sri">');
       $self->render(template => 'hello', message => 'world')
     }
   );
@@ -336,6 +343,24 @@ C<Accept>リクエストヘッダ、スタッシュのC<format>値、GET/POSTパ
 
 実行可能な表現が見つからなかった場合は、C<any>によるフォールバックが行われるか、
 空のC<204>レスポンスが自動的に描画されます。
+
+  # /hello                      -> "html"
+  # /hello (Accept: text/html)  -> "html"
+  # /hello (Accept: text/xml)   -> "xml"
+  # /hello (Accept: text/plain) -> undef
+  # /hello.html                 -> "html"
+  # /hello.xml                  -> "xml"
+  # /hello.txt                  -> undef
+  # /hello?format=html          -> "html"
+  # /hello?format=xml           -> "xml"
+  # /hello?format=txt           -> undef
+  if (my $format = $self->accepts('html', 'xml')) {
+    ...
+  }
+
+より高度なネゴシエーションのロジックのために、
+[[Mojolicious::Plugin::DefaultHelpers]]のC<accepts>
+ヘルパーを使うこともできます。
 
 =head2 例外と存在しないページの描画
 
