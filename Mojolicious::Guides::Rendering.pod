@@ -366,7 +366,8 @@ MIMEタイプのマッピングを変更するのに、
 
 今まで、すでに組み込まれた404(Not Found)と500(Server Error)のページに遭遇したことがあるでしょう。
 あなたが間違いをしたときに自動的に描画されます。
-どくにデバッグをしている最中はとても役立と思いますが、
+自身の例外の処理が失敗した場合に自動的にこれらにフォールバックします
+が、どくにデバッグをしている最中はとても役立と思います。
 [[Mojolicious::Controller]]のC<render_exception>メソッドとC<render_not_found>メソッドを使って
 手動で描画することもできます。
 
@@ -407,7 +408,28 @@ C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画し�
       <pre><%= dumper $snapshot %></pre>
     </body>
   </html>
-  
+
+[[Mojolicious]]のC<before_render>フックを使えば、
+処理に割って入って、レンダラーに渡された引数を修正することを許可することによって
+より高度なカスタマイズが可能です。
+
+  use Mojolicious::Lite;
+
+  hook before_render => sub {
+    my ($self, $args) = @_;
+
+    # Make sure we are rendering the exception template
+    return unless my $template = $args->{template};
+    return unless $template eq 'exception';
+
+    # Switch to JSON rendering if content negotiation allows it
+    $args->{json} = {exception => $self->stash('exception')}
+      if $self->accepts('json');
+  };
+
+  get '/' => sub { die "This sho...ALL GLORY TO THE HYPNOTOAD!\n" };
+
+  app->start;
 =head2 ヘルパー
 
 ヘルパーはレンダラの中に蓄えられた小さな関数です。
@@ -475,6 +497,11 @@ C<layout>引数を使ってrenderを呼び出すこともできます。
 
   1;
 
+レイアウトは[[Mojolicious::Controller]]のC<render_to_string>でも利用可能ですが、
+C<layout>の値はレンダラーの引数(スタッシュの値ではなく)として渡される必要があります。
+
+  my $html = $self->render_to_string('reminder', layout => 'mail');
+
 =head2 部分的なテンプレートの取り込み
 
 ほとんどのヘルパーと同様に、[[Mojolicious::Plugin::DefaultHelpers]]のC<include>ヘルパーは
@@ -489,31 +516,17 @@ C<layout>引数を使ってrenderを呼び出すこともできます。
   @@ header.html.ep
   <head><title>Howdy!</title></head>
 
-C<include>の代わりにC<partial>引数を持った[[Mojolicious]]のC<render>を単に呼ぶこともできます。
+C<include>の代わりに[[Mojolicious]]のC<render_to_string>を単に呼ぶこともできます。
 
   @@ foo/bar.html.ep
   <!DOCTYPE html>
   <html>
-    %= $self->render('header', partial => 1)
+    %= $self->render_to_string('header')
     <body>Bar</body>
   </html>
 
   @@ header.html.ep
   <head><title>Howdy</title></head>
-
-けれども、ひとつの小さな違いがふたつの間にはあります。
-もしC<include>のためにスタッシュの値が渡されたならば、
-自動的にローカライズされ、部分的なテンプレートの中でだけ利用可能になります。
-
-  @@ foo/bar.html.ep
-  <!DOCTYPE html>
-  <html>
-    %= include 'header', title => 'Hello'
-    <body>Bar</body>
-  </html>
-
-  @@ header.html.ep
-  <head><title><%= $title %></title></head>
 
 =head2 再利用可能なテンプレートブロック
 
