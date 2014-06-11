@@ -1169,6 +1169,31 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
   @@ index.html.mine
   ...
 
+=head2 バイナリデータを生成するためにハンドらを追加
+
+デフォルトで、すべてのハンドラーは、自動的にエンコードが必要とされる文字列が生成されることを想定します。
+しかし、代わりにバイトを生成すれば、これを簡単に無効にすることができます。
+
+  use Mojolicious::Lite;
+  use Mango::BSON ':bson';
+
+  # Add "bson" handler
+  app->renderer->add_handler(bson => sub {
+    my ($renderer, $c, $output, $options) = @_;
+
+    # Disable automatic encoding
+    delete $options->{encoding};
+
+    # Encode BSON data from stash value
+    $$output = bson_encode delete $c->stash->{bson};
+
+    return 1;
+  });
+
+  get '/' => {bson => {i => '♥ mojolicious'}, handler => 'bson'};
+
+  app->start;
+
 =head2 より学ぶには
 
 [[Mojolicious::Guides]]を学び続けてください。またL<Mojolicious wiki|http://github.com/kraih/mojo/wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
@@ -1179,6 +1204,6 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(2013/6/26更新)
+(Mojolicious 5.03を反映)
 
 =cut
