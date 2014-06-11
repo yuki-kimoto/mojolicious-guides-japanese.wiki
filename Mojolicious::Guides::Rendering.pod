@@ -622,6 +622,180 @@ Perlコードへの自然な変換は次のようになるでしょう。
 
 この連鎖を進めれば、とてもハイレベルなテンプレートの再利用が可能になります。
 
+=head2 Form validation
+
+You can use L<Mojolicious::Controller/"validation"> to validate C<GET>/C<POST>
+parameters submitted to your application. All unknown fields will be ignored
+by default, so you have to decide which should be required or optional before
+you can perform checks on their values. Every check is performed right away,
+so you can use the results immediately to build more advanced validation logic
+with methods like L<Mojolicious::Validator::Validation/"is_valid">.
+
+  use Mojolicious::Lite;
+
+  get '/' => sub {
+    my $self = shift;
+
+    # Check if parameters have been submitted
+    my $validation = $self->validation;
+    return $self->render unless $validation->has_data;
+
+    # Validate parameters ("pass_again" depends on "pass")
+    $validation->required('user')->size(1, 20)->like(qr/^[e-t]+$/);
+    $validation->required('pass_again')->equal_to('pass')
+      if $validation->optional('pass')->size(7, 500)->is_valid;
+
+    # Render confirmation if validation was successful
+    $self->render('thanks') unless $validation->has_error;
+  } => 'index';
+
+  app->start;
+  __DATA__
+
+  @@ index.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <style>
+        label.field-with-error { color: #dd7e5e }
+        input.field-with-error { background-color: #fd9e7e }
+      </style>
+    </head>
+    <body>
+      %= form_for index => begin
+        %= label_for user => 'Username (required, 1-20 characters, only e-t)'
+        <br>
+        %= text_field 'user'
+        %= submit_button
+        <br>
+        %= label_for pass => 'Password (optional, 7-500 characters)'
+        <br>
+        %= password_field 'pass'
+        <br>
+        %= label_for pass_again => 'Password again (equal to the value above)'
+        <br>
+        %= password_field 'pass_again'
+      % end
+    </body>
+  </html>
+
+  @@ thanks.html.ep
+  <!DOCTYPE html>
+  <html><body>Thank you <%= validation->param('user') %>.</body></html>
+
+Form elements generated with tag helpers from
+L<Mojolicious::Plugin::TagHelpers> will automatically remember their previous
+values and add the class C<field-with-error> for fields that failed validation
+to make styling with CSS easier.
+
+  <label class="field-with-error" for="user">
+    Username (required, only characters e-t)
+  </label>
+  <input class="field-with-error" type="text" name="user" value="sri" />
+
+For a full list of available checks see also
+L<Mojolicious::Validator/"CHECKS">.
+
+=head2 フォーム検証チェックの追加
+
+検証チェックは[[Mojolicious::Validator]]のC<add_check>で登録することができ、
+成功すれば、偽値を返します。真値は、
+[[Mojolicious::Validator::Validation]]のC<error>で取得する
+追加の情報を渡すために利用されます。
+
+  use Mojolicious::Lite;
+
+  # 「range」チェックを追加します
+  app->validator->add_check(range => sub {
+    my ($validation, $name, $value, $min, $max) = @_;
+    return $value < $min || $value > $max;
+  });
+
+  get '/' => 'form';
+
+  post '/test' => sub {
+    my $self = shift;
+
+    # カスタムチェックでパラメーターを検証します。
+    my $validation = $self->validation;
+    $validation->required('number')->range(3, 23);
+
+    # 検証が失敗すれば、フォームを再び描画します。
+    return $self->render('form') if $validation->has_error;
+
+    # リダイレクトによる二重サブミットを防ぐ
+    $self->flash(number => $validation->param('number'));
+    $self->redirect_to('form');
+  };
+
+  app->start;
+  __DATA__
+
+  @@ form.html.ep
+  <!DOCTYPE html>
+  <html>
+    <body>
+      % if (my $number = flash 'number') {
+        <p>Thanks, the number <%= $number %> was valid.</p>
+      % }
+      %= form_for test => begin
+        % if (my $err = validation->error('number')) {
+          <p>
+            %= 'Value is required.' if $err->[0] eq 'required'
+            %= 'Value needs to be between 3 and 23.' if $err->[0] eq 'range'
+          </p>
+        % }
+        %= text_field 'number'
+        %= submit_button
+      % end
+    </body>
+  </html>
+
+=head2 Cross-site request forgery
+
+CSRFはWebアプリケーションに対するとても一般的な攻撃です。
+この攻撃はログインユーザーが送ることを意図していないフォームをサブミットを偽装します。
+この攻撃からユーザー守るためにすべてきことは、
+[[Mojolicious::Plugin::TagHelpers]]のC<csrf_field>を使って
+追加の隠しフィールドをフォームに追加し、
+[[Mojolicious::Validator::Validation]]のC<csrf_protect>で
+検証するだけです。
+
+  use Mojolicious::Lite;
+
+  get '/' => {template => 'target'};
+
+  post '/' => sub {
+    my $self = shift;
+
+    # CSRFトークンのチェック
+    my $validation = $self->validation;
+    return $self->render(text => 'Bad CSRF token!', status => 403)
+      if $validation->csrf_protect->has_error('csrf_token');
+
+    my $city = $validation->required('city')->param('city');
+    $self->render(text => "Low orbit ion cannon pointed at $city!")
+      unless $validation->has_error;
+  } => 'target';
+
+  app->start;
+  __DATA__
+
+  @@ target.html.ep
+  <!DOCTYPE html>
+  <html>
+    <body>
+      %= form_for target => begin
+        %= csrf_field
+        %= label_for city => 'Which city to point low orbit ion cannon at?'
+        %= text_field 'city'
+        %= submit_button
+      %= end
+    </body>
+  </html>
+
+このトークンは、C<X-CSRF-Token>リクエストヘッダーで、サブミットされることもできます。
+
 =head2 ヘルパーの追加
 
 ヘルパーの追加と再定義はとても簡単です。
