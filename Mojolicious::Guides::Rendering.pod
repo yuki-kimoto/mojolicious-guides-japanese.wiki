@@ -30,7 +30,9 @@ Mojoliciousのレンダラを使ってコンテンツを生成
   {name => 'foo', format => 'txt'}          -> 'foo.txt.ep'
   {name => 'foo', handler => 'epl'}         -> 'foo.html.epl'
 
-すべてのテンプレートは、アプリケーションのC<templates>ディレクトリかC<main>クラスのC<DATA>セクションにあるべきです。
+すべてのテンプレートは、アプリケーションのC<templates>ディレクトリ
+(これは[[Mojolicious::Renderer]]のC<paths>でカスタマイズすることができます)か
+[[Mojolicious::Renderer]]のC<classes>で定義されているクラスのC<DATA>セクションの中にあるべきです。
 
   __DATA__
 
@@ -104,7 +106,7 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 
 [[Mojo::ByteStream]]オブジェクトだけが自動的なエスケープの対象外です。
 
-  <%= Mojo::ByteStream->new('<p>test</p>') %>
+  <%= b('<p>test</p>') %>
 
 改行はバックスラッシュでエスケープすることができます。
 
@@ -155,16 +157,20 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 =head2 テンプレートの描画
 
 レンダラはいつも正しいテンプレートを検知しようとしますが、スタッシュのtemplateの値を使って指定したテンプレートを描画することもできます。
+最後のスラッシュはテンプレートの探すためにサブディレクトリとして解釈されます。
 
-  $self->render(template => 'foo/bar');
+  # foo/bar/baz.*.*
+  $self->render(template => 'foo/bar/baz');
 
 指定したC<format>やC<handler>を選択することも同様に簡単です。
 
-  $self->render(template => 'foo/bar', format => 'txt', handler => 'epl');
+  # foo/bar/baz.txt.epl
+  $self->render(template => 'foo/bar/baz', format => 'txt', handler => 'epl');
+
 
 指定したテンプレートを描画することは、もっともよくある作業なのでショートカットもあります。
 
-  $self->render('foo/bar');
+  $self->render('foo/bar/baz');
 
 C<render>の呼び出しに渡されたすべての値は、一時的にスタッシュに保存され、いったん描画が終了した後にリセットされます。
 
@@ -173,6 +179,40 @@ C<render>の呼び出しに渡されたすべての値は、一時的にスタ�
 [[Mojolicious::Controller]]のC<render_maybe>メソッドを使うこともできます。
 
   $self->render_maybe('localized/bar') or $self->render('foo/bar');
+
+=head2 文字列への描画
+
+ときどきレスポンスを生成する変わりに、
+直接描画の結果を使いたい場合もあるかもしれません。
+たとえば、Eメールを送りたい場合などです。
+これは[[Mojolicious::Controller]]のC<render_to_string>
+を使って行うことができます。
+
+  my $html = $self->render_to_string('mail');
+
+エンコーディングは実行されません。
+これは、他のテンプレートで結果を再利用することと、
+バイナリデータの生成を簡単にするためです。
+
+  my $pdf = $self->render_to_string('invoice', format => 'pdf');
+  $self->render(data => $pdf, format => 'pdf');
+
+すべての渡された引数は、自動的にローカライズされ、
+この描画処理の間だけ、利用することができます。
+
+=head2 テンプレートバリアント
+
+多くの異なったデバイスで、アプリケーションの見た目をよりよくするために、
+テンプレートの異なったバリアントの間で選択するために
+スタッシュのC<variant>の値を利用することができます。
+
+  # foo/bar/baz.html+phone.ep
+  # foo/bar/baz.html.ep
+  $self->render('foo/bar/baz', variant => 'phone');
+
+正しい名前のテンプレートが実際に存在したときだけ適用され、
+そうでなければ、一般的なテンプレートにフォールバックするので、
+自由に行われます。
 
 =head2 インラインテンプレートの描画
 
@@ -198,20 +238,9 @@ epのようないくつかのレンダラではテンプレートをインライ
 
 =head2 JSONの描画
 
-スタッシュのC<json>の値によって、Perlのデータ構造を、直接JSONにエンコードしてレンダラに渡すことができます。
+スタッシュのC<json>の値によって、Perlのデータ構造を、[[Mojo::JSON]]で直接JSONにエンコードしてレンダラに渡すことができます。
 
   $self->render(json => {foo => [1, 'test', 3]});
-
-=head2 部分的な描画
-
-eメールを生成する場合など、ときどき描画された結果にアクセスしたいことがあるでしょう。これはスタッシュのC<partial>の値を使うことによって可能です。
-
-  my $html = $self->render('mail', partial => 1);
-
-エンコーディングは実行されないので、
-他のテンプレートの結果を再利用したり、バイナリデータを生成するのが簡単でしょう。
-
-  $self->render(data => $self->render('pdf_invoice', partial => 1));
 
 =head2 ステータスコード
 
