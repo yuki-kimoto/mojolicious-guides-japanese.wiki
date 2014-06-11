@@ -622,30 +622,32 @@ Perlコードへの自然な変換は次のようになるでしょう。
 
 この連鎖を進めれば、とてもハイレベルなテンプレートの再利用が可能になります。
 
-=head2 Form validation
+=head2 フォームの検証
 
-You can use L<Mojolicious::Controller/"validation"> to validate C<GET>/C<POST>
-parameters submitted to your application. All unknown fields will be ignored
-by default, so you have to decide which should be required or optional before
-you can perform checks on their values. Every check is performed right away,
-so you can use the results immediately to build more advanced validation logic
-with methods like L<Mojolicious::Validator::Validation/"is_valid">.
+アプリケーションへサブミットされたC<GET>/C<POST>パラメーターを検証するために、
+[[Mojolicious::Controller]]のC<validation>を使うことができます。
+これらの値のチェックを実行する前に、その値か必要か、または任意かを決定する
+必要があります。
+すべてのチェックはすぐに行われるので、
+[[Mojolicious::Validator::Validation]]のC<is_valid>を使って
+さらに高度な検証ロジックを構築するために
+すぐに結果を利用することができます。
 
   use Mojolicious::Lite;
 
   get '/' => sub {
     my $self = shift;
 
-    # Check if parameters have been submitted
+    # パラメーターがサブミットされたかをチェック
     my $validation = $self->validation;
     return $self->render unless $validation->has_data;
 
-    # Validate parameters ("pass_again" depends on "pass")
+    # パラメーターを検証する(「pass」は「pass_again」に依存)
     $validation->required('user')->size(1, 20)->like(qr/^[e-t]+$/);
     $validation->required('pass_again')->equal_to('pass')
       if $validation->optional('pass')->size(7, 500)->is_valid;
 
-    # Render confirmation if validation was successful
+    # 検証が成功すれば、確認を描画する
     $self->render('thanks') unless $validation->has_error;
   } => 'index';
 
@@ -684,17 +686,17 @@ with methods like L<Mojolicious::Validator::Validation/"is_valid">.
   <html><body>Thank you <%= validation->param('user') %>.</body></html>
 
 Form elements generated with tag helpers from
-L<Mojolicious::Plugin::TagHelpers> will automatically remember their previous
-values and add the class C<field-with-error> for fields that failed validation
-to make styling with CSS easier.
+[[Mojolicious::Plugin::TagHelpers]]のタグヘルパーによって生成されたフォーム要素は
+自動的に以前の値を復元し、検証が失敗したフィールドにはclass属性にC<field-with-error>を
+追加します。これはCSSのスタイリングが簡単になります。
 
   <label class="field-with-error" for="user">
     Username (required, only characters e-t)
   </label>
   <input class="field-with-error" type="text" name="user" value="sri" />
 
-For a full list of available checks see also
-L<Mojolicious::Validator/"CHECKS">.
+利用可能なチェックの完全なリストについては、
+[[Mojolicious::Validator]]のC<チェック>をご覧ください。
 
 =head2 フォーム検証チェックの追加
 
