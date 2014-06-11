@@ -81,7 +81,7 @@ HTTPはステートレスなプロトコルとしてデザインされていて�
 
   GET /protected HTTP/1.1
   Host: mojolicio.us
-  Cookie: $Version=1; sessionid=987654321
+  Cookie: sessionid=987654321
 
   HTTP/1.1 200 OK
   Set-Cookie: sessionid=987654321
@@ -90,10 +90,9 @@ HTTPはステートレスなプロトコルとしてデザインされていて�
 
 伝統的にすべてのセッションのデータはサーバサイドに保存され、クッキー形式でセッションIDがブラウザとWebサーバの間で交換されます。
 
-  HTTP/1.1 200 OK
-  Set-Cookie: session=base64(hmac-md5(storable($session)))
+  Set-Cookie: session=hmac-sha1(base64(json($session)))
 
-しかしながらMojoliciousにおいては、すべてをHMAC-MD5による署名つきのクッキーに保存することによって、この概念をさらに進めています。
+しかしながらMojoliciousにおいては、すべてをC<JSON>でシリアライズしC<Base64>でエンコードしたHMAC-MD5による署名つきのクッキーに保存することによって、この概念をさらに進めています。
 これは、RESTの哲学により適合しており、インフラの要件を軽減します。
 
 =head2 テスト駆動開発
@@ -134,10 +133,12 @@ TDDは、開発者が要求された機能を定義した失敗するテスト�
      `- example              # Exampleコントローラーのためのテンプレートディレクトリ
         `- welcome.html.ep   # "welcome"アクションのためのテンプレート
 
+[[Mojolicious::Command::generate::lite_app]]と
+[[Mojolicious::Command::generate::app]]を使って
 両方のアプリケーションの雛形を自動的に生成することも可能です。
 
-  $ mojo generate lite_app
-  $ mojo generate app
+  $ mojo generate lite_app myapp.pl
+  $ mojo generate app MyApp
 
 =head2 基礎
 
@@ -238,7 +239,7 @@ C<helper>関数は[[Mojolicious]]のC<helper>メソッドで簡単に登録す�
 
   app->start;
 
-[[Mojolicious::Controller]]インスタンスのC<param>メソッドは、C<POST>パラメーターとルートのプレースホルダをまとめたクエリパラメータにアクセスするために利用されています。
+[[Mojolicious::Controller]]のC<param>メソッドは、C<POST>パラメーターとルートのプレースホルダをまとめたクエリパラメータにアクセスするために利用されています。
 
 =head2 テスト
 
@@ -284,8 +285,12 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
 
 今からあなたはいつも単体テストを実行することによって、アプリケーションの進捗をチェックできます。
 
+アプリケーションはこれらの試験を通らないが、
+[[Mojolicious::Command::test]]を使って進捗をチェックすることができます。
+
   $ ./myapp.pl test
   $ ./myapp.pl test t/login.t
+  $ ./myapp.pl test -v t/login.t
 
 テストのノイズレスなものにし、ログの出力をerrorメッセージに限定するために、次の行を追加することができます。
 
@@ -310,7 +315,7 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
 
 [[Mojolicious]]のセッションはすぐに使えてとてもよく機能しますし、セットアップは必要ありませんが、より安全な秘密のパスフレーズを設定することをお勧めします。
 
-  app->secret('Mojolicious rocks!');
+  app->secrets(['Mojolicious rocks']);
 
 このパスフレーズは署名つきクッキーをセキュアにするためにHMAC-MD5アルゴリズムによって利用されます。またすべての存在するセッションを無効なものにするためにいつでも変更することが可能です。
 
@@ -352,7 +357,7 @@ C<HMAC-MD5>による署名つきクッキーに保存されることを忘れな
   use MyUsers;
 
   # 署名つきクッキーをセキュアにする
-  app->secret('Mojolicious rocks');
+  app->secrets(['Mojolicious rocks']);
 
   my $users = MyUsers->new;
   helper users => sub { state $users = MyUsers->new };
@@ -384,7 +389,9 @@ C<HMAC-MD5>による署名つきクッキーに保存されることを忘れな
       my $self = shift;
 
       # ユーザーがログインしていない場合は302レスポンスでメインページにリダイレクト
-      return $self->session('user') || !$self->redirect_to('index');
+      return 1 if $self->session('user');
+      $self->redirect_to('index');
+      return undef;
     };
 
     # "protected.html.ep"で自動的に描画される保護されたページ
@@ -442,7 +449,7 @@ C<HMAC-MD5>による署名つきクッキーに保存されることを忘れな
 
 =head2 テンプレートのインフレート
 
-DATAセクションの中のインライン化されたすべてのテンプレートと静的なファイルは、自動的にtemplatesとpublicディレクトリの中の分離されたファイルに変換することができます。
+DATAセクションの中のインライン化されたすべてのテンプレートと静的なファイルは、[[Mojolicious::Command::inflate]]を使って、自動的にtemplatesとpublicディレクトリの中の分離されたファイルに変換することができます。
 
   $ ./myapp.pl inflate
   ...
@@ -466,7 +473,7 @@ DATAセクションの中のインライン化されたすべてのテンプレ�
   sub startup {
     my $self = shift;
 
-    $self->secret('Mojolicious rocks');
+    $self->secrets(['Mojolicious rocks']);
     $self->helper(users => sub { state $users = MyUsers->new });
 
     my $r = $self->routes;
@@ -485,7 +492,9 @@ DATAセクションの中のインライン化されたすべてのテンプレ�
 
     my $logged_in = $r->under(sub {
       my $self = shift;
-      return $self->session('user') || !$self->redirect_to('index');
+      return 1 if $self->session('user');
+      $self->redirect_to('index');
+      return undef;
     });
     $logged_in->get('/protected');
 
@@ -541,9 +550,11 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
     $self->redirect_to('protected');
   }
 
-  sub protected {
+  sub logged_in {
     my $self = shift;
-    return $self->redirect_to('index') unless $self->session('user');
+    return 1 if $self->session('user');
+    $self->redirect_to('index');
+    return undef;
   }
 
   sub logout {
@@ -568,7 +579,7 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
   sub startup {
     my $self = shift;
 
-    $self->secret('Mojolicious rocks');
+    $self->secrets(['Mojolicious rocks']);
     $self->helper(users => sub { state $users = MyUsers->new });
 
     my $r = $self->routes;
@@ -655,6 +666,6 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(2013/6/26更新)
+(Mojolicious 5.03を反映)
 
 =cut
