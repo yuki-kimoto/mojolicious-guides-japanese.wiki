@@ -753,7 +753,7 @@ Form elements generated with tag helpers from
     </body>
   </html>
 
-=head2 Cross-site request forgery
+=head2 クロスサイトリクエストフォージェリー(CSRF)
 
 CSRFはWebアプリケーションに対するとても一般的な攻撃です。
 この攻撃はログインユーザーが送ることを意図していないフォームをサブミットを偽装します。
