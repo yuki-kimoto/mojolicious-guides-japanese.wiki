@@ -761,11 +761,12 @@ IRIsを透過的に扱うことができます。これはパスがアンエス�
 
 =head2 ルーティングのリアレンジ
 
-最初のリクエストが処理されるまでは、すべてのルーティングは移動させたり、削除することができます。
+最初のリクエストが処理されるまでは、すべてのルーティングは、
+[[Mojolicious::Routes::Route]]のC<add_child>や
+[[Mojolicious::Routes::Route]]のC<remove>などによって
+移動させたり、削除することができます。
 特にプラグインによって生成されたリアレンジされたルーティングにとって、
 これはとても便利でしょう。
-
-Until the first request has been handled, all routes can still be moved around or even removed. Especially for rearranging routes created by plugins this can be very useful.
 
   # GET /example/show -> {controller => 'example', action => 'show'}
   my $show = $r->get('/show')->to('example#show');
@@ -774,10 +775,14 @@ Until the first request has been handled, all routes can still be moved around o
   # Nothing
   $r->get('/secrets/show')->to('secrets#show')->name('show_secrets');
   $r->find('show_secrets')->remove;
-  
+
+名前によってルーティングを探すために、
+[[Mojolicious::Routes::Route]]のC<find>を使うことができます。
+
 =head2 条件
 
-時々もう少しの力が必要になるかもしれません。たとえば複数のルーティングでC<User-Agent>ヘッダをチェックしたりする場合です。こういうときは条件の出番です。これは基本的にルータのプラグインです。
+時々もう少しの力が必要になるかもしれません。たとえば複数のルーティングでC<User-Agent>ヘッダをチェックしたりする場合です。こういうときは条件の出番です。これは基本的にルータのプラグインで、ルーティングがマッチしたときは、
+真を返す必要があります。
 
   # 簡単な"User-Agent"の条件
   $r->add_condition(
@@ -891,15 +896,18 @@ Until the first request has been handled, all routes can still be moved around o
 
   1;
 
-完全な自分を含んだアプリケーションをあるプレフィックスの下にマウントするのに、
+完全な自分を含んだアプリケーションをあるドメインあるいはプレフィックス(もしくは両方)の下にマウントするのに、
 [[Mojolicious::Plugin::Mount]]を利用することができます。
 
   use Mojolicious::Lite;
 
-  # Whole application mounted under "/prefix"
+  # 「/prefix」の下に完全なアプリケーションをマウント
   plugin Mount => {'/prefix' => '/home/sri/myapp.pl'};
 
-  # Normal route
+  # サブドメインでアプリケーションをマウント
+  plugin Mount => {'test.example.com' => '/home/sri/myapp2.pl'};
+
+  # 普通のルート
   get '/' => sub { shift->render_text('Hello World!') };
 
   app->start;
@@ -954,6 +962,6 @@ Until the first request has been handled, all routes can still be moved around o
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(2013/6/25更新)
+(Mojolicious 5.03を反映)
 
 =cut
