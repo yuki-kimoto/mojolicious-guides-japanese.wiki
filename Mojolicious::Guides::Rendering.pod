@@ -901,8 +901,8 @@ C<register>メソッドは、プラグインがロードされるときに呼び
 プラグインにバンドルすることができます。
 
   $ mojo generate plugin AlertAssets
-  $ mkdir AlertAssets/lib/Mojolicious/Plugin/AlertAssets
-  $ cd AlertAssets/lib/Mojolicious/Plugin/AlertAssets
+  $ mkdir Mojolicious-Plugin-AlertAssets/lib/Mojolicious/Plugin/AlertAssets
+  $ cd Mojolicious-Plugin-AlertAssets/lib/Mojolicious/Plugin/AlertAssets
   $ mkdir public
   $ echo 'alert("Hello World!");' > public/alertassets.js
   $ mkdir templates
@@ -999,9 +999,9 @@ DATAセクションかpublicディレクトリから手動で
 
 =head2 動的なコンテンツの後処理
 
-一般的にC<after_dispatch>フックによる後処理はちても簡単ですが、
+一般的に[[Mojolicious]]のC<after_dispatch>フックによる後処理はとても簡単ですが、
 レンダラーによって生成されたコンテンツのために、
-C<after_render>を使うのがより効率的です。
+[[Mojolicious]]のC<after_render>を使うのがより効率的です。
 
   use Mojolicious::Lite;
   use IO::Compress::Gzip 'gzip';
@@ -1037,7 +1037,7 @@ C<after_render>を使うのがより効率的です。
 =head2 チャンク化されたトランスファーエンコーディング
 
 とても動的なコンテンツのために、レスポンスのC<Content-Length>が前もって、わからないかもしれません。
-そのような場合は、C<chunked Transfer-Encoding>が便利でしょう。
+そのような場合は、C<chunked Transfer-Encoding>と[[Mojolicious::Controller]]のC<write_chunk>が便利でしょう。
 一般的な用途として、HTMLドキュメントのC<head>セクションを、ブラウザに前もって送信し、
 イメージやスタイルシートの参照の事前ロードをスピードアップさせることができます。
 
@@ -1060,7 +1060,8 @@ C<after_render>を使うのがより効率的です。
 
 =head2 エンコーディング
 
-ファイルに保存されたテンプレートは、デフォルトではC<UTF-8>であると期待されますが、簡単に変更することができます。
+ファイルに保存されたテンプレートは、デフォルトではC<UTF-8>であると期待されますが、
+[[Mojolicious::Renderer]]のC<encoding>を使って簡単に変更することができます。
 
   # アプリケーション
   package MyApp;
@@ -1086,7 +1087,7 @@ C<DATA>セクションからのすべてのテンプレートは、必ずPerlス
 
 =head2 DATAテンプレートのインフレート
 
-C<DATA>セクションよりもファイルに保存されたテンプレートが推奨されます。これによりユーザが後でカスタマイズできるように、アプリケーションの中にテンプレートのデフォルトセットを含めることができます。C<inflate>コマンドは、C<DATA>セクションからすべてのテンプレートをC<templates>ディレクトリの中に、実際のファイルとして書き出します。
+C<DATA>セクションよりもファイルに保存されたテンプレートが推奨されます。これによりユーザが後でカスタマイズできるように、アプリケーションの中にテンプレートのデフォルトセットを含めることができます。[[Mojolicious::Command::inflate]]コマンドは、C<DATA>セクションからすべてのテンプレートをC<templates>ディレクトリの中に、実際のファイルとして書き出します。
 
   % ./myapp.pl inflate
   ...
@@ -1117,7 +1118,8 @@ EPRendererプラグインをカスタム設定でロードすることにより�
 
 =head2 お気に入りのテンプレートシステムの追加
 
-ep以外の異なったテンプレートシステムがもしお好みなら、行う必要があることは新しいハンドラを追加することだけです。
+ep以外の異なったテンプレートシステムがもしお好みなら、行う必要があることは
+[[Mojolicious::Renderer]]のC<add_handler>を使って新しいハンドラを追加することだけです。
 
   package Mojolicious::Plugin::MyRenderer;
   use Mojo::Base 'Mojolicious::Plugin';
