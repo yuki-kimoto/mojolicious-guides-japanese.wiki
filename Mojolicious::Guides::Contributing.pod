@@ -242,6 +242,6 @@ C<Mojolicious.pm>以外には名前を書かないでください
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(2013/6/26更新)
+(Mojolicious 5.03を反映)
 
 =cut
