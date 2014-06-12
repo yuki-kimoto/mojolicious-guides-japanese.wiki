@@ -26,42 +26,42 @@ Mojo::Exception - 状況つきの例外
 
 [[Mojo::Exception]]は次の属性を実装しています。
 
-=head2 C<frames>
+=head2 frames
 
   my $frames = $e->frames;
   $e         = $e->frames($frames);
 
 スタックトレース
 
-=head2 C<line>
+=head2 line
 
   my $line = $e->line;
   $e       = $e->line([3, 'foo']);
 
 例外が発生した行。
 
-=head2 C<lines_after>
+=head2 lines_after
 
   my $lines = $e->lines_after;
   $e        = $e->lines_after([ [1, 'bar'], [2, 'baz'] ]);
 
 例外が発生したラインの後の数行。
 
-=head2 C<lines_before>
+=head2 lines_before
 
   my $lines = $e->lines_before;
   $e        = $e->lines_before([ [4, 'bar'], [5, 'baz'] ]);
 
 例外が発生した行の前の数行。
 
-=head2 C<message>
+=head2 message
 
   my $message = $e->message;
   $e          = $e->message('Oops!');
 
 例外メッセージ。
 
-=head2 C<verbose>
+=head2 verbose
 
   my $bool = $e->verbose;
   $e       = $e->verbose($bool);
@@ -73,27 +73,27 @@ Mojo::Exception - 状況つきの例外
 [[Mojo::Exception]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<new>
+=head2 new
 
   my $e = Mojo::Exception->new('Oops!');
   my $e = Mojo::Exception->new('Oops!', $file);
 
 新しい[[Mojo::Exception]]オブジェクトを生成します。
 
-=head2 C<throw>
+=head2 throw
 
   Mojo::Exception->throw('Oops!');
   Mojo::Exception->throw('Oops!', $files);
 
 スタックトレースつきの例外を発生させます。
 
-=head2 C<to_string>
+=head2 to_string
 
   my $string = $e->to_string;
 
 例外を描画します。
 
-=head2 C<trace>
+=head2 trace
 
   $e = $e->trace;
   $e = $e->trace(2);

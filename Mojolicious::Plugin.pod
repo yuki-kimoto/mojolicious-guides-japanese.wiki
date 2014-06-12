@@ -30,7 +30,7 @@ Mojolicious::Plugin - プラグイン基底クラス
 
 [[Mojolicious::Plugin]]は、[[Mojo::Base]]のすべてのメソッドと以下の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register(Mojolicious->new);
   $plugin->register(Mojolicious->new, {foo => 'bar'});

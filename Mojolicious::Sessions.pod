@@ -25,7 +25,7 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
 
 [[Mojolicious::Sessions]]は次の属性を実装しています。
 
-=head2 C<cookie_domain>
+=head2 cookie_domain
 
   my $domain = $session->cookie_domain;
   $session   = $session->cookie_domain('.example.com');
@@ -33,7 +33,7 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
 セッションクッキーのためのドメイン。
 デフォルトは定義されていません。
 
-=head2 C<cookie_name>
+=head2 cookie_name
 
   my $name = $session->cookie_name;
   $session = $session->cookie_name('session');
@@ -41,14 +41,14 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
 セッションデータを保存するのに利用される署名されたクッキーの名前。
 デフォルトはC<mojolicious>。
 
-=head2 C<cookie_path>
+=head2 cookie_path
 
   my $path = $session->cookie_path;
   $session = $session->cookie_path('/foo');
 
 セッションクッキーのためのパス。デフォルトはC</>。
 
-=head2 C<default_expiration>
+=head2 default_expiration
 
   my $time = $session->default_expiration;
   $session = $session->default_expiration(3600);
@@ -69,7 +69,7 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
   # 有効日付を過去に設定してセッション全体を削除
   $c->session(expires => 1);
 
-=head2 C<secure>
+=head2 secure
 
   my $bool  = $sessions->secure;
   $sessions = $sessions->secure($bool);
@@ -82,13 +82,13 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
 [[Mojolicious::Sessions]]は[[Mojo::Base]]からすべてのメソッドを
 実装しており、次のメソッドを実装しています。
 
-=head2 C<load>
+=head2 load
 
   $sessions->load(Mojolicious::Controller->new);
 
 セッションデータを署名されたデータからロードします。
 
-=head2 C<store>
+=head2 store
 
   $sessions->store(Mojolicious::Controller->new);
 

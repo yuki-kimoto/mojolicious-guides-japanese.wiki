@@ -41,7 +41,7 @@ Test::Mojo - Mojoの試験
 
 [[Test::Mojo]]は次の属性を実装しています。
 
-=head2 C<message>
+=head2 message
 
   my $msg = $t->message;
   $t      = $t->message([text => $bytes]);
@@ -73,7 +73,7 @@ Test::Mojo - Mojoの試験
     ->$location_is('http://mojolicio.us')
     ->or(sub { diag 'Must have been Joel!' });
 
-=head2 C<tx>
+=head2 tx
 
   my $tx = $t->tx;
   $t     = $t->tx(Mojo::Transaction::HTTP->new);
@@ -88,7 +88,7 @@ Test::Mojo - Mojoの試験
   # カスタムトランザクションを試験
   $t->tx($t->tx->previous)->status_is(302)->header_like(Location => qr/foo/);
 
-=head2 C<ua>
+=head2 ua
 
   my $ua = $t->ua;
   $t     = $t->ua(Mojo::UserAgent->new);
@@ -116,7 +116,7 @@ Test::Mojo - Mojoの試験
 [[Test::Mojo]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<app>
+=head2 app
 
   my $app = $t->app;
   $t      = $t->app(MyApp->new);
@@ -145,7 +145,7 @@ Test::Mojo - Mojoの試験
   my $stash;
   $t->app->hook(after_dispatch => sub { $stash = shift->stash });
 
-=head2 C<content_is>
+=head2 content_is
 
   $t = $t->content_is('working!');
   $t = $t->content_is('working!', 'right content!');
@@ -153,14 +153,14 @@ Test::Mojo - Mojoの試験
 [[Mojo::Message]]のC<text>からコンテンツを取得した後に、
 レスポンスのコンテンツが完全に一致するかをチェックします。
 
-=head2 C<content_isnt>
+=head2 content_isnt
 
   $t = $t->content_isnt('working!');
   $t = $t->content_isnt('working!', 'different content');
 
 C<content_is>の否定です。
 
-=head2 C<content_like>
+=head2 content_like
 
   $t = $t->content_like(qr/working!/);
   $t = $t->content_like(qr/working!/, 'right content!');
@@ -168,40 +168,40 @@ C<content_is>の否定です。
 [[Mojo::Message]]のC<text>からコンテンツを取得した後に、
 レスポンスが類似マッチするかどうかをチェックします。
 
-=head2 C<content_unlike>
+=head2 content_unlike
 
   $t = $t->content_unlike(qr/working!/);
   $t = $t->content_unlike(qr/working!/, 'different content');
 
 C<content_like>の否定です。
 
-=head2 C<content_type_is>
+=head2 content_type_is
 
   $t = $t->content_type_is('text/html');
 
 レスポンスの C<Content-Type> ヘッダが完全に一致するかをチェックします。
 
-=head2 C<content_type_isnt>
+=head2 content_type_isnt
 
   $t = $t->content_type_isnt('text/html');
 
 C<content_type_is>の否定です。
 
-=head2 C<content_type_like>
+=head2 content_type_like
 
   $t = $t->content_type_like(qr/text/);
   $t = $t->content_type_like(qr/text/, 'right content type!');
 
 レスポンスの C<Content-Type> ヘッダが類似マッチするかどうかをチェックします。
 
-=head2 C<content_type_unlike>
+=head2 content_type_unlike
 
   $t = $t->content_type_unlike(qr/text/);
   $t = $t->content_type_unlike(qr/text/, 'different content type');
 
 C<content_type_like>の否定です。
 
-=head2 C<delete_ok>
+=head2 delete_ok
 
   $t = $t->delete_ok('/foo');
   $t = $t->delete_ok('/foo' => {DNT => 1} => 'Hi!');
@@ -211,7 +211,7 @@ C<content_type_like>の否定です。
 C<DELETE> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<delete>と同じ引数を受け取ります。
 
-=head2 C<element_exists>
+=head2 element_exists
 
   $t = $t->element_exists('div.foo[x=y]');
   $t = $t->element_exists('html head title', 'has a title');
@@ -219,14 +219,14 @@ C<DELETE> リクエストを実行し、成功するかどうかをチェック�
 [[Mojo::DOM]] のC<at>を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素が
 存在するかをチェックします。
 
-=head2 C<element_exists_not>
+=head2 element_exists_not
 
   $t = $t->element_exists_not('div.foo[x=y]');
   $t = $t->element_exists_not('html head title', 'has no title');
 
 C<element_exists>の否定です。
 
-=head2 C<finish_ok>
+=head2 finish_ok
 
   $t = $t->finish_ok;
   $t = $t->finish_ok(1000);
@@ -234,7 +234,7 @@ C<element_exists>の否定です。
 
 WebSocket接続が終了しているか。
 
-=head2 C<get_ok>
+=head2 get_ok
 
   $t = $t->get_ok('/foo');
   $t = $t->get_ok('/foo' => {DNT => 1} => 'Hi!');
@@ -247,7 +247,7 @@ C<GET> リクエストを実行し、成功するかどうかをチェックし�
   # リモートホストに対して、試験を実行
   $t->get_ok('http://mojolicio.us/perldoc')->status_is(200);
 
-=head2 C<head_ok>
+=head2 head_ok
 
   $t = $t->head_ok('/foo');
   $t = $t->head_ok('/foo' => {DNT => 1} => 'Hi!');
@@ -257,42 +257,42 @@ C<GET> リクエストを実行し、成功するかどうかをチェックし�
 C<HEAD> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<head>と同じ引数を受け取ります。
 
-=head2 C<header_is>
+=head2 header_is
 
   $t = $t->header_is(Expect => 'fun');
   $t = $t->header_is(Expect => 'fun', 'right header');
 
 レスポンスヘッダが完全に一致するかどうかをチェックします。
 
-=head2 C<header_isnt>
+=head2 header_isnt
 
   $t = $t->header_isnt(Expect => 'fun');
   $t = $t->header_isnt(Expect => 'fun', 'different header');
 
 C<header_is>の否定です。
 
-=head2 C<header_like>
+=head2 header_like
 
   $t = $t->header_like(Expect => qr/fun/);
   $t = $t->header_like(Expect => qr/fun/, 'right header!');
 
 レスポンスヘッダが類似マッチするかどうかをチェックします。
 
-=head2 C<header_unlike>
+=head2 header_unlike
 
   $t = $t->header_like(Expect => qr/fun/);
   $t = $t->header_like(Expect => qr/fun/, 'different header');
 
 C<header_like>の否定です。
 
-=head2 C<json_content_is>
+=head2 json_content_is
 
   $t = $t->json_content_is([1, 2, 3]);
   $t = $t->json_content_is([1, 2, 3], 'right content!');
 
 JSONデータであるレスポンスのコンテンツをチェックします。
 
-=head2 C<json_has>
+=head2 json_has
 
   $t = $t->json_has('/foo');
   $t = $t->json_has('/minibar', 'has a minibar');
@@ -300,14 +300,14 @@ JSONデータであるレスポンスのコンテンツをチェックします�
 [[Mojo::JSON::Pointer]]で与えられたJSONポインターを使って、
 JSONレスポンスに識別される値が含まれているかどうかをチェックします。
 
-=head2 C<json_hasnt>
+=head2 json_hasnt
 
   $t = $t->json_hasnt('/foo');
   $t = $t->json_hasnt('/minibar', 'no minibar');
 
 C<json_has>の否定。
 
-=head2 C<json_is>
+=head2 json_is
 
   $t = $t->json_is({foo => [1, 2, 3]});
   $t = $t->json_is('/foo' => [1, 2, 3]);
@@ -317,21 +317,21 @@ C<json_has>の否定。
 JSONレスポンスから抽出された値をチェックします。
 JSONポインタが省略された場合は、ルート(C</>)になります。
 
-=head2 C<json_message_has>
+=head2 json_message_has
 
   $t = $t->json_message_has('/foo');
   $t = $t->json_message_has('/minibar', 'has a minibar');
 
 [[Mojo::JSON::Pointer]]によって与えられたJSONポインタをを使って、識別される値がJSON WebSocketメッセージに含まれているかどうかをチェックします。
 
-=head2 C<json_message_hasnt>
+=head2 json_message_hasnt
 
   $t = $t->json_message_hasnt('/foo');
   $t = $t->json_message_hasnt('/minibar', 'no minibar');
 
 C<json_message_has>の否定。
 
-=head2 C<json_message_is>
+=head2 json_message_is
 
   $t = $t->json_message_is({foo => [1, 2, 3]});
   $t = $t->json_message_is('/foo' => [1, 2, 3]);
@@ -341,7 +341,7 @@ C<json_message_has>の否定。
 JSON WebSocketメッセージから抽出された値をチェックします。
 JSONポインタが省略された場合は、ルート(C</>)になります。
 
-=head2 C<message_is>
+=head2 message_is
 
   $t = $t->message_is({binary => $bytes});
   $t = $t->message_is({text   => $bytes});
@@ -350,7 +350,7 @@ JSONポインタが省略された場合は、ルート(C</>)になります。
 
 WebSocketメッセージが完全に一致するかをチェックします。
 
-=head2 C<message_isnt>
+=head2 message_isnt
 
   $t = $t->message_isnt({binary => $bytes});
   $t = $t->message_isnt({text   => $bytes});
@@ -359,7 +359,7 @@ WebSocketメッセージが完全に一致するかをチェックします。
 
 C<message_is>の否定。
 
-=head2 C<message_like>
+=head2 message_like
 
   $t = $t->message_like({binary => qr/$bytes/});
   $t = $t->message_like({text   => qr/$bytes/});
@@ -368,7 +368,7 @@ C<message_is>の否定。
 
 WebSocketメッセージが類似マッチするかどうかをチェックします。
 
-=head2 C<message_ok>
+=head2 message_ok
 
   $t = $t->message_ok;
   $t = $t->message_ok('got a message');
@@ -382,7 +382,7 @@ WebSocketメッセージが類似マッチするかどうかをチェックし�
     ->message_unlike(qr/\w+/)
     ->finish_ok;
 
-=head2 C<message_unlike>
+=head2 message_unlike
 
   $t = $t->message_unlike({binary => qr/$bytes/});
   $t = $t->message_unlike({text   => qr/$bytes/});
@@ -391,7 +391,7 @@ WebSocketメッセージが類似マッチするかどうかをチェックし�
 
 C<message_like>の否定。
 
-=head2 C<new>
+=head2 new
 
   my $t = Test::Mojo->new;
   my $t = Test::Mojo->new('MyApp');
@@ -399,7 +399,7 @@ C<message_like>の否定。
 
 新しい[Test::Mojo]]オブジェクトを生成します。
 
-=head2 C<options_ok>
+=head2 options_ok
 
   $t = $t->options_ok('/foo');
   $t = $t->options_ok('/foo' => {DNT => 1} => 'Hi!');
@@ -409,7 +409,7 @@ C<message_like>の否定。
 C<OPTIONS> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<options>とまったく同じ引数を受け取ります。
 
-=head2 C<or>
+=head2 or
 
   $t = $t->or(sub {...});
 
@@ -419,7 +419,7 @@ C<success>の値が偽であれば、コールバックを実行します。
   $t->get_ok('/bad')->or(sub { diag 'Must have been Glen!' })
     ->status_is(200)->or(sub { diag $t->tx->res->dom->at('title')->text });
 
-=head2 C<patch_ok>
+=head2 patch_ok
 
   $t = $t->patch_ok('/foo');
   $t = $t->patch_ok('/foo' => {DNT => 1} => 'Hi!');
@@ -429,7 +429,7 @@ C<success>の値が偽であれば、コールバックを実行します。
 C<PATCH> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<patch>とまったく同じ引数を受け取ります。
 
-=head2 C<post_ok>
+=head2 post_ok
 
   $t = $t->post_ok('/foo');
   $t = $t->post_ok('/foo' => {DNT => 1} => 'Hi!');
@@ -439,7 +439,7 @@ C<PATCH> リクエストを実行し、成功するかどうかをチェック�
 C<POST> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<post>とまったく同じ引数を受け取ります。
 
-=head2 C<post_form_ok>
+=head2 post_form_ok
 
   $t = $t->post_form_ok('/foo' => {a => 'b'});
   $t = $t->post_form_ok('/foo' => 'UTF-8' => {a => 'b'} => {DNT => 1});
@@ -456,7 +456,7 @@ C<POST> フォームを送信し、成功するかどうかをチェックしま
     ->status_is(200)
     ->json_is({bye => 'world'});
 
-=head2 C<put_ok>
+=head2 put_ok
 
   $t = $t->put_ok('/foo');
   $t = $t->put_ok('/foo' => {DNT => 1} => 'Hi!');
@@ -466,7 +466,7 @@ C<POST> フォームを送信し、成功するかどうかをチェックしま
 C<PUT> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<put>とまったく同じ引数を受け取ります。
 
-=head2 C<request_ok>
+=head2 request_ok
 
   $t = $t->request_ok(Mojo::Transaction::HTTP->new);
   $t = $t->request_ok(Mojo::Transaction::HTTP->new, 'request successful');
@@ -482,13 +482,13 @@ C<PUT> リクエストを実行し、成功するかどうかをチェックし�
   $tx->req->headers->remove('User-Agent');
   $t->request_ok($tx)->message_ok->message_is('bar')->finish_ok;
 
-=head2 C<reset_session>
+=head2 reset_session
 
   $t = $t->reset_session;
 
 ユーザーエージェントのセッションをリセットします。
 
-=head2 C<send_ok>
+=head2 send_ok
 
   $t = $t->send_ok({binary => $bytes});
   $t = $t->send_ok({text   => $bytes});
@@ -506,21 +506,21 @@ WebSocketメッセージあるいはフレームを送信します。
     ->json_message_is('/test' => 'I ♥ Mojolicious!')
     ->finish_ok;
 
-=head2 C<status_is>
+=head2 status_is
 
   $t = $t->status_is(200);
   $t = $t->status_is(200, 'right status');
 
 レスポンスのステータスが完全に一致するかをチェックします。
 
-=head2 C<status_isnt>
+=head2 status_isnt
 
   $t = $t->status_isnt(200);
   $t = $t->status_isnt(200, 'different status');
 
 C<status_is>の否定です。
 
-=head2 C<text_is>
+=head2 text_is
 
   $t = $t->text_is('div.foo[x=y]' => 'Hello!');
   $t = $t->text_is('html head title' => 'Hello!', 'right title');
@@ -528,14 +528,14 @@ C<status_is>の否定です。
 [[Mojo::DOM]] のC<at>を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素の
 テキスト内容が完全に一致するかどうかをチェックします。
 
-=head2 C<text_isnt>
+=head2 text_isnt
 
   $t = $t->text_isnt('div.foo[x=y]' => 'Hello!');
   $t = $t->text_isnt('html head title' => 'Hello!', 'different title');
 
 C<text_is>の否定です。
 
-=head2 C<text_like>
+=head2 text_like
 
   $t = $t->text_like('div.foo[x=y]' => qr/Hello/);
   $t = $t->text_like('html head title' => qr/Hello/, 'right title');
@@ -543,14 +543,14 @@ C<text_is>の否定です。
 [[Mojo::DOM]]のC<at>を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素の
 テキスト内容が類似マッチするかどうかをチェックします。
 
-=head2 C<text_unlike>
+=head2 text_unlike
 
   $t = $t->text_unlike('div.foo[x=y]' => qr/Hello/);
   $t = $t->text_unlike('html head title' => qr/Hello/, 'different title');
 
 C<text_like>の否定です。
 
-=head2 C<websocket_ok>
+=head2 websocket_ok
 
   $t = $t->websocket_ok('/echo');
   $t = $t->websocket_ok('/echo' => {DNT => 1} => ['v1.proto']);

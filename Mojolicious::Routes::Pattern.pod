@@ -26,49 +26,49 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 [[Mojolicious::Routes::Pattern]]は次の属性を実装しています。
 
-=head2 C<constraints>
+=head2 constraints
 
   my $constraints = $pattern->constraints;
   $pattern        = $pattern->constraints({foo => qr/\w+/});
 
 正規表現による制約。
 
-=head2 C<defaults>
+=head2 defaults
 
   my $defaults = $pattern->defaults;
   $pattern     = $pattern->defaults({foo => 'bar'});
 
 デフォルトのパラメーター。
 
-=head2 C<format_regex>
+=head2 format_regex
 
   my $regex = $pattern->format;
   $pattern  = $pattern->format($regex);
 
 フォーマットマッチングのためのコンパイルされた正規表現。
 
-=head2 C<pattern>
+=head2 pattern
 
   my $pattern = $pattern->pattern;
   $pattern    = $pattern->pattern('/(foo)/(bar)');
 
 生の解析されていないパターン。
 
-=head2 C<placeholder_start>
+=head2 placeholder_start
 
   my $start = $pattern->placeholder_start;
   $pattern  = $pattern->placeholder_start(':');
 
 プレースホルダーを示す文字。デフォルトはC<:>。
 
-=head2 C<placeholders>
+=head2 placeholders
 
   my $placeholders = $pattern->placeholders;
   $pattern         = $pattern->placeholders(['foo', 'bar']);
 
 プレースホルダーの名前。
 
-=head2 C<quote_end>
+=head2 quote_end
 
   my $quote = $pattern->quote_end;
   $pattern  = $pattern->quote_end(']');
@@ -76,7 +76,7 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 クォートされたプレースホルダの終了を示す文字。
 デフォルトはC<)>。
 
-=head2 C<quote_start>
+=head2 quote_start
 
   my $quote = $pattern->quote_start;
   $pattern  = $pattern->quote_start('[');
@@ -84,14 +84,14 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 クォートされたプレースホルダの開始を示す文字。
 デフォルトはC<(>。
 
-=head2 C<regex>
+=head2 regex
 
   my $regex = $pattern->regex;
   $pattern  = $pattern->regex($regex);
 
 コンパイルされた正規表現形式におけるパターン。
 
-=head2 C<relaxed_start>
+=head2 relaxed_start
 
   my $relaxed = $pattern->relaxed_start;
   $pattern    = $pattern->relaxed_start('*');
@@ -99,21 +99,21 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 リラックスプレースホルダーを示す文字。
 デフォルトはC<#>。
 
-=head2 C<reqs>
+=head2 reqs
 
   my $reqs = $pattern->reqs;
   $pattern = $pattern->reqs({foo => qr/\w+/});
 
 正規表現の制約。
 
-=head2 C<tree>
+=head2 tree
 
   my $tree = $pattern->tree;
   $pattern = $pattern->tree([ ... ]);
 
 解析された形式におけるパターン。
 
-=head2 C<wildcard_start>
+=head2 wildcard_start
 
   my $wildcard = $pattern->wildcard_start;
   $pattern     = $pattern->wildcard_start('*');
@@ -125,14 +125,14 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 [[Mojolicious::Routes::Pattern]]は[[Mojo::Base]]のすべてのメソッドを
 継承しており、次のメソッドを実装しています。
 
-=head2 C<match>
+=head2 match
 
   my $captures = $pattern->match('/foo/bar');
   my $captures = $pattern->match('/foo/bar', 1);
 
 パスに対してパターンをマッチします。
 
-=head2 C<match_partial>
+=head2 match_partial
 
   my $captures = $pattern->match_partial(\$path);
   my $captures = $pattern->match_partial(\$path, 1);
@@ -140,7 +140,7 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 パスに対するパターンにマッチし、マッチした部分を削除します。
 フォーマットの見地はデフォルトで無効になっています。
 
-=head2 C<new>
+=head2 new
 
   my $pattern = Mojolicious::Routes::Pattern->new('/:action');
   my $pattern
@@ -149,7 +149,7 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 新しいパターンオブジェクトを構築します。
 
-=head2 C<parse>
+=head2 parse
 
   $pattern = $pattern->parse('/:action');
   $pattern = $pattern->parse('/:action', action => qr/\w+/);
@@ -157,7 +157,7 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 生のパターンを解析します。
 
-=head2 C<render>
+=head2 render
 
   my $path = $pattern->render({action => 'foo'});
   my $path = $pattern->render({action => 'foo'}, 1);

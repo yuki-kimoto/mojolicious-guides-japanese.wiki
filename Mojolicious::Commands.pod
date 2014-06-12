@@ -32,33 +32,33 @@ Mojolicious::Commands - コマンドラインインターフェース
 
 以下のコマンドがデフォルトで利用できます。
 
-=head2 C<cgi>
+=head2 cgi
 
   $ script/myapp cgi
 
 CGIをバックエンドにしてアプリケーションを開始するために[[Mojolicious::Command::cgi]]を使用します。
 通常は自動的に検知されます。
 
-=head2 C<cpanify>
+=head2 cpanify
 
   $ mojo cpanify -u sri -p secr3t Mojolicious-Plugin-Fun-0.1.tar.gz
 
 ファイルのCPANへのアップロードするために[[Mojolicious::Command::cpanify]]を使用する。
 
-=head2 C<daemon>
+=head2 daemon
 
   $ ./myapp.pl daemon
 
 スタンドアロンのHTTP 1.1サーバーをバックエンドにして
 アプリケーションを開始するために[[Mojolicious::Command::daemon]]を使用します。
 
-=head2 C<eval>
+=head2 eval
 
   $ ./myapp.pl eval 'say app->home'
 
 アプリケーションのコードを実行しするために[[Mojolicious::Command::eval]]を使用します。
 
-=head2 C<generate>
+=head2 generate
 
   $ mojo generate
   $ mojo generate help
@@ -71,35 +71,35 @@ CGIをバックエンドにしてアプリケーションを開始するため�
 
 短い説明と共に生成コマンドの利用できるオプションを一覧表示します。
 
-=head2 C<generate app>
+=head2 generate app
 
   $ mojo generate app <AppName>
 
 完全な機能を備えた[[Mojolicious]]アプリケーションのために
 アプリケーションのディレクトリ構造を生成するために[[Mojolicious::Command::generate::app]]を使用します。
 
-=head2 C<generate lite_app>
+=head2 generate lite_app
 
   $ mojo generate lite_app
 
 完全な機能を持つ[[Mojolicious::Lite]]アプリケーションを生成するために[[Mojolicious::Command::generate::lite_app]]
 を使用します。
 
-=head2 C<generate makefile>
+=head2 generate makefile
 
   $ mojo generate makefile
 
 アプリケーションのためにC<Makefile.PL>ファイルを生成するために、
 [[Mojolicious::Command::generate::makefile]]を使用します。
 
-=head2 C<generate plugin>
+=head2 generate plugin
 
   $ mojo generate plugin <PluginName>
 
 完全な機能を持つ[[Mojolicious]]プラグインのディレクトリ構造を生成するために、
 [[Mojolicious::Command::generate::plugin]]を使用します。
 
-=head2 C<get>
+=head2 get
 
   $ mojo get http://mojolicio.us
   $ script/myapp get /foo
@@ -107,7 +107,7 @@ CGIをバックエンドにしてアプリケーションを開始するため�
 リモートホストあるいはローカルアプリケーションにGETリクエストを実行するために、
 [[Mojolicious::Command::get]]を使用します。
 
-=head2 C<help>
+=head2 help
 
   $ mojo
   $ mojo help
@@ -120,35 +120,35 @@ CGIをバックエンドにしてアプリケーションを開始するため�
 
 短い説明とともにコマンドの利用できるオプションを一覧表示します。
 
-=head2 C<inflate>
+=head2 inflate
 
   $ myapp.pl inflate
 
 C<DATA>セクションの埋め込みファイルを
 本当のファイルに変換するために[[Mojolicious::Command::inflate]]を使用します。
 
-=head2 C<prefork>
+=head2 prefork
 
   $ ./myapp.pl prefork
 
 スタンドアロンのプリフォークのHTTPとWebSocketサーバーでアプリケーションを開始するために
 [[Mojolicious::Command::prefork]]を使用します。
 
-=head2 C<psgi>
+=head2 psgi
 
   $ ./myapp.pl psgi
 
 C<PSGI>をバックエンドにしてアプリケーションを開始するために、
 [[Mojolicious::Command::psgi]]を使用します。
 
-=head2 C<routes>
+=head2 routes
 
   $ myapp.pl routes
   $ script/myapp routes
 
 アプリケーションのルートを一覧表示するために[[Mojolicious::Command::routes]]を使用します。
 
-=head2 C<test>
+=head2 test
 
   $ mojo test
   $ script/myapp test
@@ -156,7 +156,7 @@ C<PSGI>をバックエンドにしてアプリケーションを開始するた�
 
 C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::test]]を使用します。
 
-=head2 C<version>
+=head2 version
 
   $ mojo version
   $ ./myapp.pl version
@@ -169,21 +169,21 @@ C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::t
 [[Mojolicious::Commands]]は[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<hint>
+=head2 hint
 
   my $hint  = $commands->hint;
   $commands = $commands->hint('Foo!');
 
 利用可能なコマンドが一覧表示された後に表示される短いヒント
 
-=head2 C<message>
+=head2 message
 
   my $msg   = $commands->message;
   $commands = $commands->message('Hello World!');
 
 利用できるコマンド一覧表示の前に、表示される短い使用方法です。
 
-=head2 C<namespaces>
+=head2 namespaces
 
   my $namespaces = $commands->namespaces;
   $commands      = $commands->namespaces(['Mojolicious::Commands']);
@@ -199,7 +199,7 @@ C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::t
 [[Mojolicious::Commands]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<detect>
+=head2 detect
 
   my $env = $commands->detect;
   my $env = $commands->detect($guess);
@@ -207,7 +207,7 @@ C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::t
 環境を検出します。
 
 
-=head2 C<run>
+=head2 run
 
   $commands->run;
   $commands->run(@ARGV);
@@ -215,7 +215,7 @@ C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::t
 コマンドをロードし、実行します。デプロイ環境の自動検知は環境変数 MOJO_NO_DETECT により無効にされます。
 
 
-=head2 C<start_app>
+=head2 start_app
 
   Mojolicious::Commands->start_app('MyApp');
   Mojolicious::Commands->start_app(MyApp => @ARGV);

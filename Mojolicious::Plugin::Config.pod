@@ -50,21 +50,21 @@ C<mode>を指定して拡張することができます。
 
 =head1 オプション
 
-=head2 C<default>
+=head2 default
 
   # Mojolicious::Lite
   plugin Config => {default => {foo => 'bar'}};
 
 デフォルトの設定。設定ファイルをオプショナルなものにします。
 
-=head2 C<ext>
+=head2 ext
 
   # Mojolicious::Lite
   plugin Config => {ext => 'stuff'};
 
 コンフィグファイルのファイル拡張子です。デフォルトはC<conf>。
 
-=head2 C<file>
+=head2 file
 
   # Mojolicious::Lite
   plugin Config => {file => 'myapp.conf'};
@@ -78,7 +78,7 @@ C<mode>を指定して拡張することができます。
 [[Mojolicious::Plugin::Config]]は[[Mojolicious::Plugin]]
 のすべてのメソッドを継承しており、次の新しいメソッドを実装しています。
 
-=head2 C<load>
+=head2 load
 
   $plugin->load($file, $conf, $app);
 
@@ -90,7 +90,7 @@ C<mode>を指定して拡張することができます。
     return $self->parse($content, $file, $conf, $app);
   }
 
-=head2 C<parse>
+=head2 parse
 
   $plugin->parse($content, $file, $conf, $app);
 
@@ -102,7 +102,7 @@ C<mode>を指定して拡張することができます。
     return $hash;
   }
 
-=head2 C<register>
+=head2 register
 
   my $config = $plugin->register(Mojolicious->new);
   my $config = $plugin->register(Mojolicious->new, {file => '/etc/app.conf'});

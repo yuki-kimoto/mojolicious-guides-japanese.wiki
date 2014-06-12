@@ -27,14 +27,14 @@ Mojolicious::Command::psgi - PSGIコマンド
 からすべての属性を
 継承しており、次の新しい属性を実装しています。
 
-=head2 C<description>
+=head2 description
 
   my $description = $psgi->description;
   $psgi           = $psgi->description('Foo!');
 
 このコマンドの短い説明。コマンド一覧のために利用されます。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $psgi->usage;
   $psgi     = $psgi->usage('Foo!');
@@ -47,7 +47,7 @@ Mojolicious::Command::psgi - PSGIコマンド
 のすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<run>
+=head2 run
 
   my $app = $psgi->run;
 

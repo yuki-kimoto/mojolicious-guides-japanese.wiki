@@ -34,7 +34,7 @@ Mojo::Reactor - 低レベルのイベントリアクターの基底クラス
 [[Mojo::Reactor]]は、[[Mojo::EventEmitter]]を継承しており、
 次の新しいイベントを発行することができます。
 
-=head2 C<error>
+=head2 error
 
   $reactor->on(error => sub {
     my ($reactor, $err) = @_;
@@ -57,14 +57,14 @@ Mojo::Reactor - 低レベルのイベントリアクターの基底クラス
 [[Mojo::Reactor]]はすべてのメソッドを[[Mojo::EventEmitter]]から継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<again>
+=head2 again
 
   $reactor->again($id);
 
 アクティブなタイマーを再開始します。
 サブクラスでオーバーライドされます。
 
-=head2 C<detect>
+=head2 detect
 
   my $class = Mojo::Reactor->detect;
 
@@ -75,7 +75,7 @@ C<MOJO_REACTOR>環境変数の値か、[[Mojo::Reactor::EV]]か
   # 最善の利用可能なリアクターの実装で初期化
   my $reactor = Mojo::Reactor->detect->new;
 
-=head2 C<io>
+=head2 io
 
   $reactor = $reactor->io($handle => sub {...});
 
@@ -90,14 +90,14 @@ I/Oイベントのためのハンドルを監視します。
     say $writable ? 'Handle is writable' : 'Handle is readable';
   });
 
-=head2 C<is_readable>
+=head2 is_readable
 
   my $bool = $reactor->is_readable($handle);
 
 ハンドルが読み込み可能かどうかすばやくチェックします。
 汚染されたソケットを識別するのに便利です。
 
-=head2 C<is_running>
+=head2 is_running
 
   my $bool = $reactor->is_running;
 
@@ -112,7 +112,7 @@ I/Oイベントのためのハンドルを監視します。
 がリターンする前ではありません。
 いつでもC<undef>を返却します。
 
-=head2 C<one_tick>
+=head2 one_tick
 
   $reactor->one_tick;
 
@@ -125,7 +125,7 @@ I/Oイベントのためのハンドルを監視します。
   $reactor->one_tick;
   $reactor->remove($id);
 
-=head2 C<recurring>
+=head2 recurring
 
   my $id = $reactor->recurring(0.25 => sub {...});
 
@@ -135,7 +135,7 @@ I/Oイベントのためのハンドルを監視します。
   # できるだけはやく呼び出す
   $reactor->recurring(0 => sub { say 'Reactor tick.' });
 
-=head2 C<remove>
+=head2 remove
 
   my $bool = $reactor->remove($handle);
   my $bool = $reactor->remove($id);
@@ -143,7 +143,7 @@ I/Oイベントのためのハンドルを監視します。
 ハンドル、あるいはタイマーを削除します。
 サブクラスでオーバーロードされます。
 
-=head2 C<start>
+=head2 start
 
   $watcher->start;
 
@@ -154,14 +154,14 @@ I/Oの監視とタイマーイベントを開始します。
 自動的に停止することに注意してください。
 サブクラスでオーバーロードされます。
 
-=head2 C<stop>
+=head2 stop
 
   $watcher->stop;
 
 I/O監視とタイマーイベントを停止します。
 サブクラスでオーバーロードされます。
 
-=head2 C<timer>
+=head2 timer
 
   my $id = $reactor->timer(0.5 => sub {...});
 
@@ -171,7 +171,7 @@ I/O監視とタイマーイベントを停止します。
   # できるだけ早く呼び出す
   $reactor->timer(0 => sub { say 'Next tick.' });
 
-=head2 C<watch>
+=head2 watch
 
   $reactor = $reactor->watch($handle, $readable, $writable);
 

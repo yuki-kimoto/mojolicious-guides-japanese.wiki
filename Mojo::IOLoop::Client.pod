@@ -34,7 +34,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 [[Mojo::IOLoop::Client]]は[[Mojo::EventEmitter]]からすべての
 イベントを継承しており、次の新しいイベントを発行します。
 
-=head2 C<connect>
+=head2 connect
 
   $client->on(connect => sub {
     my ($client, $handle) = @_;
@@ -42,7 +42,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
 接続が確立されたとき一度だけ安全に発行されます。
 
-=head2 C<error>
+=head2 error
 
   $client->on(error => sub {
     my ($client, $err) = @_;
@@ -55,7 +55,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
 [[Mojo::IOLoop::Client]]は次の属性を実装しています。
 
-=head2 C<reactor>
+=head2 reactor
 
   my $reactor = $client->reactor;
   $client     = $client->reactor(Mojo::Reactor::Poll->new);
@@ -68,7 +68,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 [[Mojo::IOLoop::Client]]は[[Mojo::EventEmitter]]からすべてのメソッドを
 継承しており、次の新しいメソッドを実装しています。
 
-=head2 C<connect>
+=head2 connect
 
   $client->connect(address => '127.0.0.1', port => 3000);
 

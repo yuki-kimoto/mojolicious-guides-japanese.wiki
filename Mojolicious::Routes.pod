@@ -30,7 +30,7 @@ Mojolicious::Routes - いつでもルーティングで行き先を発見する
 
 [[Mojolicious::Routes]]は次の属性を実装しています。
 
-=head2 C<base_classes>
+=head2 base_classes
 
   my $classes = $r->base_classes;
   $r          = $r->base_classes(['MyApp::Controller']);
@@ -38,7 +38,7 @@ Mojolicious::Routes - いつでもルーティングで行き先を発見する
 コントローラーを識別するために利用されるベースクラス。
 デフォルトは[[Mojolicious::Controller]]と[[Mojo]]です。
 
-=head2 C<cache>
+=head2 cache
 
   my $cache = $r->cache;
   $r        = $r->cache(Mojo::Cache->new);
@@ -49,21 +49,21 @@ Mojolicious::Routes - いつでもルーティングで行き先を発見する
   # キャッシュを無効
   $r->cache(0);
 
-=head2 C<conditions>
+=head2 conditions
 
   my $conditions = $r->conditions;
   $r             = $r->conditions({foo => sub {...}});
 
 すべての利用可能な条件を格納しています。
 
-=head2 C<hidden>
+=head2 hidden
 
   my $hidden = $r->hidden;
   $r         = $r->hidden([qw(attr has new)]);
 
 ルーティングで隠されるコントローラーのメソッドと属性。
 
-=head2 C<namespaces>
+=head2 namespaces
 
   my $namespaces = $r->namespaces;
   $r             = $r->namespaces(['Foo::Bar::Controller']);
@@ -73,7 +73,7 @@ Mojolicious::Routes - いつでもルーティングで行き先を発見する
   # コントローラーを読み込むために他の名前空間を追加
   push @{$r->namespaces}, 'MyApp::Controller';
 
-=head2 C<shortcuts>
+=head2 shortcuts
 
   my $shortcuts = $r->shortcuts;
   $r            = $r->shortcuts({foo => sub { ... }});
@@ -85,19 +85,19 @@ Mojolicious::Routes - いつでもルーティングで行き先を発見する
 [[Mojolicious::Routes]]は[[Mojo::Base]]のすべてのメソッドを
 継承しており、次のメソッドを実装しています。
 
-=head2 C<add_condition>
+=head2 add_condition
 
   $r = $r->add_condition(foo => sub { ... });
 
 新しい条件をこのルーティングのために追加します。
 
-=head2 C<add_shortcut>
+=head2 add_shortcut
 
   $r = $r->add_shortcut(foo => sub { ... });
 
 新しいショートカットをこのルーティングのために追加します。
 
-=head2 C<auto_render>
+=head2 auto_render
 
   $r->auto_render(Mojolicious::Controller->new);
 
@@ -109,25 +109,25 @@ Mojolicious::Routes - いつでもルーティングで行き先を発見する
 
 ディスパッチチェーンを継続して、すべてのアクションのために[[Mojolicious]]のC<around_action>フックを発行します。
 
-=head2 C<dispatch>
+=head2 dispatch
 
    my $bool = $r->dispatch(Mojolicious::Controller->new);
 
 C<match>でルーティングをマッチし、C<continue>ディスパッチします。
 
-=head2 C<hide>
+=head2 hide
 
   $r = $r->hide('new');
 
 コントローラーのメソッドあるいは属性をルーティングから隠します。
 
-=head2 C<is_hidden>
+=head2 is_hidden
 
   my $bool = $r->is_hidden('foo');
 
 コントローラーメソッドあるいは属性がルーターから隠されているかどうかをチェックします。
 
-=head2 C<lookup>
+=head2 lookup
 
   my $route = $r->lookup('foo');
 
@@ -140,7 +140,7 @@ C<match>でルーティングをマッチし、C<continue>ディスパッチし�
 
 [[Mojolicious::Routes::Match]]を使ってルートをマッチします。
 
-=head2 C<route>
+=head2 route
 
   my $route = $r->route;
   my $route = $r->route('/:action');

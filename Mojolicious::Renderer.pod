@@ -23,14 +23,14 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
 
 [[Mojolicious::Renderer]]は次の属性を実装しています。
 
-=head2 C<cache>
+=head2 cache
 
   my $cache = $renderer->cache;
   $renderer = $renderer->cache(Mojo::Cache->new);
 
 レンダラのキャッシュ。デフォルトは[[Mojo::Cache]]オブジェクトです。
 
-=head2 C<classes>
+=head2 classes
 
   my $classes = $renderer->classes;
   $renderer   = $renderer->classes(['main']);
@@ -41,7 +41,7 @@ C<DATA> セクションに記述されたテンプレートを探すためのク
   # DATAセクションのテンプレートのために他のクラスを追加
   push @{$renderer->classes}, 'Mojolicious::Plugin::Fun';
 
-=head2 C<default_format>
+=head2 default_format
 
   my $default = $renderer->default_format;
   $renderer   = $renderer->default_format('html');
@@ -49,7 +49,7 @@ C<DATA> セクションに記述されたテンプレートを探すためのク
 C<format>がスタッシュに設定されていない場合の描画のためのデフォルトのフォーマット。
 レンダラはコンテンツのMIMEタイプを検索するために[[Mojolicious]]のC<types>を使用します。
 
-=head2 C<default_handler>
+=head2 default_handler
 
   my $default = $renderer->default_handler;
   $renderer   = $renderer->default_handler('epl');
@@ -58,7 +58,7 @@ C<format>がスタッシュに設定されていない場合の描画のため�
 デフォルトのテンプレートのハンドラ。
 これはC<inline>テンプレートのためです。
 
-=head2 C<encoding>
+=head2 encoding
 
   my $encoding = $renderer->encoding;
   $renderer    = $renderer->encoding('koi8-r');
@@ -69,21 +69,21 @@ C<format>がスタッシュに設定されていない場合の描画のため�
 テンプレートファイルが処理前にどのようにデコードすべきかを
 決定するためにこの値を利用します。
 
-=head2 C<handlers>
+=head2 handlers
 
   my $handlers = $renderer->handlers;
   $renderer    = $renderer->handlers({epl => sub { ... }});
 
 ハンドラを登録します。
 
-=head2 C<helpers>
+=head2 helpers
 
   my $helpers = $renderer->helpers;
   $renderer   = $renderer->helpers({url_for => sub { ... }});
 
 ヘルパーを登録します。
 
-=head2 C<paths>
+=head2 paths
 
   my $paths = $renderer->paths;
   $renderer = $renderer->paths(['/foo/bar/templates']);
@@ -111,19 +111,19 @@ C<GET>/C<POST>パラメータのC<format>の値から
 もしC<X-Requested-With>ヘッダにC<XMLHttpRequest>の値がなければ
 ひとつ以上のMIMEタイプをもつ不確定なC<Accept>リクエストヘッダは無視されるでしょう。
 
-=head2 C<add_handler>
+=head2 add_handler
 
   $renderer = $renderer->add_handler(epl => sub { ... });
     
 レンダラに新しいハンドラを追加します。
 
-=head2 C<add_helper>
+=head2 add_helper
 
   $renderer = $renderer->add_helper(url_for => sub { ... });
 
 新しいヘルパーをレンダラに登録します。
 
-=head2 C<get_data_template>
+=head2 get_data_template
 
   my $template = $renderer->get_data_template({
     template       => 'foo/bar',
@@ -134,13 +134,13 @@ C<GET>/C<POST>パラメータのC<format>の値から
 名前を指定してC<DATA>テンプレートを取得します。
 通常はハンドラで利用されます。
 
-=head2 C<new>
+=head2 new
 
   my $renderer = Mojolicious::Renderer->new;
 
 新しいレンダラを構築します。
 
-=head2 C<render>
+=head2 render
 
   my ($output, $type) = $renderer->render(Mojolicious::Controller->new);
   my ($output, $type) = $renderer->render(Mojolicious::Controller->new, {
@@ -168,7 +168,7 @@ Mojoのレンダラのひとつを通して出力を描画します。
 
 C<template>とC<format>を持ったオプションのハッシュリファレンスに基づいてハンドラを検知します。
 
-=head2 C<template_name>
+=head2 template_name
 
   my $template = $renderer->template_name({
     template => 'foo/bar',
@@ -179,7 +179,7 @@ C<template>とC<format>を持ったオプションのハッシュリファレン
 C<template>, C<format>, C<handler>を持つオプションのハッシュに基づいて
 テンプレート名を構築します。
 
-=head2 C<template_path>
+=head2 template_path
 
   my $path = $renderer->template_path({
     template => 'foo/bar',

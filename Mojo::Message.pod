@@ -25,7 +25,7 @@ Mojo::Message - HTTPメッセージの基底クラス
 
 [[Mojo::Message]]は次のイベントを発行することができます。
 
-=head2 C<finish>
+=head2 finish
 
   $msg->on(finish => sub {
     my $msg = shift;
@@ -40,7 +40,7 @@ Mojo::Message - HTTPメッセージの基底クラス
     $msg->headers->header('X-Parser-Time' => time - $before);
   });
 
-=head2 C<progress>
+=head2 progress
 
   $msg->on(progress => sub {
     my $msg = shift;
@@ -67,21 +67,21 @@ Mojo::Message - HTTPメッセージの基底クラス
 
 [[Mojo::Message]]は次の属性を実装しています。
 
-=head2 C<content>
+=head2 content
 
   my $msg = $msg->content;
   $msg    = $msg->content(Mojo::Content::Single->new);
 
 コンテンツのコンテナ。デフォルトは[[Mojo::Content::Single]]オブジェクトです。
 
-=head2 C<default_charset>
+=head2 default_charset
 
   my $charset = $msg->default_charset;
   $msg        = $msg->default_charset('UTF-8');
 
 フォームのデータを解析するためのデフォルトの文字セット。デフォルトはC<UTF-8>です。
 
-=head2 C<max_message_size>
+=head2 max_message_size
 
   my $size = $msg->max_message_size;
   $msg     = $msg->max_message_size(1024);
@@ -91,7 +91,7 @@ Mojo::Message - HTTPメッセージの基底クラス
 たとえばC<body_params>, C<dom>, C<json>メソッドでかなり大きなメッセージボディの
 解析を試すようにしてください。
 
-=head2 C<version>
+=head2 version
 
   my $version = $msg->version;
   $msg    = $msg->version('1.1');
@@ -103,7 +103,7 @@ Mojo::Message - HTTPメッセージの基底クラス
 [[Mojo::Message]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<body>
+=head2 body
 
   my $bytes = $msg->body;
   $msg      = $msg->body('Hello!');
@@ -111,7 +111,7 @@ Mojo::Message - HTTPメッセージの基底クラス
 C<content>を取得あるいは置換します。
 [[Mojo::Content::MultiPart]]は自動的に[[Mojo::Content::Single]]をダウングレードされます。
 
-=head2 C<body_params>
+=head2 body_params
 
   my $params = $msg->body_params;
 
@@ -127,31 +127,31 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
   # POSTパラメーターの値を取得します
   say $msg->body_params->param('foo');
 
-=head2 C<body_size>
+=head2 body_size
 
   my $size = $msg->body_size;
 
 コンテンツのバイトサイズ。
 
-=head2 C<build_body>
+=head2 build_body
 
   my $bytes = $msg->build_body;
 
 ボディ全体を描画します。
 
-=head2 C<build_headers>
+=head2 build_headers
 
   my $bytes = $msg->build_headers;
 
 すべてのヘッダーを描画します。
 
-=head2 C<build_start_line>
+=head2 build_start_line
 
   my $bytes = $msg->build_start_line;
 
 スタートラインを描画します。
 
-=head2 C<cookie>
+=head2 cookie
 
   my $foo         = $msg->cookie('foo');
   my @foo         = $msg->cookie('foo');
@@ -163,14 +163,14 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 すべてのヘッダーが到着する前によびだしてはいけない
 ということに注意してください。
 
-=head2 C<cookies>
+=head2 cookies
 
   my $cookies = $msg->cookies;
 
 メッセージクッキーへのアクセス。
 サブクラスでオーバーロードされます。
 
-=head2 C<dom>
+=head2 dom
 
   my $dom        = $msg->dom;
   my $collection = $msg->dom('a[href]');
@@ -192,77 +192,77 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
   say $msg->dom->at('title')->text;
   say $msg->dom->html->body->children->type->uniq;
 
-=head2 C<error>
+=head2 error
 
   my $err = $msg->error;
   $msg    = $msg->error({message => 'Parser error', advice => 500});
 
 メッセージのエラー。
 
-=head2 C<extract_start_line>
+=head2 extract_start_line
 
   my $bool = $msg->extract_start_line(\$str);
 
 文字列からスタートラインを抽出します。
 これはサブクラスでオーバーロードされます。
 
-=head2 C<finish>
+=head2 finish
 
   $msg = $msg->finish;
 
 メッセージの解析/生成を終了します。
 
-=head2 C<fix_headers>
+=head2 fix_headers
 
   $msg = $msg->fix_headers;
 
 メッセーが現在のHTTPのバージョンに要求されるすべてのヘッダーを持っていることを確かにします。
 
-=head2 C<get_body_chunk>
+=head2 get_body_chunk
 
   my $string = $msg->get_body_chunk($offset);
 
 特定の位置から開始して、ボディのデータの断片を取得します。
 
-=head2 C<get_header_chunk>
+=head2 get_header_chunk
 
   my $string = $msg->get_header_chunk($offset);
 
 特定の位置から開始して、ヘッダーのデータの断片を取得します。
 
-=head2 C<get_start_line_chunk>
+=head2 get_start_line_chunk
 
   my $string = $msg->get_start_line_chunk($offset);
 
 特定の位置から開始して、スタートラインのデータの断片を取得します。
 
-=head2 C<header_size>
+=head2 header_size
 
   my $size = $msg->header_size;
 
 ヘッダーのバイトサイズ。
 
-=head2 C<headers>
+=head2 headers
 
   my $headers = $msg->headers;
   $msg    = $msg->headers(Mojo::Headers->new);
 
 メッセージのヘッダ。通常は[[Mojo::Headers]]オブジェクト。
 
-=head2 C<is_finished>
+=head2 is_finished
 
   my $bool = $msg->is_finished;
 
 メッセージの解析/生成が終了しているかどうかをチェックします。
 
-=head2 C<is_limit_exceeded>
+=head2 is_limit_exceeded
 
   my $bool = $msg->is_limit_exceeded;
 
 メッセージがC<max_line_size>あるいはC<max_message_size>を
 超えていないかをチェックします。
 
-=head2 C<json>
+=head2 json
 
   my $value = $msg->json;
   my $value = $msg->json('/foo/bar');
@@ -280,7 +280,7 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
   say $msg->json->{foo}{bar}[23];
   say $msg->json('/foo/bar/23');
 
-=head2 C<param>
+=head2 param
 
   my @names       = $msg->param;
   my $foo         = $msg->param('foo');
@@ -295,13 +295,13 @@ C<POST>のパラメーターにアクセスします。
 大きすぎないようにする必要があります。
 これにはデフォルトで10BMの制限があります。
 
-=head2 C<parse>
+=head2 parse
 
   $msg = $msg->parse('HTTP/1.1 200 OK...');
 
 メッセージの断片を解析します。
 
-=head2 C<start_line_size>
+=head2 start_line_size
 
   my $size = $msg->start_line_size;
 
@@ -313,13 +313,13 @@ C<POST>のパラメーターにアクセスします。
 
 C<body>を取り出して、キャラクターセットが[[Mojo::Content]]のC<charset>で抽出できれば、デコードしようと試みます。
 
-=head2 C<to_string>
+=head2 to_string
 
   my $string = $msg->to_string;
 
 メッセージ全体を描画します。
 
-=head2 C<upload>
+=head2 upload
 
   my $foo         = $msg->upload('foo');
   my @foo         = $msg->upload('foo');
@@ -334,7 +334,7 @@ C<multipart/form-data>でアップロードされたファイルにアクセス�
   # アップロードされたファイルのコンテンツを取得
   say $msg->upload('foo')->asset->slurp;
 
-=head2 C<uploads>
+=head2 uploads
 
   my $uploads = $msg->uploads;
 

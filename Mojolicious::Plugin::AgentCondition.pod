@@ -30,7 +30,7 @@ Mojolicious::Plugin::AgentCondition - エージェント条件プラグイン
 からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register;
 

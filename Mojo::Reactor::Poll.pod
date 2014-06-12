@@ -45,13 +45,13 @@ Mojo::Reactor::EV - pollをサポートした低レベルのイベントリア�
 [[Mojo::Reactor::EV]]は[[Mojo::Reactor]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<again>
+=head2 again
 
   $reactor->again($id);
 
 アクティブなタイマーを再開始します。
 
-=head2 C<io>
+=head2 io
 
   $reactor = $reactor->io($handle => sub {...});
 
@@ -59,53 +59,53 @@ I/Oイベントのためのハンドルを監視します。
 ハンドルが読み込み可能、あるいは書き込み可能になったときはいつでも
 コールバックが実行されます。
 
-=head2 C<is_running>
+=head2 is_running
 
   my $bool = $reactor->is_running;
 
 リアクターが実行されているかどうかをチェックします。
 
-=head2 C<one_tick>
+=head2 one_tick
 
   $reactor->one_tick;
 
 イベントが起こるか、どのイベントももはや監視されなくなるまでリアクターを実行します。
 このメソッドはリアクターに制御を戻すので、注意して利用する必要があります。
 
-=head2 C<recurring>
+=head2 recurring
 
   my $id = $watcher->recurring(3 => sub {...});
 
 新しい再燃タイマーを生成します。
 与えられた秒数の後に、繰り返しコールバックが実行されます。
 
-=head2 C<remove>
+=head2 remove
 
   my $bool = $reactor->remove($handle);
   my $bool = $reactor->remove($id);
 
 ハンドル、あるいはタイマーを取り除きます。
 
-=head2 C<start>
+=head2 start
 
   $watcher->start;
 
 I/Oとタイマーのイベントの監視を開始します。
 
-=head2 C<stop>
+=head2 stop
 
   $watcher->stop;
 
 I/Oとタイマーイベントの監視を停止します。
 
-=head2 C<timer>
+=head2 timer
 
   my $id = $reactor->timer(0.5 => sub {...});
 
 新しいタイマーを生成します。
 与えられた秒数の後にコールバックが呼び出されます。
 
-=head2 C<watch>
+=head2 watch
 
   $reactor = $reactor->watch($handle, $readable, $writable);
 

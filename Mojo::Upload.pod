@@ -24,7 +24,7 @@ Mojo::Upload - アップロード
 
 [[Mojo::Upload]]は次の属性を実装しています。
 
-=head2 C<asset>
+=head2 asset
 
   my $asset = $upload->asset;
   $upload   = $upload->asset(Mojo::Asset::File->new);
@@ -32,21 +32,21 @@ Mojo::Upload - アップロード
 アップロードされたデータを含む資源。
 通常は[[Mojo::Asset::File]]か[[Mojo::Asset::Memory]]。
 
-=head2 C<filename>
+=head2 filename
 
   my $filename = $upload->filename;
   $upload      = $upload->filename('foo.txt');
 
 アップロードされたファイルの名前
 
-=head2 C<headers>
+=head2 headers
 
   my $headers = $upload->headers;
   $upload     = $upload->headers(Mojo::Headers->new);
 
 アップロードのためのヘッダ。デフォルトは[[Mojo::Headers]]オブジェクトです。
 
-=head2 C<name>
+=head2 name
 
   my $name = $upload->name;
   $upload  = $upload->name('foo');
@@ -58,19 +58,19 @@ Mojo::Upload - アップロード
 [[Mojo::Upload]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<move_to>
+=head2 move_to
 
   $upload->move_to('/home/sri/foo.txt');
 
 アップロードされたデータを指定したファイルに移動します。
 
-=head2 C<size>
+=head2 size
 
   my $size = $upload->size;
 
 アップロードされたデータのバイトサイズです。
 
-=head2 C<slurp>
+=head2 slurp
 
   my $string = $upload->slurp;
 

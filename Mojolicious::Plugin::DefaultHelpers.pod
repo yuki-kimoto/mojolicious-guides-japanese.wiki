@@ -69,13 +69,13 @@ C<Accept>リクエストヘッダー、スタッシュのC<format>の値、
 
 リストを[[Mojo::Collection]]オブジェクトに変換。
 
-=head2 C<config>
+=head2 config
 
   %= config 'something'
 
 [[Mojo]]のC<config>のエイリアス。
 
-=head2 C<content>
+=head2 content
 
   %= content foo => begin
     test
@@ -90,7 +90,7 @@ C<Accept>リクエストヘッダー、スタッシュのC<format>の値、
 新しいコンテンツは名前つきバッファがすでに利用されていた場合は、
 無視されることに注意してください。
 
-=head2 C<content_for>
+=head2 content_for
 
   % content_for foo => begin
     test
@@ -114,7 +114,7 @@ C<Accept>リクエストヘッダー、スタッシュのC<format>の値、
 C<session>からCSRFトークンを取得します。
 もしなけえれば、生成します。
 
-=head2 C<current_route>
+=head2 current_route
 
   % if (current_route 'login') {
     Welcome to Mojolicious!
@@ -123,52 +123,52 @@ C<session>からCSRFトークンを取得します。
 
 現在のルート名をチェック、あるいは取得します。
 
-=head2 C<dumper>
+=head2 dumper
 
   %= dumper {some => 'data'}
 
 [[Mojo::Util]]のC<dumper>を使ってPerlのデータ構造をダンプします。
 
-=head2 C<extends>
+=head2 extends
 
   % extends 'blue';
   % extends 'blue', title => 'Blue!';
 
 テンプレートを拡張します。
 
-=head2 C<flash>
+=head2 flash
 
   %= flash 'foo'
 
 [[Mojolicious::Controller]]のC<flash>のエイリアス。
 
-=head2 C<include>
+=head2 include
 
   %= include 'menubar'
   %= include 'menubar', format => 'txt'
 
 [[Mojolicious::Controller]]のC<render_to_string>のエイリアスです。
 
-=head2 C<layout>
+=head2 layout
 
   % layout 'green';
   % layout 'green', title => 'Green!';
 
 このテンプレートをレイアウトを使って描画します。
 
-=head2 C<param>
+=head2 param
 
   %= param 'foo'
 
 [[Mojolicious::Controller]]のC<param>のエイリアス。
 
-=head2 C<session>
+=head2 session
 
   %= session 'foo'
 
 [[Mojolicious::Controller]]のC<session>のエイリアス。
 
-=head2 C<stash>
+=head2 stash
 
   %= stash 'foo'
   % stash foo => 'bar';
@@ -177,7 +177,7 @@ C<session>からCSRFトークンを取得します。
 
   %= stash('name') // 'Somebody'
 
-=head2 C<title>
+=head2 title
 
   % title 'Welcome!';
   % title 'Welcome!', foo => 'bar';
@@ -185,19 +185,19 @@ C<session>からCSRFトークンを取得します。
 
 ページタイトル。すべての引数はスタッシュにマージされます。
 
-=head2 C<ua>
+=head2 ua
 
   %= ua->get('mojolicio.us')->res->dom->at('title')->text
 
 [[Mojo]]のC<ua>のエイリアス。
 
-=head2 C<url_for>
+=head2 url_for
 
   %= url_for 'named', controller => 'bar', action => 'baz'
 
 [[Mojolicious::Controller]]のC<url_for>のエイリアス。
 
-=head2 C<url_with>
+=head2 url_with
 
   %= url_with 'named', controller => 'bar', action => 'baz'
 
@@ -218,7 +218,7 @@ C<url_for>と同じですが、現在のリクエストから
 L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register;
 

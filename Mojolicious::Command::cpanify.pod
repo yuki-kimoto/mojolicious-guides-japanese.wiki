@@ -33,14 +33,14 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 すべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<description>
+=head2 description
 
   my $description = $cpanify->description;
   $cpanify        = $cpanify->description('Foo!');
 
 このコマンドの短い説明。コマンド一覧のために利用されます。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $cpanify->usage;
   $cpanify  = $cpanify->usage('Foo!');
@@ -52,7 +52,7 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 [[Mojolicious::Command::cpanify]]は[[Mojo::Command]]からすべてのメソッドを継承しており、 
 次の新しいメソッドを実装しています。
 
-=head2 C<run>
+=head2 run
 
   $cpanify->run(@ARGV);
 

@@ -29,7 +29,7 @@ Mojo::Parameters - パラメーター
 
 [[Mojo::Parameters]]は次の属性を実装しています。
 
-=head2 C<charset>
+=head2 charset
 
   my $charset = $params->charset;
   $params     = $params->charset('UTF-8');
@@ -45,7 +45,7 @@ Mojo::Parameters - パラメーター
 [[Mojo::Parameters]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<append>
+=head2 append
 
   $params = $params->append(foo => 'ba&r');
   $params = $params->append(foo => ['ba&r', 'baz']);
@@ -62,19 +62,19 @@ Mojo::Parameters - パラメーター
   # "foo=bar&foo=baz&foo=yada&bar=23"
   Mojo::Parameters->new('foo=bar')->append(foo => ['baz', 'yada'], bar => 23);
 
-=head2 C<clone>
+=head2 clone
 
   my $params2 = $params->clone;
 
 パラメーターを複製します。
 
-=head2 C<merge>
+=head2 merge
 
   $params = $params->merge(Mojo::Parameters->new(foo => 'b&ar', baz => 23));
 
 パラメーターをマージします。
 
-=head2 C<param>
+=head2 param
 
   my @names       = $params->param;
   my $foo         = $params->param('foo');
@@ -92,7 +92,7 @@ Mojo::Parameters - パラメーター
 リストコンテキストであれば名前を指定してすべての値を受け取ります。
 このメソッドはパラメーターをノーマライズすることに注意してください。
 
-=head2 C<new>
+=head2 new
 
   my $params = Mojo::Parameters->new;
   my $params = Mojo::Parameters->new('foo=b%3Bar&baz=23');
@@ -103,7 +103,7 @@ Mojo::Parameters - パラメーター
 新しい[[Mojo::Parameters]]オブジェクトを生成するか、
 必要であれば、パラメーターを解析します。
 
-=head2 C<params>
+=head2 params
 
   my $array = $params->params;
   $params   = $params->params([foo => 'b&ar', baz => 23]);
@@ -111,13 +111,13 @@ Mojo::Parameters - パラメーター
 解析されたパラメーター。
 このメソッドはパラメーターをノーマライズすることに注意してください。
 
-=head2 C<parse>
+=head2 parse
 
   $params = $params->parse('foo=b%3Bar&baz=23');
 
 パラメーターを解析します。
 
-=head2 C<remove>
+=head2 remove
 
   $params = $params->remove('foo');
 
@@ -126,7 +126,7 @@ Mojo::Parameters - パラメーター
   # "bar=yada"
   Mojo::Parameters->new('foo=bar&foo=baz&bar=yada')->remove('foo');
 
-=head2 C<to_hash>
+=head2 to_hash
 
   my $hash = $params->to_hash;
 
@@ -136,7 +136,7 @@ Mojo::Parameters - パラメーター
   # "baz"
   Mojo::Parameters->new('foo=bar&foo=baz')->to_hash->{foo}[1];
 
-=head2 C<to_string>
+=head2 to_string
 
   my $str = $params->to_string;
 

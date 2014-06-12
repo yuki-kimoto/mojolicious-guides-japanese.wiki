@@ -39,7 +39,7 @@ PerlのリアルタイムWebフレームワークのための柔軟な実行環�
 
 [[Mojo]]は次の属性を実装しています。
 
-=head2 C<home>
+=head2 home
 
   my $home = $app->home;
   $app     = $app->home(Mojo::Home->new);
@@ -50,7 +50,7 @@ PerlのリアルタイムWebフレームワークのための柔軟な実行環�
   # ホームディレクトリを基準にしたポータブルなパスを生成
   my $path = $app->home->rel_file('data/important.txt');
 
-=head2 C<log>
+=head2 log
 
   my $log = $app->log;
   $app    = $app->log(Mojo::Log->new);
@@ -60,7 +60,7 @@ PerlのリアルタイムWebフレームワークのための柔軟な実行環�
  # debugメッセージをログに出力
   $app->log->debug('It works!');
 
-=head2 C<ua>
+=head2 ua
 
   my $ua = $app->ua;
   $app   = $app->ua(Mojo::UserAgent->new);
@@ -76,7 +76,7 @@ PerlのリアルタイムWebフレームワークのための柔軟な実行環�
 [[Mojo]]は[[Mojo::Base]]のすべてのメソッドを継承して、
 以下の新しいメソッドを実装しています。
 
-=head2 C<new>
+=head2 new
 
   my $app = Mojo->new;
 
@@ -84,13 +84,13 @@ PerlのリアルタイムWebフレームワークのための柔軟な実行環�
 自動的にホームディレクトリを検知し、もしC<log>ディレクトリがあれば、
 C<log/mojo.log>へのロギングをセットアップします。
 
-=head2 C<build_tx>
+=head2 build_tx
 
   my $tx = $app->build_tx;
 
 トランザクションビルダー。デフォルトでは[[Mojo::Transaction::HTTP]]オブジェクトを構築します。
 
-=head2 C<config>
+=head2 config
 
   my $hash = $app->config;
   my $foo  = $app->config('foo');
@@ -102,7 +102,7 @@ C<log/mojo.log>へのロギングをセットアップします。
   # 値の削除
   my $foo = delete $app->config->{foo};
 
-=head2 C<handler>
+=head2 handler
 
   $app->handler(Mojo::Transaction::HTTP->new);
 

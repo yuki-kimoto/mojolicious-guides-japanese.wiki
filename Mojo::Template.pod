@@ -53,7 +53,7 @@ Mojo::Template - Perlで書けるテンプレート!
   %# コメントの行。"<%# line =%>"と同じ
   %% "%"に置換される。テンプレートを生成するのに便利
 
-=head2 C<自動的なエスケープ処理>
+=head2 自動的なエスケープ処理
 
 自動的なエスケープの処理はC<auto_escape>属性を使って反転させるこことができます。
 これはたとえば[[Mojolicious]]のC<.ep>テンプレートのデフォルトです。
@@ -122,21 +122,21 @@ Perlの行においても自由にインデントすることができます。
 
 [[Mojo::Template]]は次の属性を実装しています。
 
-=head2 C<auto_escape>
+=head2 auto_escape
 
   my $bool = $mt->auto_escape;
   $mt      = $mt->auto_escape($bool);
 
 自動的なXMLエスケープを有効にします。
 
-=head2 C<append>
+=head2 append
 
   my $code = $mt->append;
   $mt      = $mt->append('warn "Processed template"');
 
 Perlのコードをコンパイルされたテンプレートに追加します。
 
-=head2 C<capture_end>
+=head2 capture_end
 
   my $capture_end = $mt->capture_end;
   $mt             = $mt->capture_end('end');
@@ -148,7 +148,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
     Some data!
   <% end %>
 
-=head2 C<capture_start>
+=head2 capture_start
 
   my $capture_start = $mt->capture_start;
   $mt               = $mt->capture_start('begin');
@@ -160,14 +160,14 @@ Perlのコードをコンパイルされたテンプレートに追加します�
     Some data!
   <% end %>
 
-=head2 C<code>
+=head2 code
 
   my $code = $mt->code;
   $mt      = $mt->code($code);
 
 コンパイルされたテンプレートのコード。
 
-=head2 C<comment_mark>
+=head2 comment_mark
 
   my $comment_mark = $mt->comment_mark;
   $mt              = $mt->comment_mark('#');
@@ -176,21 +176,21 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   <%# This is a comment %>
 
-=head2 C<compiled>
+=head2 compiled
 
   my $compiled = $mt->compiled;
   $mt          = $mt->compiled($compiled);
 
 コンパイルされたテンプレートコード。
 
-=head2 C<encoding>
+=head2 encoding
 
   my $encoding = $mt->encoding;
   $mt          = $mt->encoding('UTF-8');
 
 テンプレートファイルで利用されるエンコーディング。
 
-=head2 C<escape>
+=head2 escape
 
   my $cb = $mt->escape;
   $mt    = $mt->escape(sub {...});
@@ -203,7 +203,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
     return reverse $str;
   });
 
-=head2 C<escape_mark>
+=head2 escape_mark
 
   my $escape_mark = $mt->escape_mark;
   $mt             = $mt->escape_mark('=');
@@ -212,7 +212,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   <%== $foo %>
 
-=head2 C<expression_mark>
+=head2 expression_mark
 
   my $expression_mark = $mt->expression_mark;
   $mt                 = $mt->expression_mark('=');
@@ -221,7 +221,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   <%= $foo %>
 
-=head2 C<line_start>
+=head2 line_start
 
   my $line_start = $mt->line_start;
   $mt            = $mt->line_start('%');
@@ -230,7 +230,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   % $foo = 23;
 
-=head2 C<name>
+=head2 name
 
   my $name = $mt->name;
   $mt      = $mt->name('foo.mt');
@@ -238,7 +238,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 現在の処理中のテンプレートの名前。デフォルトC<template>です。
 この属性は実験的なものなので警告なしに変更されるかもしれないことに注意してください。
 
-=head2 C<namespace>
+=head2 namespace
 
   my $namespace = $mt->namespace;
   $mt           = $mt->namespace('main');
@@ -246,7 +246,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 テンプレートをコンパイルするために利用されrう名前空間。
 デフォルトは[[ Mojo::Template::SandBox]]。
 
-=head2 C<prepend>
+=head2 prepend
 
   my $code = $mt->prepend;
   $mt      = $mt->prepend('my $self = shift;');
@@ -255,7 +255,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 このコードは改行文字を追加しないように注意してください。
 そうしなければ、エラーメッセージの行番号が間違った結果になってしまいます。
 
-=head2 C<replace_mark>
+=head2 replace_mark
 
   my $replace_mark = $mt->replace_mark;
   $mt              = $mt->replace_mark('%');
@@ -265,7 +265,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   <%% my $foo = 23; %>
 
-=head2 C<tag_start>
+=head2 tag_start
 
   my $tag_start = $mt->tag_start;
   $mt           = $mt->tag_start('<%');
@@ -274,7 +274,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   <% $foo = 23; %>
 
-=head2 C<tag_end>
+=head2 tag_end
 
   my $tag_end = $mt->tag_end;
   $mt         = $mt->tag_end('%>');
@@ -283,21 +283,21 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   <%= $foo %>
 
-=head2 C<template>
+=head2 template
 
   my $template = $mt->template;
   $mt          = $mt->template($template);
 
 生の未解析のテンプレート。
 
-=head2 C<tree>
+=head2 tree
 
   my $tree = $mt->tree;
   $mt      = $mt->tree([['text', 'foo']]);
 
 解析された木。この構造は動的なものなので、慎重に利用してください。
 
-=head2 C<trim_mark>
+=head2 trim_mark
 
   my $trim_mark = $mt->trim_mark;
   $mt           = $mt->trim_mark('-');
@@ -312,19 +312,19 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 [[Mojo::Template]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<build>
+=head2 build
 
   $mt = $mt->build;
 
 C<tree>からPerlのコード(C<code>)を構築します。
 
-=head2 C<compile>
+=head2 compile
 
   my $exception = $mt->compile;
 
 テンプレートをPerlのコード(C<code>)にコンパイルします。
 
-=head2 C<interpret>
+=head2 interpret
 
   my $output = $mt->interpret;
   my $output = $mt->interpret(@arguments);
@@ -336,13 +336,13 @@ C<tree>からPerlのコード(C<code>)を構築します。
   say $mt->interpret('Fry');
   say $mt->interpret('Leela');
 
-=head2 C<parse>
+=head2 parse
 
   $mt = $mt->parse($template);
 
 テンプレートを解析してC<tree>に設定します。
 
-=head2 C<render>
+=head2 render
 
   my $output = $mt->render($template);
   my $output = $mt->render($template, @arguments);
@@ -351,14 +351,14 @@ C<tree>からPerlのコード(C<code>)を構築します。
 
   say $mt->render('Hello <%= $_[0] %>!', 'Bender');
 
-=head2 C<render_file>
+=head2 render_file
 
   my $output = $mt->render_file($template_file);
   my $output = $mt->render_file($template_file, @args);
 
 テンプレートファイルを描画します。
 
-=head2 C<render_to_file>
+=head2 render_to_file
 
   my $exception = $mt->render_to_file($template, '/tmp/foo.txt');
   my $exception = $mt->render_to_file($template, '/tmp/foo.txt', @args);

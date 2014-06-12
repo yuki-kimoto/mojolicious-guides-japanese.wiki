@@ -27,13 +27,13 @@ Mojo::Server::PSGI - PSGIサーバー
 メソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<run>
+=head2 run
 
   my $res = $psgi->run($env);
 
 PSGIを開始します。
 
-=head2 C<to_psgi_app>
+=head2 to_psgi_app
 
   my $app = $psgi->to_psgi_app;
 

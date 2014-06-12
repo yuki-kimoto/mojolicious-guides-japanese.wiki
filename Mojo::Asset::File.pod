@@ -32,28 +32,28 @@ Mojo::Asset::File - HTTPコンテンツのファイルストレージ
 [[Mojo::Asset::File]]は[[Mojo::Asset]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<cleanup>
+=head2 cleanup
 
   my $bool = $file->cleanup;
   $file    = $file->cleanup($bool);
 
 もはやファイルが利用されなくなると、ファイルを自動的に削除します。
 
-=head2 C<handle>
+=head2 handle
 
   my $handle = $asset->handle;
   $asset     = $asset->handle(IO::File->new);
 
 実際のファイルハンドル。
 
-=head2 C<path>
+=head2 path
 
   my $path = $asset->path;
   $asset   = $asset->path('/home/sri/foo.txt');
 
 C<handle>を生成するためのファイルパス。必要であれば自動的に生成されます。
 
-=head2 C<tmpdir>
+=head2 tmpdir
 
   my $tmpdir = $asset->tmpdir;
   $asset     = $asset->tmpdir('/tmp');
@@ -66,19 +66,19 @@ C<MOJO_TMPDIR>環境変数の値か、自動的な検知です。
 [[Mojo::Asset::File]]は[[Mojo::Asset]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<add_chunk>
+=head2 add_chunk
 
   $asset = $asset->add_chunk('foo bar baz');
 
 データのチャンクを資源に追加します。
 
-=head2 C<contains>
+=head2 contains
 
   my $position = $asset->contains('bar');
 
 資源が、指定した文字列を含んでいるかをチェックします。
 
-=head2 C<get_chunk>
+=head2 get_chunk
 
   my $bytes = $file->get_chunk($offset);
   my $bytes = $file->get_chunk($offset, $max);
@@ -86,26 +86,26 @@ C<MOJO_TMPDIR>環境変数の値か、自動的な検知です。
 指定した位置から始まる、データのチャンクを取得します。
 最大チャンクサイズのデフォルトはC<131072>バイトです。
 
-=head2 C<is_file>
+=head2 is_file
 
   my $true = $file->is_file;
 
 常に真になります。
 
-=head2 C<move_to>
+=head2 move_to
 
    $file = $file->move_to('/home/sri/bar.txt');
 
 資源データを指定したファイルに移動し、
 C<cleanup>を無効にします。
 
-=head2 C<size>
+=head2 size
 
   my $size = $asset->size;
 
 資源データのバイトサイズです。
 
-=head2 C<slurp>
+=head2 slurp
 
   my $string = $file->slurp;
 

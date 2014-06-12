@@ -32,7 +32,7 @@ L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装し
 
 [[Mojo::Date]]は次の属性を実装しています。
 
-=head2 C<epoch>
+=head2 epoch
 
   my $epoch = $date->epoch;
   $date     = $date->epoch(784111777);
@@ -44,14 +44,14 @@ L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装し
 [[Mojo::Date]]は[[Mojo::Base]]のすべてのメソッドを継承していて、
 次の新しいメソッドを実装しています。
 
-=head2 C<new>
+=head2 new
 
   my $date = Mojo::Date->new;
   my $date = Mojo::Date->new($string);
 
 新しい[[Mojo::Date]]オブジェクトを構築します。
 
-=head2 C<parse>
+=head2 parse
 
   $date = $date->parse('Sun Nov  6 08:49:37 1994');
 
@@ -69,7 +69,7 @@ L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装し
   # Ansi C asctime()
   say Mojo::Date->new('Sun Nov  6 08:49:37 1994')->epoch;
 
-=head2 C<to_string>
+=head2 to_string
 
   my $str = $date->to_string;
 

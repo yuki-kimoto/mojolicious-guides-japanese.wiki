@@ -32,7 +32,7 @@ Mojo::Log - シンプルなロガー
 
 [[Mojo::Log]]は次のイベントを発行することができます。
 
-=head2 C<message>
+=head2 message
 
   $log->on(message => sub {
     my ($log, $level, @lines) = @_;
@@ -78,7 +78,7 @@ Mojo::Log - シンプルなロガー
 
 最後のいくつかのログメッセージ。
 
-=head2 C<level>
+=head2 level
 
   my $level = $log->level;
   $log      = $log->level('debug');
@@ -97,7 +97,7 @@ C<MOJO_LOG_LEVEL>環境変数でこの値を
 C<history>の中に保存するログメッセージの最大数。
 デフォルトは、C<10>.
 
-=head2 C<path>
+=head2 path
 
   my $path = $log->path
   $log     = $log->path('/var/log/mojo.log');
@@ -109,84 +109,84 @@ C<handle>によって利用されるログファイルのパス。
 [[Mojo::Log]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<debug>
+=head2 debug
 
   $log = $log->debug('You screwed up, but that is ok.');
   $log = $log->debug('All', 'cool!');
 
 デバッグ(debug)メッセージをログ出力する。
 
-=head2 C<error>
+=head2 error
 
   $log = $log->error('You really screwed up this time.');
   $log = $log->error('Wow', 'seriously!');
 
 エラー(error)メッセージをログ出力する。
 
-=head2 C<fatal>
+=head2 fatal
 
   $log = $log->fatal('Its over...');
   $log = $log->fatal('Bye', 'bye!');
 
 致命的な(fatal)メッセージをログ出力する。
 
-=head2 C<info>
+=head2 info
 
   $log = $log->info('You are bad, but you prolly know already.');
   $log = $log->info('Ok', 'then!');
 
 情報(info)メッセージをログ出力する。
 
-=head2 C<is_level>
+=head2 is_level
 
   my $bool = $log->is_level('debug');
 
 ログレベルのチェック。
 
-=head2 C<is_debug>
+=head2 is_debug
 
   my $bool = $log->is_debug;
 
 デバッグ(debug)ログレベルかどうかのチェック。
 
-=head2 C<is_error>
+=head2 is_error
 
   my $is = $log->is_error;
 
 エラー(error)ログレベルかどうかのチェック。
 
-=head2 C<is_fatal>
+=head2 is_fatal
 
   my $bool = $log->is_fatal;
 
 致命的な(fatal)ログレベルかどうかのチェック。
 
-=head2 C<is_info>
+=head2 is_info
 
   my $bool = $log->is_info;
 
 情報(info)ログレベルかどうかのチェック。
 
-=head2 C<is_warn>
+=head2 is_warn
 
   my $bool = $log->is_warn;
 
 警告(warn)ログレベルかどうかのチェック。
 
-=head2 C<log>
+=head2 log
 
   $log = $log->log(debug => 'This should work.');
   $log = $log->log(debug => 'This', 'too!');
 
 メッセージをログ出力する。
 
-=head2 C<new>
+=head2 new
 
   my $log = Mojo::Log->new;
 
 新しい[[Mojo::Log]]オブジェクトを生成し、デフォルトのロガーのC<message>イベントを購読します。
 
-=head2 C<warn>
+=head2 warn
 
   $log = $log->warn('Dont do that Dave...');
   $log = $log->warn('No', 'really!');

@@ -52,14 +52,14 @@ L<Mojolicous::Plugin::I18n> はL<Locale::Maketext>のサポートをL<Mojoliciou
 
 =head1 オプション
 
-=head2 C<default>
+=head2 default
 
   # Mojolicious::Lite
   plugin I18N => {default => 'en'};
 
 デフォルトの言語。
 
-=head2 C<namespace>
+=head2 namespace
 
   # Mojolicious::Lite
   plugin I18N => {namespace => 'MyApp::I18N'};
@@ -68,14 +68,14 @@ L<Mojolicous::Plugin::I18n> はL<Locale::Maketext>のサポートをL<Mojoliciou
 
 =head1 ヘルパー
 
-=head2 C<l>
+=head2 l
 
   %=l 'hello'
   $self->l('hello');
 
 文の翻訳。
 
-=head2 C<languages>
+=head2 languages
 
   % languages 'de';
   $self->languages('de');
@@ -86,7 +86,7 @@ L<Mojolicous::Plugin::I18n> はL<Locale::Maketext>のサポートをL<Mojoliciou
 
 [[Mojolicious::Plugin::I18N]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register;
 

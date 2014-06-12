@@ -30,13 +30,13 @@ Mojo::Cookie::Request - HTTPリクエストのクッキー
 [[Mojo::Cookie::Request]]は[[Mojo::Cookie]]からすべてのメソッドを継承しており、
 次のすべてのメソッドを実装しています。
 
-=head2 C<parse>
+=head2 parse
 
   my $cookies = Mojo::Cookie::Request->parse('f=b; g=a');
 
 クッキーを解析します。
 
-=head2 C<to_string>
+=head2 to_string
 
   my $str = $cookie->to_string;
 

@@ -40,58 +40,58 @@ Mojo::Reactor::EV - libevを使った低レベルのイベントリアクター
 [[Mojo::Reactor::EV]]は[[Mojo::Reactor::Poll]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<again>
+=head2 again
 
   $reactor->again($id);
 
 Restart active timer.
 
-=head2 C<is_running>
+=head2 is_running
 
   my $bool = $reactor->is_running;
 
 リアクターが実行されているかどうかをチェックします。
 
-=head2 C<new>
+=head2 new
 
   my $watcher = Mojo::Reactor::EV->new;
 
 新しい[[Mojo::Reactor::EV]]オブジェクトを生成します。
 
-=head2 C<one_tick>
+=head2 one_tick
 
   $reactor->one_tick;
 
 イベントが起こるか、どのイベントももはや監視されなくなるまでリアクターを実行します。
 このメソッドはリアクターに制御を戻すので、注意して利用する必要があります。
 
-=head2 C<recurring>
+=head2 recurring
 
   my $id = $reactor->recurring(0.25 => sub {...});
 
 新しい再燃タイマーを生成します。
 与えられた秒数の後に、繰り返しコールバックが実行されます。
 
-=head2 C<start>
+=head2 start
 
   $watcher->start;
 
 I/Oとタイマーのイベントの監視を開始します。
 
-=head2 C<stop>
+=head2 stop
 
   $watcher->stop;
 
 I/Oとタイマーイベントの監視を停止します。
 
-=head2 C<timer>
+=head2 timer
 
   my $id = $reactor->timer(0.5 => sub {...});
 
 新しいタイマーを生成します。
 与えられた秒数の後にコールバックが呼び出されます。
 
-=head2 C<watch>
+=head2 watch
 
   $reactor = $reactor->watch($handle, $readable, $writable);
 

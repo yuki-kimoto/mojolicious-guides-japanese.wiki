@@ -27,14 +27,14 @@ Mojolicious::Command::routes - ルートコマンド
 [[Mojolicious::Command::routes]]は[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<description>
+=head2 description
 
   my $description = $routes->description;
   $routes         = $routes->description('Foo!');
 
 このコマンドの短い説明。コマンドの一覧表示に利用されます。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $routes->usage;
   $routes   = $routes->usage('Foo!');
@@ -46,7 +46,7 @@ Mojolicious::Command::routes - ルートコマンド
 [[Mojolicious::Command::routes]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<run>
+=head2 run
 
   $routes = $routes->run(@ARGV);
 

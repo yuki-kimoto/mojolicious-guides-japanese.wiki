@@ -28,7 +28,7 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 
 [[ojo]] は以下の機能を実装します。これらは自動的にエクスポートされます。
 
-=head2 C<a>
+=head2 a
 
   my $app = a('/hello' => sub { $_->render(json => {hello => 'world'}) });
 
@@ -40,7 +40,7 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 
   $ perl -Mojo -E 'a("/" => {text => "Hello Mojo!"})->start' daemon
 
-=head2 C<b>
+=head2 b
 
   my $stream = b('lalala');
 
@@ -48,13 +48,13 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 
   $ $ perl -Mojo -E 'say g("mojolicio.us")->dom("h1, h2, h3")->text'
 
-=head2 C<c>
+=head2 c
 
   my $collection = c(1, 2, 3);
 
 リストを[[Mojo::Collection]]オブジェクトに変換します。
 
-=head2 C<d>
+=head2 d
 
   my $res = d('mojolicio.us');
   my $res = d('http://mojolicio.us' => {DNT => 1} => 'Hi!');
@@ -62,7 +62,7 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 [[Mojo::UserAgent]]のC<delete>を使って、C<DELETE> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
-=head2 C<g>
+=head2 g
 
   my $res = g('mojolicio.us');
   my $res = g('http://mojolicio.us' => {DNT => 1} => 'Hi!');
@@ -70,7 +70,7 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 [[Mojo::UserAgent]]のC<get>を使って、C<GET> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
-=head2 C<h>
+=head2 h
 
   my $res = h('mojolicio.us');
   my $res = h('http://mojolicio.us' => {DNT => 1} => 'Hi!');
@@ -78,7 +78,7 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 [[Mojo::UserAgent]]のC<head>を使って、C<HEAD> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
-=head2 C<j>
+=head2 j
 
   my $bytes = j([1, 2, 3]);
   my $value = j($bytes);
@@ -87,7 +87,7 @@ Perlデータ構造を[[Mojo::JSON]]のC<j>を使ってJSONにエンコードあ
 
   $ perl -Mojo -E 'b(j({hello => "world!"}))->spurt("hello.json")'
 
-=head2 C<o>
+=head2 o
 
   my $res = o('mojolicio.us');
   my $res = o('http://mojolicio.us' => {DNT => 1} => 'Hi!');
@@ -95,7 +95,7 @@ Perlデータ構造を[[Mojo::JSON]]のC<j>を使ってJSONにエンコードあ
 [[Mojo::UserAgent]]のC<options>を使って、C<OPTIONS> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
-=head2 C<p>
+=head2 p
 
   my $res = p('mojolicio.us');
   my $res = p('http://mojolicio.us' => {DNT => 1} => 'Hi!');
@@ -103,7 +103,7 @@ Perlデータ構造を[[Mojo::JSON]]のC<j>を使ってJSONにエンコードあ
 [[Mojo::UserAgent]]のC<post>を使って、C<POST> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
-=head2 C<r>
+=head2 r
 
   my $perl = r({data => 'structure'});
 
@@ -111,7 +111,7 @@ Perlのデータ構造を[[Mojo::Util]]のC<dumper>を使ってダンプしま�
 
   perl -Mojo -E 'say r(g("example.com")->headers->to_hash)'
 
-=head2 C<t>
+=head2 t
 
   my $res = t('mojolicio.us');
   my $res = t('http://mojolicio.us' => {DNT => 1} => 'Hi!');
@@ -119,14 +119,14 @@ Perlのデータ構造を[[Mojo::Util]]のC<dumper>を使ってダンプしま�
 [[Mojo::UserAgent]]のC<patch>を使って、C<PATCH> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
-=head2 C<u>
+=head2 u
 
   my $res = u('http://mojolicio.us');
 
 [[Mojo::UserAgent]]のC<put>を使って、C<PUT> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
-=head2 C<x>
+=head2 x
 
   my $dom = x('<div>Hello!</div>');
 

@@ -39,20 +39,20 @@ Mojo::Home - ホーム、スゥートホーム!
 [[Mojo::Home]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<detect>
+=head2 detect
 
   $home = $home->detect;
   $home = $home->detect('My::App');
 
 C<MOJO_HOME>環境変数かアプリケーションクラスからホームディレクトリを検知します。
 
-=head2 C<lib_dir>
+=head2 lib_dir
 
   my $path = $home->lib_dir;
 
 C<lib>ディレクトリのパス。
 
-=head2 C<list_files>
+=head2 list_files
 
   my $files = $home->list_files;
   my $files = $home->list_files('foo/bar');
@@ -61,38 +61,38 @@ C<lib>ディレクトリのパス。
 
   say $home->rel_file($home->list_files('templates/layouts')->[1]);
 
-=head2 C<mojo_lib_dir>
+=head2 mojo_lib_dir
 
   my $path = $home->mojo_lib_dir;
 
 [[Mojolicious]]がインストールされているlibディレクトリのパス。
 
-=head2 C<new>
+=head2 new
 
   my $home = Mojo::Home->new;
   my $home = Mojo::Home->new('/home/sri/myapp');
 
 新しい[[Mojo::Home]]オブジェクトを構築します。
 
-=head2 C<parse>
+=head2 parse
 
   $home = $home->parse('/home/sri/myapp');
 
 パスを解析します。
 
-=head2 C<rel_dir>
+=head2 rel_dir
 
   my $path = $home->rel_dir('foo/bar');
 
 ホームディレクトからの相対ディレクトリを指定して、絶対パスをポータブルに生成します。
 
-=head2 C<rel_file>
+=head2 rel_file
 
   my $path = $home->rel_file('foo/bar.html');
 
 ホームディレクトからの相対ファイルを指定して、絶対パスをポータブルに生成します。
 
-=head2 C<to_string>
+=head2 to_string
 
   my $string = $home->to_string;
 

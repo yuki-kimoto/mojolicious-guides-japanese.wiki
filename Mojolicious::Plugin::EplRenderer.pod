@@ -30,7 +30,7 @@ C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
 [[Mojolicious::Plugin]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register;
 

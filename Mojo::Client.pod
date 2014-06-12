@@ -1,44 +1,20 @@
 =encoding utf8
 
-=for comment
-2011-04-15 更新
-
 [[Mojolicious API リファレンス]]
-
-=for original
-=head1 NAME
 
 =head1 名前
 
-=for original
-Mojo::Client - DEPRECATED!
-
 Mojo::Client - B<廃止されました>
-
-=for original
-=head1 SYNOPSIS
 
 =head1 使い方
 
   use Mojo::UserAgent;
 
-=for original
-=head1 DESCRIPTION
-
 =head1 説明
-
-=for original
-This module has been DEPRECATED in favor of L<Mojo::UserAgent>!
 
 このモジュールは廃止され、[[Mojo::UserAgent]] に代わりました!
 
-=for original
-=head1 SEE ALSO
-
 =head1 参考
-
-=for original
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 

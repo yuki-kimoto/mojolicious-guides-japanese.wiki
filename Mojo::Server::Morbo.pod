@@ -36,7 +36,7 @@ HTTPとWebSocketのサーバーです。よく試験され信頼できる[[Mojo:
 
 [[Mojo::Server::Morbo]]は次の属性を実装しています。
 
-=head2 C<watch>
+=head2 watch
 
   my $watch = $morbo->watch;
   $morbo    = $morbo->watch(['/home/sri/myapp']);
@@ -50,7 +50,7 @@ HTTPとWebSocketのサーバーです。よく試験され信頼できる[[Mojo:
 [[Mojo::Server::Morbo]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<check>
+=head2 check
 
   my $file = $morbo->check;
 
@@ -59,7 +59,7 @@ HTTPとWebSocketのサーバーです。よく試験され信頼できる[[Mojo:
 C<watch>からのファイルが、最後のチェックより後に修正されているかをチェックし、
 その名前を返却します。変更がなければC<undef>が返ります。
 
-=head2 C<run>
+=head2 run
 
   $morbo->run('script/myapp');
 

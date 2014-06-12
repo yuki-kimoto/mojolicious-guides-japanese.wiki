@@ -894,7 +894,7 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   $ make dist
   $ mojo cpanify -u USER -p PASS Mojolicious-Plugin-DebugHelper-0.01.tar.gz
 
-=head2 C<プラグインによるコンテンツのバンドル>
+=head2 プラグインによるコンテンツのバンドル
 
 テンプレートや静的ファイルなどのコンテンツは
 たとえCPANにリリースするつもりであっても、

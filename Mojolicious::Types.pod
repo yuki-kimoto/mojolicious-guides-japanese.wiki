@@ -51,7 +51,7 @@ Mojolicious::Types - MIMEタイプ
 
 [[Mojolicious::Types]]は次の属性を実装しています。
 
-=head2 C<types>
+=head2 types
 
   my $map = $types->types;
   $types  = $types->types({png => 'image/png'});
@@ -63,7 +63,7 @@ MIMEタイプのリスト。
 [[Mojolicious::Types]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<detect>
+=head2 detect
 
   my $extensions = $types->detect('application/json;q=9');
 
@@ -78,7 +78,7 @@ C<Accept>ヘッダーからファイルの拡張子を検知します。
   say for @{$types->detect('application/json, text/xml;q=0.1', 1)};
 
 
-=head2 C<type>
+=head2 type
 
   my $type = $types->type('png');
   $types   = $types->type(png => 'image/png');

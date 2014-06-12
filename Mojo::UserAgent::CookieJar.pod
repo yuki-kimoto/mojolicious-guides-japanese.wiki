@@ -36,7 +36,7 @@ HTTPユーザーエージェントのための最小限で緩やかなのクッ�
 
 [[Mojo::UserAgent::CookieJar]]は次の属性を実装しています。
 
-=head2 C<max_cookie_size>
+=head2 max_cookie_size
 
   my $max_cookie_size = $jar->max_cookie_size;
   $jar                = $jar->max_cookie_size(4096);
@@ -48,37 +48,37 @@ HTTPユーザーエージェントのための最小限で緩やかなのクッ�
 [[Mojo::UserAgent::CookieJar]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<add>
+=head2 add
 
   $jar = $jar->add(@cookies);
 
 複数の[[Mojo::Cookie::Response]]オブジェクトを入れ物に追加します。
 
-=head2 C<all>
+=head2 all
 
   my @cookies = $jar->all;
 
 入れ物に現在保存されているすべての[[Mojo::Cookie::Response]]オブジェクトを返却します。
 
-=head2 C<empty>
+=head2 empty
 
   $jar->empty;
 
 入れ物を空にします。
 
-=head2 C<extract>
+=head2 extract
 
   $jar->extract(Mojo::Transaction::HTTP->new);
 
 トランザクションからクッキーを抽出します。
 
-=head2 C<find>
+=head2 find
 
   my @cookies = $jar->find(Mojo::URL->new);
 
 入れ物の中から[[Mojo::URL]]オブジェクトに対応する[[Mojo::Cookie::Request]]オブジェクトを探します。
 
-=head2 C<inject>
+=head2 inject
 
   $jar->inject(Mojo::Transaction::HTTP->new);
 

@@ -27,7 +27,7 @@ Mojolicious::Plugin::PoweredBy - Powered Byプラグイン
 
 =head1 オプション
 
-=head2 C<powered_by>
+=head2 powered_by
 
   plugin PoweredBy => (name => 'MyApp 1.0');
 
@@ -37,7 +37,7 @@ C<X-Powered-By>ヘッダの値。
 
 [[Mojolicious::Plugin::PoweredBy]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register;
 

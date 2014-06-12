@@ -35,7 +35,7 @@ Mojo::EventEmitter - イベントエミッターの基底クラス
 
 [[Mojo::EventEmitter]]は次のイベントを発行します。
 
-=head2 C<error>
+=head2 error
 
   $e->on(error => sub {
     my ($e, $err) = @_;
@@ -63,27 +63,27 @@ C<error>イベントを購読します。
   # Longer version
   $e->on(error => sub {...});
 
-=head2 C<emit>
+=head2 emit
 
   $e = $e->emit('foo');
   $e = $e->emit('foo', 123);
 
 イベントを安全に発行し、失敗した場合はC<error>イベントを発行します。
 
-=head2 C<emit_safe>
+=head2 emit_safe
 
   $e = $e->emit_safe('foo');
   $e = $e->emit_safe('foo', 123);
 
 安全にイベントを発行し、失敗した場合はC<error>イベントを発行します。
 
-=head2 C<has_subscribers>
+=head2 has_subscribers
 
   my $bool = $e->has_subscribers('foo');
 
 イベントが購読者を持っているかをチェックします。
 
-=head2 C<on>
+=head2 on
 
   my $cb = $e->on(foo => sub {...});
 
@@ -93,7 +93,7 @@ C<error>イベントを購読します。
     my ($e, @args) = @_;
   });
 
-=head2 C<once>
+=head2 once
 
   my $cb = $e->once(foo => sub {...});
 
@@ -103,7 +103,7 @@ C<error>イベントを購読します。
     my ($e, @args) = @_;
   });
 
-=head2 C<subscribers>
+=head2 subscribers
 
   my $subscribers = $e->subscribers('foo');
 
@@ -112,7 +112,7 @@ C<error>イベントを購読します。
   # 最後の購読者の購読をやめる
   $e->unsubscribe(foo => $e->subscribers('foo')->[-1]);
 
-=head2 C<unsubscribe>
+=head2 unsubscribe
 
   $e = $e->unsubscribe('foo');
   $e = $e->unsubscribe(foo => $cb);

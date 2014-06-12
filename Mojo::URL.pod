@@ -44,42 +44,42 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 
 [[Mojo::URL]] は次の属性を実装しています。
 
-=head2 C<base>
+=head2 base
 
   my $base = $url->base;
   $url     = $url->base(Mojo::URL->new);
 
 このURLのベース。
 
-=head2 C<fragment>
+=head2 fragment
 
   my $fragment = $url->fragment;
   $url         = $url->fragment('foo');
 
 このURLのフラグメントの部分。
 
-=head2 C<host>
+=head2 host
 
   my $host = $url->host;
   $url     = $url->host('127.0.0.1');
 
 このURLのホストの部分。
 
-=head2 C<port>
+=head2 port
 
   my $port = $url->port;
   $url     = $url->port(8080);
 
 このURLのポートの部分。
 
-=head2 C<scheme>
+=head2 scheme
 
   my $scheme = $url->scheme;
   $url       = $url->scheme('http');
 
 このURLのスキームの部分。
 
-=head2 C<userinfo>
+=head2 userinfo
 
   my $info = $url->userinfo;
   $url     = $url->userinfo('root:pass%3Bw0rd');
@@ -91,14 +91,14 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 [[Mojo::URL]]は[[Mojo::Base]]のすべてのメソッドを継承し、
 次の新しいメソッドを実装しています。
 
-=head2 C<authority>
+=head2 authority
 
   my $authority = $url->authority;
   $url          = $url->authority('root:pass%3Bw0rd@localhost:8080');
 
 このURLのオーソリティの部分。
 
-=head2 C<clone>
+=head2 clone
 
   my $url2 = $url->clone;
 
@@ -113,7 +113,7 @@ C<host>とC<port>の正規化されたバージョンです。
   # "xn--da5b0n.net:8080"
   Mojo::URL->new('http://☃.net:8080/test')->host_port;
 
-=head2 C<ihost>
+=head2 ihost
 
   my $ihost = $url->ihost;
   $url      = $url->ihost('xn--bcher-kva.ch');
@@ -123,20 +123,20 @@ punycode形式のこのURLのホストの部分。
   # "xn--da5b0n.net"
   say Mojo::URL->new('http://☃.net')->ihost;
 
-=head2 C<is_abs>
+=head2 is_abs
 
   my $bool = $url->is_abs;
 
 絶対 URL であるかどうかのチェック。
 
-=head2 C<new>
+=head2 new
 
   my $url = Mojo::URL->new;
   my $url = Mojo::URL->new('http://127.0.0.1:3000/foo?f=b&baz=2#foo');
 
 新しい[[Mojo::URL]]オブジェクトを構築します。
 
-=head2 C<parse>
+=head2 parse
 
   $url = $url->parse('http://127.0.0.1:3000/foo/bar?fo=o&baz=23#foo');
 
@@ -151,7 +151,7 @@ URLの解析。
   # "sri@example.com"
   $url->parse('mailto:sri@example.com')->path;
 
-=head2 C<path>
+=head2 path
 
   my $path = $url->path;
   $url     = $url->path('/foo/bar');
@@ -176,7 +176,7 @@ URLの解析。
 
 C<path">とC<query>の正規化されたバージョンです。
 
-=head2 C<protocol>
+=head2 protocol
 
   my $proto = $url->protocol;
 
@@ -185,7 +185,7 @@ C<path">とC<query>の正規化されたバージョンです。
   # "http"
   Mojo::URL->new('HtTp://example.com')->protocol;
 
-=head2 C<query>
+=head2 query
 
   my $query = $url->query;
   $url      = $url->query(replace => 'with');
@@ -214,14 +214,14 @@ C<path">とC<query>の正規化されたバージョンです。
   # "http://example.com?a=1&b=2&a=2&c=3"
   Mojo::URL->new('http://example.com?a=1&b=2')->query({a => 2, c => 3});
 
-=head2 C<to_abs>
+=head2 to_abs
 
   my $abs = $url->to_abs;
   my $abs = $url->to_abs(Mojo::URL->new('http://kraih.com/foo'));
 
 相対URLを絶対URLに変換します。
 
-=head2 C<to_rel>
+=head2 to_rel
 
   my $rel = $url->to_rel;
   my $rel = $url->to_rel(Mojo::URL->new('http://kraih.com/foo'));
@@ -240,7 +240,7 @@ C<base>か提供されたベースURLを使って絶対URLを相対URLに変換�
   Mojo::URL->new('//example.com/foo/baz.xml?test=123')
     ->to_abs(Mojo::URL->new('http://example.com/foo/bar.html'));
 
-=head2 C<to_string>
+=head2 to_string
 
   my $str = $url->to_string;
 

@@ -25,14 +25,14 @@ Mojolicious::Command::inflate - Inflateコマンド
 [[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<description>
+=head2 description
 
   my $description = $inflate->description;
   $inflate        = $inflate->description('Foo!');
 
 このコマンドの短い説明。コマンドの一覧表示に利用されます。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $inflate->usage;
   $inflate  = $inflate->usage('Foo!');
@@ -44,7 +44,7 @@ Mojolicious::Command::inflate - Inflateコマンド
 [[Mojolicious::Command::inflate]]はL<Mojo::Command>からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<run>
+=head2 run
 
   $inflate = $inflate->run(@ARGV);
 

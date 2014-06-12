@@ -24,28 +24,28 @@ Mojolicious::Command::generate - 生成コマンド
 [[Mojolicious::Commands]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<description>
+=head2 description
 
   my $description = $generator->description;
   $generator      = $generator->description('Foo!');
 
 このコマンドの短い説明。コマンド一覧のために利用されます。
 
-=head2 C<hint>
+=head2 hint
 
   my $hint   = $generator->hint;
   $generator = $generator->hint('Foo!');
 
 利用可能なジェネレーターコマンドの後に表示される短いヒント。
 
-=head2 C<message>
+=head2 message
 
   my $message = $generator->message;
   $generator  = $generator->message('Bar!');
 
 利用可能なジェネレーターコマンドの前に表示される使用方法のメッセージ
 
-=head2 C<namespaces>
+=head2 namespaces
 
   my $namespaces = $generator->namespaces;
   $generator     = $generator->namespaces(['Mojo::Command::Generate']);
@@ -60,7 +60,7 @@ Mojo::Command::Generateです。
 [[Mojolicious::Commands]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<help>
+=head2 help
 
   $generator->help('app');
 

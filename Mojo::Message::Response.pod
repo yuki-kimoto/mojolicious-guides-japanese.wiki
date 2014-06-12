@@ -40,14 +40,14 @@ HTTPのレスポンスのためのコンテナです。
 からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<code>
+=head2 code
 
   my $code = $res->code;
   $res     = $res->code(200);
 
 HTTPレスポンスコード。
 
-=head2 C<message>
+=head2 message
 
   my $msg = $res->message;
   $res        = $res->message('OK');
@@ -60,7 +60,7 @@ HTTPレスポンスメッセージ。
 メソッドを継承しており、次の新しいメソッドを
 実装しています。
 
-=head2 C<cookies>
+=head2 cookies
 
   my $cookies = $res->cookies;
   $res        = $res->cookies(Mojo::Cookie::Response->new);
@@ -68,37 +68,37 @@ HTTPレスポンスメッセージ。
 
 レスポンスのクッキーにアクセスします。通常は[[Mojo::Cookie::Response]]オブジェクトです。
 
-=head2 C<default_message>
+=head2 default_message
 
   my $msg = $res->default_message;
 
 コードのためにデフォルトのレスポンスメッセージを生成します。
 
-=head2 C<extract_start_line>
+=head2 extract_start_line
 
   my $bool = $res->extract_start_line(\$str);
 
 文字列からスタートラインを抽出します。
 
-=head2 C<fix_headers>
+=head2 fix_headers
 
   $res = $res->fix_headers;
 
 メッセージが、現在のHTTPバージョンに必要とされるすべてのヘッダー を持っていることを確かにします。
 
-=head2 C<get_start_line_chunk>
+=head2 get_start_line_chunk
 
   my $bytes = $res->get_start_line_chunk($offset);
 
 特定の位置からスタートラインのデータのチャンクを取得します。
 
-=head2 C<is_empty>
+=head2 is_empty
 
   my $bool = $res->is_empty;
 
 これが、C<1xx>, C<204>あるいはCK304>レスポンスかどうかチェックします。
 
-=head2 C<is_status_class>
+=head2 is_status_class
 
   my $bool = $res->is_status_class(200);
 

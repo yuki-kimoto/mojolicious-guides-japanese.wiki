@@ -31,7 +31,7 @@ Mojolicious::Controller - コントローラーの基底クラス
 [[Mojolicious::Controller]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<app>
+=head2 app
 
   my $app = $c->app;
   $c      = $c->app(Mojolicious->new);
@@ -45,7 +45,7 @@ Mojolicious::Controller - コントローラーの基底クラス
   my $path = $c->app->home->rel_file('templates/foo/bar.html.ep');
 
 
-=head2 C<match>
+=head2 match
 
   my $m = $c->match;
   $c    = $c->match(Mojolicious::Routes::Match->new);
@@ -56,7 +56,7 @@ Mojolicious::Controller - コントローラーの基底クラス
   my $foo = $c->match->endpoint->pattern->defaults->{foo};
   my $bar = $c->match->stack->[-1]{bar};
 
-=head2 C<tx>
+=head2 tx
 
   my $tx = $c->tx;
   $c     = $c->tx(Mojo::Transaction::HTTP->new);
@@ -90,7 +90,7 @@ Mojolicious::Controller - コントローラーの基底クラス
 [[Mojolicious::Routes]]のC<continue>でディスパッチチェーンを継続します。
 
 
-=head2 C<cookie>
+=head2 cookie
 
   my $foo         = $c->cookie('foo');
   my @foo         = $c->cookie('foo');
@@ -103,7 +103,7 @@ Mojolicious::Controller - コントローラーの基底クラス
   # ドメイン名をつけてレスポンスクッキーを生成
   $c->cookie(name => 'sebastian', {domain => 'mojolicio.us'});
 
-=head2 C<finish>
+=head2 finish
 
   $c = $c->finish;
   $c = $c->finish(1000);
@@ -112,7 +112,7 @@ Mojolicious::Controller - コントローラーの基底クラス
 
 WebSocketコネクションを緩やかに終了させます。
 
-=head2 C<flash>
+=head2 flash
 
   my $foo = $c->flash('foo');
   $c      = $c->flash({foo => 'bar'});
@@ -124,7 +124,7 @@ WebSocketコネクションを緩やかに終了させます。
   $c->flash(message => 'User created successfully!');
   $c->redirect_to('show_user', id => 23);
 
-=head2 C<on>
+=head2 on
 
   my $cb = $c->on(finish => sub {...});
 
@@ -158,7 +158,7 @@ C<tx>は通常、[[Mojo::Transaction::HTTP]]か[[Mojo::Transaction::WebSocket]]�
     $c->app->log->debug("Received $len bytes.");
   });
 
-=head2 C<param>
+=head2 param
 
   my @names       = $c->param;
   my $foo         = $c->param('foo');
@@ -198,7 +198,7 @@ POSTパラメーターを解析するために、リクエストボディの部�
   # アップロードされたファイルだけ
   my $foo = $c->req->upload('foo');
 
-=head2 C<redirect_to>
+=head2 redirect_to
 
   $c = $c->redirect_to('named', foo => 'bar');
   $c = $c->redirect_to('named', {foo => 'bar'});
@@ -214,7 +214,7 @@ C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ�
   $c->res->code(301);
   $c->redirect_to('some_route');
 
-=head2 C<render>
+=head2 render
 
   my $bool = $c->render;
   my $bool = $c->render(controller => 'foo', action => 'bar');
@@ -258,12 +258,12 @@ Render content using [[Mojolicious::Renderer]]のC<render>とを使って
   # テンプレート「test.xml.*」を描画
   $c->render('test', format => 'xml');
 
-=head2 C<render_exception>
+=head2 render_exception
 
   $c->render_exception('Oops!');
   $c->render_exception(Mojo::Exception->new('Oops!'));
 
-=head2 C<render_exception>
+=head2 render_exception
 
   $c->render_exception('Oops!');
   $c->render_exception(Mojo::Exception->new('Oops!'));
@@ -273,7 +273,7 @@ Render content using [[Mojolicious::Renderer]]のC<render>とを使って
 C<exception>というスタッシュの値は[[Mojo::Exception]]オブジェクトが設定され、
 テンプレートの中で利用されているスタッシュの値がコピーされます。
 
-=head2 C<render_later>
+=head2 render_later
 
   $c->render_later;
 
@@ -286,7 +286,7 @@ C<exception>というスタッシュの値は[[Mojo::Exception]]オブジェク�
     $c->render(text => 'Delayed by 2 seconds!');
   });
 
-=head2 C<render_maybe>
+=head2 render_maybe
 
   my $bool = $c->render_maybe;
   my $bool = $c->render_maybe(controller => 'foo', action => 'bar');
@@ -298,7 +298,7 @@ C<render>と同じ引数をとります。
   # "index_local"テンプレートを存在するときだけ描画
   $self->render_maybe('index_local') or $self->render('index');
   
-=head2 C<render_not_found>
+=head2 render_not_found
 
   $c->render_not_found;
     
@@ -306,7 +306,7 @@ not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>
 レスポンスのステータスをC<404>に設定します。
 また、スタッシュのC<snapshot>という値にテンプレートで使用されているスタッシュの値をコピーします。
 
-=head2 C<render_static>
+=head2 render_static
 
   my $bool = $c->render_static('images/logo.png');
   my $bool = $c->render_static('../lib/MyApp.pm');
@@ -322,7 +322,7 @@ not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>
 すべての引数は自動的にローカライズされ、この描画処理の間でだけ
 利用可能です。C<render>と同じ引数をとります。
 
-=head2 C<rendered>
+=head2 rendered
 
   $c = $c->rendered;
   $c = $c->rendered(302);
@@ -338,7 +338,7 @@ not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>
   # イベントを購読することなしにWebSocketハンドシェイクを受け入れる
   $self->rendered(101);
 
-=head2 C<req>
+=head2 req
 
   my $req = $c->req;
 
@@ -360,7 +360,7 @@ not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>
   my $dom   = $c->req->dom;
   my $bar   = $c->req->dom('div.bar')->first->text;
   
-=head2 C<res>
+=head2 res
 
   my $res = $c->res;
 
@@ -372,7 +372,7 @@ not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>
   # カスタムレスポンスヘッダを設定することによってファイルのダウンロードを強制する
   $c->res->headers->content_disposition('attachment; filename=foo.png;');
   
-=head2 C<respond_to>
+=head2 respond_to
 
   $c->respond_to(
     json => {json => {message => 'Welcome!'}},
@@ -394,7 +394,7 @@ C<X-Requested-With>ヘッダが値に設定されていない場合は、
 より発展的なネゴシエーションのためには、
 [[Mojolicious::Plugin::DefaultHelpers]]のC<accepts>を使用することができます。
 
-=head2 C<send>
+=head2 send
 
   $c = $c->send({binary => $bytes});
   $c = $c->send({text   => $bytes});
@@ -436,7 +436,7 @@ WebSocketを通してノンブロッキングで、メッセージあるいは�
   # 接続のために300秒にインアクティビティタイムアウトを増やす
   Mojo::IOLoop->stream($c->tx->connection)->timeout(300);
 
-=head2 C<session>
+=head2 session
 
   my $session = $c->session;
   my $foo     = $c->session('foo');
@@ -464,7 +464,7 @@ C<HMAC-SHA1>による書名つきクッキーをつけてC<Base64>でエンコ�
   # 過去の有効日付を指定して、セッションを完全に削除するst
   $c->session(expires => 1);
 
-=head2 C<signed_cookie>
+=head2 signed_cookie
 
   my $foo         = $c->signed_cookie('foo');
   my @foo         = $c->signed_cookie('foo');
@@ -475,7 +475,7 @@ C<HMAC-SHA1>による書名つきクッキーをつけてC<Base64>でエンコ�
 新しい暗号化されたレスポンスのクッキーを作成します。
 C<HMAC-SHA1>による署名による照合が失敗したクッキーは自動的に破棄されます。
 
-=head2 C<stash>
+=head2 stash
 
   my $stash = $c->stash;
   my $foo   = $c->stash('foo');
@@ -493,7 +493,7 @@ C<template>, C<text>, C<variant>です。
   # 値を削除
   my $foo = delete $c->stash->{foo};
 
-=head2 C<url_for>
+=head2 url_for
 
   my $url = $c->url_for;
   my $url = $c->url_for(name => 'sebastian');
@@ -537,7 +537,7 @@ C<GET>とC<POST>パラメーターを検証するための現在のリクエス�
   $validation->required('title')->size(3, 50);
   my $title = $validation->param('title');
 
-=head2 C<write>
+=head2 write
 
   $c = $c->write;
   $c = $c->write($bytes);
@@ -569,7 +569,7 @@ C<GET>とC<POST>パラメーターを検証するための現在のリクエス�
   # 現在のコネクションのタイムアウトを300秒に増やす
   Mojo::IOLoop->stream($c->tx->connection)->timeout(300);
 
-=head2 C<write_chunk>
+=head2 write_chunk
 
   $c->write_chunk;
   $c->write_chunk('Hello!');

@@ -181,7 +181,7 @@ C<before_dispatch>の直前に発生し、ディスパッチプロセス全体�
 [[Mojolicious]] は [[Mojo]] から全ての属性を継承しており、 以下の新しい
 属性を実装しています。
 
-=head2 C<commands>
+=head2 commands
 
   my $commands = $app->commands;
   $app         = $app->commands(Mojolicious::Commands->new);
@@ -192,7 +192,7 @@ C<before_dispatch>の直前に発生し、ディスパッチプロセス全体�
   # コマンドをロードするための他の名前空間
   push @{$app->commands->namespaces}, 'MyApp::Command';
 
-=head2 C<controller_class>
+=head2 controller_class
 
   my $class = $app->controller_class;
   $app      = $app->controller_class('Mojolicious::Controller');
@@ -200,7 +200,7 @@ C<before_dispatch>の直前に発生し、ディスパッチプロセス全体�
 デフォルトのコントローラーとして利用されるクラスで、
 デフォルトは [[Mojolicious::Controller]] です。
 
-=head2 C<mode>
+=head2 mode
 
   my $mode = $app->mode;
   $app     = $app->mode('production');
@@ -224,7 +224,7 @@ C<development>以外の値の場合は、ログのレベルはC<debug>からC<in
 [[Mojo::Util]]のC<decamelize>でアプリケーションクラスを
 デキャメライズしたものがデフォルトの値です。
 
-=head2 C<plugins>
+=head2 plugins
 
   my $plugins = $app->plugins;
   $app        = $app->plugins(Mojolicious::Plugins->new);
@@ -237,7 +237,7 @@ C<development>以外の値の場合は、ログのレベルはC<debug>からC<in
   # プラグインをロードするための他の名前空間を追加
   push @{$app->plugins->namespaces}, 'MyApp::Plugin';
 
-=head2 C<renderer>
+=head2 renderer
 
   my $renderer = $app->renderer;
   $app         = $app->renderer(Mojolicious::Renderer->new);
@@ -253,7 +253,7 @@ L<Mojolicious::Renderer> オブジェクトです。
   # DATAセクションのテンプレートのための他のクラスを追加
   push @{$app->renderer->classes}, 'Mojolicious::Plugin::Fun';
 
-=head2 C<routes>
+=head2 routes
 
   my $routes = $app->routes;
   $app       = $app->routes(Mojolicious::Routes->new);
@@ -286,7 +286,7 @@ startup メソッドの中で、アプリケーションに URL のエンドポ�
 無効にすることなしに、セキュリティを向上させることができます。
 新しいものは先頭に追加し、後ろから取り除いてください。
 
-=head2 C<sessions>
+=head2 sessions
 
   my $sessions = $app->sessions;
   $app         = $app->sessions(Mojolicious::Sessions->new);
@@ -307,7 +307,7 @@ L<Mojolicious::Sessions> オブジェクトです。
 パラメーターを検証します。
 デフォルトは[[Mojolicious::Validator]]オブジェクトです。
 
-=head2 C<static>
+=head2 static
 
   my $static = $app->static;
   $app       = $app->static(Mojolicious::Static->new);
@@ -321,7 +321,7 @@ L<Mojolicious::Static> オブジェクトです。
   # DATAセクションにおける静的ファイルのためのクラスを追加
   push @{$app->static->classes}, 'Mojolicious::Plugin::Fun';
 
-=head2 C<types>
+=head2 types
 
   my $types = $app->types;
   $app      = $app->types(Mojolicious::Types->new);
@@ -347,7 +347,7 @@ C<controller_class>でデフォルトのコントローラーオブジェクト�
   # アプリケーションからテンプレートを描画
   my $foo = $app->build_controller->render_to_string(template => 'foo');
 
-=head2 C<build_tx>
+=head2 build_tx
 
   my $tx = $app->build_tx;
 
@@ -356,7 +356,7 @@ C<controller_class>でデフォルトのコントローラーオブジェクト�
 [[Mojo::Transaction::HTTP]]オブジェクトを構築し、
 C<after_build_tx>フックを発行します。
 
-=head2 C<defaults>
+=head2 defaults
 
   my $hash = $app->defaults;
   my $foo  = $app->defaults('foo');
@@ -369,7 +369,7 @@ C<after_build_tx>フックを発行します。
   # 値を取り除く
   my $foo = delete $app->defaults->{foo};
 
-=head2 C<dispatch>
+=head2 dispatch
 
   $app->dispatch($c);
 
@@ -377,14 +377,14 @@ C<after_build_tx>フックを発行します。
 ルートディスパッチャを呼び出し、それらに [[Mojolicious::Controller]]
 オブジェクトを渡します。
 
-=head2 C<handler>
+=head2 handler
 
   $app->handler(Mojo::Transaction::HTTP->new);
   $app->handler(Mojolicious::Controller->new);
 
 デフォルトコントローラを準備し、リクエストごとにC<around_dispatch>フックを発行します。
 
-=head2 C<helper>
+=head2 helper
 
   $app->helper(foo => sub {...});
 
@@ -417,7 +417,7 @@ C<after_build_tx>フックを発行します。
       if $c->req->url->path->to_route =~ /do_not_dispatch/;
   });
 
-=head2 C<new>
+=head2 new
 
   my $app = Mojolicious->new;
 
@@ -427,7 +427,7 @@ C<after_build_tx>フックを発行します。
 レンダラ、静的ディスパッチャ、プラグインのデフォルトセット、
 デフォルトの例外を処理するC<around_dispatch>フックを準備します。
 
-=head2 C<plugin>
+=head2 plugin
 
   $app->plugin('some_thing');
   $app->plugin('some_thing', foo => 23);
@@ -445,7 +445,7 @@ C<after_build_tx>フックを発行します。
 [[Mojolicious]]に含まれているすべてのサンプルプラグインのリストは[[Mojolicious::Plugins]]の
 C<プラグイン>の項目で見ることができます。
 
-=head2 C<start>
+=head2 start
 
   $app->start;
   $app->start(@ARGV);
@@ -456,7 +456,7 @@ C<プラグイン>の項目で見ることができます。
   # いつもデーモンを開始して@ARGVを無視
   $app->start('daemon', '-l', 'http://*:8080');
 
-=head2 C<startup>
+=head2 startup
 
   $app->startup;
 

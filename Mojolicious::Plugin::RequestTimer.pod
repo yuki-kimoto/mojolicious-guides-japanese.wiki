@@ -27,7 +27,7 @@ Mojolicious::Plugin::RequestTimer - リクエストタイマープラグイン
 
 [[Mojolicious::Plugin::RequestTimer]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register;
 

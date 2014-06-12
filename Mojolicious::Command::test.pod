@@ -30,14 +30,14 @@ Mojolicious::Command::test - 試験コマンド
 [[Mojolicious::Command::test]]は[[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<description>
+=head2 description
 
   my $description = $test->description;
   $test           = $test->description('Foo!');
 
 このコマンドの短い説明。コマンドの一覧表示に利用されます。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $test->usage;
   $test     = $test->usage('Foo!');
@@ -49,7 +49,7 @@ Mojolicious::Command::test - 試験コマンド
 [[Mojolicious::Command::test]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<run>
+=head2 run
 
   $test = $test->run(@ARGV);
 

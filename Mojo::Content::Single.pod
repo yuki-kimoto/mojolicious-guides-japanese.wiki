@@ -25,7 +25,7 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 [[Mojo::Content::Single]]は[[Mojo::Content]]からすべてのイベントを継承しており、
 次の新しいイベントを発行します。
 
-=head2 C<upgrade>
+=head2 upgrade
 
   $single->on(upgrade => sub {
     my ($single, $multi) = @_;
@@ -44,7 +44,7 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 [[Mojo::Content::Single]]は[[Mojo::Content]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<asset>
+=head2 asset
 
   my $asset = $content->asset;
   $content  = $content->asset(Mojo::Asset::Memory->new);
@@ -52,7 +52,7 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 実際のコンテンツ。
 デフォルトはC<auto_upgrade>が有効になった[[Mojo::Asset::Memory]]オブジェクトです。
 
-=head2 C<auto_upgrade>
+=head2 auto_upgrade
 
   my $bool = $single->auto_upgrade;
   $single  = $single->auto_upgrade($bool);
@@ -64,37 +64,37 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 [[Mojo::Content::Single]]は[[Mojo::Content]]からすべてのメソッドを
 継承しており、次の新しいメソッドを実装しています。
 
-=head2 C<body_contains>
+=head2 body_contains
 
   my $found = $content->body_contains('1234567');
 
 コンテンツが特定の文字列を含んでいるかどうかをチェックします。
 
-=head2 C<body_size>
+=head2 body_size
 
   my $size = $content->body_size;
 
 バイトでのコンテンツのサイズ。
 
-=head2 C<clone>
+=head2 clone
 
   my $clone = $single->clone;
 
 可能であればコンテンツを複製します。
 
-=head2 C<get_body_chunk>
+=head2 get_body_chunk
 
   my $chunk = $content->get_body_chunk(0);
 
 特定の位置から始まるコンテンツの断片を取得します。
 
-=head2 C<new>
+=head2 new
 
   my $single = Mojo::Content::Single->new;
 
 新しい[[Mojo::Content::Single]]オブジェクトを生成し、デフォルトのコンテンツパーサーでC<read>イベントを購読します。
 
-=head2 C<parse>
+=head2 parse
 
   $content = $content->parse("Content-Length: 12\r\n\r\nHello World!");
 

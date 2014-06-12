@@ -25,7 +25,7 @@ Mojo::Transaction - トランザクションの基底クラス
 [[Mojo::Transaction]]は[[Mojo::EventEmitter]]のすべてのイベントを継承しており、
 次の新しいイベントを発行します。
 
-=head2 C<connection>
+=head2 connection
 
   $tx->on(connection => sub {
     my ($tx, $connection) = @_;
@@ -34,7 +34,7 @@ Mojo::Transaction - トランザクションの基底クラス
 
 接続がトランザクションに割り当てられたときに発行されます。
 
-=head2 C<finish>
+=head2 finish
 
   $tx->on(finish => sub {
     my $tx = shift;
@@ -43,7 +43,7 @@ Mojo::Transaction - トランザクションの基底クラス
 
 トランザクションが終了したときに発行されます。
 
-=head2 C<resume>
+=head2 resume
 
   $tx->on(resume => sub {
     my $tx = shift;
@@ -56,41 +56,41 @@ Mojo::Transaction - トランザクションの基底クラス
 
 [[Mojo::Transaction]]は次の属性を実装しています。
 
-=head2 C<kept_alive>
+=head2 kept_alive
 
   my $kept_alive = $tx->kept_alive;
   $tx            = $tx->kept_alive(1);
 
 接続がケプトアライブ(kept alive)になっている。
 
-=head2 C<local_address>
+=head2 local_address
 
   my $local_address = $tx->local_address;
   $tx               = $tx->local_address($address);
 
 ローカルインターフェースのアドレス。
 
-=head2 C<local_port>
+=head2 local_port
 
   my $local_port = $tx->local_port;
   $tx            = $tx->local_port($port);
 
 ローカルインターフェースのポート。
 
-=head2 C<remote_port>
+=head2 remote_port
 
   my $remote_port = $tx->remote_port;
   $tx             = $tx->remote_port($port);
 
 リモートインターフェースのポート。
 
-=head2 C<req>
+=head2 req
 
   my $req = $tx->req;
 
 トランザクションのリクエスト。デフォルトは[[Mojo::Message::Request]]オブジェクト。
 
-=head2 C<res>
+=head2 res
 
   my $res = $tx->res;
 
@@ -101,7 +101,7 @@ Mojo::Transaction - トランザクションの基底クラス
 [[Mojo::Transaction]]は[[Mojo::EventEmitter]]からすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<client_close>
+=head2 client_close
 
   $tx->client_close(1);
 
@@ -109,77 +109,77 @@ Mojo::Transaction - トランザクションの基底クラス
 想定されていません。ユーザーエージェントを実装するために、
 利用されます。
 
-=head2 C<client_read>
+=head2 client_read
 
   $tx = $tx->client_read($chunk);
 
 クライアントのデータを読み込み、処理します。
 
-=head2 C<client_write>
+=head2 client_write
 
   my $chunk = $tx->client_write;
 
 クライアントのデータを書き込みます。
 
-=head2 C<connection>
+=head2 connection
 
   my $connection = $tx->connection;
   $tx            = $tx->connection($connection);
 
 コネクションの識別子あるいはソケット。
 
-=head2 C<error>
+=head2 error
 
   my $err = $tx->error;
 
 パーサーのエラーとコード。
 トランザクションのエラー。通常はC<success>と一緒に利用されます。
 
-=head2 C<is_finished>
+=head2 is_finished
 
   my $bool = $tx->is_finished;
 
 トランザクションが終了したかどうかをチェックします。
 
-=head2 C<is_websocket>
+=head2 is_websocket
 
   my $bool = $tx->is_writing;
 
 トランザクションがWebSocketかどうかをチェックします。
 
-=head2 C<is_writing>
+=head2 is_writing
 
   my $writing = $tx->is_writing;
 
 トランザクションが書き込み中かどうかをチェックします。
 
-=head2 C<remote_address>
+=head2 remote_address
 
   my $remote_address = $tx->remote_address;
   $tx                = $tx->remote_address($address);
 
 リモートインターフェースのアドレス。
 
-=head2 C<resume>
+=head2 resume
 
   $tx = $tx->resume;
 
 トランザクションを再開します。
 
-=head2 C<server_close>
+=head2 server_close
 
   $tx = $tx->server_close;
 
 トランザクションがクローズされている。
 
-=head2 C<server_read>
+=head2 server_read
 
   $tx = $tx->server_read($chunk);
 
 サーバーのデータを読み込み、処理する。
 サブクラスでオーバーロードされます。
 
-=head2 C<server_write>
+=head2 server_write
 
   my $chunk = $tx->server_write;
 
@@ -187,7 +187,7 @@ Mojo::Transaction - トランザクションの基底クラス
 Webサーバーを実装するのに利用されます。
 サブクラスでオーバーロードされます。
 
-=head2 C<success>
+=head2 success
 
   my $res = $tx->success;
 

@@ -28,14 +28,14 @@ Mojo::Asset - HTTPコンテンツのストレージの基底クラス
 
 [[Mojo::Asset]]は次の属性を実装しています。
 
-=head2 C<end_range>
+=head2 end_range
 
   my $end = $asset->end_range;
   $asset  = $asset->end_range(8);
 
 より早くファイルが終わるように見せかけます。
 
-=head2 C<start_range>
+=head2 start_range
 
   my $start = $asset->start_range;
   $asset    = $asset->start_range(3);
@@ -47,21 +47,21 @@ Mojo::Asset - HTTPコンテンツのストレージの基底クラス
 [[Mojo::Asset]]は[[ Mojo::EventEmitter]]のすべてのメソッドを継承し、
 次の新しいメソッドを実装しています。
 
-=head2 C<add_chunk>
+=head2 add_chunk
 
   $asset = $asset->add_chunk('foo bar baz');
 
 データのチャンクを資源に追加します。
 サブクラスでオーバーロードされます。
 
-=head2 C<contains>
+=head2 contains
 
   my $position = $asset->contains('bar');
 
 資源が、指定した文字列を含んでいるかをチェックします。
 サブクラスでオーバーロードされます。
 
-=head2 C<get_chunk>
+=head2 get_chunk
 
   my $bytes = $asset->get_chunk($offset);
   my $bytes = $asset->get_chunk($offset, $max);
@@ -70,33 +70,33 @@ Mojo::Asset - HTTPコンテンツのストレージの基底クラス
 C<131072>バイトが最大のチャンクサイズのデフォルトです。
 サブクラスでオーバーロードされます。
 
-=head2 C<is_file>
+=head2 is_file
 
   my $false = $asset->is_file;
 
 常に偽になります。
 
-=head2 C<is_range>
+=head2 is_range
 
   my $bool = $asset->is_range;
 
 アセットがC<start_range>あるいはC<end_range>を持つかどうかをチェックします。
 
-=head2 C<move_to>
+=head2 move_to
 
   $asset = $asset->move_to('/home/sri/foo.txt');
 
 資源データを指定したファイルに移動します。
 サブクラスでオーバーロードされます。
 
-=head2 C<size>
+=head2 size
 
   my $size = $asset->size;
 
 資源データのバイトサイズです。
 サブクラスでオーバーロードされます。
 
-=head2 C<slurp>
+=head2 slurp
 
   my $string = $file->slurp;
 

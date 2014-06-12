@@ -24,7 +24,7 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 
 [[Mojo::Asset::Memory]]は次のイベントを発行します。
 
-=head2 C<upgrade>
+=head2 upgrade
 
   $mem->on(upgrade => sub {
     my ($mem, $file) = @_;
@@ -43,7 +43,7 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 [[Mojo::Asset::Memory]]は[[Mojo::Asset]]のすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 C<auto_upgrade>
+=head2 auto_upgrade
 
   my $bool = $mem->auto_upgrade;
   $mem     = $mem->auto_upgrade($bool);
@@ -51,7 +51,7 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 コンテンツのサイズがC<max_memory_size>の限界を超えたときに
 自動的に[[Mojo::Asset::File]]オブジェクトにアップロードするかどうかを設定。
 
-=head2 C<max_memory_size>
+=head2 max_memory_size
 
   my $size = $mem->max_memory_size;
   $mem     = $mem->max_memory_size(1024);
@@ -65,26 +65,26 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 [[Mojo::Asset::Memory]]は[[Mojo::Asset]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<new>
+=head2 new
 
   my $asset = Mojo::Asset::Memory->new;
 
 [[Mojo::Asset::Memory]]オブジェクトを構築します。
 
-=head2 C<add_chunk>
+=head2 add_chunk
 
   $mem     = $mem->add_chunk('foo bar baz');
   my $file = $mem->add_chunk('abc' x 262144);
 
 データのチャンクを資源に追加し、必要であれば[[Mojo::Asset::File]]にアップグレードします。
 
-=head2 C<contains>
+=head2 contains
 
   my $position = $mem->contains('bar');
 
 資源が、指定した文字列を含んでいるかをチェックします。
 
-=head2 C<get_chunk>
+=head2 get_chunk
 
   my $bytes = $mem->get_chunk($offset);
   my $bytes = $mem->get_chunk($offset, $max);
@@ -92,19 +92,19 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 指定した位置から始まる、データのチャンクを取得します。
 最大チャンクサイズのデフォルトはC<131072>バイトです。
 
-=head2 C<move_to>
+=head2 move_to
 
    $mem = $mem->move_to('/home/sri/foo.txt');
 
 資源データを指定したファイルに移動します。
 
-=head2 C<size>
+=head2 size
 
   my $size = $mem->size;
 
 資源データのバイトサイズです。
 
-=head2 C<slurp>
+=head2 slurp
 
   my $string = $mem->slurp;
 

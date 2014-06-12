@@ -72,7 +72,7 @@ JSONをPerlの値へデコードします。デコードが失敗すれば、例
 
 Perlの値をJSONにエンコードします。
 
-=head2 C<j>
+=head2 j
 
   my $hash  = j($bytes);
   my $value = j($bytes);
@@ -85,7 +85,7 @@ C<undef>の戻り値は単なるC<null>であるか、デコードが失敗し�
 
 [[Mojo::JSON]] は以下の属性を実装します。
 
-=head2 C<error>
+=head2 error
 
   my $error = $json->error;
   $json     = $json->error('Parser error');
@@ -97,27 +97,27 @@ C<undef>の戻り値は単なるC<null>であるか、デコードが失敗し�
 [[Mojo::JSON]] は [[Mojo::Base]] の全てのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
 
-=head2 C<decode>
+=head2 decode
 
   my $value = $json->decode($bytes);
 
 JSONをPerlの値にデコードし、
 デコードが失敗した場合は、C<error>にエラーの内容が設定されます。
 
-=head2 C<encode>
+=head2 encode
 
   my $bytes = $json->encode({foo => 'bar'});
 
 Perlの値をJSONにエンコードします。
 
-=head2 C<false>
+=head2 false
 
   my $false = Mojo::JSON->false;
   my $false = $json->false;
 
 負値 (Perl が同等の値を持たないため使用されます)。
 
-=head2 C<true>
+=head2 true
 
   my $true = Mojo::JSON->true;
   my $true = $json->true;

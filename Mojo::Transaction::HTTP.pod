@@ -22,7 +22,7 @@ HTTPトランザクションのコンテナです。
 [[Mojo::Transaction::HTTP]]は[[Mojo::Transaction]]からすべてのイベントを継承しており、
 次の新しいイベントを発行することができます。
 
-=head2 C<request>
+=head2 request
 
   $tx->on(request => sub {
     my $tx = shift;
@@ -36,7 +36,7 @@ HTTPトランザクションのコンテナです。
     $tx->res->headers->header('X-Bender', 'Bite my shiny metal ass!');
   });
 
-=head2 C<unexpected>
+=head2 unexpected
 
   $tx->on(unexpected => sub {
     my ($tx, $res) = @_;
@@ -50,7 +50,7 @@ HTTPトランザクションのコンテナです。
     $tx->res->on(finish => sub { say 'Followup response is finished.' });
   });
 
-=head2 C<upgrade>
+=head2 upgrade
 
   $tx->on(upgrade => sub {
     my ($tx, $ws) = @_;
@@ -87,27 +87,27 @@ HTTPトランザクションのコンテナです。
 [[Mojo::Transaction::HTTP]]は[[Mojo::Transaction]]からすべての
 メソッドを継承しており、次の新しいメソッドを実装しています。
 
-=head2 C<client_read>
+=head2 client_read
 
   $tx = $tx->client_read($bytes);
 
 クライアントのデータを読み込み、処理します。
 エージェントの実装に利用されます。
 
-=head2 C<client_write>
+=head2 client_write
 
   my $bytes = $tx->client_write;
 
 クライアントのデータを書き込みます。
 エージェントの実装に利用されます。
 
-=head2 C<is_empty>
+=head2 is_empty
 
   my $bool = $tx->is_empty;
 
 ヘッダリクエストあるいは、C<1xx>, C<204>,C<304>レスポンスかどうかをチェックします。
 
-=head2 C<keep_alive>
+=head2 keep_alive
 
   my $bool = $tx->keep_alive;
 
@@ -122,14 +122,14 @@ HTTPトランザクションのコンテナです。
   # すべての以前のリクエストのパス
   say $_->req->url->path for @{$tx->redirects};
 
-=head2 C<server_read>
+=head2 server_read
 
   $tx = $tx->server_read($chunk);
 
 サーバーのデータを読み込み、処理する。
 Webサーバーの実装に利用されます。
 
-=head2 C<server_write>
+=head2 server_write
 
   my $chunk = $tx->server_write;
 

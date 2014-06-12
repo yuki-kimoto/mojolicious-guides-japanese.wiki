@@ -28,7 +28,7 @@ Mojo::Server - HTTPサーバーの基底クラス
 
 =head1 イベント
 
-=head2 C<request>
+=head2 request
 
   $server->on(request => sub {
     my ($server, $tx) = @_;
@@ -50,7 +50,7 @@ Mojo::Server - HTTPサーバーの基底クラス
 
 [[Mojo::Server]]は次の属性を実装しています。
 
-=head2 C<app>
+=head2 app
 
   my $app = $server->app;
   $server = $server->app(MojoSubclass->new);
@@ -77,13 +77,13 @@ Mojo::Server - HTTPサーバーの基底クラス
 [[Mojo::Server]]は[[ Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<build_app>
+=head2 build_app
 
   my $app = $server->build_app('Mojo::HelloWorld');
 
 クラスからアプリケーションを構築します。
 
-=head2 C<build_tx>
+=head2 build_tx
 
   my $tx = $server->build_tx;
 
@@ -95,7 +95,7 @@ Mojo::Server - HTTPサーバーの基底クラス
 
 サーバープロセスをデーモン化します。
 
-=head2 C<load_app>
+=head2 load_app
 
   my $app = $server->load_app('/home/sri/myapp.pl');
 
@@ -103,14 +103,14 @@ Mojo::Server - HTTPサーバーの基底クラス
 
   say Mojo::Server->new->load_app('./myapp.pl')->home;
 
-=head2 C<new>
+=head2 new
 
   my $server = Mojo::Server->new;
 
 新しい[[Mojo::Server]]オブジェクトを構築し、デフォルトのリクエストの処理で
 C<request>イベントを購読します。
 
-=head2 C<run>
+=head2 run
 
   $server->run;
 

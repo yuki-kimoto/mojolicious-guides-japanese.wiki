@@ -24,14 +24,14 @@ Mojolicious::Command::Fastcgi - FastCGIコマンド
 [[Mojo::Command]]からすべての属性を
 継承しており、次の新しい属性を実装しています。
 
-=head2 C<description>
+=head2 description
 
   my $description = $fastcgi->description;
   $fastcgi        = $fastcgi->description('Foo!');
 
 このコマンドの短い説明。コマンド一覧のために利用されます。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $fastcgi->usage;
   $fastcgi  = $fastcgi->usage('Foo!');
@@ -43,7 +43,7 @@ Mojolicious::Command::Fastcgi - FastCGIコマンド
 [[Mojolicious::Command::Fastcgi]]は[[Mojo::Command]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<run>
+=head2 run
 
   $fastcgi = $fastcgi->run;
 

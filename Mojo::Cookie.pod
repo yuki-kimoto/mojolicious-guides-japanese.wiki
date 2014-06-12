@@ -22,14 +22,14 @@ Mojo::Cookie - HTTPクッキーの基底クラス
 
 [[Mojo::Cookie]]は次の属性を実装しています。
 
-=head2 C<name>
+=head2 name
 
   my $name = $cookie->name;
   $cookie  = $cookie->name('foo');
 
 クッキー名。
 
-=head2 C<value>
+=head2 value
 
   my $value = $cookie->value;
   $cookie   = $cookie->value('/test');
@@ -41,14 +41,14 @@ Mojo::Cookie - HTTPクッキーの基底クラス
 [[Mojo::Cookie]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<parse>
+=head2 parse
 
   my $cookies = $cookie->parse($string);
 
 クッキーを解析します。
 サブクラスでオーバーロードされることを想定しています。
 
-=head2 C<to_string>
+=head2 to_string
 
   my $str = $cookie->to_string;
 

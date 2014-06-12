@@ -38,7 +38,7 @@ HTTPリクエストのコンテナです。
 [[Mojo::Message::Request]]は[[Mojo::Message]]のすべての属性を
 継承しており、次の新しいメソッドを実装しています。
 
-=head2 C<env>
+=head2 env
 
   my $env = $req->env;
   $req    = $req->env({});
@@ -51,14 +51,14 @@ HTTPリクエストのコンテナです。
   # PSGIのバージョンをチェック
   my $version = $req->env->{'psgi.version'};
 
-=head2 C<method>
+=head2 method
 
   my $method = $req->method;
   $req       = $req->method('GET');
 
 HTTPリクエストメソッド。デフォルトはC<GET>。
 
-=head2 C<url>
+=head2 url
 
   my $url = $req->url;
   $req    = $req->url(Mojo::URL->new);
@@ -82,13 +82,13 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 [[Mojo::Message::Request]]は[[Mojo::Message]]のすべてのメッセージを
 継承しており、次の新しいメソッドを実装しています。
 
-=head2 C<clone>
+=head2 clone
 
   my $clone = $req->clone;
 
 可能であればリクエストを複製します。
 
-=head2 C<cookies>
+=head2 cookies
 
   my $cookies = $req->cookies;
   $req        = $req->cookies(Mojo::Cookie::Request->new);
@@ -98,20 +98,20 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 
   say $req->cookies->[1]->value;
 
-=head2 C<extract_start_line>
+=head2 extract_start_line
 
   my $bool = $req->extract_start_line(\$str);
 
 文字列からリクエストを抽出します。
 
-=head2 C<fix_headers>
+=head2 fix_headers
 
   $req = $req->fix_headers;
 
 リクエストが、すべての必要なヘッダー
 を持っていることを確かにします。
 
-=head2 C<get_start_line_chunk>
+=head2 get_start_line_chunk
 
   my $bytes = $req->get_start_line_chunk($offset);
 
@@ -123,19 +123,19 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 
 C<websocket>の値のためにC<Upgrade>ヘッダをチェックします。
 
-=head2 C<is_secure>
+=head2 is_secure
 
   my $bool = $req->is_secure;
 
 コネクションがセキュアかどうかをチェックします。
 
-=head2 C<is_xhr>
+=head2 is_xhr
 
   my $bool = $req->is_xhr;
 
 C<XMLHttpRequest>の値をあらわすためのC<X-Requested-With>ヘッダーをチェックします。
 
-=head2 C<param>
+=head2 param
 
   my @names       = $req->param;
   my $foo         = $req->param('foo');
@@ -150,7 +150,7 @@ C<GET>とC<POST>のパラメーターにアクセスします。
 メモリ上に展開されるので、大きすぎないようにする必要があります。
 これには、デフォルトで10MBの制限があります。
 
-=head2 C<params>
+=head2 params
 
   my $params = $req->params;
 
@@ -161,7 +161,7 @@ C<GET>とC<POST>のパラメーターにアクセスします。
 リクエストボディの各部分は、POSTパラメーターを解析するために、
 メモリ上に展開されるので、大きすぎないようにする必要があります。
 
-=head2 C<parse>
+=head2 parse
 
   $req = $req->parse('GET /foo/bar HTTP/1.1');
   $req = $req->parse(REQUEST_METHOD => 'GET');
@@ -169,7 +169,7 @@ C<GET>とC<POST>のパラメーターにアクセスします。
 
 HTTPリクエストの断片、あるいは環境のハッシュを解析します。
 
-=head2 C<proxy>
+=head2 proxy
 
   my $proxy = $req->proxy;
   $req      = $req->proxy('http://foo:bar@127.0.0.1:3000');
@@ -180,7 +180,7 @@ HTTPリクエストの断片、あるいは環境のハッシュを解析しま�
   # プロキシを無効にする
   $req->proxy(0);
 
-=head2 C<query_params>
+=head2 query_params
 
   my $params = $req->query_params;
 

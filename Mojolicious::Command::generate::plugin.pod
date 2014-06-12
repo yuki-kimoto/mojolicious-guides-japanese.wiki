@@ -22,14 +22,14 @@ Mojolicious::Command::generate::plugin - プラグイン生成コマンド
 [[Mojolicious::Command::generate::plugin]]はすべての属性を
 [[Mojo::Command]]から継承しており次の新しい属性を実装しています。
 
-=head2 C<description>
+=head2 description
 
   my $description = $plugin->description;
   $plugin         = $plugin->description('Foo!');
 
 このコマンドの短い説明です。コマンドリストで利用されます。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $plugin->usage;
   $plugin   = $plugin->usage('Foo!');
@@ -41,7 +41,7 @@ Mojolicious::Command::generate::plugin - プラグイン生成コマンド
 [[Mojolicious::Command::generate::plugin]]はすべてのメソッドを
 [[Mojo::Command]]から継承しており、次の新しいメソッドを継承しています。
 
-=head2 C<run>
+=head2 run
 
   $plugin->run(@ARGV);
 

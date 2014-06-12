@@ -43,7 +43,7 @@ Mojolicious::Plugin::Mount - Applicationマウントプラグイン
 [[Mojolicious::Plugin::Mount]]は[[Mojolicious::Plugin]]から
 すべてのメソッドを継承しており、次の新しいメソッドを持っています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register;
 

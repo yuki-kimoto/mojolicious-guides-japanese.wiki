@@ -896,7 +896,7 @@ C<log>ディレクトリが存在している場合はC<log/$mode.log>に出力�
 
 [[Mojolicious::Lite]]は次の関数を実装しています。
 
-=head2 C<any>
+=head2 any
 
   my $route = any '/:foo' => sub {...};
   my $route = any '/:foo' => [foo => qr/\w+/] => sub {...};
@@ -905,13 +905,13 @@ C<log>ディレクトリが存在している場合はC<log/$mode.log>に出力�
 生成し、リストされたHTTPのリクエストメソッドにマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
-=head2 C<app>
+=head2 app
 
   my $app = app;
 
 [[Mojolicious::Lite]]アプリケーションです。
 
-=head2 C<del>
+=head2 del
 
   my $route = del '/:foo' => [foo => qr/\w+/] => sub {...};
 
@@ -919,7 +919,7 @@ C<log>ディレクトリが存在している場合はC<log/$mode.log>に出力�
 C<DELETE>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
-=head2 C<get>
+=head2 get
 
   my $route = get '/:foo' => [foo => qr/\w+/] => sub {...};
 
@@ -927,25 +927,25 @@ C<DELETE>リクエストにだけマッチします。
 C<GET>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
-=head2 C<group>
+=head2 group
 
   group {...};
 
 新しいルーティングのグループを開始します。
 
-=head2 C<helper>
+=head2 helper
 
   helper foo => sub {...};
 
 [[Mojolicious]]のC<helper>を使って新しいヘルパーを追加します。
 
-=head2 C<hook>
+=head2 hook
 
   hook after_dispatch => sub {...};
 
 [[Mojolicious]]のC<hook>と同じです。
 
-=head2 C<options>
+=head2 options
 
   my $route = options '/:foo' => [foo => qr/\w+/] => sub {...};
 
@@ -953,7 +953,7 @@ C<GET>リクエストにだけマッチします。
 C<OPTIONS>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
-=head2 C<patch>
+=head2 patch
 
   my $route = patch '/:foo' => [foo => qr/\w+/] => sub {...};
 
@@ -961,13 +961,13 @@ C<OPTIONS>リクエストにだけマッチします。
 C<PATCH>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
-=head2 C<plugin>
+=head2 plugin
 
   plugin 'SomeThing';
 
 [[Mojolicious]]のC<plugin>を使ってプラグインをロードしま。
 
-=head2 C<post>
+=head2 post
 
   my $route = post '/:foo' => [foo => qr/\w+/] => sub {...};
 
@@ -975,7 +975,7 @@ C<PATCH>リクエストにだけマッチします。
 C<POST>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
-=head2 C<put>
+=head2 put
 
   my $route = put '/:foo' => [foo => qr/\w+/] => sub {...};
 
@@ -983,7 +983,7 @@ C<POST>リクエストにだけマッチします。
 C<PUT>リクエストにだけマッチします。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
-=head2 C<under>
+=head2 under
 
   my $bridge = under sub {...};
   my $bridge = under '/:foo';
@@ -992,7 +992,7 @@ C<PUT>リクエストにだけマッチします。
 すべての続くルーティングに自動的に処理が追加されます。
 さらなる引数のバリエーションについては上のチュートリアルを見てください。
 
-=head2 C<websocket>
+=head2 websocket
 
   my $route = websocket '/:foo' => [foo => qr/\w+/] => sub {...};
 

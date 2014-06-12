@@ -44,21 +44,21 @@ Mojolicious::Routes::Match - ルーティングを見つける
 
 スタック(c<stack>)上の現在のポジション, デフォルトはC<0>。
 
-=head2 C<endpoint>
+=head2 endpoint
 
   my $endpoint = $m->endpoint;
   $m           = $m->endpoint(Mojolicious::Routes->new);
 
 実際にマッチされたルーティングの終点。通常は[[Mojolicious::Routes::Route]]オブジェクト。
 
-=head2 C<root>
+=head2 root
 
   my $root = $m->root;
   $m       = $m->root($routes);
 
 ルーティングのツリーの根。通常は[[Mojolicious::Routes::Route]]オブジェクト。
 
-=head2 C<stack>
+=head2 stack
 
   my $stack = $m->stack;
   $m        = $m->stack([{foo => 'bar'}]);
@@ -73,13 +73,13 @@ Mojolicious::Routes::Match - ルーティングを見つける
 すべてのメソッドを実装しており、
 次のメソッドを実装しています。
 
-=head2 C<match>
+=head2 match
 
   $m->match(Mojolicious::Routes->new, Mojolicious::Controller->new);
 
 ルーティングの木にマッチします。
 
-=head2 C<path_for>
+=head2 path_for
 
   my $info = $match->path_for;
   my $info = $match->path_for(foo => 'bar');

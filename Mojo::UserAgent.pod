@@ -115,7 +115,7 @@ L<IO::Socket::SSL>(1.84+) がもしインストールされているなら、
 
 [[Mojo::UserAgent]]は[[Mojo::EventEmitter]]を継承しており、次のイベントが発生します。
 
-=head2 C<error>
+=head2 error
 
   $ua->on(error => sub {
     my ($ua, $err) = @_;
@@ -130,7 +130,7 @@ L<IO::Socket::SSL>(1.84+) がもしインストールされているなら、
     say "This looks bad: $err";
   });
 
-=head2 C<start>
+=head2 start
 
   $ua->on(start => sub {
     my ($ua, $tx) = @_;
@@ -149,7 +149,7 @@ L<IO::Socket::SSL>(1.84+) がもしインストールされているなら、
 
 [[Mojo::UserAgent]] は以下の属性を実装しています。
 
-=head2 C<ca>
+=head2 ca
 
   my $ca = $ua->ca;
   $ua    = $ua->ca('/etc/tls/ca.crt');
@@ -162,14 +162,14 @@ TLS認証局ファイルへのパス。
   IO::Socket::SSL::set_ctx_defaults(
     SSL_verify_callback => sub { say "Authority: $_[2]" and return $_[0] });
 
-=head2 C<cert>
+=head2 cert
 
   my $cert = $ua->cert;
   $ua      = $ua->cert('tls.crt');
 
 TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の値です。
 
-=head2 C<connect_timeout>
+=head2 connect_timeout
 
   my $timeout = $ua->connect_timeout;
   $ua         = $ua->connect_timeout(5);
@@ -177,7 +177,7 @@ TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の�
 接続が確立されるまでの最大秒数。デフォルトはC<MOJO_CONNECT_TIMEOUT>環境変数
 の値かC<10>です。
 
-=head2 C<cookie_jar>
+=head2 cookie_jar
 
   my $cookie_jar = $ua->cookie_jar;
   $ua            = $ua->cookie_jar(Mojo::CookieJar->new);
@@ -188,7 +188,7 @@ TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の�
   # クッキージャーを無効にする
   $ua->cookie_jar(0);
 
-=head2 C<inactivity_timeout>
+=head2 inactivity_timeout
 
   my $timeout = $ua->inactivity_timeout;
   $ua         = $ua->inactivity_timeout(15);
@@ -197,7 +197,7 @@ TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の�
 デフォルトはC<MOJO_INACTIVITY_TIMEOUT>環境変数の値かC<20>です。
 この値をC<0>に設定すると接続を永久に非アクティブにしたままにすることができます。
 
-=head2 C<ioloop>
+=head2 ioloop
 
   my $loop = $ua->ioloop;
   $ua      = $ua->ioloop(Mojo::IOLoop->new);
@@ -205,21 +205,21 @@ TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の�
 I/O 処理のために利用されるループオブジェクト。デフォルトは [[Mojo::IOLoop]]
 オブジェクトが利用されます。
 
-=head2 C<key>
+=head2 key
 
   my $key = $ua->key;
   $ua     = $ua->key('/etc/tls/client.crt');
 
 TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境変数の値です。
 
-=head2 C<local_address>
+=head2 local_address
 
   my $address = $ua->local_address;
   $ua         = $ua->local_address('127.0.0.1');
 
 バインドされているローカルアドレス。
 
-=head2 C<max_connections>
+=head2 max_connections
 
   my $max_connections = $ua->max_connections;
   $ua                 = $ua->max_connections(5);
@@ -227,7 +227,7 @@ TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境�
 ユーザーエージェントが、最も古いキャッシュされた接続を閉じ始めるまでに
 保有するキープアライブ接続の最大数。デフォルトは C<5>。
 
-=head2 C<max_redirects>
+=head2 max_redirects
 
   my $max_redirects = $ua->max_redirects;
   $ua               = $ua->max_redirects(3);
@@ -245,7 +245,7 @@ TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境�
   # 環境からプロキシサーバーを検知します。
   $ua->proxy->detect;
 
-=head2 C<request_timeout>
+=head2 request_timeout
 
   my $timeout = $ua->request_timeout;
   $ua         = $ua->request_timeout(5);
@@ -278,7 +278,7 @@ TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境�
   # 相対URLのノンブロッキングを処理するために現在利用されているポート
   say $ua->server->nb_url->port;
 
-=head2 C<transactor>
+=head2 transactor
 
   my $t = $ua->transactor;
   $ua   = $ua->transactor(Mojo::UserAgent::Transactor->new);
@@ -294,7 +294,7 @@ TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境�
 [[Mojo::UserAgent]] は [[Mojo::EventEmitter]] のすべてのメソッドを継承しており、
 以下の新しいメソッドを実装しています。
 
-=head2 C<app>
+=head2 app
 
   my $app = Mojo::UserAgent->app;
             Mojo::UserAgent->app(MyApp->new);
@@ -314,7 +314,7 @@ TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境�
   # アプリケーションの挙動の変更
   $ua->app->defaults(testing => 'oh yea!');
 
-=head2 C<app_url>
+=head2 app_url
 
   my $url = $ua->app_url;
   my $url = $ua->app_url('http');
@@ -325,7 +325,7 @@ C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、�
   # 相対URLを処理するための現在利用されているポート
   say $ua->app_url->port;
 
-=head2 C<build_tx>
+=head2 build_tx
 
   my $tx = $ua->build_tx(GET => 'example.com');
   my $tx = $ua->build_tx(PUT => 'http://example.com' => {DNT => 1} => 'Hi!');
@@ -354,7 +354,7 @@ $tx = $ua->start($tx);
   });
   $tx = $ua->start($tx);
 
-=head2 C<build_websocket_tx>
+=head2 build_websocket_tx
 
   my $tx = $ua->build_websocket_tx('ws://example.com');
   my $tx = $ua->build_websocket_tx(
@@ -363,7 +363,7 @@ $tx = $ua->start($tx);
 [[Mojo::UserAgent::Transactor]]のC<websocket>メソッドで
 [[Mojo::Transaction::HTTP]]オブジェクトを生成します。
 
-=head2 C<delete>
+=head2 delete
 
   my $tx = $ua->delete('example.com');
   my $tx = $ua->delete('http://example.com' => {DNT => 1} => 'Hi!');
@@ -384,7 +384,7 @@ $tx = $ua->start($tx);
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<get>
+=head2 get
 
   my $tx = $ua->get('example.com');
   my $tx = $ua->get('http://example.com' => {DNT => 1} => 'Hi!');
@@ -403,7 +403,7 @@ $tx = $ua->start($tx);
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<head>
+=head2 head
 
   my $tx = $ua->head('example.com');
   my $tx = $ua->head('http://example.com' => {DNT => 1} => 'Hi!');
@@ -424,7 +424,7 @@ $tx = $ua->start($tx);
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<options>
+=head2 options
 
   my $tx = $ua->options('example.com');
   my $tx = $ua->options('http://example.com' => {DNT => 1} => 'Hi!');
@@ -445,7 +445,7 @@ $tx = $ua->start($tx);
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<patch>
+=head2 patch
 
   my $tx = $ua->patch('example.com');
   my $tx = $ua->patch('http://example.com' => {DNT => 1} => 'Hi!');
@@ -466,7 +466,7 @@ $tx = $ua->start($tx);
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<post>
+=head2 post
 
   my $tx = $ua->post('example.com');
   my $tx = $ua->post('http://example.com' => {DNT => 1} => 'Hi!');
@@ -487,7 +487,7 @@ $tx = $ua->start($tx);
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<put>
+=head2 put
 
   my $tx = $ua->put('http://kraih.com');
 
@@ -503,7 +503,7 @@ $tx = $ua->start($tx);
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<start>
+=head2 start
 
   my $tx = $ua->start(Mojo::Transaction::HTTP->new);
 
@@ -517,7 +517,7 @@ $tx = $ua->start($tx);
   });
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<websocket>
+=head2 websocket
 
   $ua->websocket('ws://example.com' => sub {...});
   $ua->websocket(

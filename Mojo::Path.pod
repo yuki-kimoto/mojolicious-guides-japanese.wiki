@@ -34,7 +34,7 @@ Mojo::Path - パス
 [[Mojo::Path]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次のすべてのメソッドを実装しています。
 
-=head2 C<canonicalize>
+=head2 canonicalize
 
   $path = $path->canonicalize;
 
@@ -46,13 +46,13 @@ Mojo::Path - パス
   # "/../baz"
   Mojo::Path->new('/foo/../bar/../../baz')->canonicalize;
 
-=head2 C<clone>
+=head2 clone
 
   my $clone = $path->clone;
 
 パスを複製します。
 
-=head2 C<contains>
+=head2 contains
 
   my $bool = $path->contains('/i/♥/mojolicious');
 
@@ -68,7 +68,7 @@ Mojo::Path - パス
   Mojo::Path->new('/foo/bar')->contains('/bar');
   Mojo::Path->new('/foo/bar')->contains('/whatever');
 
-=head2 C<leading_slash>
+=head2 leading_slash
 
   my $bool = $path->leading_slash;
   $path    = $path->leading_slash($bool);
@@ -79,7 +79,7 @@ Mojo::Path - パス
 C<%2F>はセキュリティ的な理由のために、
 C</>として扱われることに注意してください。
 
-=head2 C<merge>
+=head2 merge
 
   $path = $path->merge('/foo/bar');
   $path = $path->merge('foo/bar');
@@ -99,20 +99,20 @@ C</>として扱われることに注意してください。
   # "/foo/bar/baz/yada"
   Mojo::Path->new('/foo/bar/')->merge('baz/yada');
 
-=head2 C<new>
+=head2 new
 
   my $path = Mojo::Path->new;
   my $path = Mojo::Path->new('/foo/bar%3B/baz.html');
 
 新しい[[Mojo::Path]]オブジェクトを構築します。
 
-=head2 C<parse>
+=head2 parse
 
   $path = $path->parse('/foo/bar%3B/baz.html');
 
 パスを解析します。
 
-=head2 C<parts>
+=head2 parts
 
   my $parts = $path->parts;
   $path     = $path->parts([qw/foo bar baz/]);
@@ -125,7 +125,7 @@ C</>として扱われることに注意してください。
   # スラッシュつきの部分
   push @{$path->parts}, 'foo/bar';
 
-=head2 C<to_abs_string>
+=head2 to_abs_string
 
   my $string = $path->to_abs_string;
 
@@ -135,7 +135,7 @@ C</>として扱われることに注意してください。
   Mojo::Path->new('/i/%E2%99%A5/mojolicious')->to_abs_string;
   Mojo::Path->new('i/%E2%99%A5/mojolicious')->to_abs_string;
 
-=head2 C<to_dir>
+=head2 to_dir
 
   my $dir = $route->to_dir;
 
@@ -147,7 +147,7 @@ C</>として扱われることに注意してください。
   # "i/%E2%99%A5/"
   Mojo::Path->new('i/%E2%99%A5/mojolicious')->to_dir->to_abs_string;
 
-=head2 c<to_route>
+=head2 to_route
 
   my $route = $path->to_route;
 
@@ -157,7 +157,7 @@ C</>として扱われることに注意してください。
   Mojo::Path->new('/i/%E2%99%A5/mojolicious')->to_route;
   Mojo::Path->new('i/%E2%99%A5/mojolicious')->to_route;
 
-=head2 C<to_string>
+=head2 to_string
 
   my $str = $path->to_string;
 
@@ -169,7 +169,7 @@ C</>として扱われることに注意してください。
   # "i/%E2%99%A5/mojolicious"
   Mojo::Path->new('i/%E2%99%A5/mojolicious')->to_string;
 
-=head2 C<trailing_slash>
+=head2 trailing_slash
 
   my $bool = $path->trailing_slash;
   $path    = $path->trailing_slash($bool);

@@ -54,29 +54,29 @@ L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 [[Mojo::Server::Prefork]]は次の
 シグナルで実行時にコントロールすることができます。
 
-=head2 C<INT>, C<TERM>
+=head2 INT, C<TERM>
 
 すぐにサーバーをシャットダウンします。
 
-=head2 C<QUIT>
+=head2 QUIT
 
 緩やかにサーバーをシャットダウンします。
 
-=head2 C<TTIN>
+=head2 TTIN
 
 ワーカープールをひとつ増やします。
 
-=head2 C<TTOU>
+=head2 TTOU
 
 ワーカープールをひとつ減らします。
 
 =head1 ワーカーシグナル
 
-=head2 C<INT>, C<TERM>
+=head2 INT, C<TERM>
 
 すぐにワーカーを停止します。
 
-=head2 C<QUIT>
+=head2 QUIT
 
 緩やかにワーカーを停止します。
 

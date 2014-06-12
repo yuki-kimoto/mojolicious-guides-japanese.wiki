@@ -27,7 +27,7 @@ HTTP 1.1マルチパートコンテンツのための
 [[Mojo::Content::Multipart]]は[[Mojo::Content]]からすべてのイベントを継承しており、次の新しいイベントを
 発行することができます。
 
-=head2 C<part>
+=head2 part
 
   $multi->on(part => sub {
     my ($multi, $single) = @_;
@@ -46,7 +46,7 @@ HTTP 1.1マルチパートコンテンツのための
 [[Mojo::Content::MultiPart]]はL<Mojo::Content>からすべての属性を
 継承し、次の新しい属性を実装しています。
 
-=head2 C<parts>
+=head2 parts
 
   my $parts = $multi->parts;
   $multi    = $multi->parts([]);
@@ -59,43 +59,43 @@ HTTP 1.1マルチパートコンテンツのための
 [[Mojo::Content::MultiPart]]は[[Mojo::Content]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<body_contains>
+=head2 body_contains
 
   my $bool = $content->body_contains('foobarbaz');
 
 コンテンツが指定した文字列を含んでいるかチェックします。
 
-=head2 C<body_size>
+=head2 body_size
 
   my $size = $content->body_size;
 
 バイトでのコンテンツのサイズ。
 
-=head2 C<build_boundary>
+=head2 build_boundary
 
   my $boundary = $content->build_boundary;
 
 適切なコンテンツの境界を生成します。
 
-=head2 C<clone>
+=head2 clone
 
   my $clone = $multi->clone;
 
 可能であればコンテンツを複製し、できないときは未定義値を返却します。
 
-=head2 C<get_body_chunk>
+=head2 get_body_chunk
 
   my $chunk = $content->get_body_chunk(0);
 
 特定の位置から始まるコンテンツの断片を取得します。
 
-=head2 C<is_multipart>
+=head2 is_multipart
 
   my $true = $multi->is_multipart;
 
 常に真になります。
 
-=head2 C<new>
+=head2 new
 
   my $multi = Mojo::Content::MultiPart->new;
 

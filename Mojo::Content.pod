@@ -26,7 +26,7 @@ Mojo::Content - HTTPコンテンツの基底クラス
 [[Mojo::Content]]は[[Mojo::EventEmitter]]からすべてのイベントを継承していて、
 [[Mojo::Content]]は新たにイベントを発生させます。
 
-=head2 C<body>
+=head2 body
 
   $content->on(body => sub {
     my $content = shift;
@@ -39,7 +39,7 @@ Mojo::Content - HTTPコンテンツの基底クラス
     $content->auto_upgrade(0) if $content->headers->header('X-No-MultiPart');
   });
 
-=head2 C<drain>
+=head2 drain
 
   $content->on(drain => sub {
     my ($content, $offset) = @_;
@@ -53,7 +53,7 @@ Mojo::Content - HTTPコンテンツの基底クラス
     $content->write_chunk(time);
   });
 
-=head2 C<read>
+=head2 read
 
   $content->on(read => sub {
     my ($content, $chunk) = @_;
@@ -72,21 +72,21 @@ Mojo::Content - HTTPコンテンツの基底クラス
 
 [[Mojo::Content]]は次の属性を実装しています。
 
-=head2 C<auto_relax>
+=head2 auto_relax
 
   my $bool = $content->auto_relax;
   $content = $content->auto_relax($bool);
 
 壊れたWebサーバーを検知し、自動的に緩やかな解析を有効にします。
 
-=head2 C<headers>
+=head2 headers
 
   my $headers = $content->headers;
   $content    = $content->headers(Mojo::Headers->new);
 
 ヘッダー。デフォルトは[[Mojo::Headers]]オブジェクト。
 
-=head2 C<max_leftover_size>
+=head2 max_leftover_size
 
   my $size = $content->max_leftover_size;
   $content = $content->max_leftover_size(1024);
@@ -94,7 +94,7 @@ Mojo::Content - HTTPコンテンツの基底クラス
 パイプライン化されたHPPリクエストのためのバッファの最大バイトサイズ。デフォルトはC<MOJO_MAX_LEFTOVER_SIZE>の値か、
 262144です。
 
-=head2 C<relaxed>
+=head2 relaxed
 
   my $bool = $content->relaxed;
   $content = $content->relaxed($bool);
@@ -103,7 +103,7 @@ Mojo::Content - HTTPコンテンツの基底クラス
 レスポンスのために
 緩やかな解析を有効にします。
 
-=head2 C<skip_body>
+=head2 skip_body
 
   my $bool = $content->skip_body;
   $content = $content->skip_body($bool);
@@ -115,141 +115,141 @@ Mojo::Content - HTTPコンテンツの基底クラス
 [[Mojo::Content]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<body_contains>
+=head2 body_contains
 
   my $bool = $content->body_contains('foo bar baz');
 
 コンテンツが指定した文字列を含んでいるかチェックします。
 サブクラスでオーバーロードすることが想定されています。
 
-=head2 C<body_size>
+=head2 body_size
 
   my $size = $content->body_size;
 
 バイトでのコンテンツのサイズ。
 サブクラスでオーバーロードすることが想定されています。
 
-=head2 C<boundary>
+=head2 boundary
 
   my $boundary = $content->boundary;
 
 コンテントタイプヘッダからマルチパート境界を抽出します。
 
-=head2 C<build_body>
+=head2 build_body
 
   my $string = $content->build_body;
 
 ボディすべてを描画します。
 
-=head2 C<build_headers>
+=head2 build_headers
 
   my $string = $content->build_headers;
 
 すべてのヘッダーを描画します。
 
-=head2 C<charset>
+=head2 charset
 
   my $charset = $content->charset;
 
 コンテントタイプ(C<Content-Type>)ヘッダからキャラクターセットを抽出します。
 
-=head2 C<clone>
+=head2 clone
 
   my $clone = $content->clone;
 
 可能であればコンテンツを複製します。そうでなければ未定義値を返却します。
 
-=head2 C<generate_body_chunk>
+=head2 generate_body_chunk
 
   my $chunk = $content->generate_body_chunk(0);
 
 動的なコンテンツを生成します。
 
-=head2 C<get_body_chunk>
+=head2 get_body_chunk
 
   my $chunk = $content->get_body_chunk(0);
 
 特定の位置から始まるコンテンツの断片を取得します。サブクラスでオーバーロードされます。
 
-=head2 C<get_header_chunk>
+=head2 get_header_chunk
 
   my $chunk = $content->get_header_chunk(13);
 
 特定の位置から始まるヘッダーの断片を取得します。
 
-=head2 C<header_size>
+=head2 header_size
 
   my $bool = $content->is_chunked;
 
 バイトでのヘッダーサイズ。
 
-=head2 C<is_chunked>
+=head2 is_chunked
 
   my $bool = $content->is_chunked;
 
 断片化された転送エンコーディング。
 
-=head2 C<is_compressed>
+=head2 is_compressed
 
   my $bool = $content->is_compressed;
 
 コンテンツがgzipで圧縮されているかをチェックします。
 
-=head2 C<is_dynamic>
+=head2 is_dynamic
 
   my $bool = $content->is_dynamic;
 
 コンテンツが動的なものになるかどうかをチェックします。
 
-=head2 C<is_finished>
+=head2 is_finished
 
   my $bool = $content->is_finished;
 
 パーサーが終了しているかどうかをチェックします。
 
-=head2 C<is_limit_exceeded>
+=head2 is_limit_exceeded
 
   my $bool = $content->is_limit_exceeded;
 
 バッファーがC<max_buffer_size>を超えていないかどうかをチェックします。
 
-=head2 C<is_multipart>
+=head2 is_multipart
 
   my $multipart = $content->is_multipart;
 
 常に偽になります。
 
-=head2 C<is_parsing_body>
+=head2 is_parsing_body
 
   my $bool = $content->is_parsing_body;
 
 ボディの解析が開始しているかどうかをチェックします。
 
-=head2 C<leftovers>
+=head2 leftovers
 
   my $bytes = $content->leftovers;
 
 次のHTTPメッセージのためのレフトオーバー。
 
-=head2 C<parse>
+=head2 parse
 
   $content = $content->parse("Content-Length: 12\r\n\r\nHello World!");
 
 コンテンツを解析します。
 
-=head2 C<parse_body>
+=head2 parse_body
 
   $content = $content->parse_body("Hi!");
 
 ボディを解析します。
 
-=head2 C<progress>
+=head2 progress
 
   my $bytes = $content->progress;
 
 すでにメッセージのコンテンツから受け取ったバイト数。
 
-=head2 C<write>
+=head2 write
 
   $content->write('Hello!');
   $content->write('Hello!', sub {...});
@@ -258,7 +258,7 @@ Mojo::Content - HTTPコンテンツの基底クラス
 オプションの排水のコールバックは
 すべてのデータが書き込まれると一度だけ呼び出されます。
 
-=head2 C<write_chunk>
+=head2 write_chunk
 
   $content->write_chunk('Hello!');
   $content->write_chunk('Hello!', sub {...});

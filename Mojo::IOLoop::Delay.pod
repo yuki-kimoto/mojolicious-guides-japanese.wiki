@@ -63,7 +63,7 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 ステップのひとつにおいて、エラーが発生すれば、チェーンをとめて、このイベントが発行されます。
 処理できない場合は、致命的です。
 
-=head2 C<finish>
+=head2 finish
 
   $delay->on(finish => sub {
     my ($delay, @args) = @_;
@@ -76,7 +76,7 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 
 [[Mojo::IOLoop::Delay]]は次の属性を実装しています。
 
-=head2 C<ioloop>
+=head2 ioloop
 
   my $ioloop = $delay->ioloop;
   $delay     = $delay->ioloop(Mojo::IOLoop->new);
@@ -89,7 +89,7 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 [[Mojo::IOLoop::Delay]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<begin>
+=head2 begin
 
   my $cb = $delay->begin;
   my $cb = $delay->begin($offset);
@@ -156,7 +156,7 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 チェーンの中のC<steps>を残す。
 循環参照を防ぐための外側のオブジェクトを保存します。
 
-=head2 C<steps>
+=head2 steps
 
   $delay = $delay->steps(sub {...}, sub {...});
 
@@ -174,7 +174,7 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 コールバックがアクティブイベントカウンタをインクリメントしないなら、
 コールバックの中で、エラーが発生します。
 
-=head2 C<wait>
+=head2 wait
 
   $delay->wait;
 

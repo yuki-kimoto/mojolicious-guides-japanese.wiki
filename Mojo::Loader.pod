@@ -33,7 +33,7 @@ Mojo::Loader - ローダー
 [[Mojo::Loader]]は[[Mojo::Base]]のすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<data>
+=head2 data
 
   my $all   = $loader->data('Foo::Bar');
   my $index = $loader->data('Foo::Bar', 'index.html');
@@ -49,7 +49,7 @@ Mojo::Loader - ローダー
 
 クラスのC<DATA>セクション埋め込まれたファイルがBase64エンコードされているかをチェックします。
 
-=head2 C<load>
+=head2 load
 
   my $e = $loader->load('Foo::Bar');
 
@@ -60,7 +60,7 @@ Mojo::Loader - ローダー
     die ref $e ? "Exception: $e" : 'Already loaded!';
   }
 
-=head2 C<search>
+=head2 search
 
   my $modules = $loader->search('MyApp::Namespace');
 

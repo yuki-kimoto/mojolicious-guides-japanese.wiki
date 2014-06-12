@@ -36,7 +36,7 @@ Mojo::ByteStream - バイトストリーム
 
 [[Mojo::ByteStream]]は次の関数を実装しています。個々にインポートすることも可能です。
 
-=head2 C<b>
+=head2 b
 
   my $stream = b('test123');
 
@@ -46,19 +46,19 @@ Mojo::ByteStream - バイトストリーム
 
 L<Mojo::ByteStream>は次のメソッドを実装しています。
 
-=head2 C<new>
+=head2 new
 
   my $stream = Mojo::ByteStream->new('test123');
 
 新しい[[Mojo::ByteStream]]オブジェクトを生成します。
 
-=head2 C<b64_decode>
+=head2 b64_decode
 
   $stream = $stream->b64_decode;
 
 [[Mojo::Util]]のC<b64_decode>を使って、バイトストリームをBase64デコードします。
 
-=head2 C<b64_encode>
+=head2 b64_encode
 
   $stream = $stream->b64_encode;
   $stream = $stream->b64_encode('');
@@ -67,25 +67,25 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   b('foo bar baz')->b64_encode('')->say;
 
-=head2 C<camelize>
+=head2 camelize
 
   $stream = $stream->camelize;
 
 [[Mojo::Util]]のC<camelize>を使って、バイトストリームをキャメライズします。
 
-=head2 C<clone>
+=head2 clone
 
   my $stream2 = $stream->clone;
 
 バイトストリームを複製します。
 
-=head2 C<decamelize>
+=head2 decamelize
 
   $stream = $stream->decamelize;
 
 [[Mojo::Util]]のC<decamelize>を使って、バイトストリームをデキャメライズします。
 
-=head2 C<decode>
+=head2 decode
 
   $stream = $stream->decode;
   $stream = $stream->decode('iso-8859-1');
@@ -95,7 +95,7 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   $stream->decode('UTF-16LE')->unquote->trim->say;
 
-=head2 C<encode>
+=head2 encode
 
   $stream = $stream->encode;
   $stream = $stream->encode('iso-8859-1');
@@ -105,7 +105,7 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   $stream->trim->quote->encode->say;
 
-=head2 C<hmac_sha1_sum>
+=head2 hmac_sha1_sum
 
   $stream = $stream->hmac_sha1_sum($secret);
 
@@ -114,7 +114,7 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   b('foo bar baz')->hmac_sha1_sum('secr3t')->quote->say;
 
-=head2 C<html_unescape>
+=head2 html_unescape
 
   $stream = $stream->html_unescape;
 
@@ -123,49 +123,49 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   b('&lt;html&gt;')->html_unescape->url_escape->say;
 
-=head2 C<md5_bytes>
+=head2 md5_bytes
 
   $stream = $stream->md5_bytes;
 
 [[Mojo::Util]]のC<md5_bytes>を使って、
 バイトストリームのためにバイナリのMD5を生成します。
 
-=head2 C<md5_sum>
+=head2 md5_sum
 
   $stream = $stream->md5_sum;
 
 [[Mojo::Util]]のC<md5_sum>を使って、
 バイトストリームのためにMD5を生成します。
 
-=head2 C<punycode_decode>
+=head2 punycode_decode
 
   $stream = $stream->punycode_decode;
 
 [[Mojo::Util]]のC<punycode_decode>を使って、
 バイトストリームをPunycodeデコードします。
 
-=head2 C<punycode_encode>
+=head2 punycode_encode
 
   $stream = $stream->punycode_encode;
 
 [[Mojo::Util]]のC<punycode_encode>を使って、
 バイトストリームをPunycodeエンコードします。
 
-=head2 C<quote>
+=head2 quote
 
   $stream = $stream->quote;
 
 [[Mojo::Util]]のC<quote>を使って、
 バイトストリームをクォートします。
 
-=head2 C<say>
+=head2 say
 
   $stream = $stream->say;
   $stream = $stream->say(*STDERR);
 
 バイトストリームをハンドルかC<STDOUT>に出力し、新しい改行を追加します。
 
-=head2 C<secure_compare>
+=head2 secure_compare
 
   my $bool = $stream->secure_compare($str);
 
@@ -174,27 +174,27 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   say 'Match!' if b('foo')->secure_compare('foo');
 
-=head2 C<sha1_bytes>
+=head2 sha1_bytes
 
   $stream = $stream->sha1_bytes;
 
 [[Mojo::Util]]のC<sha1_bytes>を使って、バイトストリームのためにバイナリのSHA1チェックサム
 を生成します。
 
-=head2 C<sha1_sum>
+=head2 sha1_sum
 
   $stream = $stream->sha1_sum;
 
 [[Mojo::Util]]のC<sha1_sum>を使って、バイトストリームのためにSHA1チェックサム
 を生成します。
 
-=head2 C<size>
+=head2 size
 
   my $size = $stream->size;
 
 バイトストリームのサイズです。
 
-=head2 C<slurp>
+=head2 slurp
 
   $stream = $stream->slurp;
 
@@ -203,7 +203,7 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   b('/home/sri/myapp.pl')->slurp->split("\n")->shuffle->join("\n")->say;
 
-=head2 C<spurt>
+=head2 spurt
 
   $stream = $stream->spurt('/home/sri/myapp.pl');
 
@@ -212,7 +212,7 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   b('/home/sri/foo.txt')->slurp->squish->spurt('/home/sri/bar.txt');
 
-=head2 C<split>
+=head2 split
 
   my $collection = $stream->split(',');
 
@@ -220,7 +220,7 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   b('a,b,c')->split(',')->pluck('quote')->join(',')->say;
 
-=head2 C<squish>
+=head2 squish
 
   $stream = $stream->squish;
 
@@ -233,13 +233,13 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
 [[Mojo::Base]]のC<tap>の別名。
 
-=head2 C<to_string>
+=head2 to_string
 
   my $string = $stream->to_string;
 
 バイトストリームを文字列化します。
 
-=head2 C<trim>
+=head2 trim
 
   $stream = $stream->trim;
 
@@ -252,14 +252,14 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
 [Mojo::Util]]のC<unindent>を使って、バイトストリームをアンインデントします。
 
-=head2 C<unquote>
+=head2 unquote
 
   $stream = $stream->unquote;
 
 [[Mojo::Util]]のC<unquote>を使って、バイトストリームを
 アンクォートします。
 
-=head2 C<url_escape>
+=head2 url_escape
 
   $stream = $stream->url_escape;
   $stream = $stream->url_escape('^A-Za-z0-9\-._~');
@@ -270,14 +270,14 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
   b('foo bar baz')->url_escape->say;
 
-=head2 C<url_unescape>
+=head2 url_unescape
 
   $stream = $stream->url_unescape;
 
 [[Mojo::Util]]のC<url_unescape>を使って、
 パーセントエンコードされた文字をデコードします。
 
-=head2 C<xml_escape>
+=head2 xml_escape
 
   $stream = $stream->xml_escape;
 

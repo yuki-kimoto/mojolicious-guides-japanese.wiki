@@ -41,7 +41,7 @@ Mojolicious::Command - コマンド基底クラス
 
 [[Mojolicious::Command]]は次の属性を実装しています。
 
-=head2 C<app>
+=head2 app
 
   my $app  = $command->app;
   $command = $command->app(MyApp->new);
@@ -52,35 +52,35 @@ Mojolicious::Command - コマンド基底クラス
   # 内観
   say "Template path: $_" for @{$command->app->renderer->paths};
   
-=head2 C<description>
+=head2 description
 
   my $description = $command->description;
   $command        = $command->description('Foo!');
 
 コマンドの短い説明。コマンドリストで利用されます。
 
-=head2 C<quiet>
+=head2 quiet
 
   my $bool = $command->quiet;
   $command = $command->quiet($bool);
 
 コマンドの出力の制限。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $command->usage;
   $command  = $command->usage('Foo!');
 
 コマンドの使用方法の情報。ヘルプ画面で利用されます。
 
-=head2 C<quiet>
+=head2 quiet
 
   my $quiet = $command->quiet;
   $command  = $command->quiet(1);
 
 制限されたコマンドの出力。
 
-=head2 C<usage>
+=head2 usage
 
   my $usage = $command->usage;
   $command  = $command->usage('Foo!');
@@ -92,26 +92,26 @@ Mojolicious::Command - コマンド基底クラス
 [[Mojolicious::Command]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを継承しています。
 
-=head2 C<chmod_file>
+=head2 chmod_file
 
   $command = $command->chmod_file('/foo/bar.txt', 0644);
 
 ポータブルにファイルのモードを変更します。
 
-=head2 C<chmod_rel_file>
+=head2 chmod_rel_file
 
   $command = $command->chmod_rel_file('foo/foo.txt', 0644);
 
 ポータブルに相対ファイルのモードを変更します。
 現在のワーキングディレクトリからの相対パスで指定できます。
 
-=head2 C<create_dir>
+=head2 create_dir
 
   $command = $command->create_dir('/foo/bar/baz');
 
 ポータブルにディレクトリを作成します。
 
-=head2 C<create_rel_dir>
+=head2 create_rel_dir
 
   $command = $command->create_rel_dir('foo/bar/baz');
 
@@ -125,25 +125,25 @@ Extract usage message from the ファイルの
 
 このメソッドが呼び出されるファイルのSYNOPSISセクションから使用方法のメッセージを抽出します。
 
-=head2 C<help>
+=head2 help
 
   $command->help;
 
 コマンドの使用方法の情報を出力します。
 
-=head2 C<rel_dir>
+=head2 rel_dir
 
   my $path = $command->rel_dir('foo/bar');
 
 ポータブルにUNIXスタイルの作業ディレクトリからの相対パスから絶対パスを生成します(ディレクトリ名)。
 
-=head2 C<rel_file>
+=head2 rel_file
 
   my $path = $command->rel_file('foo/bar.txt');
 
 ポータブルに現在の作業ディレクトリから相対パスから絶対パスを生成します(ファイル名)。
 
-=head2 C<render_data>
+=head2 render_data
 
   my $data = $command->render_data('foo_bar');
   my $data = $command->render_data('foo_bar', @args);
@@ -151,7 +151,7 @@ Extract usage message from the ファイルの
 [[Mojo::Template]]を使って
 コマンドクラスのC<DATA>セクションを元にテンプレートを描画します。
 
-=head2 C<render_to_file>
+=head2 render_to_file
 
   $command = $command->render_to_file('foo_bar', '/home/sri/foo.txt');
   $command = $command->render_to_file('foo_bar', '/home/sri/foo.txt', @args);
@@ -160,7 +160,7 @@ Extract usage message from the ファイルの
 コマンドクラスのC<DATA>セクションを元にテンプレートをファイルに描画し、
 必要であればディレクトリも作成されます。
 
-=head2 C<render_to_rel_file>
+=head2 render_to_rel_file
 
   $command = $command->render_to_rel_file('foo_bar', 'foo/bar.txt');
 
@@ -170,7 +170,7 @@ Extract usage message from the ファイルの
 現在の作業ディレクトリからの相対パスでファイルに描画し、
 必要であればディレクトリも作成されます。
 
-=head2 C<run>
+=head2 run
 
   $commands->run;
   $commands->run(@ARGV);
@@ -178,13 +178,13 @@ Extract usage message from the ファイルの
 コマンドを実行します。
 サブクラスでオーバーロードされます。
 
-=head2 C<write_file>
+=head2 write_file
 
   $command = $command->write_file('/foo/bar.txt', 'Hello World!');
 
 テキストをファイルに書き込み、必要であればディレクトも作成します。
 
-=head2 C<write_rel_file>
+=head2 write_rel_file
 
   $command = $command->write_rel_file('foo/bar.txt', 'Hello World!');
 

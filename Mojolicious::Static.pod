@@ -23,7 +23,7 @@ Mojolicious::Static - 静的ファイルを提供
 
 [[Mojolicious::Static]] は以下の属性を実装しています。
 
-=head2 C<classes>
+=head2 classes
 
   my $classes = $static->classes;
   $static     = $static->classes(['main']);
@@ -34,7 +34,7 @@ C<DATA> セクションにある静的ファイルを探すためのクラス。
   # DATA セクションに静的ファイルが記述された別のクラスを追加
   push @{$static->classes}, 'Mojolicious::Plugin::Fun';
 
-=head2 C<paths>
+=head2 paths
 
   my $paths = $static->paths;
   $static   = $static->paths(['/home/sri/public']);
@@ -49,13 +49,13 @@ C<DATA> セクションにある静的ファイルを探すためのクラス。
 [[Mojolicious::Static]] は [[Mojo::Base]] から全てのメソッドを
 継承しており、以下の新しいメソッドを実装しています。
 
-=head2 C<dispatch>
+=head2 dispatch
 
   my $bool = $static->dispatch(Mojolicious::Controller->new);
 
 [[Mojolicious::Controller]] オブジェクトをディスパッチします。
 
-=head2 C<file>
+=head2 file
 
   my $asset = $static->file('images/logo.png');
   my $asset = $static->file('../lib/MyApp.pm');
@@ -66,7 +66,7 @@ C<paths>への相対か、C<classes>からの相対になります。
 
   my $content = $static->file('foo/bar.html')->slurp;
 
-=head2 C<serve>
+=head2 serve
 
   my $bool = $static->serve(Mojolicious::Controller->new, 'images/logo.png');
   my $bool = $static->serve(Mojolicious::Controller->new, '../lib/MyApp.pm');
@@ -74,7 +74,7 @@ C<paths>への相対か、C<classes>からの相対になります。
 指定したファイルを提供します。C<paths>かC<classes>への相対パスです。
 このメソッドは親ディレクトリへのトラバーサルを保護しないので注意してください。
 
-=head2 C<serve_asset>
+=head2 serve_asset
 
   $static->serve_asset(Mojolicious::Controller->new, Mojo::Asset::File->new);
 

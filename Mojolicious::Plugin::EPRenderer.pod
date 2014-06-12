@@ -37,14 +37,14 @@ C<ep>あるいはC<Embedded Perl>は、Perlのコードをドキュメントに
 
 =head1 オプション
 
-=head2 C<name>
+=head2 name
 
   # Mojolicious::Lite
   plugin EPRenderer => {name => 'foo'};
 
 ハンドラの名前。デフォルトはC<ep>です。
 
-=head2 C<template>
+=head2 template
 
   # Mojolicious::Lite
   plugin EPRenderer => {template => {line_start => '.'}};
@@ -57,7 +57,7 @@ C<ep>あるいはC<Embedded Perl>は、Perlのコードをドキュメントに
 L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   $plugin->register(Mojolicious->new);
   $plugin->register(Mojolicious->new, {name => 'foo'});

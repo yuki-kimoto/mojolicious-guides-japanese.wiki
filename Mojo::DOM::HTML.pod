@@ -23,7 +23,7 @@ Mojo::DOM::HTML - HTML5/XMLエンジン
 
 [[Mojo::DOM::HTML]]は次の属性を実装しています。
 
-=head2 C<tree>
+=head2 tree
 
   my $tree = $html->tree;
   $html    = $html->tree(['root']);
@@ -31,7 +31,7 @@ Mojo::DOM::HTML - HTML5/XMLエンジン
 ドキュメントオブジェクトモデル。
 この構造は、とても動的なので、とても慎重に利用されるべきです。
 
-=head2 C<xml>
+=head2 xml
 
   my $bool = $html->xml;
   $html    = $html->xml($bool);
@@ -44,13 +44,13 @@ Mojo::DOM::HTML - HTML5/XMLエンジン
 [[Mojo::DOM::HTML]]はすべてのメソッドを[[Mojo::Base]]から継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<parse>
+=head2 parse
 
   $html = $html->parse('<foo bar="baz">I ♥ Mojolicious!</foo>');
 
 HTML5/XMLの断片を解析します。
 
-=head2 C<render>
+=head2 render
 
   my $str = $html->render;
 

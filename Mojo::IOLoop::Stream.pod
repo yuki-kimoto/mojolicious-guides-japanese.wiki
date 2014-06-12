@@ -41,7 +41,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 [[Mojo::IOLoop::Stream]]は[[ Mojo::EventEmitter]]からすべてのイベントを継承しており、
 次の新しいイベントを発行することができます。
 
-=head2 C<close>
+=head2 close
 
   $stream->on(close => sub {
     my $stream = shift;
@@ -50,7 +50,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 ストリームが閉じられれば、安全にこのイベントが発行されます。
 
-=head2 C<drain>
+=head2 drain
 
   $stream->on(drain => sub {
     my $stream = shift;
@@ -59,7 +59,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 すべてのデータが書き込まれれたときに一度だけ、安全にこのイベントが発行されます。
 
-=head2 C<error>
+=head2 error
 
   $stream->on(error => sub {
     my ($stream, $err) = @_;
@@ -68,7 +68,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 ストリームでエラーが起これば、このイベントが発行されます。処理されなかった場合は、致命的です。
 
-=head2 C<read>
+=head2 read
 
   $stream->on(read => sub {
     my ($stream, $bytes) = @_;
@@ -77,7 +77,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 新しいデータがストリームに到達すれば、安全にこのイベントが発行されます。
 
-=head2 C<timeout>
+=head2 timeout
 
   $stream->on(timeout => sub {
     my $stream = shift;
@@ -87,7 +87,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 ストリームが、とても長い間非アクティブになり、自動的にストリームが閉じられれば、
 安全に発行されます。
 
-=head2 C<write>
+=head2 write
 
   $stream->on(write => sub {
     my ($stream, $bytes) = @_;
@@ -100,7 +100,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 [[Mojo::IOLoop::Stream]]は次の属性を実装しています。
 
-=head2 C<reactor>
+=head2 reactor
 
   my $reactor = $stream->reactor;
   $stream     = $stream->reactor(Mojo::Reactor::Poll->new);
@@ -108,7 +108,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 低レベルのイベントウォッチャー。
 デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンのC<reactor>属性の値。
 
-=head2 C<timeout>
+=head2 timeout
 
   my $timeout = $stream->timeout;
   $stream     = $stream->timeout(45);
@@ -122,62 +122,62 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 [[Mojo::IOLoop::Stream]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<close>
+=head2 close
 
   $stream->close;
 
 ストリームをすぐに閉じます。
 
-=head2 C<close_gracefully>
+=head2 close_gracefully
 
   $stream->close_gracefully;
 
 ストリームを徐々に閉じます。
 
-=head2 C<handle>
+=head2 handle
 
   my $handle = $stream->handle;
 
 ストリームのためのハンドルを取得します。
 
-=head2 C<is_readable>
+=head2 is_readable
 
   my $bool = $stream->is_readable;
 
 ストリームが読み込み可能であるかどうかをすばやくノンブロッキングでチェックします。
 汚染されたソケットを識別するのに役立ちます。
 
-=head2 C<is_writing>
+=head2 is_writing
 
   my $bool = $stream->is_writing;
 
 ストリームが書き込み可能かどうかをチェックします。
 
-=head2 C<new>
+=head2 new
 
   my $stream = Mojo::IOLoop::Stream->new($handle);
 
 新しい[[Mojo::IOLoop::Stream]]オブジェクトを生成します。
 
-=head2 C<start>
+=head2 start
 
   $stream->start;
 
 ストリームへの新しいデータの監視を停止します。
 
-=head2 C<stop>
+=head2 stop
 
   $stream->stop;
 
 ストリームへの新しいデータの監視を停止します。
 
-=head2 C<steal_handle>
+=head2 steal_handle
 
   my $handle = $stream->steal_handle;
 
 ストリームからハンドルを盗み、自動的に閉じられるのを防ぎます。
 
-=head2 C<timeout>
+=head2 timeout
 
   my $timeout = $stream->timeout;
   $stream     = $stream->timeout(45);
@@ -186,7 +186,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 デフォルトはC<15>です。
 この値をC<0>に設定するとこのストリームが無制限に非アクティブになることを許可します。
 
-=head2 C<write>
+=head2 write
 
   $stream->write('Hello!');
   $stream->write('Hello!', sub {...});

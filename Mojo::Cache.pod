@@ -24,7 +24,7 @@ Mojo::Cache - 素朴なインメモリーキャッシュ
 
 [[Mojo::Cache]]は次の属性を実装しています。
 
-=head2 C<max_keys>
+=head2 max_keys
 
   my $max_keys = $cache->max_keys;
   $cache       = $cache->max_keys(50);
@@ -36,13 +36,13 @@ Mojo::Cache - 素朴なインメモリーキャッシュ
 [[Mojo::Cache]]は[[Mojo::Base]]のすべてのメソッドを継承し、
 次の新しいメソッドを実装しています。
 
-=head2 C<get>
+=head2 get
 
   my $value = $cache->get('foo');
 
 キャッシュの値を取得します。
 
-=head2 C<set>
+=head2 set
 
   $cache = $cache->set(foo => 'bar');
 

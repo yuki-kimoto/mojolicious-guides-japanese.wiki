@@ -47,7 +47,7 @@ Mojo::Server::CGI - CGIサーバー
 [[Mojo::Server::CGI]]は[[Mojo::Server]]を継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<nph>
+=head2 nph
 
   my $bool = $cgi->nph;
   $cgi     = $cgi->nph($bool);
@@ -59,7 +59,7 @@ Mojo::Server::CGI - CGIサーバー
 [[Mojo::Server::CGI]]は[[Mojo::Server]]からすべてのメソッドを
 継承しており、次の新しいメソッドを実装しています。
 
-=head2 C<run>
+=head2 run
 
   $cgi->run;
 

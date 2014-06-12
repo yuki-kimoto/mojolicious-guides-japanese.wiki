@@ -51,61 +51,61 @@ Mojo::Server::FastCGI - FastCGIサーバー
 [[Mojo::Server::FastCGI]]は[[Mojo::Server]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<accept_connection>
+=head2 accept_connection
 
   my $c = $fcgi->accept_connection;
 
 FastCGIの接続を受け入れます。
 
-=head2 C<read_record>
+=head2 read_record
 
   my ($type, $id, $body) = $fcgi->read_record($c);
 
 FastCGIのレコードを解析します。
 
-=head2 C<read_request>
+=head2 read_request
 
   my $tx = $fcgi->read_request($c);
 
 FastCGIのリクエストを解析します。
 
-=head2 C<role_name>
+=head2 role_name
 
   my $name = $fcgi->role_name(3);
 
 FastCGIのロール名。
 
-=head2 C<role_number>
+=head2 role_number
 
   my $number = $fcgi->role_number('FILTER');
 
 FastCGIのロール番号。
 
-=head2 C<run>
+=head2 run
 
   $fcgi->run;
 
 FastCGIを開始します。
 
-=head2 C<type_name>
+=head2 type_name
 
   my $name = $fcgi->type_name(5);
 
 FastCGIのタイプ名。
 
-=head2 C<type_number>
+=head2 type_number
 
   my $number = $fcgi->type_number('STDIN');
 
 FastCGIのタイプ番号。
 
-=head2 C<write_records>
+=head2 write_records
 
   $fcgi->write_record($c, 'STDOUT', $id, 'HTTP/1.1 200 OK');
 
 FastCGIレコードを書き込みます。
 
-=head2 C<write_response>
+=head2 write_response
 
   $fcgi->write_response($tx);
 

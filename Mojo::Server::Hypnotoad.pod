@@ -113,7 +113,7 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 サンプルは[[Mojolicious::Guides::Cookbook]]のC<Hypnotoad>の
 項目を見てください。
 
-=head2 C<accept_interval>
+=head2 accept_interval
 
   accept_interval => 0.5
 
@@ -123,7 +123,7 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 この値を変更するとパフォーマンスとアイドルCPU使用率
 に影響を与えるので注意してください。
 
-=head2 C<accepts>
+=head2 accepts
 
   accepts => 100
 
@@ -135,13 +135,13 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 減らされ、いったん限界に達すると、ワーカーはハートビートメッセージの送信を
 停止することに注意してください。
 
-=head2 C<backlog>
+=head2 backlog
 
   backlog => 128
 
 リッスンバックログサイズ。デフォルトはC<SOMAXCONN>。
 
-=head2 C<clients>
+=head2 clients
 
   clients => 100
 
@@ -152,33 +152,33 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 代わりにワーカーを増やしたい場合があるかもしれない
 ことに注意してください。
 
-=head2 C<graceful_timeout>
+=head2 graceful_timeout
 
   graceful_timeout => 15
 
 緩やかなワーカーの停止が、強制的なものになるまでの秒数。
 デフォルトはC<20>。
 
-=head2 C<group>
+=head2 group
 
   group => 'staff'
 
 ワーカープロセスのグループ名。
 
-=head2 C<heartbeat_interval>
+=head2 heartbeat_interval
 
   heartbeat_interval => 3
 
 ハートビートの間隔の秒数。デフォルトはC<5>。
 
-=head2 C<heartbeat_timeout>
+=head2 heartbeat_timeout
 
   heartbeat_timeout => 5
 
 ハートビートのないワーカーが停止するまでの秒数。
 デフォルトはC<20>。
 
-=head2 C<inactivity_timeout>
+=head2 inactivity_timeout
 
   inactivity_timeout => 10
 
@@ -186,28 +186,28 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 デフォルトはC<15>。
 この値をC<0>に設定すると、永久に非アクティブにしておくことができます。
 
-=head2 C<keep_alive_requests>
+=head2 keep_alive_requests
 
   keep_alive_requests => 50
 
 接続あたりのキープアライブリクエストの数。
 デフォルトはC<25>。
 
-=head2 C<listen>
+=head2 listen
 
   listen => ['http://*:80']
 
 ポートとリッスンのためのファイルのリスト。デフォルトはC<http://*:8080>。
 [[Mojo::Server::Daemon]]のC<listen>に多くの例があります。
 
-=head2 C<lock_file>
+=head2 lock_file
 
   lock_file => '/tmp/hypnotoad.lock'
 
 ミューテックスロックファイルを受け入れるためのフルパス。
 デフォルトは、ランダムな一時ファイル。
 
-=head2 C<lock_timeout>
+=head2 lock_timeout
 
   lock_timeout => 1
 
@@ -217,7 +217,7 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 この値を変更するとパフォーマンスとアイドルCPU使用率
 に影響を与えるので注意してください。
 
-=head2 C<pid_file>
+=head2 pid_file
 
   pid_file => '/var/run/hypnotoad.pid'
 
@@ -226,7 +226,7 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
 この値はサーバーが停止したときにのみ変更されることに
 注意してください。
 
-=head2 C<proxy>
+=head2 proxy
 
   proxy => 1
 
@@ -235,20 +235,20 @@ C<X-Forwarded-For>とC<X-Forwarded-Proto>ヘッダを
 自動的に認識します。
 デフォルトはC<MOJO_REVERSE_PROXY>環境変数の値です。
 
-=head2 C<upgrade_timeout>
+=head2 upgrade_timeout
 
   upgrade_timeout => 45
 
 ゼロダウンタイムソフトウェアアップグレードが行われてから
 失敗するまでの秒数。デフォルトはC<60>秒です。
 
-=head2 C<user>
+=head2 user
 
   user => 'sri'
 
 ワーカープロセスのユーザー名。
 
-=head2 C<workers>
+=head2 workers
 
   workers => 10
 
@@ -289,7 +289,7 @@ before getting canceled, defaults to C<60>.
 
 アプリケーションの設定を元にサーバーを設定します。
 
-=head2 C<run>
+=head2 run
 
   $hypnotoad->run('script/myapp');
 

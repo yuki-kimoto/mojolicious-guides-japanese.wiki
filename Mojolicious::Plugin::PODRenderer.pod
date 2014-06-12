@@ -33,21 +33,21 @@ Mojolicious::Plugin::PODRenderer - PODレンダラープラグイン
 
 =head1 オプション
 
-=head2 C<name>
+=head2 name
 
   # Mojolicious::Lite
   plugin PODRenderer => {name => 'foo'};
 
 ハンドラの名前。
 
-=head2 C<no_perldoc>
+=head2 no_perldoc
 
   # Mojolicious::Lite
   plugin PODRenderer => {no_perldoc => 1};
 
 perldocブラウザを無効にします。
 
-=head2 C<preprocess>
+=head2 preprocess
 
   # Mojolicious::Lite
   plugin PODRenderer => {preprocess => 'epl'};
@@ -56,7 +56,7 @@ perldocブラウザを無効にします。
 
 =head1 ヘルパー
 
-=head2 C<pod_to_html>
+=head2 pod_to_html
 
   %= pod_to_html '=head2 lalala'
   <%= pod_to_html begin %>=head2 lalala<% end %>
@@ -67,7 +67,7 @@ PODをHTMLに変換します。
 
 [[Mojolicious::Plugin::PODRenderer]]は、[[Mojolicious::Plugin]]のすべてのメソッドを継承し、以下の新しいメソッドを実装しています。
 
-=head2 C<register>
+=head2 register
 
   my $route = $plugin->register(Mojolicious->new);
   my $route = $plugin->register(Mojolicious->new, {name => 'foo'});

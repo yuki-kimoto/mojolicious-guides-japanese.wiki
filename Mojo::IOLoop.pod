@@ -90,7 +90,7 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 
 [[Mojo::IOLoop]]は次の属性を実装しています。
 
-=head2 C<accept_interval>
+=head2 accept_interval
 
   my $interval = $loop->accept_interval;
   $loop        = $loop->accept_interval(0.5);
@@ -100,7 +100,7 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 この値を変更するとパフォーマンスと、アイドルCPU利用率に
 影響を与えることに注意してください。
 
-=head2 C<lock>
+=head2 lock
 
   my $cb = $loop->lock;
   $loop  = $loop->lock(sub {...});
@@ -117,7 +117,7 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
     return 1;
   });
 
-=head2 C<max_accepts>
+=head2 max_accepts
 
   my $max = $loop->max_accepts;
   $loop   = $loop->max_accepts(1000);
@@ -129,7 +129,7 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 ロードバランシングのロードを改善するために、
 この値の半分はランダムに引き算されることに注意してください。
 
-=head2 C<max_connections>
+=head2 max_connections
 
   my $max = $loop->max_connections;
   $loop   = $loop->max_connections(1000);
@@ -141,14 +141,14 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 停止し、存在する接続を中断することなしに、緩やかにシャットダウンを行うこと
 ができます。
 
-=head2 C<multi_accept>
+=head2 multi_accept
 
   my $multi = $loop->multi_accept;
   $loop     = $loop->multi_accept(100);
 
 一度に受け入れることができる接続の数。デフォルトはC<50>.
 
-=head2 C<reactor>
+=head2 reactor
 
   my $reactor = $loop->reactor;
   $loop       = $loop->reactor(Mojo::Reactor->new);
@@ -164,7 +164,7 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
   # ハンドルが書き込み可能になったときのみ、監視するように変更
   $loop->reactor->watch($handle, 0, 1);
   
-=head2 C<unlock>
+=head2 unlock
 
   my $cb = $loop->unlock;
   $loop  = $loop->unlock(sub {...});
@@ -179,7 +179,7 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 [[Mojo::IOLoop]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 C<acceptor>
+=head2 acceptor
 
   my $server = Mojo::IOLoop->acceptor($id);
   my $server = $loop->acceptor($id);
@@ -188,7 +188,7 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 IDを指定して[[Mojo::IOLoop::Server]]オブジェクトを取得する、
 あるいは、オブジェクトをアクセプターに変換する。
 
-=head2 C<client>
+=head2 client
 
   my $id =
     Mojo::IOLoop->client(address => '127.0.0.1', port => 3000, sub {...});
@@ -205,7 +205,7 @@ C<client_class>でTCPコネクションをオープンします。
     ...
   });
   
-=head2 C<delay>
+=head2 delay
 
   my $delay = Mojo::IOLoop->delay;
   my $delay = $loop->delay;
@@ -269,7 +269,7 @@ C<client_class>でTCPコネクションをオープンします。
     say "Something went wrong: $err";
   })->wait;
 
-=head2 C<generate_port>
+=head2 generate_port
 
   my $port = Mojo::IOLoop->generate_port;
   my $port = $loop->generate_port;
@@ -277,7 +277,7 @@ C<client_class>でTCPコネクションをオープンします。
 空いているTCPポートを検索します。
 これは主に試験のために利用されるユーティリティです。
 
-=head2 C<is_running>
+=head2 is_running
 
   my $bool = Mojo::IOLoop->is_running;
   my $bool = $loop->is_running;
@@ -301,7 +301,7 @@ C<client_class>でTCPコネクションをオープンします。
     ...
   });
 
-=head2 C<one_tick>
+=head2 one_tick
 
   Mojo::IOLoop->one_tick;
   $loop->one_tick;
@@ -314,7 +314,7 @@ C<client_class>でTCPコネクションをオープンします。
   Mojo::IOLoop->one_tick;
   Mojo::IOLoop->remove($id);
 
-=head2 C<recurring>
+=head2 recurring
 
   my $id = Mojo::IOLoop->recurring(3 => sub {...});
   my $id = $loop->recurring(0 => sub {...});
@@ -329,7 +329,7 @@ C<client_class>でTCPコネクションをオープンします。
     ...
   });
 
-=head2 C<remove>
+=head2 remove
 
   Mojo::IOLoop->remove($id);
   $loop->remove($id);
@@ -338,7 +338,7 @@ IDを使って、切断します。
 書き込みバッファにすべてのデータの書き込みを終えることによって、
 緩やかにコネクションが切断されます。
 
-=head2 C<server>
+=head2 server
 
   my $id = Mojo::IOLoop->server(port => 3000, sub {...});
   my $id = $loop->server(port => 3000, sub {...});
@@ -359,7 +359,7 @@ C<server_class>でTCPコネクションを受け入れます。
   });
   my $port = Mojo::IOLoop->acceptor($id)->handle->sockport;
 
-=head2 C<singleton>
+=head2 singleton
 
   my $loop = Mojo::IOLoop->singleton;
 
@@ -378,7 +378,7 @@ C<server_class>でTCPコネクションを受け入れます。
   my $id = Mojo::IOLoop->timer(3 => sub { say 'Timeout!' });
   Mojo::IOLoop->singleton->reactor->again($id);
 
-=head2 C<start>
+=head2 start
 
   Mojo::IOLoop->start;
   $loop->start;
@@ -390,7 +390,7 @@ C<server_class>でTCPコネクションを受け入れます。
   # すでに開始していない場合だけ開始する
   Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
-=head2 C<stop>
+=head2 stop
 
   Mojo::IOLoop->stop;
   $loop->stop;
@@ -399,7 +399,7 @@ C<server_class>でTCPコネクションを受け入れます。
 これはすべての存在する接続を中断することはなく、
 ループはC<start>が再び実行されれば、再開始されます。
 
-=head2 C<stream>
+=head2 stream
 
   my $stream = Mojo::IOLoop->stream($id);
   my $stream = $loop->stream($id);
@@ -408,7 +408,7 @@ C<server_class>でTCPコネクションを受け入れます。
 IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
 オブジェクトをコネクションに変換します。
 
-=head2 C<timer>
+=head2 timer
 
   my $id = Mojo::IOLoop->timer(3 => sub {...});
   my $id = $loop->timer(0 => sub {...});
