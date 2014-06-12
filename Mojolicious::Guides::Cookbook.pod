@@ -31,16 +31,26 @@ Mojolicious::Guides::Cookbook - クックブック
 多くの設定オプションがあり、Perl が実行できるすべてのプラットフォームで
 実行できることが知られています。
 
+[[Mojolicious::Command::daemon]]コマンドを通して、
+すべてのアプリケーションが利用可能です。
+アプリケーションは多くの設定オプションをもち
+Perlが動くシングルプロセスのアーキテクチャを持つ
+すべてのプラットフォームで動くことが知られています。
+
   $ ./script/myapp help daemon
   ...List of available options...
 
 もうひとつの大きな利点は、そのままで TLS と WebSoket をサポートして
 いることです。テスト目的のための開発証明書が適切に組み込まれているので、うまく動きます。
+しかし、[[Mojo::Server::Daemon]]のC<listen>によってサポートされている
+すべてのリッスンの位置を指定することができます。
 
-  $ ./script/myapp daemon --listen https://*:3000
-  Server available at https://127.0.0.1:3000.
+  $ ./script/myapp daemon -l https://[::]:3000
+  Server available at https://[::]:3000.
 
-UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]によるプリフォークサーバーを実行することができます。
+UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]によるプリフォークサーバーを追加で利用でき、
+[[Mojolicious::Command::prefork]]を使って、複数プロセスアークテクチャに切り替えることができます。
+これは複数CPUコアとコピーオンライトを利用できる利点を持っています。
 
   $ ./script/myapp prefork
   Server available at http://127.0.0.1:3000.
@@ -50,13 +60,27 @@ UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]による
 けれども、アプリケーションが多くのブロッキング処理を実行する必要があるならば、
 それぞれのワーカーが処理を行えるように、
 ワーカープロセスを増やして、ひとつのワーカーあたりが同時に処理できる接続数を減らすことができます。
+(C<1>程度に小さく)
 
   $ ./script/myapp prefork -m production -w 10 -c 1
   Server available at http://127.0.0.1:3000.
-  
+
+スタートアップの間にマネージャプロセスにおいて、
+アプリケーションが事前ロードされます。
+新しいワーカープロセスがフォームされるときにいつでもコードを実行するために、
+[[Mojo::IOLoop]]のC<next_tick>を使うことができます。
+
+  use Mojolicious::Lite;
+
+  Mojo::IOLoop->next_tick(sub {
+    app->log->info("Worker $$ star...ALL GLORY TO THE HYPNOTOAD!");
+  });
+
+  get '/' => {text => 'Hello Wor...ALL GLORY TO THE HYPNOTOAD!'};
+
 =head2 Morbo
 
-After reading the [[Mojolicious::Lite]]チュートリアルを読んだら、
+[[Mojolicious::Lite]]チュートリアルを読んだら、
 [[Mojo::Server::Morbo]]に親しんでください。
 
   Mojo::Server::Morbo
@@ -74,7 +98,7 @@ After reading the [[Mojolicious::Lite]]チュートリアルを読んだら、
 より大きなアプリケーションのため、 [[Mojolicious]] は UNIX に最適化された
 プレフォーキングウェブサーバ [[Mojo::Server::Hypnotoad]] を含んでいます。
 これにより、あなたは複数の CPU コアと書き込み時コピー (copy-on-write) 
-を利用できるでしょう。
+を利用でき、数千の並列クライアントの受け入れまでスケールアップすることができます。
 
   Mojo::Server::Hypnotoad
   |- Mojo::Server::Daemon [1]
@@ -88,7 +112,7 @@ After reading the [[Mojolicious::Lite]]チュートリアルを読んだら、
   $ hypnotoad script/myapp
   Server available at http://127.0.0.1:8080.
 
-書かれたアプリケーションから多くのコンフィグの設定をすることができます。
+書かれたアプリケーションから、[[Mojo]]のC<config>を使って、多くのコンフィグの設定をすることができます。
 すべての設定のリストは[[Mojo::Server::Hypnotoad]]の設定の項目をみてください.
 
   use Mojolicious::Lite;
