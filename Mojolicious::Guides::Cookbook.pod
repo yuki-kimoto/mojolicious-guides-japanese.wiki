@@ -1103,7 +1103,7 @@ WebSocketプロトコルを使った通信が開始します。
 =head2 コマンドライン
 
 コマンド行から膨大な HTML ファイルをチェックするのが嫌ではありませんか?
-それを変えようとする C<mojo get> コマンドに感謝。
+ありがたいことに[[Mojolicious::Command::get]]はこの状況を一変させます。
 [[Mojo::DOM]] のCSS3 セレクタと[[Mojo::JSON::Pointer]]のJSONポインター
 で実際に重要な部分だけを選ぶことができます。
 
@@ -1132,11 +1132,11 @@ WebSocketプロトコルを使った通信が開始します。
 
 リダイレクトを辿り、全ての (HTTP) ヘッダメッセージを見ることができます。
 
-  $ mojo get -r -v http://reddit.com 'head > title'
+  $ mojo get -r -v http://google.com 'head > title'
 
 JSONデータ構造から本当に必要な情報を抽出できます。
 
-  $ mojo get http://search.twitter.com/search.json /error
+  $ mojo get https://api.metacpan.org/v0/author/SRI /name
 
 これはあなたのアプリケーションをテストするための非常に貴重な
 ツールかもしれません。
@@ -1149,10 +1149,52 @@ JSONデータ構造から本当に必要な情報を抽出できます。
 
   $ perl -Mojo -E 'say g("mojolicio.us")->dom->html->head->title->text'
 
-=head1 ハック
+=head1 アプリケーション
 
 頻繁には使わないかもしれませんが、いつか役に立つかもしれないハックを
 お楽しみ下さい。
+
+=head2 設定ファイルを追加
+
+アプリケーションに設定ファイルを追加するには
+ホームディレクトリに追加し、
+[[Mojolicious::Plugin::Config]]プラグインを読み込むだけです。
+デフォルトの設定ファイル名は[[Mojolicious]]のC<moniker>の
+値(C<myapp>)に基づき、それにC<.conf>を追加したもの(myapp.conf)になります。
+プラグイン
+
+  $ mkdir myapp
+  $ cd myapp
+  $ touch myapp.pl
+  $ chmod 744 myapp.pl
+  $ echo '{name => "my Mojolicious application"};' > myapp.conf
+
+設定ファイル単なるPerlのスクリプトです。
+ハッシュリファレンスを返してください。
+[[Mojo]]のC<config>メソッドを使って、
+すべての設定が利用できます。
+これは[[Mojolicious::Plugin::DefaultHelpers]]のC<config>ヘルパーです。
+
+  use Mojolicious::Lite;
+
+  plugin 'Config';
+ 
+  my $name = app->config('name');
+  app->log->debug("Welcome to $name.");
+
+  get '/' => 'with_config';
+
+  app->start;
+  __DATA__
+  @@ with_config.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head><title><%= config 'name' %></title></head>
+    <body>Welcome to <%= config 'name' %></body>
+  </html>
+
+Alternatively you can also use configuration files in the JSON format with
+L<Mojolicious::Plugin::JSONConfig>.
 
 =head2 Mojoliciousにコマンドを追加
 
@@ -1164,14 +1206,14 @@ JSONデータ構造から本当に必要な情報を抽出できます。
   package Mojolicious::Command::spy;
   use Mojo::Base 'Mojo::Command';
 
-  sub run {
-    my ($self, $whatever) = @_;
+  has description => 'Spy on application.';
+  has usage       => "Usage: APPLICATION spy [TARGET]\n";
 
-    # シークレットパスフレーズをリーク
-    if ($whatever eq 'secret') {
-      my $secret = $self->app->secret;
-      say qq/The secret of this application is "$secret"./;
-    }
+  sub run {
+    my ($self, @args) = @_;
+
+    # シークレットパスフレーズをリークする
+    say for @{$self->app->secrets} if $args[0] eq 'secrets';
   }
 
   1;
@@ -1185,8 +1227,18 @@ JSONデータ構造から本当に必要な情報を抽出できます。
   $ ./myapp.pl spy secret
   The secret of this application is "secret".
 
-アプリケーションに特有のコマンドにすることも可能です。
-異なる名前空間にそれらを加えてください。
+コマンドライン引数はすぐに渡され、すぐに使ってオーバーロードできる
+[[Mojolicious::Command]]の便利な属性とメソッドがあります。
+ 
+  $ mojo spy secrets
+  HelloWorld
+ 
+  $ ./myapp.pl spy secrets
+  secr3t
+ 
+コマンドアプリケーションを特別なものにするために
+カスタム名前空間を[[Mojolicious::Commands]]のC<namespaces>
+を使って追加できます。
 
   # アプリケーション
   package MyApp;
@@ -1204,15 +1256,16 @@ JSONデータ構造から本当に必要な情報を抽出できます。
 =head2 アプリケーションの上でコードを実行する
 
 [[Mojolicious]]アプリケーションの上で、すばやいワンライナーを実行することについて考えたことがありますか。
-C<eval>コマンドでそれを実行することができ、アプリケーションのインスタンス自体には
+[[Mojolicious::Command::eval]]コマンドでそれを実行することができ、アプリケーションのインスタンス自体には
 C<app>でアクセスできます。
 
-  $ mojo generate lite_app
-  $ ./myapp.pl eval 'say app->static->root'
+  $ mojo generate lite_app myapp.pl
+  $ ./myapp.pl eval 'say for @{app->static->paths}'
 
-C<verbose>オプションで、自動的に戻り値をC<STDOUT>に出力させることができます。
+C<verbose>オプションで、自動的に戻り値あるいはPerlのデータ構造をC<STDOUT>に出力させることができます。
 
-  $ ./myapp.pl eval -v 'app->static->root'
+  $ ./myapp.pl eval -v 'app->static->paths->[0]'
+  $ ./myapp.pl eval -V 'app->static->paths'
 
 =head2 あなたのアプリケーションをインストール可能に
 
@@ -1220,15 +1273,15 @@ C<verbose>オプションで、自動的に戻り値をC<STDOUT>に出力させ�
 これまで考えたことはありますか? 
 それは実際、あなたが考えるよりはるかに簡単です。
 
-  $ mojo generate app
-  $ cd my_mojolicious_app
-  $ mv public lib/MyMojoliciousApp/
-  $ mv templates lib/MyMojoliciousApp/
+  $ mojo generate app MyApp
+  $ cd my_app
+  $ mv public lib/MyApp/
+  $ mv templates lib/MyApp/
 
 トリックは、モジュールを自動的にインストールできるように、
 C<public>, C<templates> ディレクトリを移動することにあります。
 
-  package MyMojoliciousApp;
+  package MyApp;
   use Mojo::Base 'Mojolicious';
 
   use File::Basename 'dirname';
@@ -1241,7 +1294,7 @@ C<public>, C<templates> ディレクトリを移動することにあります�
     my $self = shift;
 
     # インストール可能なホームディレクトリへ切替
-    $self->home->parse(catdir(dirname(__FILE__), 'MyMojoliciousApp'));
+    $self->home->parse(catdir(dirname(__FILE__), 'MyApp'));
 
     # インストール可能な "public" ディレクトリへ切替
     $self->static->paths->[0] = $self->home->rel_dir('public');
@@ -1260,7 +1313,7 @@ C<public>, C<templates> ディレクトリを移動することにあります�
 これが本当にすべてであり、今、あなたのアプリケーションは、他のいかなる
 CPAN モジュールのようにもパッケージすることができます。
 
-  $ ./script/my_mojolicious_app generate makefile
+  $ ./script/my_app generate makefile
   $ perl Makefile.PL
   $ make test
   $ make manifest
@@ -1269,7 +1322,7 @@ CPAN モジュールのようにもパッケージすることができます。
 もしPAUSEアカウント(http://pause.perl.org)を持っていれば、
 アップロードすることもできます。
 
-  $ mojo cpanify -u USER -p PASS MyMojoliciousApp-0.01.tar.gz
+  $ mojo cpanify -u USER -p PASS MyApp-0.01.tar.gz
 
 =head2 Hello World
 
@@ -1306,6 +1359,6 @@ C<Hello World> アプリケーションです。
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(2012/6/7更新)
+(Mojolicious 5.03を反映)
 
 =cut
