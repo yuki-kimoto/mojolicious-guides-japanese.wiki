@@ -443,6 +443,7 @@ Since [[Mojo::UserAgent]]は[[Mojo::IOLoop]]のリアクターをベースに作
 =head2 タイマー
 
 [[Mojo::IOLoop]]イベントループの主要なもうひとつの機能はタイマーです。
+このタイマーは、[[Mojo::IOLoop]]のC<timer>によって生成することができ、
 たとえば、レスポンスの遅らせた描画に利用することができます。
 C<sleep>とことなって、並列に処理される他のリクエストがブロックされることはありません。
 
@@ -459,9 +460,10 @@ C<sleep>とことなって、並列に処理される他のリクエストがブ
 
   app->start;
 
-タイマーを再燃することはとても強力ですが、
+[[Mojo::IOLoop]]のC<recurring>によって生成された、
+再燃タイマーはとても強力ですが、
 手動で停止させる必要があります。
-そうでなければ、それらは発行し続けられます。
+そうでなければ、それらはイベントを発行し続けます。
 
   use Mojolicious::Lite;
   use Mojo::IOLoop;
@@ -489,14 +491,19 @@ C<sleep>とことなって、並列に処理される他のリクエストがブ
   use Mojolicious::Lite;
   use Mojo::IOLoop;
 
-  # スタートアップからの時間を数える
-  my $i = 0;
-  Mojo::IOLoop->recurring(1 => sub { $i++ });
-
-  # Show counter
+  # 10秒ごとにバックグラウンドでタイトルをチェック
+  my $title = 'Got no title yet.';
+  Mojo::IOLoop->recurring(10 => sub {
+    app->ua->get('http://mojolicio.us' => sub {
+      my ($ua, $tx) = @_;
+      $title = $tx->res->dom->at('title')->text;
+    });
+  });
+ 
+  # 現在のタイトルを表示
   get '/' => sub {
     my $self = shift;
-    $self->render(text => "About $i seconds running!");
+    $self->render(json => {title => $title});
   };
 
   app->start;
@@ -576,6 +583,13 @@ C<message>イベントを[[Mojolicious::Controller]]のC<on>で購読するだ�
 
 [[Mojo::Transaction::WebSocket]]のC<finish>イベントはWebSocketの接続が閉じられた直後に発行されます。
 
+  $self->tx->with_compression;
+
+You can activate C<permessage-deflate> compression with
+[[Mojo::Transaction::WebSocket]]のC<with_compression>を使って、
+C<permessage-deflate>圧縮を有効にすることができます。
+これはパフォーマンスを改善しますが、接続あたりのメモリ少量が300KB増えます。
+
 =head2 WebSocketの試験
 
 WebSocketの接続の上でのメッセージのやり取りは動的なものですが、
@@ -608,7 +622,7 @@ WebSocketの接続の上でのメッセージのやり取りは動的なもの�
 
 =head2 イベントソースによるWebサービス
 
-HTML5のイベントソースはロングポーリングの特別な形式で、
+HTML5のイベントソースはロングポーリング([[Mojolicious::Controller]]のC<write>を使うなど)の特別な形式で、
 サーバーからクライアントへDOMイベントを直接送信することができます。
 これは一方行なので、クライアントからサーバーへのデータの送信は、
 Ajaxリクエストを使う必要があります。
@@ -675,42 +689,43 @@ Ajaxリクエストを使う必要があります。
   use Mojolicious::Lite;
   use Scalar::Util 'weaken';
 
-  # マルチパートにアップグレードされたリクエストのために早く"request"イベントを発行
+  # マルチパートアップロードの間に入って、
+  # チャンクを受け取るするごとにログを出力する
   hook after_build_tx => sub {
     my $tx = shift;
+
+    # マルチパートアップロードを識別して「upgrade」イベントを購読
     weaken $tx;
-    $tx->req->content->on(upgrade => sub { $tx->emit('request') });
-  };
+    $tx->req->content->on(upgrade => sub {
+      my ($single, $multi) = @_;
+      return unless $tx->req->url->path->contains('/upload');
 
-  # DATAセクションでのアップロードフォーム
-  get '/' => 'index';
+      # 正しいものを発見するために「part」イベントを購読
+      $multi->on(part => sub {
+        my ($multi, $single) = @_;
 
-  # 複数のアップロードをストリーミング (早い"request"イベントのために2回呼び出される)
-  post '/upload' => sub {
-    my $self = shift;
+        # すべてのヘッダの存在を確実なものにするために、「body」イベントを購読
+        $single->on(body => sub {
+          my $single = shift;
 
-    # 最初の呼び出し、正しいものを見つけるために"part"イベントを購読
-    return $self->req->content->on(part => sub {
-      my ($multi, $single) = @_;
+          # 正しいパーツを持っていることを確実にし、「read」イベントを購読
+          return unless $single->headers->content_disposition =~ /example/;
+          $single->unsubscribe('read')->on(read => sub {
+            my ($single, $bytes) = @_;
 
-      # すべてのヘッダーを確定させるために部分の"body"イベントを購読
-      $single->on(body => sub {
-        my $single = shift;
-
-        # 正しい部分を持って"read"イベントに置き換えることを確実にする
-        return unless $single->headers->content_disposition =~ /example/;
-        $single->unsubscribe('read')->on(read => sub {
-          my ($single, $chunk) = @_;
-
-          # 受け取った全てのチャンクのログサイズ
-          $self->app->log->debug(length($chunk) . ' bytes uploaded.');
+            # 受け取ったすべてのチャンクのサイズをログに出力
+            app->log->debug(length($bytes) . ' bytes uploaded.');
+          });
         });
       });
-    }) unless $self->req->is_finished;
-
-    # 二回目の呼び出し。レスポンスの描画
-    $self->render(text => 'Upload was successful.');
+    });
   };
+
+  # DATAセクションのフォームをアップロード
+  get '/' => 'index';
+
+  # マルチパートアップロードをストリーミング
+  post '/upload' => {text => 'Upload was successful.'};
 
   app->start;
   __DATA__
@@ -732,24 +747,6 @@ Ajaxリクエストを使う必要があります。
 内部的に[[Mojo::IOLoop]]リアクターは複数のイベントループのバックエンドを利用できます。
 たとえばL<EV>はインストールされていれば自動的に利用されます。
 L<AnyEvent>のようなイベントループも正しく動かすことができます。
-
-  use Mojolicious::Lite;
-  use EV;
-  use AnyEvent;
-
-  my $loop = IO::Async::Loop::EV->new;
-
-  # レスポンスを描画する前に3秒待つ
-  get '/' => sub {
-    my $self = shift;
-    my $w;
-    $w = AE::timer 3, 0, sub {
-      $self->render(text => 'Delayed by 3 seconds!');
-      undef $w;
-    };
-  };
-
-  app->start;
 
 だれがイベントループのバックエンドをコントロールするかは重要ではありません。
 
@@ -788,6 +785,7 @@ L<AnyEvent>のようなイベントループも正しく動かすことができ
 
 我々が [[Mojolicious]] はウェブフレームワークであると言うとき、
 我々は本当にそう言っています。
+[[Mojo::UserAgent]]は完全の機能を持ったHTTPとWebSocketのユーザーエージェントです。
 
 =head2 ウェブスクレイピング
 
@@ -808,20 +806,13 @@ L<AnyEvent>のようなイベントループも正しく動かすことができ
   # ヘッドを抽出
   $tx->res->dom('h1, h2, h3')->each(sub { say 'Heading: ', shift->all_text });
 
-  # テイストより多くの者を抽出するためにすべての要素を再帰的に訪れる
-  for my $e ($tx->res->dom('*')->each) {
+  # テキストより多くの者を抽出するためにすべての要素を再帰的に訪れる
+  for my $n ($tx->res->dom->all_contents->each) {
+    # テキストかCDATAノード
+    print $n->content if $n->node eq 'text' || $n->node eq 'cdata';
 
-    # この要素の前のテキスト
-    print $e->text_before(0);
-
-    # イメージのための代替のテキストを含める
-    print $e->{alt} if $e->type eq 'img';
-
-    # 子供を持たない要素のテキスト
-    print $e->text(0) unless $e->children->size;
-
-    # 最後の要素のテキスト
-    print $e->text_after(0) unless $e->next;
+    # 画像のための代わりのテキストをインクルード
+    print $n->{alt} if $n->node eq 'tag' && $n->type eq 'img';
   }
 
 特に、あなたの [[Mojolicious]] アプリケーションの単体テストでは、
@@ -925,7 +916,10 @@ C<json>とC<form>コンテンツジェネレーターがいつでも利用可能
   my $ua = Mojo::UserAgent->new;
   my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
 
-  # デフォルトのコンテントパーサーを無効にするために
+  # 無限サイズのレスポンスを受け入れる
+  $tx->res->max_message_size(0);
+
+  # デフォルトのコンテントパーサーを無効にするために「read」イベントを置き換える
   $tx->res->content->unsubscribe('read')->on(read => sub {
     my ($content, $chunk) = @_;
     say "Streaming: $chunk";
@@ -971,6 +965,8 @@ C<json>とC<form>コンテンツジェネレーターがいつでも利用可能
 [[Mojo::UserAgent]] で大きなファイルをダウンロードするときは、
 C<250KB> を越えるものすべてを自動的に一時ファイルに流すので、
 メモリ使用量を心配する必要は全くありません。
+ファイルを永続的に移動させるのに[[Mojo::Asset::File]]のC<move_to>
+を利用することができます。
 
   # 最新の Mojolicious tarball を取得しよう
   my $ua = Mojo::UserAgent->new(max_redirects => 5);
