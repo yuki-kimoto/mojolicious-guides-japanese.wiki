@@ -89,16 +89,18 @@ Mojoliciousは、内部的にも外部的にも、多くの環境変数を使用
 
 =head2 ブロッキング処理とノンブロッキング処理の違いはなんですか
 
-A I<blocking> operation is a subroutine that blocks the execution of the
-calling subroutine until the subroutine is finished.
+I<blocking>処理は、サブルーチンが終了するまで、
+サブルーチンの呼び出しの実行をブロックするサブルーチンです。
 
   my $result = blocking_subroutine();
   ...
 
-A I<non-blocking> operation on the other hand lets the calling subroutine
-continue execution even though the subroutine is not yet finished. Instead of
-waiting, the calling subroutine passes along a callback to be executed once
-the subroutine is finished, this is called continuation-passing style.
+一方、I<non-blocking>処理は、サブルーチンがたとえ終了していなくても、
+サブルーチン呼び出しを続けて、実行することができます。
+待つ代わりに、呼び出しているサブルーチンは、
+サブルーチンが終了すると実行されるコールバックを
+伴います。
+これは継続パススタイルと呼ばれます。
 
   non_blocking_subroutine(sub {
     my $result = shift;
@@ -106,23 +108,26 @@ the subroutine is finished, this is called continuation-passing style.
   });
   ...
 
-=head2 Will my code magically become non-blocking with Mojolicious?
+=head2 Mojoliciousを使えば、コードは魔法のように、ノンブロッキングになりますか
 
-No, it is not possible to magically make Perl code non-blocking. While
-L<Mojolicious> has been designed from the ground up for non-blocking I/O and
-event loops, taking advantage of this requires specialized code available
-through modules like L<Mojo::IOLoop> and L<Mojo::UserAgent>, or third-party
-event loops. In the documentation we often refer to this as real-time web, for
-more information see also L<Mojolicious::Guides::Cookbook/"REAL-TIME WEB">.
+なりません。Perlコードを、魔法のように、ノンブロッキングにすることはできません。
+[[Mojolicious]]はノンブロッキングI/Oとイベントループの上に設計されています。
+[[Mojo::IOLoop]]と[[Mojo::UserAgent]]のような、あるいはサードパーティ制
+のモジュールを通して、コードが特殊化されるのが、この要件の利点です。
+ドキュメントにおいては、リアルタイムWebとしてしばしば言及しています。
+より多くの情報については、[[Mojolicious::Guides::Cookbook]]のC<REAL-TIME WEB>
+を見てください。
 
-=head2 What is an event loop?
+=head2 イベントループとは何ですか
 
-An event loop is basically a loop that continually tests for external events
-and executes the appropriate callbacks to handle them, it is often the main
-loop in a program. Non-blocking tests for readability/writability of file
-descriptors and timers are commonly used events for highly scalable network
-servers, because they allow a single process to handle thousands of client
-connections concurrently.
+イベントループは外部イベントを継続的にテストするための、
+ループで、これらを処理するために適切なコールバックを実行します。
+これは、プログラムのメインループとなることが多いです。
+ファイルディスクリプタの「読み込み可能/書き込み可能」を調べるノンブロッキングのテスト
+と、タイマーはよりスケーラブルなネットワークサーバーのためのイベントを
+共通に利用します。
+これはシングルプロセスが、何千ものクライアントの接続を並列で
+処理するためです。
 
   while (1) {
     my @readable = test_fds_for_readability();
@@ -135,7 +140,8 @@ connections concurrently.
     handle_timers(@expired);
   }
 
-In L<Mojolicious> this event loop is L<Mojo::IOLoop>.
+[[Mojolicious]]において、このイベントループは[[Mojo::IOLoop]]です。
+
 =head2 "Maximum message size exceeded."のエラーは何を意味していますか
 
 アプリケーションをとても大きなリクエストとレスポンスから
