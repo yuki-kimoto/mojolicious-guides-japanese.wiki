@@ -791,8 +791,11 @@ L<AnyEvent>のようなイベントループも正しく動かすことができ
 
 ウェブサイトから情報をスクレイピングするのが以前にこれほど面白かったことは
 ありません。
-組込みの XML/HTML5 パーサ [[Mojo::DOM]] は、スタンドアロンパーサに理解できる
+組込みの XML/HTML5 パーサ [[Mojo::DOM]] は[[Mojo::Message]のC<dom>を
+通して利用可能で、
+スタンドアロンパーサに理解できる
 全ての CSS3 セレクタをサポートします。
+特にWebアプリケーションをテストするための強力とツールとなります。
 
   use Mojo::UserAgent;
 
@@ -806,7 +809,7 @@ L<AnyEvent>のようなイベントループも正しく動かすことができ
   # ヘッドを抽出
   $tx->res->dom('h1, h2, h3')->each(sub { say 'Heading: ', shift->all_text });
 
-  # テキストより多くの者を抽出するためにすべての要素を再帰的に訪れる
+  # テキストより多くの者を抽出するためにすべてのノードを再帰的に訪れる
   for my $n ($tx->res->dom->all_contents->each) {
     # テキストかCDATAノード
     print $n->content if $n->node eq 'text' || $n->node eq 'cdata';
@@ -1007,12 +1010,12 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
 
   # 並列のノンブロッキングリクエスト
   my $ua = Mojo::UserAgent->new;
-  $ua->get('http://mojolicio.us' => sub {
-    my ($ua, $tx) = @_;
-    ...
-  });
-  $ua->get('http://mojolicio.us/perldoc' => sub {
-    my ($ua, $tx) = @_;
+  $ua->get('http://metacpan.org/search?q=mojo' => sub {
+    my ($ua, $mojo) = @_;
+     ...
+   });
+  $ua->get('http://metacpan.org/search?q=mango' => sub {
+    my ($ua, $mango) = @_;
     ...
   });
 
@@ -1024,7 +1027,7 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
 =head2 並列のブロッキングリクエスト
 
 複数のノンブロッキングリクエストを同期させるために、
-[[Mojo::IOLoop]]のディレイを使うことによって、
+[[Mojo::IOLoop]]のC<delay>を使うことによって、
 ブロッキングの振る舞いをエミュレートすることができます。
 結果のトランザクションは、ランダムな順であることに注目してください。
 
@@ -1042,15 +1045,60 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
   use Mojo::UserAgent;
   use Mojo::IOLoop;
 
-  # ノンブロッキングリクエストをポータブルに同期させる
+  # ノンブロッキングリクエストを同期させる
   my $ua    = Mojo::UserAgent->new;
   my $delay = Mojo::IOLoop->delay(sub {
-    my ($delay, $tx, $tx2) = @_;
+    my ($delay, $mojo, $mango) = @_;
     ...
   });
-  $ua->get('http://mojolicio.us'         => $delay->begin);
-  $ua->get('http://mojolicio.us/perldoc' => $delay->begin);
-  $delay->wait unless Mojo::IOLoop->is_running;
+  $ua->get('http://metacpan.org/search?q=mojo'  => $delay->begin);
+  $ua->get('http://metacpan.org/search?q=mango' => $delay->begin);
+  $delay->wait;
+ 
+=head2 WebSockets
+
+
+WebSocketはサーバーサイドだけではなく、
+新しいコネクションを開くために
+[[Mojo::UserAgent]]のC<websocket>を使用することができます。
+これはいつでもノンブロッキングです。
+
+ハンドシェイクは、いくらかの追加のヘッダーのついて、通常のHTTPリクエストです。
+これは、クッキーを含むこともできます。
+サーバーからC<101>レスポンスの通知がユーザーエージェントに続いて送られます。
+ユーザーエージェントの接続は確立され、
+WebSocketプロトコルを使った通信が開始します。
+ 
+  use Mojo::UserAgent;
+  use Mojo::IOLoop;
+ 
+  # エコーサービスのためにWebSocketを開く
+  my $ua = Mojo::UserAgent->new;
+  $ua->websocket('ws://echo.websocket.org' => sub {
+    my ($ua, $tx) = @_;
+
+    # WebSocketハンドシェイクが成功したかチェック
+    say 'WebSocket handshake failed!' and return unless $tx->is_websocket;
+
+    # WebSocketが閉じられるのを待つ
+    $tx->on(finish => sub {
+      my ($tx, $code, $reason) = @_;
+      say "WebSocket closed with status $code.";
+    });
+
+    # ひとつのメッセージを受け取った後にWebSocketを閉じる
+    $tx->on(message => sub {
+      my ($tx, $msg) = @_;
+      say "WebSocket message: $msg";
+      $tx->finish;
+    });
+
+    # サーバーにメッセージを送信
+    $tx->send('Hi!');
+  });
+
+  # 必要であればイベントループを開始
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 
 =head2 コマンドライン
 
