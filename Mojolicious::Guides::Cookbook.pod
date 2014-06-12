@@ -133,7 +133,7 @@ UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]による
     }
   };
 
-しかし、最も大きい利点の一つは、休止時間なしの楽なソフトウェア更新を
+しかし、最も大きい利点の一つは、ダウンタイムがないソフトウェア更新(ホットデプロイメント)を
 サポートしていることです。
 これは、実行時にサーバを止めたり、ただ一つの接続要求も失ったり
 することなく、ただコマンドを再実行するだけで [[Mojolicious]] や 
@@ -143,7 +143,7 @@ Perl、システムライブラリでさえ更新できることを意味して�
   Starting hot deployment for Hypnotoad server 31841.
 
 リバースプロキシーの後ろでC<Hypnotoad>を使っている場合は、プロキシのサーポートを有効にしたい
-かもしれません。[[Mojolicious]]はC<X-Forwarded-For>, C<X-Forwarded-HTTPS>
+かもしれません。[[Mojolicious]]はC<X-Forwarded-For>, C<X-Forwarded-Proto>
 を自動的に検知します。
 
   # myapp.conf
@@ -162,6 +162,21 @@ Perl、システムライブラリでさえ更新できることを意味して�
   get '/' => {text => 'Hello Wor...ALL GLORY TO THE HYPNOTOAD!'};
 
   app->start;
+
+=head2 ゼロダウンタイムソフトウェアアップグレード
+ 
+上で見たように、Hypnotoadはゼロダウンタイムソフトウェアアップグレードのとても簡単な方法を提供します。
+また、C<SO_REUSEPORT>をサポートしているモダンなオペレーティングシステム上では、
+組み込みのすべてのWebサーバーで機能する他の利用可能な方法もあります。
+ 
+  $ ./script/myapp prefork -P /tmp/first.pid -l http://*:8080?reuse=1
+  Server available at http://127.0.0.1:8080.
+ 
+しなければならないことは、二つ目のWebサーバーを同じポートで起動して、
+その後に、最初のWebサーバーを緩やかに停止することだけです。
+ 
+両方のWebサーバーはC<reuse>パラメーターで起動する必要があることを
+覚えておいてください。
 
 =head2 Nginx
 
@@ -182,7 +197,7 @@ Perl、システムライブラリでさえ更新できることを意味して�
       proxy_set_header Connection "upgrade";
       proxy_set_header Host $host;
       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-HTTPS 0;
+      proxy_set_header X-Forwarded-Proto "http";
     }
   }
 
@@ -201,7 +216,7 @@ Perl、システムライブラリでさえ更新できることを意味して�
     ProxyPreserveHost On
     ProxyPass / http://localhost:8080/ keepalive=On
     ProxyPassReverse / http://localhost:8080/
-    RequestHeader set X-Forwarded-HTTPS "0"
+    RequestHeader set X-Forwarded-Proto "http"
   </VirtualHost>
 
 =head2 Apache/CGI
@@ -280,23 +295,23 @@ C<myapp.fcgi>などのラッパースクリプトは、デプロイメントと�
 リバースプロキシの背後でアプリケーションをデプロイしなければ
 ならないかもしれません。
 そのような場合、あなたは入ってくるリクエストを書き換えるのに
-C<before_dispatch> フックを使用できます。
+[[Mojolicious]]のC<before_dispatch> フックを使用できます。
 
   # "X-Forwarded-Protocol"ヘッダーが"https"に設定されていた場合にスキーマを変更
   app->hook(before_dispatch => sub {
-    my $self = shift;
-    $self->req->url->base->scheme('https')
-      if $self->req->headers->header('X-Forwarded-Protocol') eq 'https';
+    my $c = shift;
+    $c->req->url->base->scheme('https')
+      if $c->req->headers->header('X-Forwarded-Protocol') eq 'https';
   });
 
 リバースプロキシは、通常はアプリケーションはデプロイされたパスの情報渡さないので、
 やってくるリクエストのベースパスを書き換えることが一般的です。
 
-  # productionモードではパスの最初の部分をベースパスに移動
+  # productionモードではパスの最初の部分とスラッシュをベースパスに移動
   app->hook(before_dispatch => sub {
-    my $self = shift;
-    push @{$self->req->url->base->path->parts},
-      shift @{$self->req->url->path->parts};
+    my $c = shift;
+    push @{$c->req->url->base->path->trailing_slash(1)},
+      shift @{$c->req->url->path->leading_slash(0)};
   }) if app->mode eq 'production';
 
 [[Mojo::URL]]オブジェクトは扱いやすいです。
@@ -305,7 +320,7 @@ C<before_dispatch> フックを使用できます。
 =head2 アプリケーションの埋め込み
 
 次から次へ、設定ファイル、データベース接続、他のスクリプトの中のヘルパーなどの[[Mojolicious]]アプリケーションのパーツを再利用したくなるかもしれません。
-次のようなモックサーバーで、それらを埋め込むことができます。
+次のような[[Mojo::Server]]をベースにしたモックサーバーで、それらを埋め込むことができます。
 
   use Mojo::Server;
 
@@ -317,11 +332,23 @@ C<before_dispatch> フックを使用できます。
   say $app->static->root;
   say $app->config->{secret_identity};
   say $app->dumper(just => 'a helper test');
+  say $app->build_controller->render_to_string(template => 'foo');
+
+[[Mojolicious::Plugin::Mount]]プラグインを使えば、
+複数のアプリケーションをひとつに結合して、一緒にデプロイすることができます。
+
+  use Mojolicious::Lite;
+
+  plugin Mount => {'test1.example.com' => '/home/sri/myapp1.pl'};
+  plugin Mount => {'test2.example.com' => '/home/sri/myapp2.pl'};
+
+  app->start;
 
 =head2 Webサーバーの埋め込み
 
-外部のイベントループのような外部の環境に、[[Mojolicious]]アプリケーションを埋め込むために、
-組み込みのWebサーバーを利用することもできます。
+組み込みのWebサーバー[[Mojo::Server::Daemon]]を、
+なんらの理由で新しいリアクターのバックエンドに統合できない外部のイベントループのような外部の環境に埋め込むために、
+[[Mojo::IOLoop]]のC<one_tick>を使用することもできます。
 
   use Mojolicious::Lite;
   use Mojo::IOLoop;
@@ -345,7 +372,7 @@ C<before_dispatch> フックを使用できます。
 すべての組み込みサーバーはノンブロッキングI/Oを使っていて、
 [[Mojo::IOLoop]]のリアクターをベースにしています。
 多くの強力な機能によって、リアルタイムWebアプリケーションを
-数千のクライアントにスケールアップすることができるでしょう。
+数千の並列のクライアントにスケールアップすることができるでしょう。
 
 =head2 Webサービスのバックエンド
 
@@ -355,7 +382,7 @@ Since [[Mojo::UserAgent]]は[[Mojo::IOLoop]]のリアクターをベースに作
 
   use Mojolicious::Lite;
 
-  # MetaCPANで"mojolicious"を検索
+  # MetaCPANで「mojolicious」を検索
   get '/' => sub {
     my $self = shift;
     $self->ua->get('api.metacpan.org/v0/module/_search?q=mojolicious' => sub {
