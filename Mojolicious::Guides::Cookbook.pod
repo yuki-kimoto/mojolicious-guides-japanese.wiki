@@ -906,60 +906,6 @@ C<json>とC<form>コンテンツジェネレーターがいつでも利用可能
 コンテンツジェネレーターのより多くの情報については、
 [[Mojo::UserAgent::Transactor]]のC<tx>を見てください。
 
-=head2 ストリーミングレスポンス
-
-ほとんどの HTTP クライアントにおいて、ストリーミングレスポンスを
-受け取るのは実に扱いにくい場合がありますが、
-[[Mojo::UserAgent]] はそれを本当に簡単にします。
-
-  # 通常のトランザクションを構築
-  my $ua = Mojo::UserAgent->new;
-  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
-
-  # 無限サイズのレスポンスを受け入れる
-  $tx->res->max_message_size(0);
-
-  # デフォルトのコンテントパーサーを無効にするために「read」イベントを置き換える
-  $tx->res->content->unsubscribe('read')->on(read => sub {
-    my ($content, $chunk) = @_;
-    say "Streaming: $chunk";
-  });
-
-  # トランザクションの処理
-  $ua->start($tx);
-
-[[Mojo::Content]]のC<read>イベントはデータの断片の到着毎に放出されます。
-必要であればチャンクドエンコーディングは透過的に扱われるでしょう。
-
-=head2 ストリーミングリクエスト
-
-ストリーミングリクエストを送るのもほとんど同じくらい簡単です。
-
-  # 通常のトランザクションを構築
-  my $ua = Mojo::UserAgent->new;
-  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
-
-  # コンテンツの準備
-  my $content = 'Hello world!';
-  $tx->req->headers->content_length(length $content);
-
-  # 排出コールバックで直接書き込みを開始
-  my $drain;
-  $drain = sub {
-    my $req   = shift;
-    my $chunk = substr $content, 0, 1, '';
-    $drain    = undef unless length $content;
-    $req->write($chunk, $drain);
-  };
-  $tx->req->$drain;
-
-  # トランザクションの処理
-  $ua->start($tx);
-
-[[Mojo::Message]]のC<write>に渡された排出コールバックは、
-前のチャンクの全部が実際に書き込まれるたびに、
-呼び出されます。
-
 =head2 大きなファイルのダウンロード
 
 [[Mojo::UserAgent]] で大きなファイルをダウンロードするときは、
@@ -993,6 +939,60 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
 
 メモリ使用量を心配する必要はなく、すべてのデータが
 ファイルから直接ストリーミングされるでしょう。
+
+=head2 ストリーミングレスポンス
+
+ほとんどの HTTP クライアントにおいて、ストリーミングレスポンスを
+受け取るのは実に扱いにくい場合がありますが、
+[[Mojo::UserAgent]] はそれを本当に簡単にします。
+
+  # 通常のトランザクションを構築
+  my $ua = Mojo::UserAgent->new;
+  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
+
+  # 無限サイズのレスポンスを受け入れる
+  $tx->res->max_message_size(0);
+
+  # デフォルトのコンテントパーサーを無効にするために「read」イベントを置き換える
+  $tx->res->content->unsubscribe('read')->on(read => sub {
+    my ($content, $chunk) = @_;
+    say "Streaming: $chunk";
+  });
+
+  # トランザクションの処理
+  $tx = $ua->start($tx);
+
+[[Mojo::Content]]のC<read>イベントはデータの断片の到着毎に放出されます。
+必要であればチャンクドエンコーディングは透過的に扱われるでしょう。
+
+=head2 ストリーミングリクエスト
+
+ストリーミングリクエストを送るのもほとんど同じくらい簡単です。
+
+  # 通常のトランザクションを構築
+  my $ua = Mojo::UserAgent->new;
+  my $tx = $ua->build_tx(GET => 'http://mojolicio.us');
+
+  # ボディの準備
+  my $body = 'Hello world!';
+  $tx->req->headers->content_length(length $body);
+
+  # 排出コールバックで直接書き込みを開始
+  my $drain;
+  $drain = sub {
+    my $content = shift;
+    my $chunk   = substr $body, 0, 1, '';
+    $drain      = undef unless length $body;
+    $content->write($chunk, $drain);
+  };
+  $tx->req->content->$drain;
+
+  # トランザクションの処理
+  $tx = $ua->start($tx);
+
+[[Mojo::Content]]のC<write>に渡された排出コールバックは、
+前のチャンクの全部が実際に書き込まれるたびに、
+呼び出されます。
 
 =head2 ノンブロッキング
 
