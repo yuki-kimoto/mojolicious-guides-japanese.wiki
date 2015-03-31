@@ -34,6 +34,7 @@ Mojo::Base - Mojoプロジェクトのための最小限の基底クラス
 
 =head1 説明
 
+流れるようなインターフェースを持った、
 L<Mojo::Base>は[[Mojo]]プロジェクトのための簡易な基底クラスです。
 
 [[Mojo::Base]]は、C<-base>フラグか基底クラスと一緒にインポートされれば、次の関数をエクスポートします。
@@ -94,9 +95,9 @@ L<Mojo::Base>は次のメソッドを実装しています。
 
 =head2 new
 
-  my $instance = BaseSubClass->new;
-  my $instance = BaseSubClass->new(name => 'value');
-  my $instance = BaseSubClass->new({name => 'value'});
+  my $instance = SubClass->new;
+  my $instance = SubClass->new(name => 'value');
+  my $instance = SubClass->new({name => 'value'});
 
 この基底クラスは基本的なオブジェクトコンストラクターを提供します。
 属性値を持ったハッシュかハッシュリファレンスを渡すことができます。
@@ -104,12 +105,12 @@ L<Mojo::Base>は次のメソッドを実装しています。
 =head2 attr
 
   $object->attr('name');
-  BaseSubClass->attr('name');
-  BaseSubClass->attr([qw(name1 name2 name3)]);
-  BaseSubClass->attr(name => 'foo');
-  BaseSubClass->attr(name => sub {...});
-  BaseSubClass->attr([qw(name1 name2 name3)] => 'foo');
-  BaseSubClass->attr([qw(name1 name2 name3)] => sub {...});
+  SubClass->attr('name');
+  SubClass->attr([qw(name1 name2 name3)]);
+  SubClass->attr(name => 'foo');
+  SubClass->attr(name => sub {...});
+  SubClass->attr([qw(name1 name2 name3)] => 'foo');
+  SubClass->attr([qw(name1 name2 name3)] => sub {...});
 
 ハッシュベースのオブジェクトのために、属性へのアクセッサを生成します。
 配列のリファレンスはひとつより多くの属性を生成するのに利用されます。
@@ -120,21 +121,22 @@ L<Mojo::Base>は次のメソッドを実装しています。
 =head2 tap
 
   $object = $object->tap(sub {...});
+  $object = $object->tap($method);
+  $object = $object->tap($method, @args);
 
 K 結合子, メソッドチェーンの中に入り込んで、チェーンの中のオブジェクトに処理を実行します。
 オブジェクトは、クロージャーヘ渡される最初の引数になり、C<$_>として利用することもできます。
 
-=head1 デバッグ
+  # 長いバージョン
+  $object = $object->tap(sub { $_->$method(@args) });
 
-C<MOJO_BASE_DEBUG>環境変数を追加の詳細メッセージ情報をC<STDERR>に出力するために
-設定することができます。
-
-  MOJO_BASE_DEBUG=1
+  # メソッドチェーンにサイドエフェクトを挿入
+  $object->foo('A')->tap(sub { say $_->foo })->foo('B');
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
