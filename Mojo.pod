@@ -76,14 +76,6 @@ PerlのリアルタイムWebフレームワークのための柔軟な実行環�
 [[Mojo]]は[[Mojo::Base]]のすべてのメソッドを継承して、
 以下の新しいメソッドを実装しています。
 
-=head2 new
-
-  my $app = Mojo->new;
-
-新しい[[Mojo]]アプリケーションを構築します。
-自動的にホームディレクトリを検知し、もしC<log>ディレクトリがあれば、
-C<log/mojo.log>へのロギングをセットアップします。
-
 =head2 build_tx
 
   my $tx = $app->build_tx;
@@ -101,6 +93,9 @@ C<log/mojo.log>へのロギングをセットアップします。
 
   # 値の削除
   my $foo = delete $app->config->{foo};
+
+  # 複数の値を一度に代入する
+  $app->config(foo => 'test', bar => 23);
 
 =head2 handler
 
@@ -121,6 +116,6 @@ C<log/mojo.log>へのロギングをセットアップします。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
