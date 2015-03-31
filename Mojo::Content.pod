@@ -19,7 +19,10 @@ Mojo::Content - HTTPコンテンツの基底クラス
 
 =head1 説明
 
-[[Mojo::Content]]はRFC 2616で説明されているHTTPコンテンツのための抽象基底クラスです。 
+[[Mojo::Content::MultiPart]]、[[Mojo::Content::Single]]のような、
+HTTPコンテンツのための抽象基底クラスです。 
+L<RFC 7230|http://tools.ietf.org/html/rfc7230>と
+L<RFC 7231|http://tools.ietf.org/html/rfc7231>を元にしています。
 
 =head1 イベント
 
@@ -72,12 +75,26 @@ Mojo::Content - HTTPコンテンツの基底クラス
 
 [[Mojo::Content]]は次の属性を実装しています。
 
+=head2 auto_decompress
+
+  my $bool = $content->auto_decompress;
+  $content = $content->auto_decompress($bool);
+
+C<is_compressed>が真ならば、自動的にコンテンツをデコンプレスします。
+
 =head2 auto_relax
 
   my $bool = $content->auto_relax;
   $content = $content->auto_relax($bool);
 
 壊れたWebサーバーを検知し、自動的に緩やかな解析を有効にします。
+
+=head2 expect_close
+
+  my $bool = $content->expect_close;
+  $content = $content->expect_close($bool);
+
+コネクションが閉じられて終了するレスポンスを期待します。
 
 =head2 headers
 
@@ -86,13 +103,22 @@ Mojo::Content - HTTPコンテンツの基底クラス
 
 ヘッダー。デフォルトは[[Mojo::Headers]]オブジェクト。
 
+=head2 max_buffer_size
+
+  my $size = $content->max_buffer_size;
+  $content = $content->max_buffer_size(1024);
+
+コンテントパーサーのためのバッファの最大バイトサイズ。
+デフォルトの値ははC<MOJO_MAX_BUFFER_SIZE>
+環境変数の値、あるいはC<262144> (256KB).
+
 =head2 max_leftover_size
 
   my $size = $content->max_leftover_size;
   $content = $content->max_leftover_size(1024);
 
 パイプライン化されたHPPリクエストのためのバッファの最大バイトサイズ。デフォルトはC<MOJO_MAX_LEFTOVER_SIZE>の値か、
-262144です。
+C<262144>(256KB)です。
 
 =head2 relaxed
 
@@ -200,6 +226,7 @@ Mojo::Content - HTTPコンテンツの基底クラス
   my $bool = $content->is_dynamic;
 
 コンテンツが動的なものになるかどうかをチェックします。
+これはC<clone>が働くのを抑止します。
 
 =head2 is_finished
 
@@ -251,8 +278,10 @@ Mojo::Content - HTTPコンテンツの基底クラス
 
 =head2 write
 
-  $content->write('Hello!');
-  $content->write('Hello!', sub {...});
+  $content = $content->write;
+  $content = $content->write('');
+  $content = $content->write($bytes);
+  $content = $content->write($bytes => sub {...});
 
 動的なコンテンツをノンブロッキングで書き込みます。
 オプションの排水のコールバックは
@@ -267,10 +296,24 @@ Mojo::Content - HTTPコンテンツの基底クラス
 オプションの排水のコールバックは
 すべてのデータが書き込まれると一度だけ呼び出されます。
 
+このメソッドをデータのチャンクなしで呼び出すと、
+C<headers>をファイナライズし、
+動的コンテンツが、後で書かれることを許可します。
+ストリームの最後にいつでも、空のチャンクデータを書き込むことができます。
+
+  # 前のチャンクデータが継続する前に書かれることを保証する
+  $content->write('He' => sub {
+    my $content = shift;
+    $content->write('llo!' => sub {
+      my $content = shift;
+      $content->write('');
+    });
+  });
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
