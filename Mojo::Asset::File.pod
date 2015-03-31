@@ -37,7 +37,7 @@ Mojo::Asset::File - HTTPコンテンツのファイルストレージ
   my $bool = $file->cleanup;
   $file    = $file->cleanup($bool);
 
-もはやファイルが利用されなくなると、ファイルを自動的に削除します。
+ファイルが利用されなくなったときに、パス(path)を自動的に削除します。
 
 =head2 handle
 
@@ -84,7 +84,7 @@ C<MOJO_TMPDIR>環境変数の値か、自動的な検知です。
   my $bytes = $file->get_chunk($offset, $max);
 
 指定した位置から始まる、データのチャンクを取得します。
-最大チャンクサイズのデフォルトはC<131072>バイトです。
+最大チャンクサイズのデフォルトはC<131072>バイト(128KB)です。
 
 =head2 is_file
 
@@ -115,6 +115,6 @@ C<cleanup>を無効にします。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03の内容を反映)
+(Mojolicious 6.05の内容を反映)
 
 =cut
