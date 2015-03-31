@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Asset - [[Mojo::Asset::File]],[[Mojo::Asset::Memory]]のようなHTTPコンテンツのストレージの基底クラス
+Mojo::Asset - HTTPコンテンツのストレージの基底クラス
 
 =head1 使い方
 
@@ -22,7 +22,7 @@ Mojo::Asset - [[Mojo::Asset::File]],[[Mojo::Asset::Memory]]のようなHTTPコ�
 
 =head1 説明
 
-[[Mojo::Asset]]はHTTPコンテンツの保存のための抽象基底クラスです。
+[[Mojo::Asset]]は、[[Mojo::Asset::File]],[[Mojo::Asset::Memory]]のような、HTTPコンテンツの保存のための抽象基底クラスです。
 
 =head1 属性
 
