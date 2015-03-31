@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Asset - HTTPコンテンツのストレージの基底クラス
+Mojo::Asset - [[Mojo::Asset::File]],[[Mojo::Asset::Memory]]のようなHTTPコンテンツのストレージの基底クラス
 
 =head1 使い方
 
@@ -67,7 +67,7 @@ Mojo::Asset - HTTPコンテンツのストレージの基底クラス
   my $bytes = $asset->get_chunk($offset, $max);
 
 指定した位置から始まる、データのチャンクを取得します。
-C<131072>バイトが最大のチャンクサイズのデフォルトです。
+C<131072>バイト(128KB)が最大のチャンクサイズのデフォルトです。
 サブクラスでオーバーロードされます。
 
 =head2 is_file
@@ -107,6 +107,6 @@ C<131072>バイトが最大のチャンクサイズのデフォルトです。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
