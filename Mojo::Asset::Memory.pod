@@ -58,18 +58,12 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 
 最大の資源バイトサイズ、この限界に達成した後にのみ、
 [[Mojo::Asset::File]]へのアップグレードが試みられます。
-デフォルトはC<MOJO_MAX_MEMORY_SIZE>の値か、C<262144>です。
+デフォルトはC<MOJO_MAX_MEMORY_SIZE>の値か、C<262144>(256KB)です。
 
 =head1 メソッド
 
 [[Mojo::Asset::Memory]]は[[Mojo::Asset]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 new
-
-  my $asset = Mojo::Asset::Memory->new;
-
-[[Mojo::Asset::Memory]]オブジェクトを構築します。
 
 =head2 add_chunk
 
@@ -90,13 +84,20 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
   my $bytes = $mem->get_chunk($offset, $max);
 
 指定した位置から始まる、データのチャンクを取得します。
-最大チャンクサイズのデフォルトはC<131072>バイトです。
+最大チャンクサイズのデフォルトはC<131072>バイト(128KB)です。
 
 =head2 move_to
 
    $mem = $mem->move_to('/home/sri/foo.txt');
 
 資源データを指定したファイルに移動します。
+
+=head2 mtime
+
+  my $mtime = $mem->mtime;
+  $mem      = $mem->mtime(1408567500);
+
+アセットが修正された時刻。デフォルトは、このクラスがロードされた時刻です。
 
 =head2 size
 
@@ -114,6 +115,6 @@ Mojo::Asset::Memory - HTTPコンテンツのメモリストレージ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
