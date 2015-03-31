@@ -59,6 +59,9 @@ Mojo::Collection - コレクション
 
 定義されている、あるいは空ではない文字列のすべてのすべての要素で新しいコレクションを作成します。
 
+  # "0, 1, 2, 3"
+  Mojo::Collection->new(0, 1, undef, 2, '', 3)->compact->join(', ');
+
 =head2 each
 
   my @elements = $collection->each;
@@ -67,9 +70,10 @@ Mojo::Collection - コレクション
 コレクションの中の、それぞれの要素にクロージャを適用します。もし何も引数がなければ、すべての要素をリストとして返却します。
 要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
+  # 数のリストを作成
   $collection->each(sub {
-    my ($e, $count) = @_;
-    say "$count: $e";
+    my ($e, $num) = @_;
+    say "$num: $e";
   });
 
 =head2 first
@@ -82,13 +86,20 @@ Mojo::Collection - コレクション
 正規表現がマッチあるいはクロージャーが真を返した最初の要素を返却します。
 要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
-  my $five = $collection->first(sub { $_ == 5 });
+  # "mojo"という言葉を含む最初の値を捜す
+  my $interesting = $collection->first(qr/mojo/i);
+
+  # 5より大きい最初の値を探す。
+  my $greater = $collection->first(sub { $_ > 5 });
 
 =head2 flatten
 
   my $new = $collection->flatten;
 
 ネストされた「コレクション/配列」を平らにし、すべての要素で新しいコレクションを作成します。
+
+  # "1, 2, 3, 4, 5, 6, 7"
+  Mojo::Collection->new(1, [2, [3, 4], 5, [6]], 7)->flatten->join(', ');
 
 =head2 grep
 
@@ -100,7 +111,14 @@ Mojo::Collection - コレクション
 をもつ新しいコレクションを生成します。
 要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
+  # "mojo"という単語を含むすべての値を見つける
   my $interesting = $collection->grep(sub { /mojo/i });
+
+  # "mojo"という単語を含むすべての値を見つける
+  my $interesting = $collection->grep(qr/mojo/i);
+
+  # 5より大きいすべての値を見つける
+  my $greater = $collection->grep(sub { $_ > 5 });
 
 =head2 join
 
@@ -109,7 +127,8 @@ Mojo::Collection - コレクション
 
 コレクションを結合して[[Mojo::ByteStream]]に変換します。
 
-  $collection->join("\n")->say;
+  # コンマですべての値をつなげる
+  $collection->join(', ')->say;
 
 =head2 last
 
@@ -120,11 +139,18 @@ Mojo::Collection - コレクション
 =head2 map
 
   my $new = $collection->map(sub {...});
+  my $new = $collection->map($method);
+  my $new = $collection->map($method, @args);
 
-コレクションのそれぞれの要素にクロージャーを適用し、結果から新しいコレクションを生成します。
+コレクションのそれぞれの要素にコールバックを適用、あるいはメソッドを呼び出し、
+結果から新しいコレクションを生成します。
 要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
-  my $doubled = $collection->map(sub { $_ * 2 });
+  # 長いバージョン
+  my $new = $collection->map(sub { $_->$method(@args) });
+
+  # "mojo"という値をすべての値に追加
+  my $mojoified = $collection->map(sub { $_ . 'mojo' });
 
 =head2 new
 
@@ -132,16 +158,18 @@ Mojo::Collection - コレクション
 
 新しい配列ベースの[[Mojo::Collection]]オブジェクトを生成します。
 
-=head2 pluck
+=head2 reduce
 
-  my $new = $collection->pluck($method);
-  my $new = $collection->pluck($method, @args);
+  my $result = $collection->reduce(sub {...});
+  my $result = $collection->reduce(sub {...}, $initial);
 
-コレクションのそれそれの要素に対してメソッドを呼び出し、
-結果から新しいコレクションを生成します。
+コールバックを使って、コレクションの要素をリディースします。
+最初の要素は、何も指定されなかった場合に、初期値として利用されます。
 
-  # 下と等しいけれどより便利
-  my $new = $collection->map(sub { $_->$method(@args) });
+  # すべての値の合計を計算
+  my $sum = $collection->reduce(sub { $a + $b });
+  # コレクションの中のそれぞれの値が発生した回数をカウント
+  my $hash = $collection->reduce(sub { $a->{$b}++; $a }, {});
 
 =head2 reverse
 
@@ -154,6 +182,9 @@ Mojo::Collection - コレクション
   my $new = $collection->slice(4 .. 7);
 
 すべての選択された要素を持つ新しいコレクションを生成します。
+
+  # "B C E"
+  Mojo::Collection->new('A', 'B', 'C', 'D', 'E')->slice(1, 2, 4)->join(' ');
 
 =head2 shuffle
 
@@ -174,7 +205,8 @@ Mojo::Collection - コレクション
 
 クロージャーの戻り値に基づいて要素を並べ替え、結果から新しいコレクションを生成します。
 
-  my $insensitive = $collection->sort(sub { uc(shift) cmp uc(shift) });
+  # ケースインセンティブに値をソート
+  my $case_insensitive = $collection->sort(sub { uc($a) cmp uc($b) });
 
 =head2 tap
 
@@ -182,39 +214,22 @@ Mojo::Collection - コレクション
 
 [[Mojo::Base]]のC<tap>の別名です。
 
+=head2 to_array
+
+  my $array = $collection->to_array;
+
+コレクションを配列のリファレンスに変換します。
+
 =head2 uniq
 
   my $new = $collection->uniq;
 
 重複した要素をなくしたコレクションを作成します。
 
-=head1 オートロード
-
-上記のメソッドに加えて、直接コレクションのすべての要素のために提供されるメソッドを呼び出すことができ、C<pluck>と似た方法で、結果から新しいコレクションを作成することができます。
-
-  push @$collection, Mojo::DOM->new("<div><h1>$_</h1></div>") for 1 .. 9;
-  say $collection->find('h1')->type('h2')->prepend_content('Test ')->root;
-
-=head1 演算子
-
-[[Mojo::Collection]]は次の演算子をオーバーロードしています。
-
-=head2 bool
-
-  my $bool = !!$collection;
-
-コレクションが空であるかどうかに応じて、真あるいは偽を返します。
-
-=head2 文字列化
-
-  my $str = "$collection";
-
-コレクションの中の要素を文字列化して、改行をつけてC<join>を使って結合します。
-
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
