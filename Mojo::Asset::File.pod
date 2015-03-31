@@ -99,6 +99,12 @@ C<MOJO_TMPDIR>環境変数の値か、自動的な検知です。
 資源データを指定したファイルに移動し、
 C<cleanup>を無効にします。
 
+=head2 mtime
+
+  my $mtime = $file->mtime;
+
+アセットの修正された時刻。
+
 =head2 size
 
   my $size = $asset->size;
