@@ -287,8 +287,24 @@ C<262144>(256KB)です。
 オプションの排水のコールバックは
 すべてのデータが書き込まれると一度だけ呼び出されます。
 
+このメソッドをデータのチャンクなしで呼び出すと、
+C<headers>をファイナライズし、
+動的コンテンツが、後で書かれることを許可します。
+ストリームの最後にいつでも、空のチャンクデータを書き込むことができます。
+
+  # 前のチャンクデータが継続する前に書かれることを保証する
+  $content->write('He' => sub {
+    my $content = shift;
+    $content->write('llo!' => sub {
+      my $content = shift;
+      $content->write('');
+    });
+  });
+
 =head2 write_chunk
 
+  $content = $content->write_chunk;
+  $content = $content->write_chunk('');
   $content->write_chunk('Hello!');
   $content->write_chunk('Hello!', sub {...});
 
@@ -302,11 +318,11 @@ C<headers>をファイナライズし、
 ストリームの最後にいつでも、空のチャンクデータを書き込むことができます。
 
   # 前のチャンクデータが継続する前に書かれることを保証する
-  $content->write('He' => sub {
+  $content->write_chunk('He' => sub {
     my $content = shift;
-    $content->write('llo!' => sub {
+    $content->write_chunk('llo!' => sub {
       my $content = shift;
-      $content->write('');
+      $content->write_chunk('');
     });
   });
 
