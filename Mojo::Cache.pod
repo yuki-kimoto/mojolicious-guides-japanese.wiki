@@ -30,6 +30,7 @@ Mojo::Cache - 素朴なインメモリーキャッシュ
   $cache       = $cache->max_keys(50);
 
 キャッシュのキーの最大数です。デフォルトはC<100>です。
+キャッシングを無効にしたい場合は、この値をC<0>に設定してください。
 
 =head1 メソッド
 
@@ -52,6 +53,6 @@ Mojo::Cache - 素朴なインメモリーキャッシュ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
