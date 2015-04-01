@@ -18,7 +18,10 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 
 =head1 説明
 
-[[Mojo::Content::Single]]はRFC 2616で説明されているHTTPコンテンツのコンテナです。 
+[[Mojo::Content::Single]]は、
+L<RFC 7230|http://tools.ietf.org/html/rfc7230>、
+L<RFC 7231|http://tools.ietf.org/html/rfc7231>
+で説明されているHTTPコンテンツのコンテナです。 
 
 =head1 イベント
 
@@ -50,7 +53,7 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
   $content  = $content->asset(Mojo::Asset::Memory->new);
 
 実際のコンテンツ。
-デフォルトはC<auto_upgrade>が有効になった[[Mojo::Asset::Memory]]オブジェクトです。
+デフォルトは[[Mojo::Asset::Memory]]のC<auto_upgrade>が有効になった[[Mojo::Asset::Memory]]オブジェクトです。
 
 =head2 auto_upgrade
 
@@ -91,6 +94,8 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 =head2 new
 
   my $single = Mojo::Content::Single->new;
+  my $single = Mojo::Content::Single->new(asset => Mojo::Asset::File->new);
+  my $single = Mojo::Content::Single->new({asset => Mojo::Asset::File->new});
 
 新しい[[Mojo::Content::Single]]オブジェクトを生成し、デフォルトのコンテンツパーサーでC<read>イベントを購読します。
 
@@ -104,6 +109,6 @@ Mojo::Content::Single - HTTPコンテンツのコンテナ
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
