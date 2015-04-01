@@ -82,9 +82,8 @@ HTTPS接続のみでこのクッキーを
 
   my $expires = $cookie->expires;
   $cookie     = $cookie->expires(time + 60);
-  $cookie     = $cookie->expires(Mojo::Date->new(time + 60));
 
-秒におけるクッキーの期限。
+クッキーの有効期限。
 
 =head2 parse
 
@@ -102,6 +101,6 @@ HTTPS接続のみでこのクッキーを
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
