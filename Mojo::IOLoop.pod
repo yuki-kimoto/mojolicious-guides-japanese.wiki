@@ -55,12 +55,6 @@ Mojo::IOLoop - 最小限のイベントループ
 堅固でスケーラブルな非同期TPCクライアントとサーバーを構築するために
 必要とされる完全な最小限の機能を備えています。
 
-Depending on operating system, the default per-process and system-wide file
-descriptor limits are often very low and need to be tuned for better
-scalability. The C<LIBEV_FLAGS> environment variable should also be used to
-select the best possible L<EV> backend, which usually defaults to the not very
-scalable C<select>.
-
 オペレーティングシステムに依存して、デフォルトのプロセスあたりとシステムワイドのファイルディスクリプタの制限が
 しばしばとても低く、よいスケーラビリティのために調整することが必要になります。
 C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選択されるようにすべきです。
@@ -79,26 +73,32 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 に設定されることに注意してください。
 
 よりよいスケーラビリティ(epoll, kqueue)とTLSサポートと同様にIPv6の提供のためには、
-オプショナルなモジュールのL<EV> (4.0+)、 L<IO::Socket::IP> (0.20+)とL<IO::Socket::SSL> (1.84+) 
+オプショナルなモジュールのL<EV> (4.0+)、L<Net::DNS::Native> (0.15+)
+、L<IO::Socket::Socks> (0.64+)とL<IO::Socket::SSL> (1.94+) 
 が、インストールされていれば、自動的に利用されます。
 
-個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+個々の機能はC<MOJO_NO_NDN>、C<MOJO_NO_IPV6>、C<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 [[Mojolicious::Guides::Cookbook]]のC<REAL-TIME WEB>の項目も見てください。
+
+=head1 イベント
+
+[[Mojo::IOLoop]]は[[Mojo::EventEmitter]]からすべてのイベント継承し、
+次の新しいものを発行します。
+
+=head2 finish
+
+  $loop->on(finish => sub {
+    my $loop = shift;
+    ...
+  });
+
+イベントループが、緩やかにシャットダウンを要求し、
+すべての存在する接続が閉じられるのを待っているときに発行されます。
 
 =head1 属性
 
 [[Mojo::IOLoop]]は次の属性を実装しています。
-
-=head2 accept_interval
-
-  my $interval = $loop->accept_interval;
-  $loop        = $loop->accept_interval(0.5);
-
-アクセプトミューテックスを再び獲得するために試行される秒の間隔。
-デフォルトはC<0.025>。
-この値を変更するとパフォーマンスと、アイドルCPU利用率に
-影響を与えることに注意してください。
 
 =head2 lock
 
@@ -146,7 +146,8 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
   my $multi = $loop->multi_accept;
   $loop     = $loop->multi_accept(100);
 
-一度に受け入れることができる接続の数。デフォルトはC<50>.
+一度に受け入れることができる接続の数。デフォルトはC<50>かC<1>。
+C<max_connections>がC<50>より小さい値かどうかに依存します。
 
 =head2 reactor
 
@@ -164,15 +165,8 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
   # ハンドルが書き込み可能になったときのみ、監視するように変更
   $loop->reactor->watch($handle, 0, 1);
   
-=head2 unlock
-
-  my $cb = $loop->unlock;
-  $loop  = $loop->unlock(sub {...});
-
-アクセプトロックを解除するためのコールバックで、
-同期の複数のサーバーの処理のために利用されます。
-このコールバックの例外はキャッチすることはできないことに
-注意してください。
+  # ハンドルを再び削除
+  $loop->reactor->remove($handle);
 
 =head1 メソッド
 
@@ -199,7 +193,7 @@ C<client_class>でTCPコネクションをオープンします。
 普通は[[Mojo::IOLoop::Client]]になります。
 [[Mojo::IOLoop::Client]]のC<connect>メソッドと同じ引数を受け取ります。
 
-  # ポート3000番でlocalhostに接続する
+  # ポート3000番で127.0.0.1に接続する
   Mojo::IOLoop->client({port => 3000} => sub {
     my ($loop, $err, $stream) = @_;
     ...
@@ -338,6 +332,13 @@ IDを使って、切断します。
 書き込みバッファにすべてのデータの書き込みを終えることによって、
 緩やかにコネクションが切断されます。
 
+=head2 reset
+
+  Mojo::IOLoop->reset;
+  $loop->reset;
+
+すべてを取り除き、イベントループを停止します。
+
 =head2 server
 
   my $id = Mojo::IOLoop->server(port => 3000, sub {...});
@@ -357,7 +358,7 @@ C<server_class>でTCPコネクションを受け入れます。
     my ($loop, $stream, $id) = @_;
     ...
   });
-  my $port = Mojo::IOLoop->acceptor($id)->handle->sockport;
+  my $port = Mojo::IOLoop->acceptor($id)->port;
 
 =head2 singleton
 
@@ -377,6 +378,13 @@ C<server_class>でTCPコネクションを受け入れます。
   # アクティブタイマーをリスタート
   my $id = Mojo::IOLoop->timer(3 => sub { say 'Timeout!' });
   Mojo::IOLoop->singleton->reactor->again($id);
+
+  # ファイルディスクリプタをハンドルに変換し、読み込み可能になるかを監視する
+  my $handle = IO::Handle->new_from_fd($fd, 'r');
+  Mojo::IOLoop->singleton->reactor->io($handle => sub {
+    my ($reactor, $writable) = @_;
+    say $writable ? 'Handle is writable' : 'Handle is readable';
+  })->watch($handle, 1, 0);
 
 =head2 start
 
@@ -398,6 +406,15 @@ C<server_class>でTCPコネクションを受け入れます。
 ループを即座に停止します。
 これはすべての存在する接続を中断することはなく、
 ループはC<start>が再び実行されれば、再開始されます。
+
+=head2 stop_gracefully
+
+  Mojo::IOLoop->stop_gracefully;
+  $loop->stop_gracefully;
+
+新しい接続の受け入れを停止し、
+イベントループを停止する前に、
+すべての存在する接続が閉じられるのを待ちます。
 
 =head2 stream
 
@@ -426,6 +443,6 @@ IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
