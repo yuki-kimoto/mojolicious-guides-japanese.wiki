@@ -70,13 +70,13 @@ C<lib>ディレクトリのパス。
 =head2 new
 
   my $home = Mojo::Home->new;
-  my $home = Mojo::Home->new('/home/sri/myapp');
+  my $home = Mojo::Home->new('/home/sri/my_app');
 
 新しい[[Mojo::Home]]オブジェクトを構築します。
 
 =head2 parse
 
-  $home = $home->parse('/home/sri/myapp');
+  $home = $home->parse('/home/sri/my_app');
 
 パスを解析します。
 
@@ -118,6 +118,6 @@ C<to_string>のエイリアス。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
