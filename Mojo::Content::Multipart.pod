@@ -18,7 +18,11 @@ Mojo::Content::MultiPart - HTTPマルチパートコンテンツのコンテナ
 
 =head1 説明
 
-[[Mojo::Content::MultiPart]]はRFC 2616で説明されている
+[[Mojo::Content::MultiPart]]は
+L<RFC 7230|http://tools.ietf.org/html/rfc7230>、
+L<RFC 7231|http://tools.ietf.org/html/rfc7231>、
+L<RFC 2388|http://tools.ietf.org/html/rfc2388>、
+で説明されている
 HTTP 1.1マルチパートコンテンツのための
 コンテナです。
 
@@ -98,6 +102,10 @@ HTTP 1.1マルチパートコンテンツのための
 =head2 new
 
   my $multi = Mojo::Content::MultiPart->new;
+  my $multi
+    = Mojo::Content::MultiPart->new(parts => [Mojo::Content::Single->new]);
+  my $multi
+    = Mojo::Content::MultiPart->new({parts => [Mojo::Content::Single->new]});
 
 新しい[[Mojo::Content::MultiPart]]オブジェクトを生成し、デフォルトのコンテンツパーサー
 でC<read>イベントを購読します。
@@ -106,6 +114,6 @@ HTTP 1.1マルチパートコンテンツのための
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
