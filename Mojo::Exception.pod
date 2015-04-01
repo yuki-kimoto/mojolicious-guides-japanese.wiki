@@ -75,6 +75,7 @@ Mojo::Exception - 状況つきの例外
 
 =head2 new
 
+  my $e = Mojo::Exception->new;
   my $e = Mojo::Exception->new('Oops!');
   my $e = Mojo::Exception->new('Oops!', $file);
 
@@ -120,6 +121,6 @@ C<to_string>のエイリアス。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
