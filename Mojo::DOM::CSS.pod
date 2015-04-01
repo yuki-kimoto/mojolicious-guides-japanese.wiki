@@ -45,32 +45,49 @@ C<foo> 属性を持つ C<E> 要素。
 
 C<foo> 属性を持ち、その値が正に C<bar> と等しい C<E> 要素。
 
-  my $fields = $dom->find('input[name="foo"]');
+  my $case_sensitive = $css->select('input[type="hidden"]');
+  my $case_sensitive = $css->select('input[type=hidden]');
+
+=head2 E[foo="bar" i]
+
+C<foo>属性の値がC<bar>にあらゆる(ASCIIの範囲)ケース順序で完全に一致するC<E>要素。
+このセレクタは実験的なものなので、警告なしに変更されます。
+
+  my $case_insensitive = $css->select('input[type="hidden" i]');
+  my $case_insensitive = $css->select('input[type=hidden i]');
+  my $case_insensitive = $css->select('input[class~="foo" i]');
+
+このセレクタはL<Selectors Level 4|http://dev.w3.org/csswg/selectors-4>
+です。これはまだ仕様策定中のものです。
 
 =head2 E[foo~="bar"]
 
 C<foo> 属性の値が、空白文字で区切られた幾つかの値であり、
 その内のひとつが正に C<bar> と等しい C<E> 要素。
 
-  my $fields = $dom->find('input[name~="foo"]');
+  my $foo = $css->select('input[class~="foo"]');
+  my $foo = $css->select('input[class~=foo]');
 
 =head2 E[foo^="bar"]
 
 C<foo> 属性の値が正に文字列 C<bar> で始まる C<E> 要素。
 
-  my $fields = $dom->find('input[name^="f"]');
+  my $begins_with = $css->select('input[name^="f"]');
+  my $begins_with = $css->select('input[name^=f]');
 
 =head2 E[foo$="bar"]
 
 C<foo> 属性の値が正に文字列 C<bar> で終わる C<E> 要素。
 
-  my $fields = $dom->find('input[name$="o"]');
+  my $ends_with = $css->select('input[name$="o"]');
+  my $ends_with = $css->select('input[name$=o]');
 
 =head2 E[foo*="bar"]
 
 C<foo> 属性の値が文字列 C<bar> を含んでいる C<E> 要素。
 
-  my $fields = $dom->find('input[name*="fo"]');
+  my $contains = $css->select('input[name*="fo"]');
+  my $contains = $css->select('input[name*=fo]');
 
 =head2 E:root
 
@@ -165,7 +182,7 @@ C<foo> 属性の値が文字列 C<bar> を含んでいる C<E> 要素。
 
 =head2 E.warning
 
-  my $warning = $dom->at('div.warning');
+  my $warning = $css->select('div.warning');
 
 class が "warning" である C<E> 要素。
 (訳注: class 属性は、空白文字で区切られた複数の値を持つことができ、
@@ -173,9 +190,9 @@ class が "warning" である C<E> 要素。
 
 =head2 E#myid
 
-  my $foo = $dom->at('div#foo');
-
 C<ID> が "myid" に等しい C<E> 要素。
+
+  my $foo = $css->select('div#foo');
 
 =head2 E:not(s)
 
@@ -236,11 +253,11 @@ C<E> 要素の子である C<F> 要素。
 [[Mojo::DOM::CSS]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 match
+=head2 matches
 
-  my $bool = $css->match('head > title');
+  my $bool = $css->matches('head > title');
 
-C<tree>における最初のノードに対応するCSSセレクタにマッチします。
+C<tree>における最初のノードに対応するCSSセレクタにマッチするかどうかの確認。
 
 =head2 select
 
@@ -258,6 +275,6 @@ C<tree>に対してCSSセレクタを実行し、最初のノードがマッチ�
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
