@@ -241,51 +241,44 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
   my $collection = $dom->following;
   my $collection = $dom->following('div > p');
 
-Find all sibling elements after this node matching the CSS selector and return
-a L<Mojo::Collection> object containing these elements as L<Mojo::DOM> objects.
-All selectors from L<Mojo::DOM::CSS/"SELECTORS"> are supported.
+CSSセレクタにマッチする、このノードの後のすべての兄弟要素を検索し、
+これらの要素を[[Mojo::DOM]]オブジェクトとして含む[[Mojo::Collection]]
+オブジェクトを返却します。
+[[Mojo::DOM::CSS]]のC<SELECTORS>の目次のすべてのセレクタがサポートされています。
 
-  # List tags of sibling elements after this node
+  # このノードの後の兄弟要素のタグを一覧する
   say $dom->following->map('tag')->join("\n");
 
 =head2 following_nodes
 
   my $collection = $dom->following_nodes;
 
-Return a L<Mojo::Collection> object containing all sibling nodes after this
-node as L<Mojo::DOM> objects.
+このノードの後のすべての兄弟ノードを[[Mojo::DOM]]として含む[[Mojo::Collection]]
+オブジェクトを返却します。
 
   # "C"
   $dom->parse('<p>A</p><!-- B -->C')->at('p')->following_nodes->last->content;
-
-=head2 matches
-
-  my $bool = $dom->matches('div > p');
-
-Check if this element matches the CSS selector. All selectors from
-L<Mojo::DOM::CSS/"SELECTORS"> are supported.
-
-  # True
-  $dom->parse('<p class="a">A</p>')->at('p')->matches('.a');
-  $dom->parse('<p class="a">A</p>')->at('p')->matches('p[class]');
-
-  # False
-  $dom->parse('<p class="a">A</p>')->at('p')->matches('.b');
-  $dom->parse('<p class="a">A</p>')->at('p')->matches('p[id]');
 
 =head2 match
 
   my $result = $dom->match('html title');
 
-この要素へのCSSセレクタにマッチし、[[Mojo::DOM]]オブジェクトを変伽し、
-あるいは、マッチしなければC<undef>を返却します。
+この要素へのCSSセレクタにマッチする、[[Mojo::DOM]]オブジェクトを返却します。
 [[Mojo::DOM::CSS]]のセレクタの項目に記述されているセレクタがサポートされます。
+
+  # 真
+  $dom->parse('<p class="a">A</p>')->at('p')->matches('.a');
+  $dom->parse('<p class="a">A</p>')->at('p')->matches('p[class]');
+
+  # 偽
+  $dom->parse('<p class="a">A</p>')->at('p')->matches('.b');
+  $dom->parse('<p class="a">A</p>')->at('p')->matches('p[id]');
 
 =head2 namespace
 
   my $namespace = $dom->namespace;
 
-この要素のネームスペースを検索します。
+この要素のネームスペースを検索します。見つからなければ、C<undef>を返却します。
 
    # 名前空間のプレフィックスを持つ要素のための名前空間を見つける
    my $namespace = $dom->at('svg > svg\:circle')->namespace;
@@ -308,25 +301,22 @@ L<Mojo::DOM::CSS/"SELECTORS"> are supported.
 要素の次の兄弟を返却します。これ[[Mojo::DOM]]オブジェクトです。
 兄弟要素がない場合は未定義値を返却します。
 
-  # "<h2>B</h2>"
-  $dom->parse('<div><h1>A</h1><h2>B</h2></div>')->at('h1')->next;
+  # "<h2>123</h2>"
+  $dom->parse('<div><h1>Test</h1><h2>123</h2></div>')->at('h1')->next;
 
-=head2 next_sibling
+=head2 next_node
 
-  my $sibling = $dom->next_sibling;
+  my $sibling = $dom->next_node;
 
 次の兄弟ノードとして[[Mojo::DOM]]オブジェクトを返却し、もし兄弟がいなければ、C<undef>を返却します。
 
   # "456"
-  $dom->parse('<p><b>123</b><!-- test -->456</p>')->at('b')
-    ->next_sibling->next_sibling;
+  $dom->parse('<p><b>123</b><!-- Test -->456</p>')
+    ->at('b')->next_node->next_node;
 
-=head2 node
-
-  my $type = $dom->node;
-
-このノードのタイプ、通常はC<cdata>, C<comment>, C<doctype>, C<pi>, C<raw>,
-C<root>, C<tag>、C<text>です。
+  # " Test "
+  $dom->parse('<p><b>123</b><!-- Test -->456</p>')
+    ->at('b')->next_node->content;
 
 =head2 parent
 
@@ -341,29 +331,59 @@ C<root>, C<tag>、C<text>です。
 
 [[Mojo::DOM::HTML]]を使って、HTML/XMLの断片を解析します。
 
+=head2 preceding
+
+  my $collection = $dom->preceding;
+  my $collection = $dom->preceding('div > p');
+
+CSSセレクタにマッチする、このノードの前のすべての兄弟要素を検索し、
+これらの要素を[[Mojo::DOM]]オブジェクトとして含む[[Mojo::Collection]]
+オブジェクトを返却します。
+[[Mojo::DOM::CSS]]のC<SELECTORS>の目次のすべてのセレクタがサポートされています。
+
+  # このノードの前の兄弟要素のタグをリストする
+  say $dom->preceding->map('tag')->join("\n");
+
+=head2 preceding_nodes
+
+  my $collection = $dom->preceding_nodes;
+
+このノードの前のすべての兄弟ノードを[[Mojo::DOM]]として含む[[Mojo::Collection]]
+オブジェクトを返却します。
+
+  # "A"
+  $dom->parse('A<!-- B --><p>C</p>')->at('p')->preceding_nodes->first->content;
+
 =head2 prepend
 
   $dom = $dom->prepend('<p>I ♥ Mojolicious!</p>');
 
 HTML/XMLの断片をこのノードの要素の前に追加します。
 
-  # "<div><h1>A</h1><h2>B</h2></div>"
-  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend('<h1>A</h1>')->root;
+  # "<div><h1>Test</h1><h2>123</h2></div>"
+  $dom->parse('<div><h2>123</h2></div>')
+    ->at('h2')->prepend('<h1>Test</h1>')->root;
 
-  # "<p>test 123</p>"
-  $dom->parse('<p>123</p>')->at('p')->contents->first->prepend('test ')->root;
+  # "<p>Test 123</p>"
+  $dom->parse('<p>123</p>')
+    ->at('p')->child_nodes->first->prepend('Test ')->root;
 
 =head2 prepend_content
 
   $dom = $dom->prepend_content('<p>I ♥ Mojolicious!</p>');
 
-新しいコンテンツをこのノードのコンテンツの前に追加します。
+新しいHTML/XMLの断片あるいは生のコンテンツを、このノードのコンテンツの前に追加します。
 
-  # "<div><h2>AB</h2></div>"
-  $dom->parse('<div><h2>B</h2></div>')->at('h2')->prepend_content('A')->root;
+  # "<div><h2>Test123</h2></div>"
+  $dom->parse('<div><h2>123</h2></div>')
+    ->at('h2')->prepend_content('Test')->root;
 
-  # "<!-- A B --><br>"
-  $dom->parse('<!-- B --><br>')->contents->first->prepend_content(' A')->root;
+  # "<!-- Test 123 --><br>"
+  $dom->parse('<!-- 123 --><br>')
+    ->child_nodes->first->prepend_content(' Test')->root;
+
+  # "<p><i>123</i>Test</p>"
+  $dom->parse('<p>Test</p>')->at('p')->prepend_content('<i>123</i>')->root;
 
 =head2 previous
 
@@ -372,18 +392,22 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 要素の前の兄弟を返却します。これは[[Mojo::DOM]]オブジェクトです。
 兄弟がいない場合は、未定義値を返却します。
 
-  # "<h1>A</h1>"
-  $dom->parse('<div><h1>A</h1><h2>B</h2></div>')->at('h2')->previous;
+  # "<h1>Test</h1>"
+  $dom->parse('<div><h1>Test</h1><h2>123</h2></div>')->at('h2')->previous;
 
-=head2 previous_sibling
+=head2 previous_node
 
-  my $sibling = $dom->previous_sibling;
+  my $sibling = $dom->previous_node;
 
 前の兄弟ノードを[[Mojo::DOM]]として返却し、もし兄弟がいなければC<undef>を返却します。
 
   # "123"
-  $dom->parse('<p>123<!-- test --><b>456</b></p>')->at('b')
-    ->previous_sibling->previous_sibling;
+  $dom->parse('<p>123<!-- Test --><b>456</b></p>')
+    ->at('b')->previous_node->previous_node;
+
+  # " Test "
+  $dom->parse('<p>123<!-- Test --><b>456</b></p>')
+    ->at('b')->previous_node->content;
 
 =head2 remove
 
@@ -392,10 +416,11 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 要素を削除して、その要素を[[Mojo::DOM]]オブジェクトとして返却します。
 
   # "<div></div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->remove;
+  $dom->parse('<div><h1>Test</h1></div>')->at('h1')->remove;
  
   # "<p><b>456</b></p>"
-  $dom->parse('<p>123<b>456</b></p>')->at('p')->contents->first->remove->root;
+  $dom->parse('<p>123<b>456</b></p>')
+    ->at('p')->child_nodes->first->remove->root;
 
 =head2 replace
 
@@ -403,8 +428,8 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 
 要素を置換します。
 
-  # "<div><h2>B</h2></div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->replace('<h2>B</h2>');
+  # "<div><h2>123</h2></div>"
+  $dom->parse('<div><h1>Test</h1></div>')->at('h1')->replace('<h2>123</h2>');
  
   # "<p><b>B</b></p>"
   $dom->parse('<p>A</p>')->at('p')->contents->[0]->replace('<b>B</b>')->root;
@@ -415,24 +440,24 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 
 ルートノードを返却します。これは[[Mojo::DOM]]オブジェクトです。
 
-=head2 siblings
-
-  my $collection = $dom->siblings;
-  my $collection = $dom->siblings('div > p');
-
-CSSセレクタにマッチするこのノードの兄弟要素を探索し、[[Mojo::DOM]]としてこれらの要素を含んでいる[[Mojo::Collection]]オブジェクトを返却します。[[Mojo::DOM::CSS]]のセレクタの項目に記述されているセレクタがサポートされます。
-
-  # 兄弟要素のタイプを列挙
-  say $dom->siblings->type;
-
-=head2 strip
-
++=head2 strip
+ 
   my $parent = $dom->strip;
+ 
+このエレメントを削除しますが、そのコンテンツを保存し、親(parent)を返却します。
+ 
+  # "<div>Test</div>"
+  $dom->parse('<div><h1>Test</h1></div>')->at('h1')->strip;
 
-そのコンテンツを保存している間、この要素削除し、親を返却します。
-
-  # "<div>A</div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->strip;
++=head2 tag
+ 
+  my $tag = $dom->tag;
+  $dom    = $dom->tag('div');
+ 
+この要素のタグ名。
+ 
+  # 子供の要素のタグ名の一覧
+  say $dom->children->map('tag')->join("\n");
 
 =head2 tap
 
@@ -448,10 +473,10 @@ CSSセレクタにマッチするこのノードの兄弟要素を探索し、[[
 テキストコンテンツのみ(子要素を含まない)を抽出します。スマートな空白のトリミングがデフォルトで有効になっています。
 
   # "foo baz"
-  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->text;
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->at('div')->text;
 
   # "foo\nbaz\n"
-  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->div->text(0);
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->at('div')->text(0);
 
 =head2 to_string
 
@@ -460,7 +485,9 @@ CSSセレクタにマッチするこのノードの兄弟要素を探索し、[[
 このノードとコンテンツをHTML/XMLに描画します。
 
   # "<b>test</b>"
-  $dom->parse('<div><b>test</b></div>')->div->b->to_string;
+  # "<b>Test</b>"
+  $dom->parse('<div><b>Test</b></div>')->at('div b')->to_string;
+
 
 =head2 tree
 
@@ -473,12 +500,9 @@ CSSセレクタにマッチするこのノードの兄弟要素を探索し、[[
 =head2 type
 
   my $type = $dom->type;
-  say $dom->children->type;
 
-この要素のタイプ。
-
-  # 子要素のタイプを列挙する
-  say $dom->children->pluck('type');
+このノードのタイプ、通常はC<cdata>, C<comment>, C<doctype>, C<pi>, C<raw>,
+C<root>, C<tag> or C<text>。
 
 =head2 wrap
 
@@ -486,17 +510,17 @@ CSSセレクタにマッチするこのノードの兄弟要素を探索し、[[
 
 HTML/XMLの断片をこのノードの周囲にラップします。もっとも内側の要素の最後の子として、それを配置します。
 
-  # "<p>B<b>A</b></p>"
-  $dom->parse('<b>A</b>')->at('b')->wrap('<p>B</p>')->root;
+  # "<p>123<b>Test</b></p>"
+  $dom->parse('<b>Test</b>')->at('b')->wrap('<p>123</p>')->root;
 
-  # "<div><p><b>A</b></p>B</div>"
-  $dom->parse('<b>A</b>')->at('b')->wrap('<div><p></p>B</div>')->root;
+  # "<div><p><b>Test</b></p>123</div>"
+  $dom->parse('<b>Test</b>')->at('b')->wrap('<div><p></p>123</div>')->root;
 
-  # "<p><b>A</b></p><p>B</p>"
-  $dom->parse('<b>A</b>')->at('b')->wrap('<p></p><p>B</p>')->root;
+  # "<p><b>Test</b></p><p>123</p>"
+  $dom->parse('<b>Test</b>')->at('b')->wrap('<p></p><p>123</p>')->root;
 
-  # "<p><b>A</b></p>"
-  $dom->parse('<p>A</p>')->at('p')->contents->first->wrap('<b>')->root;
+  # "<p><b>Test</b></p>"
+  $dom->parse('<p>Test</p>')->at('p')->child_nodes->first->wrap('<b>')->root;
 
 =head2 wrap_content
 
@@ -504,11 +528,11 @@ HTML/XMLの断片をこのノードの周囲にラップします。もっとも
 
 HTML/XMLの断片をこのノードのコンテンツの周囲にラップします。もっとも内側の要素の最後の子供として、それを配置します。
 
-  # "<p><b>BA</b></p>"
-  $dom->parse('<p>A<p>')->at('p')->wrap_content('<b>B</b>')->root;
+  # "<p><b>123Test</b></p>"
+  $dom->parse('<p>Test<p>')->at('p')->wrap_content('<b>123</b>')->root;
 
-  # "<p><b>A</b></p><p>B</p>"
-  $dom->parse('<b>A</b>')->wrap_content('<p></p><p>B</p>');
+  # "<p><b>Test</b></p><p>123</p>"
+  $dom->parse('<b>Test</b>')->wrap_content('<p></p><p>123</p>');
 
 =head2 xml
 
@@ -520,14 +544,6 @@ HTML/XMLの断片をこのノードのコンテンツの周囲にラップしま
 デフォルトでは、構築の過程で
 自動的に、検知されます。
 
-=head1 オートロード
-
-上記のメソッドに加えて、多くの子要素はオブジェクトメソッドとして自動的に利用可能です。それらは、要素の数に応じて[[Mojo::DOM]]あるいは[[Mojo::Collection]]オブジェクトを返却します。より強力で一定の結果を取得する場合は、C<children>を使用してください。
-
-  say $dom->p->text;
-  say $dom->div->[23]->text;
-  say $dom->div->text;
-
 =head1 演算子
 
 [[Mojo::DOM]]は次の演算子をオーバーロードしています。
@@ -536,10 +552,10 @@ HTML/XMLの断片をこのノードのコンテンツの周囲にラップしま
 
   my @nodes = @$dom;
 
-C<contents>の別名。
+C<child_nodes>の別名。
 
-  # "<!-- test -->"
-  $dom->parse('<!-- test --><b>123</b>')->[0];
+  # "<!-- Test -->"
+  $dom->parse('<!-- Test --><b>123</b>')->[0];
 
 =head2 ブール
 
@@ -554,12 +570,12 @@ C<contents>の別名。
 C<attr>の別名。
 
   # "test"
-  $dom->parse('<div id="test">A</div>')->at('div')->{id};
+  $dom->parse('<div id="test">Test</div>')->at('div')->{id};
 
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
