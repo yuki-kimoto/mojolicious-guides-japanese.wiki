@@ -113,7 +113,7 @@ HTTPメッセージのために適切に日付を描画します。
 
   my $str = "$date";
 
-[[to_string]]のエイリアス。
+C<to_string>のエイリアス。
 
 =head1 参考
 
