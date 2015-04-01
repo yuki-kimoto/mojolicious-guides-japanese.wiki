@@ -22,11 +22,12 @@ Mojo::Date - HTTP 1.1 日付コンテナ
 
 =head1 説明
 
-L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装しています。
-
-  Sun, 06 Nov 1994 08:49:37 GMT  ; RFC 822, updated by RFC 1123
-  Sunday, 06-Nov-94 08:49:37 GMT ; RFC 850, obsoleted by RFC 1036
-  Sun Nov  6 08:49:37 1994       ; ANSI C's asctime() format
+L<Mojo::Date>は、
+L<RFC 7230|http://tools.ietf.org/html/rfc7230>、
+L<RFC 7231|http://tools.ietf.org/html/rfc7231>、
+L<RFC 3339|http://tools.ietf.org/html/rfc3339>
+に基づいた
+HTTPの日付と時刻の関数を実装しています。
 
 =head1 属性
 
@@ -37,7 +38,7 @@ L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装し
   my $epoch = $date->epoch;
   $date     = $date->epoch(784111777);
 
-エポック秒。
+エポック秒。デフォルトは、現在の時刻です。
 
 =head1 メソッド
 
@@ -59,6 +60,7 @@ L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装し
 
   # Epoch
   say Mojo::Date->new('784111777')->epoch;
+  say Mojo::Date->new('784111777.21')->epoch;
 
   # RFC 822/1123
   say Mojo::Date->new('Sun, 06 Nov 1994 08:49:37 GMT')->epoch;
@@ -69,11 +71,33 @@ L<Mojo::Date>はRFC 2616によるHTTP 1.1の日付と時刻の関数を実装し
   # Ansi C asctime()
   say Mojo::Date->new('Sun Nov  6 08:49:37 1994')->epoch;
 
+  # RFC 3339
+  say Mojo::Date->new('1994-11-06T08:49:37Z')->epoch;
+  say Mojo::Date->new('1994-11-06T08:49:37')->epoch;
+  say Mojo::Date->new('1994-11-06T08:49:37.21Z')->epoch;
+  say Mojo::Date->new('1994-11-06T08:49:37+01:00')->epoch;
+  say Mojo::Date->new('1994-11-06T08:49:37-01:00')->epoch;
+
+=head2 to_datetime
+
+  my $str = $date->to_datetime;
+
+L<RFC 3339|http://tools.ietf.org/html/rfc3339>の日付と時刻を描画する。
+
+  # "1994-11-06T08:49:37Z"
+  Mojo::Date->new(784111777)->to_datetime;
+
+  # "1994-11-06T08:49:37.21Z"
+  Mojo::Date->new(784111777.21)->to_datetime;
+
 =head2 to_string
 
   my $str = $date->to_string;
 
 HTTPメッセージのために適切に日付を描画します。
+
+  # "Sun, 06 Nov 1994 08:49:37 GMT"
+  Mojo::Date->new(784111777)->to_string;
 
 =head1 演算子
 
@@ -95,6 +119,6 @@ HTTPメッセージのために適切に日付を描画します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
