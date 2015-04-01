@@ -40,7 +40,7 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
     my ($client, $handle) = @_;
   });
 
-接続が確立されたとき一度だけ安全に発行されます。
+接続が確立されたとき一度だけ発行されます。
 
 =head2 error
 
@@ -72,62 +72,91 @@ Mojo::IOLoop::Client - 非同期のTCPクライアント
 
   $client->connect(address => '127.0.0.1', port => 3000);
 
-リモートホストに対してTCPコネクションを開きます。 TLSのサポートはL<IO::Socket::SSL> (1.84+) に、IPv6のサポートはL<IO::Socket::INET6>(0.20+) に依存していることに注意してください。
+リモートホストに対してTCPコネクションを開きます。 
+ノンブロッキングの名前解決は、L<Net::DNS::Native> (0.15+)と
+L<IO::Socket::Socks> (0.64)のSOCKS5に
+、IPv6のサポートはL<IO::Socket::INET6>(0.20+) に、
+TLSのサポートはL<IO::Socket::SSL> (1.94+)に
+依存していることに注意してください。
 
 下記のオプションが現在利用できます。
 
 =over 4
 
-=item C<address>
+=item address
 
   address => 'mojolicio.us'
 
-接続先のアドレス、あるいはホスト名。
+接続先のアドレス、あるいはホスト名。デフォルトは、C<127.0.0.1>。
 
-=item C<handle>
+=item handle
 
   handle => $handle
 
 すでに準備されているハンドルを使用します。
 
-=item C<local_address>
+=item local_address
 
   local_address => '127.0.0.1'
 
 バインドされるローカルアドレス
 
-=item C<port>
+=item port
 
   port => 80
 
 接続先のポート。デフォルトはC<80>。C<tls>オプションがあればC<443>。
 
-=item C<timeout>
+=item socks_address
+
+  socks_address => '127.0.0.1'
+
+コネクションが利用するSOCKS5プロキシサーバーのアドレス、あるいはホスト名。
+
+=item socks_pass
+
+  socks_pass => 'secr3t'
+
+SOCKS5認証が利用するパスワード。
+
+=item socks_port
+
+  socks_port => 9050
+
+接続に利用するSOCKS5プロキシサーバーのポート。
+
+=item socks_user
+
+  socks_user => 'sri'
+
+SOCKS5認証が利用するユーザー名。
+
+=item timeout
 
   timeout => 15
 
 確立されつつある接続がキャンセルされるまでの最大の秒数。
 デフォルトはC<10>。
 
-=item C<tls>
+=item tls
 
   tls => 1
 
 TLSを有効にする。
 
-=item C<tls_ca>
+=item tls_ca
 
   tls_ca => '/etc/tls/ca.crt'
 
 TLS認証局ファイルへのパス。 ホスト名の検査も有効になります。
 
-=item C<tls_cert>
+=item tls_cert
 
   tls_cert => '/etc/tls/client.crt'
 
 TLS証明書ファイルへのパス。
 
-=item C<tls_key>
+=item tls_key
 
   tls_key => '/etc/tls/client.key'
 
@@ -139,6 +168,6 @@ TLSキーファイルへのパス。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
