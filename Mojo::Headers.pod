@@ -25,7 +25,10 @@ Mojo::Headers - ヘッダ
 
 =head1 説明
 
-[[Mojo::Headers]] はRFC 2616で説明されたHTTPヘッダのコンテナです。
+[[Mojo::Headers]] は
+L<RFC 7230|http://tools.ietf.org/html/rfc7230>と
+L<RFC 7231|http://tools.ietf.org/html/rfc7231>
+に基づいたHTTPヘッダのコンテナです。
 
 =head1 属性
 
@@ -36,7 +39,16 @@ Mojo::Headers - ヘッダ
   my $size = $headers->max_line_size;
   $headers = $headers->max_line_size(1024);
 
-最大ラインバイトサイズ。デフォルトはC<MOJO_MAX_LINE_SIZE>の値か、C<10240>です。
+最大ラインバイトサイズ。デフォルトはC<MOJO_MAX_LINE_SIZE>の値か、C<8192> (8KB)です。
+
+=head2 max_lines
+
+  my $num  = $headers->max_lines;
+  $headers = $headers->max_lines(200);
+
+ヘッダーの行の最大数。デフォルトは、
+C<MOJO_MAX_LINES>環境変数の値、
+あるいはC<100>。
 
 =head1 メソッド
 
@@ -78,11 +90,18 @@ C<Accept-Language> ヘッダへのショートカット。
 
 C<Accept-Ranges> ヘッダへのショートカット。
 
+=head2 access_control_allow_origin
+
+  my $origin = $headers->access_control_allow_origin;
+  $headers   = $headers->access_control_allow_origin('*');
+
+C<Access-Control-Allow-Origin>ヘッダのショートカット。
+L<Cross-Origin Resource Sharing|http://www.w3.org/TR/cors/>より。
+
 =head2 add
 
   $headers = $headers->add(Foo => 'one value');
   $headers = $headers->add(Foo => 'first value', 'second value');
-  $headers = $headers->add(Foo => ['first line', 'second line']);
 
 1行または複数のヘッダ行を追加します。
 
@@ -167,12 +186,26 @@ C<Content-Disposition> ヘッダへのショートカット。
 
 C<Content-Encoding>ヘッダのショートカット。
 
+=head2 content_language
+
+  my $language = $headers->content_language;
+  $headers     = $headers->content_language('en');
+
+C<Content-Language>ヘッダのショートカット.
+
 =head2 content_length
 
   my $content_length = $headers->content_length;
   $headers           = $headers->content_length(4000);
 
 C<Content-Length> ヘッダへのショートカット。
+
+=head2 content_location
+
+  my $location = $headers->content_location;
+  $headers     = $headers->content_location('http://127.0.0.1/foo');
+
+C<Content-Location>ヘッダのショートカット.
 
 =head2 content_range
 
@@ -181,10 +214,18 @@ C<Content-Length> ヘッダへのショートカット。
 
 C<Content-Range> ヘッダへのショートカット。
 
+=head2 content_security_policy
+
+  my $policy = $headers->content_security_policy;
+  $headers   = $headers->content_security_policy('default-src https:');
+
+C<Content-Security-Policy>ヘッダのショートカット。
+L<Content Security Policy 1.0|http://www.w3.org/TR/CSP/>より。
+
 =head2 content_type
 
   my $content_type = $headers->content_type;
-  $headers         = $headers->content_type('text/plain');
+  $headers = $headers->etag('"abc321"');
 
 C<Content-Type> ヘッダへのショートカット。
 
@@ -246,7 +287,6 @@ C<Expires>ヘッダへのショートカット。
 my $value = $headers->header('Foo');
 $headers  = $headers->header(Foo => 'one value');
 $headers  = $headers->header(Foo => 'first value', 'second value');
-$headers  = $headers->header(Foo => ['first line', 'second line']);
 
 現在のヘッダの値を取得または置換します。
 
@@ -264,6 +304,13 @@ C<Host> ヘッダへのショートカット。
 
 C<If-Modified-Since> ヘッダへのショートカット。
 
+=head2 if_none_match
+
+  my $etag = $headers->if_none_match;
+  $headers = $headers->if_none_match('"abc321"');
+
+C<If-None-Match>ヘッダのショートカット。
+
 =head2 is_finished
 
   my $bool = $headers->is_finished;
@@ -274,7 +321,7 @@ C<If-Modified-Since> ヘッダへのショートカット。
 
   my $bool = $headers->is_limit_exceeded;
 
-ヘッダがC<max_line_size>を超えたかどうかをチェックします。
+ヘッダがC<max_line_size>あるいはC<max_lines>を超えたかどうかをチェックします。
 
 =head2 last_modified
 
@@ -287,7 +334,7 @@ C<Last-Modified> ヘッダへのショートカット。
 
   my $leftovers = $headers->leftovers;
 
-残り物。(訳注: ヘッダを含む HTTP 内容をパースした際の、ヘッダ以外の部分)
+ヘッダーパーサーが、レフトオーバーしたデータを取得し、取り除きます。
 
 =head2 link
 
@@ -423,6 +470,14 @@ C<Set-Cookie> ヘッダへのショートカット。
 
 RFC 3875のC<Status> ヘッダへのショートカット。
 
+=head2 strict_transport_security
+
+  my $policy = $headers->strict_transport_security;
+  $headers   = $headers->strict_transport_security('max-age=31536000');
+
+C<Strict-Transport-Security>ヘッダのショートカット。
+L<RFC 6797|http://tools.ietf.org/html/rfc6797>より。
+
 =head2 te
 
   my $te   = $headers->te;
@@ -436,7 +491,7 @@ C<TE>ヘッダのショートカット。
   my $multi  = $headers->to_hash(1);
 
 ヘッダをハッシュとして整形します。
-複数行の値を、入れ子になった配列リファレンスをとして
+複数行の値を、配列リファレンスをとして
 出力することはデフォルトでは、無効になっています。
 
   say $headers->to_hash->{DNT};
@@ -493,6 +548,6 @@ C<WWW-Authenticate> ヘッダへのショートカット。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
