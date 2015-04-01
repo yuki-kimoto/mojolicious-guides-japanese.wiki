@@ -85,7 +85,8 @@ Mojo::IOLoop::Server - ノンブロッキングなTCPサーバー
   my $id = $loop->listen(port => 3000);
 
 新しいリッスン(listen)ソケットを生成します。
-TLSのサポートはL<IO::Socket::SSL>(1.84+) にIPv6のサポートはL<IO::Socket::INET6> (0.20+)
+TLSのサポートはL<IO::Socket::SSL>
+(1.94+)
 に依存していることに注意してください。
 
 下記のオプションが現在利用できます。
@@ -97,6 +98,7 @@ TLSのサポートはL<IO::Socket::SSL>(1.84+) にIPv6のサポートはL<IO::So
   address => '127.0.0.1'
 
 リッスンするローカルアドレス。デフォルトはすべてをリッスンします。
+デフォルトは、C<0.0.0.0>。
 
 =item C<backlog>
 
@@ -154,7 +156,11 @@ TLSバリフィケーションモード。デフォルトはC<0x03>.
 
 =back
 
+=head2 port
 
+  my $port = $server->port;
+
+このサーバーがリッスンしているポートを取得する。
 
 =head2 start
 
@@ -172,6 +178,6 @@ TLSバリフィケーションモード。デフォルトはC<0x03>.
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolciious 5.03を反映)
+(Mojolciious 6.05を反映)
 
 =cut
