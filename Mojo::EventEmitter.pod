@@ -70,13 +70,6 @@ C<error>イベントを購読します。
 
 イベントを安全に発行し、失敗した場合はC<error>イベントを発行します。
 
-=head2 emit_safe
-
-  $e = $e->emit_safe('foo');
-  $e = $e->emit_safe('foo', 123);
-
-安全にイベントを発行し、失敗した場合はC<error>イベントを発行します。
-
 =head2 has_subscribers
 
   my $bool = $e->has_subscribers('foo');
@@ -130,6 +123,6 @@ C<MOJO_EVENTEMITTER_DEBUG>環境変数を設定すれば、
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
