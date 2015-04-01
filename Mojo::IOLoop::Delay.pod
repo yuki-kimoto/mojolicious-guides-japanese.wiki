@@ -78,11 +78,18 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 
 =head2 ioloop
 
-  my $ioloop = $delay->ioloop;
-  $delay     = $delay->ioloop(Mojo::IOLoop->new);
+  my $loop = $delay->ioloop;
+  $delay   = $delay->ioloop(Mojo::IOLoop->new);
 
 コントロールのためのループオブジェクト。
 デフォルトはグローバルな[[Mojo::IOLoop]]のシングルトン。
+
+=head2 remaining
+
+  my $remaining = $delay->remaining;
+  $delay        = $delay->remaining([]);
+
+チェーンでC<steps>を残す。
 
 =head1 メソッド
 
@@ -95,12 +102,15 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
   my $cb = $delay->begin($offset);
   my $cb = $delay->begin($offset, $len);
 
-アクティブなイベントのカウンターをインクリメントします。
-返却されるコールバックは、アクティブなイベントのカウントを
-デクリメントするのに利用することができます。
-コールバックに渡された引数は、次のステップ、あるいはC<finish>メソッドに
-正しい順番でキューに送られます。
-最初の引数はデフォルトでは無視されます。
+アクティブなイベントのカウンターをインクリメント
+することによって、アクティブなイベントを指示します。
+
+返却されるコールバックは、
+イベントが完了するときに、呼び出される必要があります。
+このとき、アクティブなイベントのカウントを、再びデクリメントします。
+
+すべてのコールバックが呼び出され、アクティブイベントカウンタ
+がゼロに到達したｔき、C<steps>が続きます。
 
   # 最初のものを除いてすべての引数をキャプチャ(呼び出し)
   my $delay = Mojo::IOLoop->delay(sub {
@@ -109,7 +119,12 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
   });
   Mojo::IOLoop->client({port => 3000} => $delay->begin);
   $delay->wait;
- 
+
+返却されるコールバックに渡された引数は、与えられたオフセットと長さで、
+分割されます。デフォルトのオフセットはC<1>で長さは持ちません。
+引数はC<begin>が呼び出されるのと同じ順序で、結び付けられ、
+次のステップかC<finish>イベントへ一緒に渡されます。
+
   # すべての引数をキャプチャ
   my $delay = Mojo::IOLoop->delay(sub {
     my ($delay, $loop, $err, $stream) = @_;
@@ -126,6 +141,15 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
   Mojo::IOLoop->client({port => 3000} => $delay->begin(1, 1));
   $delay->wait;
 
+  # キャプチャして、引数を結合する
+  my $delay = Mojo::IOLoop->delay(sub {
+    my ($delay, $three_err, $three_stream, $four_err, $four_stream) = @_;
+    ...
+  });
+  Mojo::IOLoop->client({port => 3000} => $delay->begin);
+  Mojo::IOLoop->client({port => 4000} => $delay->begin);
+  $delay->wait;
+
 =head2 data
 
   my $hash = $delay->data;
@@ -138,6 +162,9 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
   # 値を削除
   my $foo = delete $delay->data->{foo};
 
+  # 複数の値を一度に代入
+  $delay->data(foo => 'test', bar => 23);
+
 =head2 pass
 
   $delay = $delay->pass;
@@ -147,14 +174,6 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 
   # 長いバージョン
   $delay->begin(0)->(@args);
-
-=head2 remaining
-
-  my $remaining = $delay->remaining;
-  $delay        = $delay->remaining([]);
-
-チェーンの中のC<steps>を残す。
-循環参照を防ぐための外側のオブジェクトを保存します。
 
 =head2 steps
 
@@ -170,7 +189,7 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 ゼロに達し、コールバックが実行されます。
 アクティブなイベントカンタをインクリメントすることによって、遅らされることがなければ、
 最初のコールバックは、次のリアクターのティックの間に自動的に実行されます。
-このチェーンはコールバックがなくなるまで、継続します。
+このチェーンはC<remaining>コールバックがなくなるまで、継続します。
 コールバックがアクティブイベントカウンタをインクリメントしないなら、
 コールバックの中で、エラーが発生します。
 
@@ -181,16 +200,10 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 C<ioloop>を開始し、C<error>かC<finish>イベントが発行されるとすぐに再び停止します。
 C<ioloop>がすでに実行されていたときは、何もしません。
 
-  # ポータブルに同期するためにひとつのステップを使う
-  $delay->steps(sub {
-    my ($delay, @args) = @_;
-    ...
-  })->wait;
-
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
