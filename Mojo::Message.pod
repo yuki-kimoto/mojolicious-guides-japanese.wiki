@@ -19,7 +19,14 @@ Mojo::Message - HTTPメッセージの基底クラス
 
 =head1 説明
 
-[[Mojo::Message]]は、RFC 2616とRFC 2388で説明されているHTTPメッセージの抽象基底クラスです。
+[[Mojo::Message]]は、
+L<RFC 7230|http://tools.ietf.org/html/rfc7230>、
+L<RFC 7231|http://tools.ietf.org/html/rfc7231>、
+L<RFC 2388|http://tools.ietf.org/html/rfc2388>、
+に基づく、
+[[Mojo::Message::Request]]や
+[[Mojo::Message::Response]]などの
+HTTPメッセージの抽象基底クラスです。
 
 =head1 イベント
 
@@ -79,14 +86,27 @@ Mojo::Message - HTTPメッセージの基底クラス
   my $charset = $msg->default_charset;
   $msg        = $msg->default_charset('UTF-8');
 
-フォームのデータを解析するためのデフォルトの文字セット。デフォルトはC<UTF-8>です。
+C<text>と、
+C<application/x-www-form-urlencoded>、C<multipart/form-data> message body
+を抽出するときに利用される
+デフォルトの文字セット。
+デフォルトはC<UTF-8>です。
+
+=head2 max_line_size
+
+  my $size = $msg->max_line_size;
+  $msg     = $msg->max_line_size(1024);
+
+スタートラインの最大バイトサイズ。
+デフォルトは、C<MOJO_MAX_LINE_SIZE>環境変数の値、
+あるいはC<8192> (8KB)。
 
 =head2 max_message_size
 
   my $size = $msg->max_message_size;
   $msg     = $msg->max_message_size(1024);
 
-最大メッセージバイトサイズ。デフォルトはC<MOJO_MAX_MESSAGE_SIZE>環境変数の値かC<10485760>です。
+最大メッセージバイトサイズ。デフォルトはC<MOJO_MAX_MESSAGE_SIZE>環境変数の値かC<16777216> (16MB)です。
 この値を増加させることは、大幅にメモリ使用率を増やすということに注意してください。
 たとえばC<body_params>, C<dom>, C<json>メソッドでかなり大きなメッセージボディの
 解析を試すようにしてください。
@@ -153,12 +173,13 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 
 =head2 cookie
 
-  my $foo         = $msg->cookie('foo');
-  my @foo         = $msg->cookie('foo');
-  my ($foo, $bar) = $msg->cookie(['foo', 'bar']);
+  my $cookie = $msg->cookie('foo');
 
 メッセージのクッキーにアクセスします。
 通常は[[Mojo::Cookie::Request]]か[[Mojo::Cookie::Response]]オブジェクトです。
+もし同じ名前で共有されている複数のクッキーがあり、
+最後のひとつより多くの値にアクセスしたい場合は、
+C<every_cookie>を使うことができます。
 このメソッドはすべてのデータをキャッシュするので、
 すべてのヘッダーが到着する前によびだしてはいけない
 ということに注意してください。
@@ -175,7 +196,7 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
   my $dom        = $msg->dom;
   my $collection = $msg->dom('a[href]');
 
-コンテンツを[[Mojo::DOM]]オブジェクトに変換します。
+C<text>からメッセージボディを取り出し、コンテンツを[[Mojo::DOM]]オブジェクトに変換します。
 オプションでセレクタを与えるとすぐにC<find>を実行し、
 集合を返却します。これは[[Mojo::Collection]]オブジェクトです。
 このメソッドはすべてのデータをキャッシュするので、
@@ -184,20 +205,50 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 メッセージボデ全体が
 メモリ上にロードされるので、
 大きすぎないようにする必要があります。
+デフォルトで16MBの制限があります。
 
   # "find"をすぐに実行
-  say $msg->dom('h1, h2, h3')->pluck('text');
+  say $msg->dom('h1, h2, h3')->map('text')->join("\n");
 
   # それ以外はMojo::DOMが提供するものを使う
   say $msg->dom->at('title')->text;
-  say $msg->dom->html->body->children->type->uniq;
+  say $msg->dom->at('body')->children->map('tag')->uniq->join("\n");
 
 =head2 error
 
   my $err = $msg->error;
-  $msg    = $msg->error({message => 'Parser error', advice => 500});
+  $msg    = $msg->error({message => 'Parser error'});
 
-メッセージのエラー。
+エラーメッセージを取得、設定します。
+C<undef>という戻り値は、エラーが無かったことを意味します。
+
+  # 接続エラー、あるいは解析エラー
+  $msg->error({message => 'Connection refused'});
+
+  # 4xx/5xx レスポンス
+  $msg->error({message => 'Internal Server Error', code => 500});
+
+=head2 every_cookie
+
+  my $cookies = $msg->every_cookie('foo');
+
+C<cookie>と似ていますが、同じ名前で共有されている、
+すべてのメッセージクッキーを、配列のリファレンスとして
+取得します。
+
+  # 最初のクッキーの値を取得
+  say $msg->every_cookie('foo')->[0]->value;
+
+=head2 every_upload
+
+  my $uploads = $msg->every_upload('foo');
+
+C<upload>と似ていますが、同じ名前で共有されている
+すべてのファイルアップロードを配列のリファレンスとして、
+取得します。
+
+  # 最初にアップロードされたファイルの内容を取得
+  say $msg->every_upload('foo')->[0]->asset->slurp;
 
 =head2 extract_start_line
 
@@ -238,7 +289,8 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 
 =head2 header_size
 
-  my $size = $msg->header_size;
+  # 長いバージョン
+  my $headers = $msg->content->headers;
 
 ヘッダーのバイトサイズ。
 
@@ -268,32 +320,17 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
   my $value = $msg->json('/foo/bar');
 
 可能であれば[[Mojo::JSON]]を使ってJSONのメッセージボディを直接でコードします。
-またそうでなければ、未定義値を返却します。
+C<undef>という戻り値は、生のC<null>あるいは、デコードが失敗したことを意味します。
 オプションとして、[[Mojo::JSON::Pointer]]を使って、JSONポインタで特定の値を抽出することができます。
+
 このメソッドはすべてのデータをキャッシュするので、
 完全なメッセージボディが到着するまで、呼び出してはいけません。
 メッセージボデ全体がメモリ上にロードされるので、
 大きすぎないようにする必要があります。
-これにはデフォルトで10BMの制限があります。
+これにはデフォルトで16BMの制限があります。
 
-  # JSONの値の抽出
-  say $msg->json->{foo}{bar}[23];
-  say $msg->json('/foo/bar/23');
-
-=head2 param
-
-  my @names       = $msg->param;
-  my $foo         = $msg->param('foo');
-  my @foo         = $msg->param('foo');
-  my ($foo, $bar) = $msg->param(['foo', 'bar']);
-
-C<POST>のパラメーターにアクセスします。
-このメソッドはすべてのデータをキャッシュするので、
-完全なメッセージボディが到着する前に呼び出さないように
-注意する必要があります。
-メッセージボデ全体がメモリ上にロードされるので、
-大きすぎないようにする必要があります。
-これにはデフォルトで10BMの制限があります。
+  # POSTパラメータ名と値を取得
+  my $hash = $msg->body_params->to_hash;
 
 =head2 parse
 
@@ -321,12 +358,13 @@ C<body>を取り出して、キャラクターセットが[[Mojo::Content]]のC<
 
 =head2 upload
 
-  my $foo         = $msg->upload('foo');
-  my @foo         = $msg->upload('foo');
-  my ($foo, $bar) = $msg->upload(['foo', 'bar']);
+  my $upload = $msg->upload('foo');
 
 C<multipart/form-data>でアップロードされたファイルにアクセスします。
 通常は[[Mojo::Upload]]です。
+もし同じ名前で共有される複数のアップロードがあるなら、
+最後のひとつの値より多くの値にアクセスしたい場合は、
+C<every_upload>を使ってください。
 このメソッドはすべてのデータをキャッシュするので、
 完全なメッセージボディが到着する前に呼び出さないように
 注意する必要があります。
@@ -341,10 +379,13 @@ C<multipart/form-data>でアップロードされたファイルにアクセス�
 C<multipart/form-data>アップロードされたすべてのファイル。
 通常は[[Mojo::Upload]]オブジェクトです。
 
+  # すべてのアップロードの名前
+  say $_->name for @{$msg->uploads};
+
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
