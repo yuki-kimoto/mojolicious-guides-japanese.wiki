@@ -30,7 +30,12 @@ Mojo::Message::Request - HTTPリクエストのコンテナ
 
 =head1 説明
 
-[[Mojo::Message::Request]]はRFC 2616とRFC 2817で説明されている
+[[Mojo::Message::Request]]は、
+L<RFC 7230|http://tools.ietf.org/html/rfc7230>、
+L<RFC 7231|http://tools.ietf.org/html/rfc7231>、
+L<RFC 7235|http://tools.ietf.org/html/rfc7235>、
+L<RFC 2817|http://tools.ietf.org/html/rfc2817>、
+に基づいた
 HTTPリクエストのコンテナです。
 
 =head1 属性
@@ -66,9 +71,9 @@ HTTPリクエストメソッド。デフォルトはC<GET>。
 HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 
   # リクエストの情報を取得
-  say $req->url->to_abs->userinfo;
-  say $req->url->to_abs->host;
-  say $req->url->to_abs->path;
+  my $info = $req->url->to_abs->userinfo;
+  my $host = $req->url->to_abs->host;
+  my $path = $req->url->to_abs->path;
 
 =head2 reverse_proxy
 
@@ -97,6 +102,19 @@ HTTPのリクエストURL。デフォルトは[[Mojo::URL]]オブジェクト。
 リクエストのクッキーにアクセスします。通常は[[Mojo::Cookie::Request]]オブジェクトです。
 
   say $req->cookies->[1]->value;
+
+  # Names of all cookies
+  say $_->name for @{$req->cookies};
+
+=head2 every_param
+
+  my $values = $req->every_param('foo');
+
+c<param>と似ていますが、同じ名前で共有されるすべての値を、
+配列のリファレンスとして返却します。
+
+  # 最初の値を取得
+  say $req->every_param('foo')->[0];
 
 =head2 extract_start_line
 
@@ -137,29 +155,37 @@ C<XMLHttpRequest>の値をあらわすためのC<X-Requested-With>ヘッダー�
 
 =head2 param
 
-  my @names       = $req->param;
-  my $foo         = $req->param('foo');
-  my @foo         = $req->param('foo');
-  my ($foo, $bar) = $req->param(['foo', 'bar']);
+  my $value = $req->param('foo');
 
+クエリ文字列とC<application/x-www-form-urlencoded>、C<multipart/form-data>メッセージボディ
+を解析して
 C<GET>とC<POST>のパラメーターにアクセスします。
+もし同じ名前で共有される複数の値があり、
+最後のひとつより多くの値にアクセスしたい場合は、
+C<every_param>を使用することができます。
 このメソッドはすべてのデータをキャッシュするので、
 完全なリクエストボディが到着する前に呼び出さないように
 注意する必要があります。
 リクエストボディの各部分は、POSTパラメーターを解析するために、
 メモリ上に展開されるので、大きすぎないようにする必要があります。
-これには、デフォルトで10MBの制限があります。
+これには、デフォルトで16MBの制限があります。
 
 =head2 params
 
   my $params = $req->params;
 
-すべてのC<GET>とC<POST>のパラメーター。通常はは[[Mojo::Parameters]]オブジェクト。
+クエリ文字列とC<application/x-www-form-urlencoded>、C<multipart/form-data>メッセージボディ
+を解析して、
+すべてのC<GET>とC<POST>のパラメーターを取得します。通常はは[[Mojo::Parameters]]オブジェクト。
 このメソッドはすべてのデータをキャッシュするので、
 完全なリクエストボディが到着する前に呼び出さないように
 注意する必要があります。
 リクエストボディの各部分は、POSTパラメーターを解析するために、
 メモリ上に展開されるので、大きすぎないようにする必要があります。
+これには、デフォルトで16MBの制限があります。
+
+  # パラメーター名と値を取得
+  my $hash = $req->params->to_hash;
 
 =head2 parse
 
@@ -193,6 +219,6 @@ HTTPリクエストの断片、あるいは環境のハッシュを解析しま�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
