@@ -10,66 +10,86 @@ Mojo::Loader - ローダー
 
 =head1 使い方
 
-  use Mojo::Loader;
+  use Mojo::Loader qw(data_section find_modules load_class);
 
   # 名前空間の中のモジュールを探す
-  my $loader = Mojo::Loader->new;
-  for my $module (@{$loader->search('Some::Namespace')}) {
+  for my $module (find_modules 'Some::Namespace') {
 
     # 安全にロードする
-    my $e = $loader->load($module);
+    my $e = load_class $module;
     warn qq/Loading "$module" failed: $e/ if ref $e;
 
     # DATAセクションからファイルを抽出する
-    say $loader->data($module, 'some_file.txt');
+    say data_section($module, 'some_file.txt');
   }
 
 =head1 説明
 
 [[Mojo::Loader]]はクラスのローダーとプラグインのフレームワークです。
+モジュールの探索とクラスのロードとは別に、
+複数のファイルを、クラスのC<DATA>セクションに保存することもできます。
+これは、個別にアクセス可能です。
 
-=head1 メソッド
+  package Foo;
 
-[[Mojo::Loader]]は[[Mojo::Base]]のすべてのメソッドを実装しており、
-次の新しいメソッドを実装しています。
+  1;
+  __DATA__
 
-=head2 data
+  @@ test.txt
+  This is the first file.
 
-  my $all   = $loader->data('Foo::Bar');
-  my $index = $loader->data('Foo::Bar', 'index.html');
+  @@ test2.html (base64)
+  VGhpcyBpcyB0aGUgc2Vjb25kIGZpbGUu
+
+  @@ test
+  This is the
+  third file.
+
+それぞれのファイルはC<@@>で始まるヘッダを持ち、
+その後にファイル名と、そのコンテンツのデコードのためのオプションの指示が続きます。
+現在はBase64エンコーディングがサポートされています。
+これはバイナリデータの保存のためにとても便利です。
+
+=head1 関数
+
+[[Mojo::Loader]]は[[Mojo::Base]]の関数を実装しており、
+個別にインポート可能です。
+
+=head2 data_section
+
+  my $all   = data_section 'Foo::Bar';
+  my $index = data_section 'Foo::Bar', 'index.html';
 
 クラスのC<DATA>セクションから埋め込まれたファイルを抽出します。
 最初にアクセスされたときに、すべてのファイルがキャッシュされます。
 
-  say for keys %{$loader->data('Foo::Bar')};
+  say for keys %{data_section 'Foo::Bar'};
 
-=head2 is_binary
+=head2 file_is_binary
 
-  my $bool = $loader->is_binary('Foo::Bar', 'test.png');
+  my $bool = file_is_binary 'Foo::Bar', 'test.png';
 
 クラスのC<DATA>セクション埋め込まれたファイルがBase64エンコードされているかをチェックします。
 
-=head2 load
+=head2 find_modules
 
-  my $e = $loader->load('Foo::Bar');
+  my @modules = find_modules 'MyApp::Namespace';
+
+再起せずに、名前空間の中にあるモジュールを検索します。
+
+=head2 load_class
 
 クラスをロードし、例外をキャッチします。
 すでにロードされているかを見るためにC<new>によってチェックされることに注意してください。
 
-  if (my $e = $loader->load('Foo::Bar')) {
+  if (my $e = load_class 'Foo::Bar') {
     die ref $e ? "Exception: $e" : 'Already loaded!';
   }
-
-=head2 search
-
-  my $modules = $loader->search('MyApp::Namespace');
-
-名前空間の中で再帰せずにモジュールを検索します。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
