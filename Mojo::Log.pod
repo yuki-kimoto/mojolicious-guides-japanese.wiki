@@ -18,11 +18,11 @@ Mojo::Log - シンプルなロガー
   # ログの位置ともっとも低いログレベルのカスタマイズ
   my $log = Mojo::Log->new(path => '/var/log/mojo.log', level => 'warn');
 
-  $log->debug("Why isn't this working?");
-  $log->info("FYI: it happened again");
-  $log->warn("This might be a problem");
-  $log->error("Garden variety error");
-  $log->fatal("Boom!");
+  $log->debug('Not sure what is happening here');
+  $log->info('FYI: it happened again');
+  $log->warn('This might be a problem');
+  $log->error('Garden variety error');
+  $log->fatal('Boom');
 
 =head1 説明
 
@@ -60,7 +60,7 @@ Mojo::Log - シンプルなロガー
 
   $log->format(sub {
     my ($time, $level, @lines) = @_;
-    return "[Thu May 15 17:47:04 2014] [info] I ♥ Mojolicious.\n";
+    return "[Thu May 15 17:47:04 2014] [info] I ♥ Mojolicious\n";
   });
 
 =head2 handle
@@ -74,7 +74,7 @@ Mojo::Log - シンプルなロガー
 =head2 history
 
   my $history = $log->history;
-  $log        = $log->history([[time, 'debug', 'That went wrong.']]);
+  $log        = $log->history([[time, 'debug', 'That went wrong']]);
 
 最後のいくつかのログメッセージ。
 
@@ -109,19 +109,25 @@ C<handle>によって利用されるログファイルのパス。
 [[Mojo::Log]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 append
+
+  $log->append("[Thu May 15 17:47:04 2014] [info] I ♥ Mojolicious\n");
+
+C<handle>にログメッセージを追加します。
+
 =head2 debug
 
-  $log = $log->debug('You screwed up, but that is ok.');
-  $log = $log->debug('All', 'cool!');
+  $log = $log->debug('You screwed up, but that is ok');
+  $log = $log->debug('All', 'cool');
 
-デバッグ(debug)メッセージをログ出力する。
+C<message>イベントを発生させ、デバッグ(debug)メッセージをログ出力する。
 
 =head2 error
 
-  $log = $log->error('You really screwed up this time.');
-  $log = $log->error('Wow', 'seriously!');
+  $log = $log->error('You really screwed up this time');
+  $log = $log->error('Wow', 'seriously');
 
-エラー(error)メッセージをログ出力する。
+C<message>イベントを発生させ、エラー(error)メッセージをログ出力する。
 
 =head2 fatal
 
