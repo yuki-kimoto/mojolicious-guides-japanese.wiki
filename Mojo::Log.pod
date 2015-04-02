@@ -132,16 +132,16 @@ C<message>イベントを発生させ、エラー(error)メッセージをログ
 =head2 fatal
 
   $log = $log->fatal('Its over...');
-  $log = $log->fatal('Bye', 'bye!');
+  $log = $log->fatal('Bye', 'bye');
 
-致命的な(fatal)メッセージをログ出力する。
+C<message>イベントを発生させ、致命的な(fatal)メッセージをログ出力する。
 
 =head2 info
 
-  $log = $log->info('You are bad, but you prolly know already.');
-  $log = $log->info('Ok', 'then!');
+  $log = $log->info('You are bad, but you prolly know already');
+  $log = $log->info('Ok', 'then');
 
-情報(info)メッセージをログ出力する。
+C<message>イベントを発生させ、情報(info)メッセージをログ出力する。
 
 =head2 is_level
 
@@ -161,12 +161,6 @@ C<message>イベントを発生させ、エラー(error)メッセージをログ
 
 エラー(error)ログレベルかどうかのチェック。
 
-=head2 is_fatal
-
-  my $bool = $log->is_fatal;
-
-致命的な(fatal)ログレベルかどうかのチェック。
-
 =head2 is_info
 
   my $bool = $log->is_info;
@@ -184,7 +178,7 @@ C<message>イベントを発生させ、エラー(error)メッセージをログ
   $log = $log->log(debug => 'This should work.');
   $log = $log->log(debug => 'This', 'too!');
 
-メッセージをログ出力する。
+C<message>イベントを発生させ、メッセージをログ出力する。
 
 =head2 new
 
@@ -203,6 +197,6 @@ C<message>イベントを発生させ、エラー(error)メッセージをログ
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
