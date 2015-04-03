@@ -35,16 +35,26 @@ Mojo::Server::Daemon - ノンブロッキングI/OのHTTPとWebSocketのサー�
 
 [[Mojo::Server::Daemon]]は完全な機能を持つノンブロッキングIOのHTTPとWebSocket
 のサーバーです。C<IPv6>, C<TLS>,
-コメット(ロングポーリング), キープアライブ, コネクションポーリング,
-クッキー、マルチパート、複数のイベントループをサポートしています。
+コメット(ロングポーリング), キープアライブ,
+複数のイベントループをサポートしています。
 
-オプションのモジュールとしてL<EV>(4.0+), 
-L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
+よりよいスケーラビリティ(epoll, kqueue)、ノンブロッキングの名前解決、
+SOCK5、TLSサポートも以下のモジュールによってサポートされます。
+オプションのモジュールとしてL<EV>(4.0+), L<Net::DNS::Native> (0.15+)
+L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.94+)が
 透過的にサポートされ、インストールされていれば利用されます。
-個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+個々の機能はC<MOJO_NO_NDN>、C<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 デプロイメントのレシピについてはL<Mojolicious::Guides::Cookbook>
 を見てください。
+
+=head1 シグナル
+
+[[Mojo::Server::Daemon]]プロセスは次のシグナルによって実行時にコントロール可能です。
+
+=head2 INT, TERM
+
+すぐにサーバーをシャットダウンする。
 
 =head1 イベント
 
@@ -96,10 +106,10 @@ L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 =head2 listen
 
   my $listen = $daemon->listen;
-  $daemon    = $daemon->listen(['https://localhost:3000']);
+  $daemon    = $daemon->listen(['https://127.0.0.1:8080']);
 
 ポートのリストとリッスンのためのファイル。
-デフォルトはC<http://*:3000>。
+デフォルトはC<http://*:3000>(C<http://0.0.0.0:3000>のショートカット)。
 
   # すべてのIPv4インターフェースでリッスン
   $daemon->listen(['http://*:3000']);
@@ -167,8 +177,10 @@ TLSバリフィケーションモード。デフォルトはC<0x03>。
   my $max_clients = $daemon->max_clients;
   $daemon         = $daemon->max_clients(1000);
 
+このサーバーが、新しく来る接続を受け入れを停止する前に。
+扱うことを許可する
 並列のクライアントの接続の最大数。
-デフォルトはC<1000>。
+一緒に、[[Mojo::IOLoop]]のC<max_connections>が渡されます。
 
 =head2 max_requests
 
@@ -225,7 +237,7 @@ TLSバリフィケーションモード。デフォルトはC<0x03>。
 
   # ランダムポートでリッスン
   my $id   = $daemon->listen(['http://127.0.0.1'])->start->acceptors->[0];
-  my $port = $daemon->ioloop->acceptor($id)->handle->sockport;
+  my $port = $daemon->ioloop->acceptor($id)->port;
 
 =head2 stop
 
@@ -243,6 +255,6 @@ C<MOJO_DAEMON_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
