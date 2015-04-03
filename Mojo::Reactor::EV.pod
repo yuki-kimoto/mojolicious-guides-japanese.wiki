@@ -44,13 +44,19 @@ Mojo::Reactor::EV - libevを使った低レベルのイベントリアクター
 
   $reactor->again($id);
 
-Restart active timer.
+タイマーを開始する。
+このメソッドはアクティブタイマーを必要とすることに注意してください。
 
 =head2 is_running
 
   my $bool = $reactor->is_running;
 
 リアクターが実行されているかどうかをチェックします。
+
+  # 0.5秒以上長くブロックしない
+  my $id = $reactor->timer(0.5 => sub {});
+  $reactor->one_tick;
+  $reactor->remove($id);
 
 =head2 new
 
@@ -72,6 +78,9 @@ Restart active timer.
 新しい再燃タイマーを生成します。
 与えられた秒数の後に、繰り返しコールバックが実行されます。
 
+  # すでに実行されていないときだけ、リアクターを開始する。
+  $reactor->start unless $reactor->is_running;
+
 =head2 start
 
   $watcher->start;
@@ -83,6 +92,18 @@ I/Oとタイマーのイベントの監視を開始します。
   $watcher->stop;
 
 I/Oとタイマーイベントの監視を停止します。
+
+  # 読み込み可能なイベントだけを監視する
+  $reactor->watch($handle, 1, 0);
+
+  # 書き込み可能なイベントだけを監視する
+  $reactor->watch($handle, 0, 1);
+
+  # 読み込み可能、書きこみ可能なイベントを監視する
+  $reactor->watch($handle, 1, 1);
+
+  # イベント監視することを停止する
+  $reactor->watch($handle, 0, 0);
 
 =head2 timer
 
@@ -102,6 +123,6 @@ I/Oとタイマーイベントの監視を停止します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
