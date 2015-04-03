@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Server - HTTPサーバーの基底クラス
+Mojo::Server - HTTP/WebSocketサーバーの基底クラス
 
 =head1 使い方
 
@@ -24,7 +24,11 @@ Mojo::Server - HTTPサーバーの基底クラス
 
 =head1 説明
 
-[[Mojo::Server]]は抽象HTTPサーバーの基底クラスです。
+[[Mojo::Server]]は、
+[[Mojo::Server::CGI]], [[Mojo::Server::Daemon]],
+[[Mojo::Server::Hypnotoad]], [[Mojo::Server::Morbo]], [[Mojo::Server::Prefork]]
+[[Mojo::Server::PSGI]]などの、
+抽象HTTP/WebSocketサーバーとサーバーインターフェースのための基底クラスです。
 
 =head1 イベント
 
@@ -65,6 +69,14 @@ Mojo::Server - HTTPサーバーの基底クラス
 
 サーバープロセスのグループ。
 
+=head2 reverse_proxy
+
+  my $bool = $server->reverse_proxy;
+  $server  = $server->reverse_proxy($bool);
+
+このサーバーが、リバースプロキシの後ろで実行されるかどうか。
+デフォルトは、C<MOJO_REVERSE_PROXY>の値。
+
 =head2 user
 
   my $user = $server->user;
@@ -79,7 +91,7 @@ Mojo::Server - HTTPサーバーの基底クラス
 
 =head2 build_app
 
-  my $app = $server->build_app('Mojo::HelloWorld');
+  my $app = $server->build_app('MyApp');
 
 クラスからアプリケーションを構築します。
 
@@ -105,7 +117,8 @@ Mojo::Server - HTTPサーバーの基底クラス
 
 =head2 new
 
-  my $server = Mojo::Server->new;
+  my $server = Mojo::Server->new(reverse_proxy => 1);
+  my $server = Mojo::Server->new({reverse_proxy => 1});
 
 新しい[[Mojo::Server]]オブジェクトを構築し、デフォルトのリクエストの処理で
 C<request>イベントを購読します。
@@ -126,6 +139,6 @@ C<request>イベントを購読します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
