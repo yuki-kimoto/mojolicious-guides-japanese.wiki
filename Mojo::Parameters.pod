@@ -23,7 +23,11 @@ Mojo::Parameters - パラメーター
 
 =head1 説明
 
-[[Mojo::Parameters]]は[[Mojo::URL]]に利用される、フォームパラメーターのためのコンテナです。
+[[Mojo::Parameters]]は
+L<RFC 3986|http://tools.ietf.org/html/rfc3986>、
+L<HTML Living Standard|https://html.spec.whatwg.org>
+に基づいた
+[[Mojo::URL]]で利用される、フォームパラメーターのためのコンテナです。
 
 =head1 属性
 
@@ -50,8 +54,12 @@ Mojo::Parameters - パラメーター
   $params = $params->append(foo => 'ba&r');
   $params = $params->append(foo => ['ba&r', 'baz']);
   $params = $params->append(foo => ['bar', 'baz'], bar => 23);
+  $params = $params->append(Mojo::Parameters->new);
 
 パラメーターを追加します。
+
+  # "foo=bar&foo=baz"
+  Mojo::Parameters->new('foo=bar')->append(Mojo::Parameters->new('foo=baz'));
 
   # "foo=bar&foo=baz"
   Mojo::Parameters->new('foo=bar')->append(foo => 'baz');
@@ -68,29 +76,66 @@ Mojo::Parameters - パラメーター
 
 パラメーターを複製します。
 
+=head2 every_param
+
+  my $values = $params->every_param('foo');
+
+c<param>に似ていますが、
+同じ名前で共有されているすべての値を、
+配列のリファレンスで返却します。
+このメソッドは、パラメーターを正規化することに注意してください。
+
+  # 最初の値を取得
+  say $params->every_param('foo')->[0];
+
 =head2 merge
 
-  $params = $params->merge(Mojo::Parameters->new(foo => 'b&ar', baz => 23));
+  $params = $params->merge(foo => 'ba&r');
+  $params = $params->merge(foo => ['ba&r', 'baz']);
+  $params = $params->merge(foo => ['bar', 'baz'], bar => 23);
+  $params = $params->merge(Mojo::Parameters->new);
 
 パラメーターをマージします。
+このメソッドはパラメーターを正規化することに注意してください。
+
+  # "foo=baz"
+  Mojo::Parameters->new('foo=bar')->merge(Mojo::Parameters->new('foo=baz'));
+
+  # "yada=yada&foo=baz"
+  Mojo::Parameters->new('foo=bar&yada=yada')->merge(foo => 'baz');
+
+  # "yada=yada"
+  Mojo::Parameters->new('foo=bar&yada=yada')->merge(foo => undef);
+
+=head2 names
+
+  my $names = $params->names;
+
+すべてのパラメーター名のリストを返却します。
+
+  # すべてのパラメーターの名前
+  say for @{$params->names};
+
+=head2 pairs
+
+  my $array = $params->pairs;
+  $params   = $params->pairs([foo => 'b&ar', baz => 23]);
+
+パラメーターのペアを解析します。
+このメソッドはパラメーターを正規化することに注意してください。
 
 =head2 param
 
-  my @names       = $params->param;
-  my $foo         = $params->param('foo');
-  my @foo         = $params->param('foo');
-  my ($foo, $bar) = $params->param(['foo', 'bar']);
-  $params         = $params->param(foo => 'ba&r');
-  $params         = $params->param(foo => qw(ba&r baz));
-  $params         = $params->param(foo => ['ba;r', 'baz']);
+  my $value = $params->param('foo');
+  $params   = $params->param(foo => 'ba&r');
+  $params   = $params->param(foo => qw(ba&r baz));
+  $params   = $params->param(foo => ['ba;r', 'baz']);
 
-
-パラメーターの値をチェックします。
-スカラコンテキストでパラメーター名を指定したら、
-もし複数の値があってもパラメーターの最初の値だけを取り出す
-ということを意識してください。
-リストコンテキストであれば名前を指定してすべての値を受け取ります。
-このメソッドはパラメーターをノーマライズすることに注意してください。
+パラメーターの値にアクセスします。
+同じ名前で共有する複数の値があり、
+最後のひとつより多い値を取得したい場合は、
+C<every_param>を使用することができます。
+このメソッドはパラメーターを正規化することに注意してください。
 
 =head2 new
 
@@ -148,9 +193,9 @@ Mojo::Parameters - パラメーター
 
 =head2 配列
 
-  my @params = @$params;
+  my @pairs = @$params;
 
-C<params>のエイリアス。これはパラメーターを正規化することに注意していください。
+C<pairs>のエイリアス。これはパラメーターを正規化することに注意していください。
 
   say $params->[0];
   say for @$params;
@@ -171,6 +216,6 @@ C<to_string>のエイリアス。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
