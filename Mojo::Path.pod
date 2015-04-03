@@ -46,6 +46,9 @@ Mojo::Path - パス
   # "/../baz"
   Mojo::Path->new('/foo/../bar/../../baz')->canonicalize;
 
+  # "/foo/bar"
+  Mojo::Path->new('/foo/.../bar')->canonicalize;
+
 =head2 clone
 
   my $clone = $path->clone;
@@ -79,11 +82,17 @@ Mojo::Path - パス
 C<%2F>はセキュリティ的な理由のために、
 C</>として扱われることに注意してください。
 
+  # "/foo/bar"
+  Mojo::Path->new('foo/bar')->leading_slash(1);
+
+  # "foo/bar"
+  Mojo::Path->new('/foo/bar')->leading_slash(0);
+
 =head2 merge
 
   $path = $path->merge('/foo/bar');
   $path = $path->merge('foo/bar');
-  $path = $path->merge(Mojo::Path->new('foo/bar'));
+  $path = $path->merge(Mojo::Path->new);
 
 パスをマージします。
 このメソッドはパスをノーマライズし、
@@ -180,6 +189,12 @@ C</>として扱われることに注意してください。
 C<%2F>はセキュリティ的な理由のために、
 C</>として扱われることに注意してください。
 
+  # "/foo/bar/"
+  Mojo::Path->new('/foo/bar')->trailing_slash(1);
+
+  # "/foo/bar"
+  Mojo::Path->new('/foo/bar/')->trailing_slash(0);
+
 =head1 演算子
 
 [[Mojo::Path]]は次の演算子をオーバーロードしています。
@@ -210,6 +225,6 @@ C<to_string>のエイリアス。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
