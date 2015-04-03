@@ -59,11 +59,22 @@ I/Oイベントのためのハンドルを監視します。
 ハンドルが読み込み可能、あるいは書き込み可能になったときはいつでも
 コールバックが実行されます。
 
+  # ハンドルが読み込み可能、書き込み可能であれば、コールバックは2回呼び出されるでしょう。
+  $reactor->io($handle => sub {
+    my ($reactor, $writable) = @_;
+    say $writable ? 'Handle is writable' : 'Handle is readable';
+  });
+
 =head2 is_running
 
   my $bool = $reactor->is_running;
 
 リアクターが実行されているかどうかをチェックします。
+
+  # 0.5秒以上ブロックしない
+  my $id = $reactor->timer(0.5 => sub {});
+  $reactor->one_tick;
+  $reactor->remove($id);
 
 =head2 one_tick
 
@@ -86,11 +97,20 @@ I/Oイベントのためのハンドルを監視します。
 
 ハンドル、あるいはタイマーを取り除きます。
 
+=head2 reset
+
+  $reactor->reset;
+
+すべてのハンドルとタイマーを取り除きます。
+
 =head2 start
 
   $watcher->start;
 
 I/Oとタイマーのイベントの監視を開始します。
+
+  # すでに実行されていないときだけ、リアクターを開始する。
+  $reactor->start unless $reactor->is_running;
 
 =head2 stop
 
@@ -111,10 +131,22 @@ I/Oとタイマーイベントの監視を停止します。
 
 真か偽の値でハンドルを監視するために、IOイベントを変更します。
 
+  # 読み込み可能なイベントだけを監視する
+  $reactor->watch($handle, 1, 0);
+
+  # 書き込み可能なイベントだけを監視する
+  $reactor->watch($handle, 0, 1);
+
+  # 読み込み可能、書き込み可能なイベントを監視する
+  $reactor->watch($handle, 1, 1);
+
+  # イベントの監視を停止する
+  $reactor->watch($handle, 0, 0);
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
