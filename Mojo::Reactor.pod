@@ -27,7 +27,13 @@ Mojo::Reactor - 低レベルのイベントリアクターの基底クラス
 
 =head1 説明
 
-[[Mojo::Reactor]]は低レベルのイベント装置のための抽象基底クラスです。
+L<Mojo::Reactor> is an abstract base class for low-level event reactors, like
+L<Mojo::Reactor::EV> and L<Mojo::Reactor::Poll>.
+
+[[Mojo::Reactor]]は、
+L<Mojo::Reactor::EV>やL<Mojo::Reactor::Poll>
+のような
+低レベルのイベント装置のための抽象基底クラスです。
 
 =head1 イベント
 
@@ -63,6 +69,7 @@ Mojo::Reactor - 低レベルのイベントリアクターの基底クラス
 
 アクティブなタイマーを再開始します。
 サブクラスでオーバーライドされます。
+このメソッドはアクティブなタイマーが必要であることに注意してください。
 
 =head2 detect
 
@@ -89,13 +96,6 @@ I/Oイベントのためのハンドルを監視します。
     my ($reactor, $writable) = @_;
     say $writable ? 'Handle is writable' : 'Handle is readable';
   });
-
-=head2 is_readable
-
-  my $bool = $reactor->is_readable($handle);
-
-ハンドルが読み込み可能かどうかすばやくチェックします。
-汚染されたソケットを識別するのに便利です。
 
 =head2 is_running
 
@@ -143,6 +143,13 @@ I/Oイベントのためのハンドルを監視します。
 ハンドル、あるいはタイマーを削除します。
 サブクラスでオーバーロードされます。
 
+=head2 reset
+
+  $reactor->reset;
+
+すべてのハンドルとタイマーを取り除きます。
+サブクラスでオーバーロードされることが予定されています。
+
 =head2 start
 
   $watcher->start;
@@ -153,6 +160,9 @@ I/Oの監視とタイマーイベントを開始します。
 監視されるイベントがなくなれば、
 自動的に停止することに注意してください。
 サブクラスでオーバーロードされます。
+
+  # すでに実行されていないときだけ、リアクターを開始する。
+  $reactor->start unless $reactor->is_running;
 
 =head2 stop
 
@@ -193,6 +203,6 @@ I/Oイベントのためのハンドルを監視します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
