@@ -21,14 +21,20 @@ Mojo::Template - Perlで書けるテンプレート!
   say $output;
 
   # より複雑なもの
-  my $output = $mt->render(<<'EOF', 23, 'foo bar');
+  my $output = $mt->render(<<'EOF', 23, 'More advanced');
+  % my ($num, $title) = @_;
   %= 5 * 5
-  % my ($number, $text) = @_;
-  test 123
-  foo <% my $i = $number + 2; %>
-  % for (1 .. 23) {
-  * some text <%= $i++ %>
-  % }
+  <!DOCTYPE html>
+  <html>
+    <head><title><%= $title %></title></head>
+    <body>
+      test 123
+      foo <% my $i = $num + 2; %>
+      % for (1 .. 23) {
+      * some text <%= $i++ %>
+      % }
+    </body>
+  </html>
   EOF
   say $output;
 
@@ -65,6 +71,11 @@ Mojo::Template - Perlで書けるテンプレート!
 
   <%= Mojo::ByteStream->new('<div>excluded!</div>') %>
 
+タグに囲まれた空白文字は、追加のイコールをタグの末尾につけることで、
+取り除くことができます。
+
+  <%= All whitespace characters around this expression will be trimmed =%>
+
 新しい行はバックスラッシュでエスケープすることができます。
 
   This is <%= 1 + 1 %> a\
@@ -75,10 +86,6 @@ Mojo::Template - Perlで書けるテンプレート!
   This will <%= 1 + 1 %> result\\
   in multiple\\
   lines
-
-特別な終了タグを使うと、タグの周囲の空白文字は取り除かれます。
-
-  <%= この式の周囲の空白文字は取り除かれます。 =%>
 
 後で再利用するためにC<begin>とC<end>キーワードを使って、
 テンプレートブロック全体をキャプチャすることができます。
@@ -196,7 +203,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
   $mt    = $mt->escape(sub {...});
 
 エスケープ表現の結果をエスケープするために利用されるコールバック。
-デフォルトは[[Mojo::Util]]のC<xml_escape>です。
+デフォルトは[[Mojo::Util]]のC<xss_escape>です。
 
   $mt->escape(sub {
     my $str = shift;
@@ -283,17 +290,10 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   <%= $foo %>
 
-=head2 template
-
-  my $template = $mt->template;
-  $mt          = $mt->template($template);
-
-生の未解析のテンプレート。
-
 =head2 tree
 
   my $tree = $mt->tree;
-  $mt      = $mt->tree([['text', 'foo']]);
+  $mt      = $mt->tree([['text', 'foo'], ['line']]);
 
 解析された木。この構造は動的なものなので、慎重に利用してください。
 
@@ -307,6 +307,12 @@ Perlのコードをコンパイルされたテンプレートに追加します�
 
   <%= $foo =%>
 
+=head2 unparsed
+
+  my $unparsed = $mt->unparsed;
+  $mt          = $mt->unparsed($unparsed);
+
+生の未解析のテンプレート。
 =head1 メソッド
 
 [[Mojo::Template]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
@@ -338,14 +344,14 @@ C<tree>からPerlのコード(C<code>)を構築します。
 
 =head2 parse
 
-  $mt = $mt->parse($template);
+  $mt = $mt->parse('<%= 1 + 1 %>');
 
 テンプレートを解析してC<tree>に設定します。
 
 =head2 render
 
-  my $output = $mt->render($template);
-  my $output = $mt->render($template, @arguments);
+  my $output = $mt->render('<%= 1 + 1 %>');
+  my $output = $mt->render('<%= shift() + shift() %>', @args);
 
 テンプレートを描画します。
 
@@ -369,6 +375,6 @@ C<tree>からPerlのコード(C<code>)を構築します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
