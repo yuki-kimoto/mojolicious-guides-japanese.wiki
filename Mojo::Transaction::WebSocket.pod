@@ -374,6 +374,6 @@ C<MOJO_WEBSOCKET_DEBUG>環境変数を設定すれば、さらなる詳細な情
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
