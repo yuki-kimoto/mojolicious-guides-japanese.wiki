@@ -51,20 +51,18 @@ C<hypnotoad>スクリプトを使ってアプリケーションをスタート�
 すでに実行されているサーバーにC<USR2>シグナルを送り
 再びアプリケーションをロードします。
 
-オプションのモジュールであるL<EV>(4.0+), L<IO::Socket::IP>(0.20+),
-L<IO::Socket::SSL>(1.84+)は
-L< Mojo::IOLoop>を通して透過的にサポートされ、インストールされていれば利用されます。
-個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+よりよいスケーラビリティ(epoll, kqueue)、ノンブロッキングの名前解決、
+SOCK5、TLSサポートも以下のモジュールによってサポートされます。
+オプションのモジュールとしてL<EV>(4.0+), L<Net::DNS::Native> (0.15+)
+L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.94+)が
+透過的にサポートされ、インストールされていれば利用されます。
+個々の機能はC<MOJO_NO_NDN>、C<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 デプロイメントのレシピは[[Mojolicious::Guides::Cookbook]]を見てください。
 
 =head1 マネージャーシグナル
 
 シグナルを使って実行中にC<hypnotoad>を制御することができます。
-
-=head2 INT, TERM
-
-すぐにサーバーをシャットダウンします。
 
 =head2 QUIT
 
@@ -113,22 +111,14 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 サンプルは[[Mojolicious::Guides::Cookbook]]のC<Hypnotoad>の
 項目を見てください。
 
-=head2 accept_interval
-
-  accept_interval => 0.5
-
-受けいれのミューテックスを獲得しようとするための
-インターバルの秒数。
-デフォルトはC<0.025>。
-この値を変更するとパフォーマンスとアイドルCPU使用率
-に影響を与えるので注意してください。
-
 =head2 accepts
 
   accepts => 100
 
-ワーカーが緩やかに停止する前に受け入れることが可能な接続の最大数。
-デフォルトはC<1000>。
+ワーカーが緩やかに停止し、
+新しく開始するワーカーで置き換えられる
+前に受け入れることが可能な接続の最大数。
+デフォルトは[[Mojo::Server::Prefork]]のC<accepts>の値。
 この値をC<0>に設定すると、ワーカーが新しい接続を無限に受け入れる
 ことを許可します。
 この値の半分まではロードバランシングを改善するためにランダムに
@@ -139,14 +129,15 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 
   backlog => 128
 
-リッスンバックログサイズ。デフォルトはC<SOMAXCONN>。
+リッスンバックログサイズ。デフォルトは[[Mojo::Server::Daemon]]のC<backlog>の値。
 
 =head2 clients
 
   clients => 100
 
-ワーカープロセスあたりの並列のクライアントの接続最大数。
-デフォルトはC<1000>。
+それぞれのワーカープロセスが、
+新しくくる接続の受け入れを停止する前に、処理可能な
+並列接続の最大数。デフォルトは、[[Mojo::IOLoop]]のC<max_connections>の値。
 アプリケーションがどれほどブロックするかどうかに依存して、
 よりよりパフォーマンスのために、この値を減らし
 代わりにワーカーを増やしたい場合があるかもしれない
@@ -157,7 +148,7 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
   graceful_timeout => 15
 
 緩やかなワーカーの停止が、強制的なものになるまでの秒数。
-デフォルトはC<20>。
+デフォルトは[[Mojo::Server::Prefork]]のC<graceful_timeout>の値。
 
 =head2 group
 
@@ -169,29 +160,22 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 
   heartbeat_interval => 3
 
-ハートビートの間隔の秒数。デフォルトはC<5>。
+ハートビートの間隔の秒数。デフォルトは[[Mojo::Server]]のC<group>の値。
 
 =head2 heartbeat_timeout
 
   heartbeat_timeout => 5
 
 ハートビートのないワーカーが停止するまでの秒数。
-デフォルトはC<20>。
+デフォルトは[[Mojo::Server::Prefork]]のC<heartbeat_interval>の値。
 
 =head2 inactivity_timeout
 
   inactivity_timeout => 10
 
-接続がドロップするまでに非アクティブでいることができる最大の秒数。
-デフォルトはC<15>。
+接続が閉じられるまでに非アクティブでいることができる最大の秒数。
+デフォルトは[[Mojo::Server::Daemon]]のC<inactivity_timeout>の値。
 この値をC<0>に設定すると、永久に非アクティブにしておくことができます。
-
-=head2 keep_alive_requests
-
-  keep_alive_requests => 50
-
-接続あたりのキープアライブリクエストの数。
-デフォルトはC<25>。
 
 =head2 listen
 
@@ -200,22 +184,14 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 ポートとリッスンのためのファイルのリスト。デフォルトはC<http://*:8080>。
 [[Mojo::Server::Daemon]]のC<listen>に多くの例があります。
 
-=head2 lock_file
+ =head2 multi_accept
+ 
+   multi_accept => 100
 
-  lock_file => '/tmp/hypnotoad.lock'
-
-ミューテックスロックファイルを受け入れるためのフルパス。
-デフォルトは、ランダムな一時ファイル。
-
-=head2 lock_timeout
-
-  lock_timeout => 1
-
-ミューテックスの受け入れを待つときに、
-ワーカーがブロックする最大の秒数。
-デフォルトはC<1>。
-この値を変更するとパフォーマンスとアイドルCPU使用率
-に影響を与えるので注意してください。
+一度に受け入れることがでる接続の数。
+デフォルトは 
+[[Mojo::IOLoop]]のC<multi_accept>
+の値。
 
 =head2 pid_file
 
