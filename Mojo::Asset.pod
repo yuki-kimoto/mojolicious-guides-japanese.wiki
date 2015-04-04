@@ -17,6 +17,7 @@ Mojo::Asset - HTTPコンテンツのストレージの基底クラス
   sub contains  {...}
   sub get_chunk {...}
   sub move_to   {...}
+  sub mtime     {...}
   sub size      {...}
   sub slurp     {...}
 
