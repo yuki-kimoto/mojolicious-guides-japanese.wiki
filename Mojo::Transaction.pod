@@ -18,7 +18,9 @@ Mojo::Transaction - トランザクションの基底クラス
 
 =head1 説明
 
-[[Mojo::Transaction]]はトランザクションのための抽象基底クラスです。
+[[Mojo::Transaction]]は、
+[[Mojo::Transaction::HTTP]]や[[Mojo::Transaction::WebSocket]]のような
+トランザクションのための抽象基底クラスです。
 
 =head1 イベント 
 
@@ -77,6 +79,13 @@ Mojo::Transaction - トランザクションの基底クラス
 
 ローカルインターフェースのポート。
 
+=head2 original_remote_address
+
+  my $address = $tx->original_remote_address;
+  $tx         = $tx->original_remote_address('127.0.0.1');
+
+リモートインターフェースアドレス。
+
 =head2 remote_port
 
   my $remote_port = $tx->remote_port;
@@ -123,8 +132,8 @@ Mojo::Transaction - トランザクションの基底クラス
 
 =head2 connection
 
-  my $connection = $tx->connection;
-  $tx            = $tx->connection($connection);
+  my $id = $tx->connection;
+  $tx    = $tx->connection($id);
 
 コネクションの識別子あるいはソケット。
 
@@ -132,8 +141,18 @@ Mojo::Transaction - トランザクションの基底クラス
 
   my $err = $tx->error;
 
-パーサーのエラーとコード。
-トランザクションのエラー。通常はC<success>と一緒に利用されます。
+リクエストとレスポンスのエラーを取得します。
+エラーがなければC<undef>を返します。
+通常はC<success>と共に利用されます。
+
+  # 長いバージョン
+  my $err = $tx->req->error || $tx->res->error;
+
+  # 異なる種類のエラーをチェックする
+  if (my $err = $tx->error) {
+    die "$err->{code} response: $err->{message}" if $err->{code};
+    die "Connection error: $err->{message}";
+  }
 
 =head2 is_finished
 
@@ -160,11 +179,9 @@ Mojo::Transaction - トランザクションの基底クラス
 
 リモートインターフェースのアドレス。
 
-=head2 resume
-
-  $tx = $tx->resume;
-
-トランザクションを再開します。
+C<original_remote_address>と同じか、
+もし、リクエスト(C<req>)がリバースプロキシによって実行されていれば、
+C<X-Forwarded-For>の値です。
 
 =head2 server_close
 
@@ -211,6 +228,6 @@ Webサーバーを実装するのに利用されます。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
