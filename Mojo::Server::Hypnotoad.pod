@@ -209,7 +209,14 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
 リバースプロキシのサポートを有効にします。
 C<X-Forwarded-For>とC<X-Forwarded-Proto>ヘッダを
 自動的に認識します。
-デフォルトはC<MOJO_REVERSE_PROXY>環境変数の値です。
+デフォルトは[[Mojo::Server]]のC<reverse_proxy>の値です。
+
+=head2 requests
+
+  requests => 50
+
+接続あたりのキープアライブを維持するリクエストの数。
+デフォルトは、[[Mojo::Server::Daemon]]のC<max_requests>の値。
 
 =head2 upgrade_timeout
 
@@ -223,12 +230,13 @@ C<X-Forwarded-For>とC<X-Forwarded-Proto>ヘッダを
   user => 'sri'
 
 ワーカープロセスのユーザー名。
+デフォルトは[[Mojo::Server]]のC<user>の値。
 
 =head2 workers
 
   workers => 10
 
-ワーカープロセスの数。デフォルトはC<4>。
+ワーカープロセスの数。デフォルトは[[Mojo::Server::Prefork]]のC<workers>の値。
 経験則では、ほとんどがノンブロックの処理の場合は、
 CPUコアあたり2ワーカープロセスを設定するのがよいでしょう。
 ブロックする処理ではより多くの値を設定し、
@@ -267,7 +275,7 @@ before getting canceled, defaults to C<60>.
 
 =head2 run
 
-  $hypnotoad->run('script/myapp');
+  $hypnotoad->run('script/my_app');
 
 サーバーを開始します。
 
@@ -275,6 +283,6 @@ before getting canceled, defaults to C<60>.
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
