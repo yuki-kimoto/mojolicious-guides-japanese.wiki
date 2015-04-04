@@ -18,28 +18,48 @@ Mojo::Server::Morbo - 開発用サーバー
 [[Mojo::Server::Morbo]]は完全な機能を備えた自己再起動が可能なノンブロッキングI/Oの
 HTTPとWebSocketのサーバーです。よく試験され信頼できる[[Mojo::Server::Daemon]]
 の上に構築されており、C<IPv6>, C<TLS>,
-コメット(ロングポーリング), キープアライブ, コネクションポーリング、タイムアウト,クッキー, マルチパート, 複数のイベントループをサポートしています。
-サーバーはプロセス管理のためにシグナルを使用しているので シグナルハンドラーをアプリケーションの中で 修正するのは避けるべきです。
+コメット(ロングポーリング), キープアライブ、複数のイベントループをサポートしています。
+サーバーはプロセス管理のためにシグナルを使用しているので
+シグナルハンドラーをアプリケーションの中で 修正するのは避けるべきです。
 
 アプリケーションを開始するには、[[morbo]]スクリプトを使用します。
 
-  $ morbo myapp.pl
-  Server available at http://127.0.0.1:3000.
+  $ morbo ./myapp.pl
+  Server available at http://127.0.0.1:3000
 
-オプションのモジュールとしてL<EV>(4.0+), L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が 透過的にサポートされ、インストールされていれば利用されます。 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
-
-個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+よりよいスケーラビリティ(epoll, kqueue)、ノンブロッキングの名前解決、
+SOCK5、TLSサポートも以下のモジュールによってサポートされます。
+オプションのモジュールとしてL<EV>(4.0+), L<Net::DNS::Native> (0.15+)
+L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.94+)が
+透過的にサポートされ、インストールされていれば利用されます。
+個々の機能はC<MOJO_NO_NDN>、C<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 [[Mojolicious::Guides::Cookbook]]のC<デプロイメント>の項目も見てください。
+
+=head1 シグナル
+
+[[Mojo::Server::Morbo]]は次のシグナルで、
+実行時にプロセスをコントロールすることができます。
+
+=head2 INT, TERM
+
+すぐにサーバーをシャットダウンします。
 
 =head1 属性
 
 [[Mojo::Server::Morbo]]は次の属性を実装しています。
 
+=head2 daemon
+
+  my $daemon = $morbo->daemon;
+  $morbo     = $morbo->daemon(Mojo::Server::Daemon->new);
+
+このサーバーが管理する[[Mojo::Server::Daemon]]オブジェクト。
+
 =head2 watch
 
   my $watch = $morbo->watch;
-  $morbo    = $morbo->watch(['/home/sri/myapp']);
+  $morbo    = $morbo->watch(['/home/sri/my_app']);
 
 変更を監視するファイルとディレクトリ。
 デフォルトは、アプリケーションスクリプトと
@@ -61,7 +81,7 @@ C<watch>からのファイルが、最後のチェックより後に修正され
 
 =head2 run
 
-  $morbo->run('script/myapp');
+  $morbo->run('script/my_app');
 
 アプリケーションのためにサーバーを実行します。
 
@@ -69,6 +89,6 @@ C<watch>からのファイルが、最後のチェックより後に修正され
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03)
+(Mojolicious 6.05)
 
 =cut
