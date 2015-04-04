@@ -17,7 +17,7 @@ Mojo::Date - HTTP 1.1 日付コンテナ
   say $date->epoch;
 
   # 構築
-  my $date = Mojo::Date->new(time);
+  my $date = Mojo::Date->new(time + 60);
   say "$date";
 
 =head1 説明
