@@ -14,7 +14,10 @@ Mojo::Transaction::HTTP - HTTPトランザクション
 
 =head1 説明
 
-[[Mojo::Transaction::HTTP]]はRFC 2616で説明されている
+[[Mojo::Transaction::HTTP]]は、
+L<RFC 7230|http://tools.ietf.org/html/rfc7230>、
+L<RFC 7231|http://tools.ietf.org/html/rfc7231>
+に基づく
 HTTPトランザクションのコンテナです。
 
 =head1 イベント 
@@ -33,7 +36,7 @@ HTTPトランザクションのコンテナです。
 
   $tx->on(request => sub {
     my $tx = shift;
-    $tx->res->headers->header('X-Bender', 'Bite my shiny metal ass!');
+    $tx->res->on(finish => sub { say 'Follow-up response is finished.' });
   });
 
 =head2 unexpected
@@ -140,6 +143,6 @@ Webサーバーの実装に利用されます。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
