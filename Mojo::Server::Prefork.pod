@@ -2,7 +2,7 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 NAME
+=head1 名前
 
 Mojo::Server::Prefork - ノンブロッキングIOのHTTPとWebSocketのプリフォークサーバー
 
@@ -29,7 +29,7 @@ Mojo::Server::Prefork - ノンブロッキングIOのHTTPとWebSocketのプリ�
   });
   $prefork->run;
 
-=head1 DESCRIPTION
+=head1 説明
 
 [[Mojo::Server::Prefork]]は完全の機能を備えたUNIXに最適化された
 プリフォークの非同期IOのHTTPとWebSocketの組み込みのサーバーです。
@@ -41,10 +41,12 @@ Mojo::Server::Prefork - ノンブロッキングIOのHTTPとWebSocketのプリ�
 シグナルハンドラーをアプリケーションの中で
 修正するのは避けるべきです。
 
-オプションのモジュールとしてL<EV>(4.0+), 
-L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
+よりよいスケーラビリティ(epoll, kqueue)、ノンブロッキングの名前解決、
+SOCK5、TLSサポートも以下のモジュールによってサポートされます。
+オプションのモジュールとしてL<EV>(4.0+), L<Net::DNS::Native> (0.15+)
+L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.94+)が
 透過的にサポートされ、インストールされていれば利用されます。
-個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
+個々の機能はC<MOJO_NO_NDN>、C<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 より知りたい場合は[[Mojolicious::Guides::Cookbook]]のC<デプロメント>の項目
 をみてください。
@@ -71,10 +73,6 @@ L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 ワーカープールをひとつ減らします。
 
 =head1 ワーカーシグナル
-
-=head2 INT, C<TERM>
-
-すぐにワーカーを停止します。
 
 =head2 QUIT
 
@@ -163,29 +161,28 @@ L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
-=head2 accept_interval
-
-  my $interval = $prefork->accept_interval;
-  $prefork     = $prefork->accept_interval(0.5);
-
-受けいれのミューテックスを獲得しようとするための
-インターバルの秒数。
-デフォルトはC<0.025>。
-この値を変更するとパフォーマンスとアイドルCPU使用率
-に影響を与えるので注意してください。
-
 =head2 accepts
 
   my $accepts = $prefork->accepts;
   $prefork    = $prefork->accepts(100);
 
-ワーカーが緩やかに停止する前に受け入れることが可能な接続の最大数。
-デフォルトはC<1000>。
+ワーカーが緩やかに停止し
+新しく開始するワーカーで置換される
+前に受け入れることが可能な接続の最大数。
+デフォルトは[[Mojo::IOLoop]]のC<max_accepts>の値。
 この値をC<0>に設定すると、ワーカーが新しい接続を無限に受け入れる
 ことを許可します。
 この値の半分まではロードバランシングを改善するためにランダムに
 減らされ、いったん限界に達すると、ワーカーはハートビートメッセージの送信を
 停止することに注意してください。
+
+=head2 cleanup
+
+  my $bool = $prefork->cleanup;
+  $prefork = $prefork->cleanup($bool);
+
+必要ではなくなったときに、自動的にPIDファイル(C<pid_file>)を削除します。
+デフォルトは、真値です。
 
 =head2 graceful_timeout
 
@@ -210,32 +207,13 @@ L<IO::Socket::SSL>(1.84+), L<IO::Socket::IP>(0.20+)が
 ハートビートのないワーカーが停止するまでの秒数。
 デフォルトはC<20>。
 
-=head2 lock_file
-
-  my $file = $prefork->lock_file;
-  $prefork = $prefork->lock_file('/tmp/prefork.lock');
-
-ミューテックスロックファイルを受け入れるためのフルパス。
-デフォルトは、ランダムな一時ファイル。
-
-=head2 lock_timeout
-
-  my $timeout = $prefork->lock_timeout;
-  $prefork    = $prefork->lock_timeout(0.5);
-
-ミューテックスの受け入れを待つときに、
-ワーカーがブロックする最大の秒数。
-デフォルトはC<1>。
-この値を変更するとパフォーマンスとアイドルCPU使用率
-に影響を与えるので注意してください。
-
 =head2 multi_accept
 
   my $multi = $prefork->multi_accept;
   $prefork  = $prefork->multi_accept(100);
 
 一度に受け入れることができる接続の数。
-デフォルトはC<50>。
+デフォルトは[[Mojo::IOLoop]]のC<multi_accept>の値。
 
 =head2 pid_file
 
@@ -278,6 +256,12 @@ C<pid_file>から実行されているサーバーのために
 
 C<pid_file>が存在することを確実にします。
 
+=head2 healthy
+
+  my $healthy = $prefork->healthy;
+
+ハートビートしている現在のアクティブなワーカープロセス。
+
 =head2 run
 
   $prefork->run;
@@ -288,6 +272,6 @@ C<pid_file>が存在することを確実にします。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
