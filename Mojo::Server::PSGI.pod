@@ -21,6 +21,10 @@ Mojo::Server::PSGI - PSGIサーバー
 
 デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
+=head1 属性
+
+[[Mojo::Server::PSGI]]は、[[Mojo::Server]]からすべての属性を継承しています。
+
 =head1 メソッド
 
 [[Mojo::Server::PSGI]]は[[Mojo::Server]]からすべての
@@ -43,6 +47,6 @@ PSGIを開始します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolcious 5.03を反映)
+(Mojolcious 6.05を反映)
 
 =cut
