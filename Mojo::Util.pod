@@ -138,11 +138,17 @@ Perlのデータ構造を[[Data::Dumper]]でダンプします。
 
 バイトのためにHMAC-SHA1チェックサムを生成します。
 
+  # "11cedfd5ec11adc0ec234466d8a0f2a83736aa68"
+  hmac_sha1_sum 'foo', 'passw0rd';
+
 =head2 html_unescape
 
   my $str = html_unescape $escaped;
 
 文字列を HTML5 アンエスケープします。
+
+  # "<div>"
+  html_unescape '&lt;div&gt;';
 
 =head2 md5_bytes
 
@@ -155,6 +161,9 @@ Perlのデータ構造を[[Data::Dumper]]でダンプします。
   my $checksum = md5_sum $bytes;
 
 バイトのためにMD5 チェックサムを生成します。
+
+  # "acbd18db4cc2f85cedef654fccc4a4d8"
+  md5_sum 'foo';
 
 =head2 monkey_patch
 
@@ -174,11 +183,17 @@ Perlのデータ構造を[[Data::Dumper]]でダンプします。
 
 RFC 3492で解説されているPunycode デコードします。
 
+  # "bücher"
+  punycode_decode 'bcher-kva';
+
 =head2 punycode_encode
 
   my $punycode = punycode_encode $str;
 
 RFC 3492で解説されているPunycodeエンコードします。
+
+  # "bcher-kva"
+  punycode_encode 'bücher';
 
 =head2 quote
 
@@ -204,11 +219,22 @@ RFC 3492で解説されているPunycodeエンコードします。
 
 バイトのためにSHA1 チェックサムを生成します。
 
+  # "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+  sha1_sum 'foo';
+
 =head2 slurp
 
   my $bytes = slurp '/etc/passwd';
 
 ファイルからすべてのデータを一度に読み込みます。
+
+=head2 split_cookie_header
+
+  my $tree = split_cookie_header 'a=b; expires=Thu, 07 Aug 2008 07:07:59 GMT';
+
+C<split_header>と同じですが、
+L<RFC 6265|http://tools.ietf.org/html/rfc6265>.
+からのC<expires>の値を処理します。
 
 =head2 split_header
 
@@ -216,14 +242,27 @@ RFC 3492で解説されているPunycodeエンコードします。
 
 HTTPヘッダの値を分割します。
 
+HTTPヘッダの値を、キーと値のペアに分割します。
+それぞれのコンマで分割された部分は、配列のリファレンスになります。
+値のないキーにはC<undef>が割り当てられます。
+
+Split HTTP header value into key/value pairs, each comma separated part gets
+its own array reference, and keys without a value get C<undef> assigned.
+
   # "one"
   split_header('one; two="three four", five=six')->[0][0];
+
+  # "two"
+  split_header('one; two="three four", five=six')->[0][2];
 
   # "three four"
   split_header('one; two="three four", five=six')->[0][3];
 
   # "five"
   split_header('one; two="three four", five=six')->[1][0];
+
+  # "six"
+  split_header('one; two="three four", five=six')->[1][1];
 
 =head2 spurt
 
@@ -237,11 +276,14 @@ HTTPヘッダの値を分割します。
 
 文字列の両端から空白を削除して、すべての連続する空白をひとつの空白にします。
 
+  # "foo bar"
+  squish '  foo  bar  ';
+
 =head2 steady_time
 
   my $time = steady_time;
 
-高い分解時間。
+過去の任意の固定した点から経過した高い分解時間。
 これはL<Time::HiRes>をとおしてモノトニッククロックが利用可能であれば、
 回復力のあるタイムジャンプを提供します。
 
@@ -254,11 +296,23 @@ HTTPヘッダの値を分割します。
   # "foo   bar\nyada  yada\nbaz   yada\n"
   tablify [['foo', 'bar'], ['yada', 'yada'], ['baz', 'yada']];
 
+=head2 term_escape
+
+  my $escaped = term_escape $str;
+
+C<\n>を除いたすべてのPOSIXコントロール文字をエスケープします。
+
+  # "foo\\x09bar\\x0d\n"
+  term_escape "foo\tbar\r\n";
+
 =head2 trim
 
   my $trimmed = trim $str;
 
 文字列の両端にある空白文字を除去します。
+
+  # "foo bar"
+  trim '  foo bar  ';
 
 =head2 unindent
 
@@ -266,11 +320,17 @@ HTTPヘッダの値を分割します。
 
 複数行の文字列をアンインデントします。
 
+  # "foo\nbar\nbaz\n"
+  unindent "  foo\n  bar\n  baz\n";
+
 =head2 unquote
 
   my $str = unquote $quoted;
 
 文字列をアンクォートします。
+
+  # "foo%3Bbar"
+  url_unescape 'foo;bar';
 
 =head2 url_escape
 
@@ -288,6 +348,9 @@ RFC 3986で解説されている文字列において、安全でない文字を
 RFC 3986で解説されている文字列のおいて
 パーセントエンコーディングされた文字をデコードします。
 
+  # "foo;bar"
+  url_unescape 'foo%3Bbar';
+
 =head2 xml_escape
 
   my $escaped = xml_escape $str;
@@ -295,10 +358,19 @@ RFC 3986で解説されている文字列のおいて
 文字列の中の安全でない文字である C<&>, C<E<lt>>, C<E<gt>>, C<">, C<'> 
 をエスケープします。
 
+  # "&lt;div&gt;"
+  xml_escape '<div>';
+
+=head2 xss_escape
+
+  my $escaped = xss_escape $str;
+
+C<xml_escape>と同じですが、[[Mojo::ByteStream]]オブジェクトはエスケープしません。
+
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
