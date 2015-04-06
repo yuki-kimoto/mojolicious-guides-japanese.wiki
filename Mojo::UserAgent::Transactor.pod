@@ -10,9 +10,9 @@ Mojo::UserAgent::Transactor - ユーザーエージェントトランザクタ�
 
   use Mojo::UserAgent::Transactor;
 
-  # シンプルなGETリクエスト
+  # AcceptヘッダーのついたGETリクエスト
   my $t = Mojo::UserAgent::Transactor->new;
-  say $t->tx(GET => 'http://example.com')->req->to_string;
+  say $t->tx(GET => 'http://example.com' => {Accept => '*/*'})->req->to_string;
 
   #  "Do Not Track"ヘッダーとコンテンツを持ったPATCHリクエスト
   say $t->tx(PATCH => 'example.com' => {DNT => 1} => 'Hi!')->req->to_string;
@@ -27,6 +27,23 @@ Mojo::UserAgent::Transactor - ユーザーエージェントトランザクタ�
 
 [[Mojo::UserAgent::Transactor]]は[[Mojo::UserAgent]]のための
 トランザクションの構築と処理のためのフレームワークです。
+
+=head1 ジェネレーター
+
+以下のジェネレーターがデフォルトで利用可能です。
+
+=head2 form
+
+  $t->tx(POST => 'http://example.com' => form => {a => 'b'});
+
+クエリ文字列、C<application/x-www-form-urlencoded>あるいは、
+C<multipart/form-data>コンテンツを生成します。
+
+=head2 json
+
+  $t->tx(PATCH => 'http://example.com' => json => {a => 'b'});
+
+[[Mojo::JSON]]を使ってJSONコンテンツを生成します。
 
 =head1 属性
 
@@ -89,15 +106,15 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
 
   my $tx = $t->tx(GET  => 'example.com');
   my $tx = $t->tx(POST => 'http://example.com');
-  my $tx = $t->tx(GET  => 'http://example.com' => {DNT => 1});
+  my $tx = $t->tx(GET  => 'http://example.com' => {Accept => '*/*'});
   my $tx = $t->tx(PUT  => 'http://example.com' => 'Hi!');
   my $tx = $t->tx(PUT  => 'http://example.com' => form => {a => 'b'});
   my $tx = $t->tx(PUT  => 'http://example.com' => json => {a => 'b'});
-  my $tx = $t->tx(POST => 'http://example.com' => {DNT => 1} => 'Hi!');
+  my $tx = $t->tx(POST => 'http://example.com' => {Accept => '*/*'} => 'Hi!');
   my $tx = $t->tx(
-    PUT  => 'http://example.com' => {DNT => 1} => form => {a => 'b'});
+    PUT => 'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
   my $tx = $t->tx(
-    PUT  => 'http://example.com' => {DNT => 1} => json => {a => 'b'});
+    PUT => 'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 コンテンツジェネレーターをサポートした、
 リクエストのための、用途の広い一般的な目的の
@@ -105,10 +122,6 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
 
   # DNTヘッダーとコンテンツを持ったカスタムGETリクエストを生成して覗く。
   say $t->tx(GET => 'example.com' => {DNT => 1} => 'Bye!')->req->to_string;
-
-  # このトランザクションを処理するためにカスタムソケットを使う
-  my $tx = $t->tx(GET => 'http://example.com');
-  $tx->connection($sock);
 
   # レスポンスコンテンツをSTDOUTにストリームする
   my $tx = $t->tx(GET => 'http://example.com');
@@ -118,27 +131,48 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
   my $tx = $t->tx(PUT => 'http://example.com');
   $tx->req->content->asset(Mojo::Asset::File->new(path => '/foo.txt'));
 
-  # クエリパラメーターのついたGETリクエスト
-  my $tx = $t->tx(GET => 'http://example.com' => form => {a => 'b'});
+C<json>コンテンツジェネレーターはエンコードのために[[Mojo::JSON]]を使用し、
+コンテンツタイプをC<application/json>に設定します。
 
   # "application/json"コンテンツのついたPOSTリクエスト
   my $tx = $t->tx(
     POST => 'http://example.com' => json => {a => 'b', c => [1, 2, 3]});
 
-  # P"application/x-www-form-urlencoded"コンテンツがついたPOSTリクエスト
+C<form>コンテンツジェネレーターは自動的にクエリ文字列を
+C<GET>とC<HEAD>のリクエストのために使用します。
+
+  # クエリ文字列のついてGETリクエスト
+  my $tx = $t->tx(GET => 'http://example.com' => form => {a => 'b'});
+
+すべての他のリクエストメソッドでは、
+C<application/x-www-form-urlencoded>コンテントタイプが使用されます。
+
+  # "application/x-www-form-urlencoded"コンテンツがついたPOSTリクエスト
   my $tx = $t->tx(
     POST => 'http://example.com' => form => {a => 'b', c => 'd'});
+
+パラメーターはC<charset>オプションでエンコードすることもできます。.
 
   # SHIFT_JISにエンコードされたフォームの値がついたPUTリクエスト
   my $tx = $t->tx(
     PUT => 'example.com' => form => {a => 'b'} => charset => 'Shift_JIS');
 
+配列のリファレンスは同じ名前で共有される複数のフォームの値のために利用可能です。
+
   # 同じ名前を共有しているフォームの値を持ったPOSTリクエスト
   my $tx = $t->tx(POST => 'http://example.com' => form => {a => [qw(b c d)]});
+
+C<content>かC<file>の値が設定されたハッシュリファレンスは、
+コンテントタイプをC<multipart/form-data>に変更し、ファイルアップロードのために、
+利用可能です。
 
   # "multipart/form-data"コンテンツのついたPOSTリクエスト
   my $tx = $t->tx(
     POST => 'http://example.com' => form => {mytext => {content => 'lala'}});
+
+  # 同じ名前で共有される複数のファイルのPOSTリクエスト
+  my $tx = $t->tx(POST => 'http://example.com' =>
+    form => {mytext => [{content => 'first'}, {content => 'second'}]});
 
   # アップロードがファイルからストリームされるPOSTリクエスト
   my $tx = $t->tx(
@@ -149,9 +183,9 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
   my $tx    = $t->tx(
     POST => 'http://example.com' => form => {mytext => {file => $asset}});
 
-  # 複数のファイルが同じ名前を共有するPOSTリクエスト
-  my $tx = $t->tx(POST => 'http://example.com' =>
-    form => {mytext => [{content => 'first'}, {content => 'second'}]});
+C<filename>の値は、自動的に生成されますが、
+必要であれば、手動で設定できます。
+ハッシュのすべての残りの値は、ヘッダとしてC<multipart/form-data>にマージされます。
 
   # フォームの値とカスタマイズされたアップロード(ファイル名とヘッダ)がついたPOSTリクエスト
   my $tx = $t->tx(POST => 'http://example.com' => form => {
@@ -164,10 +198,8 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
     }
   });
 
-C<form>コンテンツジェネレーターは自動的にGET/HEADリクエストのためにクエリ文字列を使用し、
-それ以外のところではC<application/x-www-form-urlencoded>コンテンツを使用します。
-両方とも必要であるか、ヘッダが手動で設定されていれば、
-C<multipart/form-data>コンテンツタイプに自動的にアップロードされます。
+C<multipart/form-data>コンテントタイプは
+C<Content-Type>ヘッダを強制的に設定するのに利用できます。
 
   # "multipart/form-data"の強制
   my $headers = {'Content-Type' => 'multipart/form-data'};
@@ -185,6 +217,6 @@ WebSocketハンドシェイクリクエストのための
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
