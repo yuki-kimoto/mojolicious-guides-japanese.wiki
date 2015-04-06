@@ -59,7 +59,7 @@ Mojo::Transaction::WebSocket - WebSocketトランザクション
     ...
   });
 
-トランザクションが終了したときにイベントを発生します。
+Webソケット接続が閉じられたときに発生します。
 
 =head2 frame
 
@@ -161,7 +161,7 @@ XOR暗号文とランダムな32ビットのキーを持った外に出てゆく
   $ws      = $ws->max_websocket_size(1024);
 
 WebSocketメッセージの最大バイトサイズ。
-デフォルトは<MOJO_MAX_WEBSOCKET_SIZE>かC<262144>。
+デフォルトは<MOJO_MAX_WEBSOCKET_SIZE>かC<262144>(256KB)。
 
 =head1 メソッド
 
@@ -232,9 +232,9 @@ WebSocketハンドシェイクのチャレンジをチェックします。
 
 =head2 connection
 
-  my $connection = $ws->connection;
+  my $id = $ws->connection;
 
-[[Mojo::Transaction]]の識別子かソケット。
+接続の識別子。
 
 =head2 finish
 
@@ -271,6 +271,8 @@ WebSocketの接続を緩やかに終了する。
 =head2 new
 
   my $ws = Mojo::Transaction::WebSocket->new;
+  my $ws = Mojo::Transaction::WebSocket->new(compressed => 1);
+  my $ws = Mojo::Transaction::WebSocket->new({compressed => 1});
 
 新しい[[Mojo::Transaction::WebSocket]]オブジェクトを構築し、
 デフォルトのメッセージパーサーでC<frame>イベントを購読します。
