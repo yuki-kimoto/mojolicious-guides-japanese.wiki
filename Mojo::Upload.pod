@@ -80,6 +80,6 @@ Mojo::Upload - アップロード
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(2013/6/15更新)
+(Mojolicious 6.05を反映)
 
 =cut
