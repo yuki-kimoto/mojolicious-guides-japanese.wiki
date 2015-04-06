@@ -49,7 +49,9 @@ Mojolicious - リアルタイムWebフレームワーク
   });
 
 これはとても強力なフックで簡単には利用されるべきではないでしょう。より進んだ機能としてアップロードの
-進捗バーなどに利用できますが、埋め込まれたアプリケーションでは機能しないということに
+進捗バーなどに利用できますが、埋め込まれたアプリケーションでは、
+ホストアプリケーションだけが、トランザクションをビルドできるので、
+機能しないということに
 注意してください。
 (トランザクションとアプリケーションのインスタンスが渡されます。)
 
@@ -162,7 +164,7 @@ Mojolicious - リアルタイムWebフレームワーク
 
 C<before_dispatch>の直前に発生し、ディスパッチプロセス全体をラップします。
 ですので、チェーンを続けたいときは手動でC<next>フックを進めなければなりません。
-[[Mojolicious::Controller]]のC<render_exception>メソッドによるデフォルトの例外処理は、
+[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>exception>によるデフォルトの例外処理は、
 チェーンの最初フックと最後のディスパッチの呼び出しです。
 あなたのものはその間にあります。
 
@@ -242,10 +244,12 @@ C<development>以外の値の場合は、ログのレベルはC<debug>からC<in
   my $renderer = $app->renderer;
   $app         = $app->renderer(Mojolicious::Renderer->new);
 
+
 アプリケーションで内容を表示するのに使用され、デフォルトは
-L<Mojolicious::Renderer> オブジェクトです。
-二つの主なレンダラプラグインである [[Mojolicious::Plugin::EpRenderer]] と
-[[Mojolicious::Plugin::EplRenderer]] は、より具体的な情報を含んでいます。
+[[Mojolicious::Renderer]]オブジェクトです。
+コンテンツの生成に関するより多くの情報を得るには、
+[[Mojolicious::Guides::Rendering]]
+を見てください。
 
   # 他の"templates"ディレクトリを追加
   push @{$app->renderer->paths}, '/home/sri/templates';
@@ -268,7 +272,7 @@ startup メソッドの中で、アプリケーションに URL のエンドポ�
   $r->post('/baz')->to('test#baz');
 
   # コントローラーをロードするために他の名前空間を追加
-  push @{$app->routes->namespaces}, 'MyApp::Controller';
+  push @{$app->routes->namespaces}, 'MyApp::MyController';
 
 =head2 secrets
 
@@ -330,6 +334,20 @@ L<Mojolicious::Static> オブジェクトです。
 
   $app->types->type(twt => 'text/tweet');
 
+=head2 validator
+
+  my $validator = $app->validator;
+  $app          = $app->validator(Mojolicious::Validator->new);
+
+パラメーターを検証する。
+デフォルトは、[[Mojolicious::Validator]]オブジェクトです。
+
+  # バリデーションチェックを追加
+  $app->validator->add_check(foo => sub {
+    my ($validation, $name, $value) = @_;
+    return $value ne 'foo';
+  });
+
 =head1 メソッド
 
 [[Mojolicious]] は [[Mojo]] から全てのメソッドを継承しており、以下の新しい
@@ -369,6 +387,9 @@ C<after_build_tx>フックを発行します。
   # 値を取り除く
   my $foo = delete $app->defaults->{foo};
 
+  # 複数の値を一度に代入
+  $app->defaults(foo => 'test', bar => 23);
+
 =head2 dispatch
 
   $app->dispatch($c);
@@ -394,9 +415,13 @@ C<after_build_tx>フックを発行します。
   # ヘルパー
   $app->helper(cache => sub { state $cache = {} });
 
-  # コントローラー/アプリケーション
-  $self->cache->{foo} = 'bar';
-  my $result = $self->cache->{foo};
+  # アプリケーション
+  $app->cache->{foo} = 'bar';
+  my $result = $app->cache->{foo};
+
+  # コントローラー
+  $c->cache->{foo} = 'bar';
+  my $result = $c->cache->{foo};
 
   # テンプレート
   % cache->{foo} = 'bar';
@@ -420,6 +445,8 @@ C<after_build_tx>フックを発行します。
 =head2 new
 
   my $app = Mojolicious->new;
+  my $app = Mojolicious->new(moniker => 'foo_bar');
+  my $app = Mojolicious->new({moniker => 'foo_bar'});
 
 新しい [[Mojolicious]] アプリケーションを構築し、C<startup>を呼び出します。
 ホームディレクトリを自動的に検知し、現在の実行モードに基いてロギングを
@@ -453,7 +480,11 @@ C<プラグイン>の項目で見ることができます。
 アプリケーションのために[[Mojolicious::Commands]]のC<start>でコマンドライン
 インターフェースを開始します。
 
-  # いつもデーモンを開始して@ARGVを無視
+C<-h>/C<--help>, C<--home>とC<-m>/C<--mode>のオプションは、
+すべてのコマンドで共有され、コンパイルタイムの間に、
+C<@ARGV>から解析されることに注意してください。
+
+  # いつもデーモンを開始
   $app->start('daemon', '-l', 'http://*:8080');
 
 =head2 startup
@@ -476,8 +507,12 @@ C<プラグイン>の項目で見ることができます。
 注意してください。ですのでそれらは、リクエストやレスポンスやスタッシュを含むコントローラーの状態に依存したり、
 コントローラの状態を変更することはできません。
 
-  $app->log->debug($app->dumper({foo => 'bar'}));
+  # ヘルパーを呼ぶ
+  say $app->dumper({foo => 'bar'});
 
-(Mojolicious 5.03を反映)
+  # 長いバージョン
+  say $app->build_controller->helpers->dumper({foo => 'bar'});
+
+(Mojolicious 6.05を反映)
 
 =cut
