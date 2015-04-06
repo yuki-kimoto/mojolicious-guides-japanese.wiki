@@ -31,14 +31,18 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
   $url->port(3000);
   $url->path('/foo/bar');
   $url->path('baz');
-  $url->query->param(foo => 'bar');
+  $url->query(foo => 'bar');
   $url->fragment(23);
   say "$url";
 
 =head1 説明
 
 [[Mojo::URL]] は、IDNA と IRI をサポートした Uniform Resource Locator (URL) 
-のため、RFC 3986 と RFC 3987 のサブセットを実装しています。
+のための
+L<RFC 3986|http://tools.ietf.org/html/rfc3986>、
+L<RFC 3987|http://tools.ietf.org/html/rfc3987>、
+L<URL Living Standard|https://url.spec.whatwg.org>
+のサブセットを実装しています。
 
 =head1 属性
 
@@ -54,7 +58,7 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 =head2 fragment
 
   my $fragment = $url->fragment;
-  $url         = $url->fragment('foo');
+  $url         = $url->fragment('♥mojolicious♥');
 
 このURLのフラグメントの部分。
 
@@ -82,7 +86,7 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 =head2 userinfo
 
   my $info = $url->userinfo;
-  $url     = $url->userinfo('root:pass%3Bw0rd');
+  $url     = $url->userinfo('root:♥');
 
 このURLのユーザー情報の部分。
 
@@ -94,9 +98,15 @@ Mojo::URL - Uniform Resource Locator (統一資源位置指定子)
 =head2 authority
 
   my $authority = $url->authority;
-  $url          = $url->authority('root:pass%3Bw0rd@localhost:8080');
+  $url          = $url->authority('root:%E2%99%A5@localhost:8080');
 
 このURLのオーソリティの部分。
+
+  # "root:%E2%99%A5@xn--n3h.net:8080"
+  Mojo::URL->new('http://root:♥@☃.net:8080/test')->authority;
+
+  # "root@example.com"
+  Mojo::URL->new('http://root@example.com/test')->authority;
 
 =head2 clone
 
@@ -110,8 +120,11 @@ URLを複製します。
 
 C<host>とC<port>の正規化されたバージョンです。
 
-  # "xn--da5b0n.net:8080"
+  # "xn--n3h.net:8080"
   Mojo::URL->new('http://☃.net:8080/test')->host_port;
+
+  # "example.com"
+  Mojo::URL->new('http://example.com/test')->host_port;
 
 =head2 ihost
 
@@ -120,14 +133,26 @@ C<host>とC<port>の正規化されたバージョンです。
 
 punycode形式のこのURLのホストの部分。
 
-  # "xn--da5b0n.net"
+  # "xn--n3h.net"
   say Mojo::URL->new('http://☃.net')->ihost;
+
+  # "example.com"
+  Mojo::URL->new('http://example.com')->ihost;
 
 =head2 is_abs
 
   my $bool = $url->is_abs;
 
 絶対 URL であるかどうかのチェック。
+
+  # 真
+  Mojo::URL->new('http://example.com')->is_abs;
+  Mojo::URL->new('http://example.com/test/index.html')->is_abs;
+
+  # 偽
+  Mojo::URL->new('test/index.html')->is_abs;
+  Mojo::URL->new('/test/index.html')->is_abs;
+  Mojo::URL->new('//example.com/test/index.html')->is_abs;
 
 =head2 new
 
@@ -154,27 +179,43 @@ URLの解析。
 =head2 path
 
   my $path = $url->path;
-  $url     = $url->path('/foo/bar');
   $url     = $url->path('foo/bar');
+  $url     = $url->path('/foo/bar');
   $url     = $url->path(Mojo::Path->new);
 
 このURLのパスの部分。相対パスを渡すと、既存のパスに追加されるでしょう。
 デフォルトは、[[Mojo::Path]]オブジェクトです。
 
-  # "http://mojolicio.us/DOM/HTML"
-  Mojo::URL->new('http://mojolicio.us/perldoc/Mojo')->path('/DOM/HTML');
+このURLのパスの部分。
+相対パスは、[[Mojo::Path]]のC<merge>によってマージされます。
+デフォルトは[[Mojo::Path]]オブジェクトです。
 
-  # "http://mojolicio.us/perldoc/DOM/HTML"
-  Mojo::URL->new('http://mojolicio.us/perldoc/Mojo')->path('DOM/HTML');
+  # "perldoc"
+  Mojo::URL->new('http://example.com/perldoc/Mojo')->path->parts->[0];
 
-  # "http://mojolicio.us/perldoc/Mojo/DOM/HTML"
-  Mojo::URL->new('http://mojolicio.us/perldoc/Mojo/')->path('DOM/HTML');
+  # "/perldoc/DOM/HTML"
+  Mojo::URL->new('http://example.com/perldoc/Mojo')->path->merge('DOM/HTML');
+
+  # "http://example.com/DOM/HTML"
+  Mojo::URL->new('http://example.com/perldoc/Mojo')->path('/DOM/HTML');
+
+  # "http://example.com/perldoc/DOM/HTML"
+  Mojo::URL->new('http://example.com/perldoc/Mojo')->path('DOM/HTML');
+
+  # "http://example.com/perldoc/Mojo/DOM/HTML"
+  Mojo::URL->new('http://example.com/perldoc/Mojo/')->path('DOM/HTML');
 
 =head2 path_query
 
   my $path_query = $url->path_query;
 
 C<path">とC<query>の正規化されたバージョンです。
+
+  # "/test?a=1&b=2"
+  Mojo::URL->new('http://example.com/test?a=1&b=2')->path_query;
+
+  # "/"
+  Mojo::URL->new('http://example.com/')->path_query;
 
 =head2 protocol
 
@@ -188,9 +229,10 @@ C<path">とC<query>の正規化されたバージョンです。
 =head2 query
 
   my $query = $url->query;
-  $url      = $url->query(replace => 'with');
   $url      = $url->query([merge => 'with']);
   $url      = $url->query({append => 'to'});
+  $url      = $url->query(replace => 'with');
+  $url      = $url->query('a=1&b=2');
   $url      = $url->query(Mojo::Parameters->new);
 
 このURLのクエリの部分。
@@ -266,6 +308,6 @@ C<to_string>のエイリアス。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
