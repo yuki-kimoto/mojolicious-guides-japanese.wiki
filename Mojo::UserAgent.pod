@@ -58,7 +58,7 @@ Mojo::UserAgent - ノンブロッキングI/OのHTTPとWebSocketのユーザー�
     ->get('https://www.github.com/kraih/mojo/tarball/master')
     ->res->content->asset->move_to('/home/sri/mojo.tar.gz');
 
-  # ノンブロッキングな並列リクエスト (実行されているイベントループの中で動く)
+  # ノンブロッキングな並列リクエスト
   Mojo::IOLoop->delay(
     sub {
       my $delay = shift;
@@ -89,36 +89,24 @@ Mojo::UserAgent - ノンブロッキングI/OのHTTPとWebSocketのユーザー�
 
 [[Mojo::UserAgent]] は完全な特徴を備えたノンブロッキングI/OのHTTPと
 WebSocketのユーザーエージェントです。
-IPv6, TLS, SNI, IDNA, Comet (ロングポーリング), キープアライブ, コネクションポーリング, タイムアウト,
+IPv6, TLS, SNI, IDNA, HTTP/SOCKS5プロキシ、
+Comet (ロングポーリング), キープアライブ, コネクションポーリング, タイムアウト,
 クッキー、マルチパート、プロシキ、gzip圧縮、複数のイベントループをサポートしています。
 
 すべての接続は、新しいプロセスがフォークされれば、自動的にリセットされます。
 これは複数のプロセスが、同じ[[Mojo::UserAgent]]オブジェクトを安全に共有する
 ことを許可します。
 
-オプショナルなモジュール L<EV> (4.0+), L<IO::Socket::IP>(0.20+)
-L<IO::Socket::SSL>(1.84+) がもしインストールされているなら、
-[[Mojo::IOLoop]]を通して透過的にサポートされます。
-個々の機能はL<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数によって無効にすることができます。
+よりよいスケーラビリティ(epoll, kqueue)、ノンブロッキングの名前解決、
+SOCK5、TLSサポートも以下のモジュールによってサポートされます。
+オプションのモジュールとしてL<EV>(4.0+), L<Net::DNS::Native> (0.15+)
+L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.94+)が
+透過的にサポートされ、インストールされていれば利用されます。
+個々の機能はC<MOJO_NO_NDN>、C<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
 =head2 イベント
 
 [[Mojo::UserAgent]]は[[Mojo::EventEmitter]]を継承しており、次のイベントが発生します。
-
-=head2 error
-
-  $ua->on(error => sub {
-    my ($ua, $err) = @_;
-    ...
-  });
-
-トランザクションに関連させられないエラーが発生したときに発生します。
-処理できなければ、致命的です。
-
-  $ua->on(error => sub {
-    my ($ua, $err) = @_;
-    say "This looks bad: $err";
-  });
 
 =head2 start
 
@@ -175,8 +163,18 @@ TLS証明書ファイルへのパス。デフォルトは C<MOJO_CERT_FILE> の�
 このユーザーエージェントのリクエストのためのクッキージャー。
 デフォルトは [[Mojo::CookieJar]] オブジェクトです。
 
-  # クッキージャーを無効にする
-  $ua->cookie_jar(0);
+  # レスポンスから選択されているクッキーを無効にする
+  $ua->cookie_jar->collecting(0);
+
+  # ジャーにカスタムクッキーを追加する
+  $ua->cookie_jar->add(
+    Mojo::Cookie::Response->new(
+      name   => 'foo',
+      value  => 'bar',
+      domain => 'mojolicio.us',
+      path   => '/perldoc'
+    )
+  );
 
 =head2 inactivity_timeout
 
@@ -234,6 +232,12 @@ TLS キーファイルへのパス。デフォルトは C<MOJO_KEY_FILE>環境�
 
   # 環境からプロキシサーバーを検知します。
   $ua->proxy->detect;
+
+  # 手動でHTTPプロキシを設定(HTTPS接続)
+  $ua->proxy->http('http://127.0.0.1:8080')->https('http://127.0.0.1:8080');
+
+  # 手動でTorを設定(SOCKS5)
+  $ua->proxy->http('socks://127.0.0.1:9050')->https('socks://127.0.0.1:9050');
 
 =head2 request_timeout
 
@@ -320,15 +324,19 @@ C<app>のための絶対パスのL<Mojo::URL>オブジェクトを返却し、�
   my $tx = $ua->build_tx(GET => 'example.com');
   my $tx = $ua->build_tx(PUT => 'http://example.com' => {DNT => 1} => 'Hi!');
   my $tx = $ua->build_tx(
-    PUT => 'http://example.com' => {DNT => 1} => form => {a => 'b'});
+    PUT => 'http://example.com' => {Accept => '*/*'} => 'Hi!');
   my $tx = $ua->build_tx(
-    PUT => 'http://example.com' => {DNT => 1} => json => {a => 'b'});
+    PUT => 'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
+  my $tx = $ua->build_tx(
+    PUT => 'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 [[Mojo::UserAgent::Transactor]]のC<tx>メソッドで
 [[Mojo::Transaction::HTTP]]オブジェクトを生成します。
 
   # カスタムクッキーを持ったリクエスト
-$tx = $ua->start($tx);
+  my $tx = $ua->build_tx(GET => 'https://example.com/account');
+  $tx->req->cookies({name => 'user', value => 'sri'});
+  $tx = $ua->start($tx);
 
   # gzip圧縮を非アクティブにする
   my $tx = $ua->build_tx(GET => 'example.com');
@@ -353,14 +361,29 @@ $tx = $ua->start($tx);
 [[Mojo::UserAgent::Transactor]]のC<websocket>メソッドで
 [[Mojo::Transaction::HTTP]]オブジェクトを生成します。
 
+  # クッキーを持ったWebSocketハンドシェイク
+  my $tx = $ua->build_websocket_tx('wss://example.com/echo');
+  $tx->req->cookies({name => 'user', value => 'sri'});
+  $ua->start($tx => sub {
+    my ($ua, $tx) = @_;
+    say 'WebSocket handshake failed!' and return unless $tx->is_websocket;
+    $tx->on(message => sub {
+      my ($tx, $msg) = @_;
+      say "WebSocket message: $msg";
+      $tx->finish;
+    });
+    $tx->send('Hi!');
+  });
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
+
 =head2 delete
 
   my $tx = $ua->delete('example.com');
-  my $tx = $ua->delete('http://example.com' => {DNT => 1} => 'Hi!');
+  my $tx = $ua->delete('http://example.com' => {Accept => '*/*'} => 'Hi!');
   my $tx = $ua->delete(
-    'http://example.com' => {DNT => 1} => form => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
   my $tx = $ua->delete(
-    'http://example.com' => {DNT => 1} => json => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 ブロッキングするC<DELETE>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
@@ -368,7 +391,7 @@ $tx = $ua->start($tx);
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
 できます。
 
-  $ua->delete('http://kraih.com' => sub {
+  $ua->delete('http://example.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
   });
@@ -377,9 +400,11 @@ $tx = $ua->start($tx);
 =head2 get
 
   my $tx = $ua->get('example.com');
-  my $tx = $ua->get('http://example.com' => {DNT => 1} => 'Hi!');
-  my $tx = $ua->get('http://example.com' => {DNT => 1} => form => {a => 'b'});
-  my $tx = $ua->get('http://example.com' => {DNT => 1} => json => {a => 'b'});
+  my $tx = $ua->get('http://example.com' => {Accept => '*/*'} => 'Hi!');
+  my $tx = $ua->get(
+    'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
+  my $tx = $ua->get(
+    'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 ブロッキングするHTTP C<GET>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
@@ -387,7 +412,7 @@ $tx = $ua->start($tx);
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
 できます。
 
-  $ua->get('http://kraih.com' => sub {
+  $ua->get('http://example.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
   });
@@ -396,11 +421,11 @@ $tx = $ua->start($tx);
 =head2 head
 
   my $tx = $ua->head('example.com');
-  my $tx = $ua->head('http://example.com' => {DNT => 1} => 'Hi!');
+  my $tx = $ua->head('http://example.com' => {Accept => '*/*'} => 'Hi!');
   my $tx = $ua->head(
-    'http://example.com' => {DNT => 1} => form => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
   my $tx = $ua->head(
-    'http://example.com' => {DNT => 1} => json => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 ブロッキングするHTTP C<HEAD>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
@@ -408,7 +433,7 @@ $tx = $ua->start($tx);
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
 できます。
 
-  $ua->head('http://kraih.com' => sub {
+  $ua->head('http://example.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
   });
@@ -417,11 +442,11 @@ $tx = $ua->start($tx);
 =head2 options
 
   my $tx = $ua->options('example.com');
-  my $tx = $ua->options('http://example.com' => {DNT => 1} => 'Hi!');
+  my $tx = $ua->options('http://example.com' => {Accept => '*/*'} => 'Hi!');
   my $tx = $ua->options(
-    'http://example.com' => {DNT => 1} => form => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
   my $tx = $ua->options(
-    'http://example.com' => {DNT => 1} => json => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 ブロッキングするC<OPTIONS>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
@@ -429,7 +454,7 @@ $tx = $ua->start($tx);
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
 できます。
 
-  $ua->options('http://kraih.com' => sub {
+  $ua->options('http://example.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
   });
@@ -438,11 +463,11 @@ $tx = $ua->start($tx);
 =head2 patch
 
   my $tx = $ua->patch('example.com');
-  my $tx = $ua->patch('http://example.com' => {DNT => 1} => 'Hi!');
+  my $tx = $ua->patch('http://example.com' => {Accept => '*/*'} => 'Hi!');
   my $tx = $ua->patch(
-    'http://example.com' => {DNT => 1} => form => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
   my $tx = $ua->patch(
-    'http://example.com' => {DNT => 1} => json => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 ブロッキングするC<PATCH>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
@@ -450,7 +475,7 @@ $tx = $ua->start($tx);
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
 できます。
 
-  $ua->patch('http://kraih.com' => sub {
+  $ua->patch('http://example.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
   });
@@ -459,11 +484,11 @@ $tx = $ua->start($tx);
 =head2 post
 
   my $tx = $ua->post('example.com');
-  my $tx = $ua->post('http://example.com' => {DNT => 1} => 'Hi!');
+  my $tx = $ua->post('http://example.com' => {Accept => '*/*'} => 'Hi!');
   my $tx = $ua->post(
-    'http://example.com' => {DNT => 1} => form => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
   my $tx = $ua->post(
-    'http://example.com' => {DNT => 1} => json => {a => 'b'});
+    'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 ブロッキングするC<POST>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
@@ -479,7 +504,12 @@ $tx = $ua->start($tx);
 
 =head2 put
 
-  my $tx = $ua->put('http://kraih.com');
+   my $tx = $ua->put('example.com');
+  my $tx = $ua->put('http://example.com' => {Accept => '*/*'} => 'Hi!');
+  my $tx = $ua->put(
+    'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
+  my $tx = $ua->put(
+    'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
 
 ブロッキングするC<PUT>リクエストを実行し、結果である[[Mojo::Transaction::HTTP]]オブジェクト
 を返却します。
@@ -487,7 +517,7 @@ $tx = $ua->start($tx);
 ノンブロッキングのリクエストを実行するため、コールバックを追加することも
 できます。
 
-  $ua->put('http://kraih.com' => sub {
+  $ua->put('http://example.com' => sub {
     my ($ua, $tx) = @_;
     say $tx->res->body;
   });
@@ -516,7 +546,7 @@ $tx = $ua->start($tx);
 透過的なハンドシェイクでノンブロッキングのWebSocket接続をオープンします。
 [[Mojo::UserAgent::Transactor]]のC<websocket>とまったく同じ引数を受け取ります。
 
-  $ua->websocket('ws://example.com/echo' => sub {
+  $ua->websocket('wss://example.com/echo' => sub {
     my ($ua, $tx) = @_;
     say 'WebSocket handshake failed!' and return unless $tx->is_websocket;
     $tx->on(finish => sub {
@@ -551,6 +581,6 @@ C<MOJO_USERAGENT_DEBUG>環境変数を設定することができます。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
