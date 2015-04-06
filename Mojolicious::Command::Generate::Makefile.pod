@@ -25,14 +25,14 @@ L<Mojolicious::Command::Generate::makefile>はC<Makefile.PL>のジェネレー�
 =head2 description
 
   my $description = $makefile->description;
-  $makefile       = $makefile->description('Foo!');
+  $makefile       = $makefile->description('Foo');
 
 このコマンドの短い説明。コマンドの一覧表示に利用されます。
 
 =head2 usage
 
   my $usage = $makefile->usage;
-  $makefile = $makefile->usage('Foo!');
+  $makefile = $makefile->usage('Foo');
 
 このコマンドの使用方法の情報。ヘルプの表示に利用されます。
 
@@ -52,6 +52,6 @@ L<Mojolicious::Command::Generate::makefile>はC<Makefile.PL>のジェネレー�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
