@@ -11,31 +11,34 @@ Mojo::UserAgent - ノンブロッキングI/OのHTTPとWebSocketのユーザー�
   use Mojo::UserAgent;
   my $ua = Mojo::UserAgent->new;
 
-  # "Do Not Track"ヘッダをつけてユニコードのスノーマンにハローを言う
-  say $ua->get('www.☃.net?hello=there' => {DNT => 1})->res->body;
+  # Acceptヘッダをつけてユニコードのスノーマンにハローを言う
+  say $ua->get('www.☃.net?hello=there' => {Accept => '*/*'})->res->body;
 
-  # 例外処理つきのPOSTフォーム
+  # 例外処理つきのPOST(application/x-www-form-urlencoded)フォーム
   my $tx = $ua->post('https://metacpan.org/search' => form => {q => 'mojo'});
   if (my $res = $tx->success) { say $res->body }
   else {
-    my ($err, $code) = $tx->error;
-    say $code ? "$code response: $err" : "Connection error: $err";
+    my $err = $tx->error;
+    die "$err->{code} response: $err->{message}" if $err->{code};
+    die "Connection error: $err->{message}";
   }
   
-  # ベーシック認証によるすばやいJSON APIリクエスト
-  say $ua->get('https://sri:s3cret@search.twitter.com/search.json?q=perl')
-    ->res->json('/results/0/text');
+  # HTMLとXMLのリソースからCSSセレクタを使ってデータを抽出する
+  say $ua->get('www.perl.org')->res->dom->at('title')->text;
 
-  # HTMLとXMLのリソースからデータを抽出する
-  say $ua->get('mojolicio.us')->res->dom->html->head->title->text;
+  # 新しいサイトから最近のヘッドラインをスクレイピングする
+  say $ua->get('blogs.perl.org')
+    ->res->dom->find('h2 > a')->map('text')->join("\n");
 
   # コンテンツのついたIPv6のPUTリクエスト
-  my $tx
-    = $ua->put('[::1]:3000' => {'Content-Type' => 'text/plain'} => 'Hello!');
-  
-  # 新しいサイトから最近のヘッドラインをスクレイピングする
-  $ua->max_redirects(5)->get('www.reddit.com/r/perl/')
-    ->res->dom('p.title > a.title')->each(sub { say $_->text });
+  my $tx = $ua->put('[::1]:3000' => {'Content-Type' => 'text/plain'} => 'Hi!');
+
+  # ベーシック認証によるすばやいJSON APIリクエスト
+  my $value = $ua->get('https://sri:s3cret@example.com/test.json')->res->json;
+
+  # TLS証明書認証のついたJSON POST (application/json)
+  my $tx = $ua->cert('tls.crt')->key('tls.key')
+    ->post('https://example.com' => json => {top => 'secret'});
 
   # 例外つきのフォームPOST
   my $tx = $ua->post_form('search.cpan.org/search' => {q => 'mojo'});
@@ -45,44 +48,31 @@ Mojo::UserAgent - ノンブロッキングI/OのHTTPとWebSocketのユーザー�
     say "Error: $message";
   }
 
-  # コンテンツつきのIPv6のPUTリクエスト
-  my $tx
-    = $ua->put('[::1]:3000' => {'Content-Type' => 'text/plain'} => 'Hello!');
+  # DuckDuckGoのanonymously through Torを検索
+  $ua->proxy->http('socks://127.0.0.1:9050');
+  say $ua->get('api.3g2upl4pq6kufc4m.onion/?q=mojolicious&format=json')
+    ->res->json('/Abstract');
 
-  # 最近のMojoliciousのリリースをってとってくる
-  $ua->max_redirects(5)->get('latest.mojolicio.us')
-    ->res->content->asset->move_to('/Users/sri/mojo.tar.gz');
-
-  # TLS証明書による認証とJSONのポスト
-  my $tx = $ua->cert('tls.crt')->key('tls.key')
-    ->post('https://mojolicio.us' => json => {top => 'secret'});
-  
-  # ブロッキングな並列リクエスト(実行されているイベントループの中で動かない)
-  my $delay = Mojo::IOLoop->delay;
-  for my $url ('mojolicio.us', 'cpan.org') {
-    my $end = $delay->begin(0);
-    $ua->get($url => sub {
-      my ($ua, $tx) = @_;
-      $end->($tx->res->dom->at('title')->text);
-    });
-  }
-  my @titles = $delay->wait;
+  # GitHubからMojoliciousをダウンロードするためにリダイレクトを設定
+  $ua->max_redirects(5)
+    ->get('https://www.github.com/kraih/mojo/tarball/master')
+    ->res->content->asset->move_to('/home/sri/mojo.tar.gz');
 
   # ノンブロッキングな並列リクエスト (実行されているイベントループの中で動く)
-  my $delay = Mojo::IOLoop->delay(sub {
-    my ($delay, @titles) = @_;
-    ...
-  });
-  for my $url ('mojolicio.us', 'cpan.org') {
-    my $end = $delay->begin(0);
-    $ua->get($url => sub {
-      my ($ua, $tx) = @_;
-      $end->($tx->res->dom->at('title')->text);
-    });
-  }
-  $delay->wait unless Mojo::IOLoop->is_running;
+  Mojo::IOLoop->delay(
+    sub {
+      my $delay = shift;
+      $ua->get('mojolicio.us' => $delay->begin);
+      $ua->get('cpan.org'     => $delay->begin);
+    },
+    sub {
+      my ($delay, $mojo, $cpan) = @_;
+      say $mojo->res->dom->at('title')->text;
+      say $cpan->res->dom->at('title')->text;
+    }
+  )->wait;
 
-  # ノンブロッキングなWebSocket接続
+  # JSONメッセージを受信・送信するためのノンブロッキングなWebSocket接続
   $ua->websocket('ws://example.com/echo.json' => sub {
     my ($ua, $tx) = @_;
     say 'WebSocket handshake failed!' and return unless $tx->is_websocket;
