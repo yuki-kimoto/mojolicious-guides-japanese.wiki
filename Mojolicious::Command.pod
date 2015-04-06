@@ -44,7 +44,7 @@ Mojolicious::Command - コマンド基底クラス
 =head2 app
 
   my $app  = $command->app;
-  $command = $command->app(MyApp->new);
+  $command = $command->app(Mojolicious->new);
 
 コマンドのためのアプリケーション。
 デフォルトは[[Mojo::HelloWorld]]オブジェクト。
@@ -55,7 +55,7 @@ Mojolicious::Command - コマンド基底クラス
 =head2 description
 
   my $description = $command->description;
-  $command        = $command->description('Foo!');
+  $command        = $command->description('Foo');
 
 コマンドの短い説明。コマンドリストで利用されます。
 
@@ -69,7 +69,7 @@ Mojolicious::Command - コマンド基底クラス
 =head2 usage
 
   my $usage = $command->usage;
-  $command  = $command->usage('Foo!');
+  $command  = $command->usage('Foo');
 
 コマンドの使用方法の情報。ヘルプ画面で利用されます。
 
@@ -148,7 +148,7 @@ Extract usage message from the ファイルの
   my $data = $command->render_data('foo_bar');
   my $data = $command->render_data('foo_bar', @args);
 
-[[Mojo::Template]]を使って
+[[Mojo::Loader]]と[[Mojo::Template]]を使って
 コマンドクラスのC<DATA>セクションを元にテンプレートを描画します。
 
 =head2 render_to_file
@@ -195,6 +195,6 @@ Extract usage message from the ファイルの
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
