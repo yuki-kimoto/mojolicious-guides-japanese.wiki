@@ -11,10 +11,12 @@ Mojolicious::Command::get - Getコマンド
   Usage: APPLICATION get [OPTIONS] URL [SELECTOR|JSON-POINTER] [COMMANDS]
 
   ./myapp.pl get /
+  ./myapp.pl get -H 'Accept: text/html' /hello.html 'head > title' text
+  ./myapp.pl get //sri:secr3t@/secrets.json /1/content
   mojo get mojolicio.us
   mojo get -v -r google.com
-  mojo get -v -H 'Host: mojolicious.org' -H 'DNT: 1' mojolicio.us
-  mojo get -M POST -c 'trololo' mojolicio.us
+  mojo get -v -H 'Host: mojolicious.org' -H 'Accept: */*' mojolicio.us
+  mojo get -M POST -H 'Content-Type: text/trololo' -c 'trololo' mojolicio.us
   mojo get mojolicio.us 'head > title' text
   mojo get mojolicio.us .footer all
   mojo get mojolicio.us a attr href
@@ -24,12 +26,12 @@ Mojolicious::Command::get - Getコマンド
 
   Options:
     -C, --charset <charset>     Charset of HTML/XML content, defaults to auto
-                                detection.
-    -c, --content <content>     Content to send with request.
-    -H, --header <name:value>   Additional HTTP header.
-    -M, --method <method>       HTTP method to use, defaults to "GET".
-    -r, --redirect              Follow up to 10 redirects.
-    -v, --verbose               Print request and response headers to STDERR.
+                                detection
+    -c, --content <content>     Content to send with request
+    -H, --header <name:value>   Additional HTTP header
+    -M, --method <method>       HTTP method to use, defaults to "GET"
+    -r, --redirect              Follow up to 10 redirects
+    -v, --verbose               Print request and response headers to STDERR
 
 =head1 説明
 
@@ -47,14 +49,14 @@ Mojolicious::Command::get - Getコマンド
 =head2 description
 
   my $description = $get->description;
-  $get            = $get->description('Foo!');
+  $get            = $get->description('Foo');
 
 このコマンドの短い説明。コマンドの一覧表示に利用されます。
 
 =head2 usage
 
   my $usage = $get->usage;
-  $get      = $get->usage('Foo!');
+  $get      = $get->usage('Foo');
 
 このコマンドの使用方法の情報。ヘルプの表示に利用されます。
 
@@ -73,6 +75,6 @@ Mojolicious::Command::get - Getコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
