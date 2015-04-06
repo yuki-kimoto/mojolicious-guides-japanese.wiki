@@ -15,8 +15,8 @@ Mojolicious::Command::eval - Evalコマンド
   ./myapp.pl eval -V 'app->renderer->paths'
 
   Options:
-    -v, --verbose   Print return value to STDOUT.
-    -V              Print returned data structure to STDOUT.
+    -v, --verbose   Print return value to STDOUT
+    -V              Print returned data structure to STDOUT
 
 =head1 説明
 
@@ -34,14 +34,14 @@ Mojolicious::Command::eval - Evalコマンド
 =head2 description
 
   my $description = $eval->description;
-  $eval           = $eval->description('Foo!');
+  $eval           = $eval->description('Foo');
 
 このコマンドの短い説明。コマンド一覧のために利用されます。
 
 =head2 usage
 
   my $usage = $eval->usage;
-  $eval     = $eval->usage('Foo!');
+  $eval     = $eval->usage('Foo');
 
 このコマンドの使用情報。ヘルプの表示に利用されます。
 
@@ -60,6 +60,6 @@ Mojolicious::Command::eval - Evalコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
