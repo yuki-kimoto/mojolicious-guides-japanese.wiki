@@ -13,9 +13,8 @@ Mojolicious::Command::cpanify - Cpanifyコマンド
   mojo cpanify -u sri -p secr3t Mojolicious-Plugin-MyPlugin-0.01.tar.gz
 
   Options:
-    -p, --password <password>   PAUSE password.
-    -u, --user <name>           PAUSE username.
-
+    -p, --password <password>   PAUSE password
+    -u, --user <name>           PAUSE username
 
 =head1 DESCRIPTION
 
@@ -36,14 +35,14 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 =head2 description
 
   my $description = $cpanify->description;
-  $cpanify        = $cpanify->description('Foo!');
+  $cpanify        = $cpanify->description('Foo');
 
 このコマンドの短い説明。コマンド一覧のために利用されます。
 
 =head2 usage
 
   my $usage = $cpanify->usage;
-  $cpanify  = $cpanify->usage('Foo!');
+  $cpanify  = $cpanify->usage('Foo');
 
 このコマンドの使用情報。ヘルプの表示に利用されます。
 
@@ -62,6 +61,6 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
