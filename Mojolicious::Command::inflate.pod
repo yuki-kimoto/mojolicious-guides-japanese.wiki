@@ -28,14 +28,14 @@ Mojolicious::Command::inflate - Inflateコマンド
 =head2 description
 
   my $description = $inflate->description;
-  $inflate        = $inflate->description('Foo!');
+  $inflate        = $inflate->description('Foo');
 
 このコマンドの短い説明。コマンドの一覧表示に利用されます。
 
 =head2 usage
 
   my $usage = $inflate->usage;
-  $inflate  = $inflate->usage('Foo!');
+  $inflate  = $inflate->usage('Foo');
 
 このコマンドの使用方法の情報。ヘルプの表示に利用されます。
 
@@ -54,6 +54,6 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
