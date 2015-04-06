@@ -36,12 +36,20 @@ HTTPユーザーエージェントのための最小限で緩やかなのクッ�
 
 [[Mojo::UserAgent::CookieJar]]は次の属性を実装しています。
 
+=head2 collecting
+
+  my $bool = $jar->collecting;
+  $jar     = $jar->collecting($bool);
+
+C<collect>に新しいクッキーをジャーに追加することを許可します。
+デフォルトは、真値です。
+
 =head2 max_cookie_size
 
   my $max_cookie_size = $jar->max_cookie_size;
   $jar                = $jar->max_cookie_size(4096);
 
-クッキージャーの最大のバイトサイズ。
+クッキージャーの最大のバイトサイズ。デフォルトは、C<4096> (4KB)。
 
 =head1 メソッド
 
@@ -56,9 +64,18 @@ HTTPユーザーエージェントのための最小限で緩やかなのクッ�
 
 =head2 all
 
-  my @cookies = $jar->all;
+  my $cookies = $jar->all;
 
 入れ物に現在保存されているすべての[[Mojo::Cookie::Response]]オブジェクトを返却します。
+
+  # すべてのクッキーの名前
+  say $_->name for @{$jar->all};
+
+=head2 collect
+
+  $jar->collect(Mojo::Transaction::HTTP->new);
+
+トランザクションからレスポンスクッキーを収集します。
 
 =head2 empty
 
@@ -66,28 +83,25 @@ HTTPユーザーエージェントのための最小限で緩やかなのクッ�
 
 入れ物を空にします。
 
-=head2 extract
-
-  $jar->extract(Mojo::Transaction::HTTP->new);
-
-トランザクションからクッキーを抽出します。
-
 =head2 find
 
-  my @cookies = $jar->find(Mojo::URL->new);
+  my $cookies = $jar->find(Mojo::URL->new);
 
 入れ物の中から[[Mojo::URL]]オブジェクトに対応する[[Mojo::Cookie::Request]]オブジェクトを探します。
 
-=head2 inject
+  # すべての発見されたクッキーの名前
+  say $_->name for @{$jar->find(Mojo::URL->new('http://example.com/foo'))};
 
-  $jar->inject(Mojo::Transaction::HTTP->new);
+=head2 prepare
 
-トランザクションの中にクッキーを注入します。
+  $jar->prepare(Mojo::Transaction::HTTP->new);
+
+トランザクションのために、リクエストクッキーを準備します。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
