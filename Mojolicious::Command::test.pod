@@ -33,14 +33,14 @@ Mojolicious::Command::test - 試験コマンド
 =head2 description
 
   my $description = $test->description;
-  $test           = $test->description('Foo!');
+  $test           = $test->description('Foo');
 
 このコマンドの短い説明。コマンドの一覧表示に利用されます。
 
 =head2 usage
 
   my $usage = $test->usage;
-  $test     = $test->usage('Foo!');
+  $test     = $test->usage('Foo');
 
 このコマンドの使用方法の情報。ヘルプの表示に利用されます。
 
@@ -59,6 +59,6 @@ Mojolicious::Command::test - 試験コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
