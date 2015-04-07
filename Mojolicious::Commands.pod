@@ -172,14 +172,14 @@ C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::t
 =head2 hint
 
   my $hint  = $commands->hint;
-  $commands = $commands->hint('Foo!');
+  $commands = $commands->hint('Foo');
 
 利用可能なコマンドが一覧表示された後に表示される短いヒント
 
 =head2 message
 
   my $msg   = $commands->message;
-  $commands = $commands->message('Hello World!');
+  $commands = $commands->message('Hello World');
 
 利用できるコマンド一覧表示の前に、表示される短い使用方法です。
 
@@ -202,9 +202,8 @@ C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::t
 =head2 detect
 
   my $env = $commands->detect;
-  my $env = $commands->detect($guess);
 
-環境を検出します。
+環境を検出します。検出できなかった場合はC<undef>を返します。
 
 
 =head2 run
@@ -221,15 +220,17 @@ C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::t
   Mojolicious::Commands->start_app(MyApp => @ARGV);
 
 アプリケーションをロードし、そのコマンドライン・インターフェースを開始します。
+C<-h>/C<--help>, C<--home>,C<-m>/C<--mode>オプションは、
+すべてのコマンドで共有され、コンパイル時にC<@ARGV>から解析される
+ことに注意してください。
 
-  # @ARGV を無視し、アプリケーションを常に daemon で開始します
+  # アプリケーションを常に daemon で開始します
   Mojolicious::Commands->start_app('MyApp', 'daemon', '-l', 'http://*:8080');
-
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
