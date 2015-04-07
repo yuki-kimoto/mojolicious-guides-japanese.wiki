@@ -86,11 +86,11 @@ L<Catalyst>を開発した長年の経験の上に構築された新鮮なコー
 =head1 チュートリアル
 
 Mojolicious でウェブアプリケーションの開発を始める本当に早く楽しい方法は
-[[Mojolicious::Lite]] のチュートリアルにあります。
+[[Mojolicious::Guides::Tutorial]]にあります。
 
 =over 2
 
-=item * [[チュートリアル(Mojolicious::Lite)|Mojolicious::Lite]]
+=item * [[Mojolicious::Guides::Tutorial]]
 
 =back
 
