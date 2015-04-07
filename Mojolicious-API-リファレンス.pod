@@ -234,6 +234,8 @@
 
 =over 2
 
+=item * [[Mojolicious::Guides::Tutorial]] - チュートリアル。
+
 =item * [[Mojolicious::Guides::Routing]] - ルーティング。
 
 =item * [[Mojolicious::Guides::Rendering]] - 描画とテンプレート。
