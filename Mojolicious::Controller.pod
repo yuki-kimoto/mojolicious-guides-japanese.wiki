@@ -212,37 +212,32 @@ C<tx>は通常、[[Mojo::Transaction::HTTP]]か[[Mojo::Transaction::WebSocket]]�
 
 =head2 param
 
-  my @names       = $c->param;
-  my $foo         = $c->param('foo');
-  my @foo         = $c->param('foo');
-  my ($foo, $bar) = $c->param(['foo', 'bar']);
-  $c              = $c->param(foo => 'ba;r');
-  $c              = $c->param(foo => qw(ba;r baz));
-  $c              = $c->param(foo => ['ba;r', 'baz']);
+  my $value = $c->param('foo');
+  $c        = $c->param(foo => 'ba;r');
+  $c        = $c->param(foo => qw(ba;r baz));
+  $c        = $c->param(foo => ['ba;r', 'baz']);
 
-Get/POSTパラメーター、ファイルのアップロード、スタッシュの値として予約されていないルートのプレースホルダーの値にアクセスします。このメソッドは、いくつかの場合にコンテキストに依存するので、注意して利用してください。
-いつでも複数の値が求められるところでは、期待しない影響を持つことがあります。
+スタッシュの値として予約されていないルートのプレースホルダーの値、
+Get/POSTパラメーター、ファイルのアップロード(これらは、
+クエリ文字列、C<application/x-www-form-urlencoded>あるいはC<multipart/form-data>
+のメッセージボディから、この順番で抽出される)
+にアクセスします。
+
+同じ名前で共有されている複数の値があり、
+最後のひとつ以外にアクセスしたい場合は、
+C<every_param>を使用することができます。
+
 POSTパラメーターを解析するために、リクエストボディの部分はメモリ上に読み込まれる必要があるので、
 大きすぎないようにするようにしてください。
-この制限はデフォルトで10MBです。
+この制限はデフォルトで16MBです。
 
-  # リストコンテキストはあいまいなので、避けてください。
-  # 「?foo=bar&foo=baz&foo=yada」のようなクエリ文字列のために返却される複数の値を取得できます
-  my $hash = {foo => $self->param('foo')};
-
-  # スカラコンテキスト強制するのがよい
-  my $hash = {foo => scalar $self->param('foo')};
-
-  # 複数の名前を与えればスカラコンテキストを強制できます
-  my $hash = {foo => $self->param(['foo'])};
-  
 さらにコントロールするために、リクエストの情報直接アクセスできます。
 
   # POSTパラメーターだけ
   my $foo = $c->req->body_params->param('foo');
 
   # GETパラメーターだけ
-  my $foo = $c->req->url->query->param('foo');
+  my $foo = $c->req->query_params->param('foo');
 
   # GETとPOSTパラメーターだけ
   my $foo = $c->req->param('foo');
@@ -254,8 +249,9 @@ POSTパラメーターを解析するために、リクエストボディの部�
 
   $c = $c->redirect_to('named', foo => 'bar');
   $c = $c->redirect_to('named', {foo => 'bar'});
-  $c = $c->redirect_to('/perldoc');
-  $c = $c->redirect_to('http://mojolicio.us/perldoc');
+  $c = $c->redirect_to('/index.html');
+  $c = $c->redirect_to('http://example.com/index.html');
+
 
 C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ引数を受け取ります。
 
@@ -284,8 +280,10 @@ C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ�
 オプションのオプショナルなテンプレート名によってハッシュと一緒に呼ぶことができます。
 オプショナルなテンプレート名を前におくことも可能です。
 
-Render content using [[Mojolicious::Renderer]]のC<render>とを使って
+[[Mojolicious]]のC<render>を使って
 コンテンツを描画し、[[Mojolicious]]のC<before_render>フックとC<after_render>フックを発行します。
+レスポンスが生成されない場合は、
+[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>not_found>が呼び出されます。
 テンプレートが指定されていない場合は、コントローラーとアクション名、あるいはルート名
 に基づいたデフォルトのテンプレートが[[Mojolicious::Renderer]]のC<template_for>
 によって生成されます。
@@ -301,29 +299,22 @@ Render content using [[Mojolicious::Renderer]]のC<render>とを使って
   # JSONを描画
   $c->render(json => {test => 'I ♥ Mojolicious!'});
 
+  # インラインテンプレートを描画
+  $c->render(inline => '<%= 1 + 1 %>');
+
   # テンプレート「foo/bar.html.ep」を描画
   $c->render(template => 'foo/bar', format => 'html', handler => 'ep
 
-  # テンプレート「foo/bar.*.*」を描画
-  $c->render(template => 'foo/bar');
+  # 任意の値"foo"と"bar"をつけた、テンプレート"test.*.*"を描画
+  $c->render(template => 'test', foo => 'test', bar => 23);
 
   # テンプレート「test.xml.*」を描画
-  $c->render('test', format => 'xml');
+  $c->render(template => 'test', format => 'xml');
 
 =head2 render_exception
 
   $c->render_exception('Oops!');
   $c->render_exception(Mojo::Exception->new('Oops!'));
-
-=head2 render_exception
-
-  $c->render_exception('Oops!');
-  $c->render_exception(Mojo::Exception->new('Oops!'));
-
-例外テンプレートC<exception.$mode.$format.*>かC<exception.$format.*>を描画し、レスポンスのステータス
-コードをC<500>に設定します。
-C<exception>というスタッシュの値は[[Mojo::Exception]]オブジェクトが設定され、
-テンプレートの中で利用されているスタッシュの値がコピーされます。
 
 =head2 render_later
 
@@ -344,35 +335,28 @@ C<exception>というスタッシュの値は[[Mojo::Exception]]オブジェク�
   my $bool = $c->render_maybe(controller => 'foo', action => 'bar');
   my $bool = $c->render_maybe('foo/index', format => 'html');
 
-コンテンツを描画しようとしますが、レスポンスが生成されなければC<render_not_found>を呼びません。
+コンテンツを描画しようとしますが、レスポンスが生成されなければ[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>not_found>を呼びません。
 C<render>と同じ引数をとります。
 
   # "index_local"テンプレートを存在するときだけ描画
   $self->render_maybe('index_local') or $self->render('index');
   
-=head2 render_not_found
-
-  $c->render_not_found;
-    
-not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>を描画し、
-レスポンスのステータスをC<404>に設定します。
-また、スタッシュのC<snapshot>という値にテンプレートで使用されているスタッシュの値をコピーします。
-
-=head2 render_static
-
-  my $bool = $c->render_static('images/logo.png');
-  my $bool = $c->render_static('../lib/MyApp.pm');
-
-[[Mojolicious::Static]]のC<serve>を使って静的ファイルを描画します。
-あなたのアプリケーションのC<public>ディレクトリからのからの相対パスです。
-
 =head2 render_to_string
 
   my $output = $c->render_to_string('foo/index', format => 'pdf');
 
-コンテンツを描画して、それを返却しようとします。
+コンテンツを描画しようとし、結果を[[Mojo::ByteStream]]でラップされたオブジェクトを返却します。
+できなければ、C<undef>を返します。
 すべての引数は自動的にローカライズされ、この描画処理の間でだけ
 利用可能です。C<render>と同じ引数をとります。
+
+Try to render content and return it wrapped in a L<Mojo::ByteStream> object or
+return C<undef>, all arguments get localized automatically and are only
+available during this render operation, takes the same arguments as
+L</"render">.
+
+  # インラインテンプレートを描画
+  my $two = $c->render_to_string(inline => '<%= 1 + 1 %>');
 
 =head2 rendered
 
@@ -383,18 +367,18 @@ not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>
 デフォルトはC<200>レスポンスコードです。
 
   # カスタムレスポンス
-  $self->res->headers->content_type('text/plain');
-  $self->res->body('Hello World!');
-  $self->rendered(200);
+  $c->res->headers->content_type('text/plain');
+  $c->res->body('Hello World!');
+  $c->rendered(200);
 
   # イベントを購読することなしにWebSocketハンドシェイクを受け入れる
-  $self->rendered(101);
+  $c->rendered(101);
 
 =head2 req
 
   my $req = $c->req;
 
-[[Mojo::Transaction]]のC<req>メソッドを使って[[Mojo::Message::Request]]オブジェクトを取得します。
+C<tx>から[[Mojo::Message::Request]]オブジェクトを取得します。
 
   # 長いバージョン
   my $req = $c->tx->req;
@@ -416,14 +400,18 @@ not foundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>
 
   my $res = $c->res;
 
-[[Mojo::Transaction]]のC<res>メソッドを使って[[Mojo::Message::Response]]オブジェクトを取得します。
+C<tx>から[[Mojo::Message::Response]]オブジェクトを取得します。
 
   # 長いバージョン
   my $res = $c->tx->res;
 
   # カスタムレスポンスヘッダを設定することによってファイルのダウンロードを強制する
   $c->res->headers->content_disposition('attachment; filename=foo.png;');
-  
+
+  # レスポンスが必ずキャッシュされるようにする
+  $c->res->headers->cache_control('public, max-age=300');
+  $c->res->headers->append(Vary => 'Accept-Encoding');
+
 =head2 respond_to
 
   $c->respond_to(
@@ -437,6 +425,7 @@ C<Accept>リクエストヘッダ、C<format>のスタッシュの値、C<format
 C<X-Requested-With>ヘッダが値に設定されていない場合は、
 ひとつ以上のMIMEタイプが含まれたC<Accept>リクエストヘッダは無視されます。
 
+  # "json"と"xml"以外のすべては204レスポンスを得る
   $c->respond_to(
     json => sub { $c->render_json({just => 'works'}) },
     xml  => {text => '<just>works</just>'},
@@ -458,8 +447,6 @@ C<X-Requested-With>ヘッダが値に設定されていない場合は、
 WebSocketを通してノンブロッキングで、メッセージあるいはフレームを送信します。
 オプションの排出コールバックは、データがすべて書き込まれた場合に
 一度だけ実行されます。
-このメソッドはWebSocketハンドシェイクリクエストに対してC<101>応答を自動的に返すので、
-注意してください。
 
   # テキストメッセージを送信
   $c->send('I ♥ Mojolicious!');
@@ -480,13 +467,13 @@ WebSocketを通してノンブロッキングで、メッセージあるいは�
     $c->send('Second message!');
   });
 
-  
-ほどんどの時間がアイドル状態のWebソケットにとっては、
+  ほどんどの時間がアイドル状態のWebソケットにおいては、
+[[Mojolicious::Plugin::DefaultHelpers]]のC<inactivity_timeout>を使って、
 インアクティビティタイムアウトを増やしたいと思うかもしれません。
 通常はデフォルトで15秒です。
 
   # 接続のために300秒にインアクティビティタイムアウトを増やす
-  Mojo::IOLoop->stream($c->tx->connection)->timeout(300);
+  $c->inactivity_timeout(300);
 
 =head2 session
 
@@ -500,7 +487,7 @@ WebSocketを通してノンブロッキングで、メッセージあるいは�
 すべてのセッションデータは[[Mojo::JSON]]によってシリアライズされ、
 C<HMAC-SHA1>による書名つきクッキーをつけてC<Base64>でエンコードされて
 保存されます。
-クッキーは一般的にC<4096>バイトのデータに制限されることに注意してください。
+クッキーは一般的にC<4096>バイト(4KB)のデータに制限されることに注意してください。
 
   # セッションを扱う
   $c->session->{foo} = 'bar';
