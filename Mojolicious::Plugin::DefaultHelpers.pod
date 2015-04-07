@@ -242,17 +242,18 @@ C<layout>スタッシュの値を設定します。
 
   $c->reply->asset(Mojo::Asset::File->new);
 
-Reply with a L<Mojo::Asset::File> or L<Mojo::Asset::Memory> object using
-L<Mojolicious::Static/"serve_asset">, and perform content negotiation with
-C<Range>, C<If-Modified-Since> and C<If-None-Match> headers.
+[[Mojolicious::Static]]のC<serve_asset>を使って、
+[[Mojo::Asset::File]]あるいは[[Mojo::Asset::Memory]]オブジェクトで応答し、
+C<Range>, C<If-Modified-Since>,C<If-None-Match>ヘッダで、
+コンテンツネゴシエーションを実行します。
 
-  # Serve asset with custom modification time
+  # カスタムの修正時刻でアセットをサーブ
   my $asset = Mojo::Asset::Memory->new;
   $asset->add_chunk('Hello World!')->mtime(784111777);
   $c->res->headers->content_type('text/plain');
   $c->reply->asset($asset);
 
-  # Serve static file if it exists
+  # 存在するならば、静的ファイルをサーブ
   if (my $asset = $c->app->static->file('images/logo.png')) {
     $c->res->headers->content_type('image/png');
     $c->reply->asset($asset);
@@ -263,30 +264,31 @@ C<Range>, C<If-Modified-Since> and C<If-None-Match> headers.
   $c = $c->reply->exception('Oops!');
   $c = $c->reply->exception(Mojo::Exception->new('Oops!'));
 
-Render the exception template C<exception.$mode.$format.*> or
-C<exception.$format.*> and set the response status code to C<500>. Also sets
-the stash values C<exception> to a L<Mojo::Exception> object and C<snapshot> t
-a copy of the L</"stash"> for use in the templates.
+例外テンプレートC<exception.$mode.$format.*>あるいはC<exception.$format.*>
+を描画し、レスポンスステータスコードをC<500>に設定します。
+スタッシュの値のC<exception>には、[[Mojo::Exception]]オブジェクトが設定され
+C<snapshot>には、テンプレートで使用されているC<stash>のコピーへのが設定されます。
 
 =head2 reply->not_found
 
   $c = $c->reply->not_found;
 
-Render the not found template C<not_found.$mode.$format.*> or
-C<not_found.$format.*> and set the response status code to C<404>. Also sets
-the stash value C<snapshot> to a copy of the L</"stash"> for use in the
-templates.
+Not FoundテンプレートC<not_found.$mode.$format.*>かC<not_found.$format.*>
+を描画し、レスポンスステータスコードをC<404>に設定します。
+スタッシュの値C<snapshot>には、テンプレートで利用されているC<stash>の
+コピーが設定されます。
 
 =head2 reply->static
 
   my $bool = $c->reply->static('images/logo.png');
   my $bool = $c->reply->static('../lib/MyApp.pm');
 
-Reply with a static file using L<Mojolicious/"static">, usually from the
-C<public> directories or C<DATA> sections of your application. Note that this
-helper does not protect from traversing to parent directories.
+[[Mojolicious]]のC<static>を使って
+静的なファイルで応答します。
+通常は、C<public>ディレクトリかアプリケーションのC<DATA>セクションが基点です。
+このヘルパーは、親ディレクトリへのトラバーサルを防がないことに注意してください。
 
-  # Serve file with a custom content type
+  # カスタムコンテントタイプでファイルを応答する
   $c->res->headers->content_type('application/myapp');
   $c->reply->static('foo.txt');
 
@@ -307,11 +309,13 @@ helper does not protect from traversing to parent directories.
 
 =head2 title
 
+  %= title
   % title 'Welcome!';
   % title 'Welcome!', foo => 'bar';
   %= title
 
-ページタイトル。すべての引数はスタッシュにマージされます。
+C<title>スタッシュの値を、取得、設定します。
+すべてのキーと値のペアはスタッシュにマージされます。
 
 =head2 ua
 
@@ -356,6 +360,6 @@ L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
