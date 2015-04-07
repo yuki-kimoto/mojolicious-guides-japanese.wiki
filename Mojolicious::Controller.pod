@@ -9,7 +9,7 @@ Mojolicious::Controller - コントローラーの基底クラス
 =head1 使い方
 
   # コントローラー
-  package MyApp::Foo;
+  package MyApp::Controller::Foo;
   use Mojo::Base 'Mojolicious::Controller';
 
   # アクション
@@ -39,11 +39,10 @@ Mojolicious::Controller - コントローラーの基底クラス
 このコントローラディスパッチさせた[[Mojolicious]]アプリケーションへの参照
 
   # アプリケーションのロガーを使う
-  $c->app->log->debug('Hello Mojo!');
+  $c->app->log->debug('Hello Mojo');
 
   # パスの生成
   my $path = $c->app->home->rel_file('templates/foo/bar.html.ep');
-
 
 =head2 match
 
@@ -53,8 +52,8 @@ Mojolicious::Controller - コントローラーの基底クラス
 現在のリクエストのルートの結果を含んでいる[[Mojolicious::Routes::Match]]オブジェクト。
 
   # 内部を見る
-  my $foo = $c->match->endpoint->pattern->defaults->{foo};
-  my $bar = $c->match->stack->[-1]{bar};
+  my $controller = $c->match->endpoint->pattern->defaults->{controller};
+  my $action     = $c->match->stack->[-1]{action};
 
 =head2 tx
 
@@ -72,10 +71,13 @@ Mojolicious::Controller - コントローラーの基底クラス
   my $address = $c->tx->remote_address;
   my $port    = $c->tx->remote_port;
 
+  # WebSocketメッセージのサイズの制限を16MBに上げる
+  $c->tx->max_websocket_size(16777216) if $c->tx->is_websocket;
+
   # 接続の状態を知ることなしに、ノンブロッキンの処理を実行する
   my $tx = $c->tx;
   Mojo::IOLoop->timer(2 => sub {
-    $c->app->log->debug($tx->is_finished ? 'Finished.' : 'In progress.');
+    $c->app->log->debug($tx->is_finished ? 'Finished' : 'In progress');
   });
 
 =head1 メソッド
@@ -92,16 +94,48 @@ Mojolicious::Controller - コントローラーの基底クラス
 
 =head2 cookie
 
-  my $foo         = $c->cookie('foo');
-  my @foo         = $c->cookie('foo');
-  my ($foo, $bar) = $c->cookie(['foo', 'bar']);
-  $c              = $c->cookie(foo => 'bar');
-  $c              = $c->cookie(foo => 'bar', {path => '/'});
+  my $value = $c->cookie('foo');
+  $c        = $c->cookie(foo => 'bar');
+  $c        = $c->cookie(foo => 'bar', {path => '/'});
 
 リクエストのクッキーの値にアクセスし、新しいレスポンスのクッキーを生成します。
+もし同じ名前で共有される複数の値があり、
+最後のひとつ以外を取得したい場合は、
+C<every_cookie>を使用することができます。
 
   # ドメイン名をつけてレスポンスクッキーを生成
   $c->cookie(name => 'sebastian', {domain => 'mojolicio.us'});
+
+=head2 every_cookie
+
+  my $values = $c->every_cookie('foo');
+
+C<cookie>と似ていますが、同じ名前で共有されるすべてのリクエストクッキーの値を
+配列のリファレンスとして取得します。
+
+  $ 最初のクッキーの値を取得
+  my $first = $c->every_cookie('foo')->[0];
+
+=head2 every_param
+
+  my $values = $c->every_param('foo');
+
+C<param>と似ていますが、同じ名前で共有されるすべての値を、
+配列のリファレンスとして取得します。
+
+  # Get first value
+  my $first = $c->every_param('foo')->[0];
+
+=head2 every_signed_cookie
+
+  my $values = $c->every_signed_cookie('foo');
+
+C<signed_cookie>と同じですが、同じ名前で共有される
+すべての署名つきリクエストクッキーを、
+配列のリファレンスとして取得します。
+
+  # 最初の署名つきクッキーの値を取得
+  my $first = $c->every_signed_cookie('foo')->[0];
 
 =head2 finish
 
@@ -124,6 +158,24 @@ WebSocketコネクションを緩やかに終了させます。
   $c->flash(message => 'User created successfully!');
   $c->redirect_to('show_user', id => 23);
 
+=head2 helpers
+
+  my $helpers = $c->helpers;
+
+現在のコントローラーオブジェクトを含んでいる
+プロキシオブジェクトを返却します。
+これから、アプリケーション(C<app>)によって提供されているヘルパーを、
+呼び出すことが可能です。
+これは
+[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]
+のすべてのヘルパーを含んでいます。
+
+  # コントローラーメソッドではなく、"title"ヘルパーを確実に使う
+  $c->helpers->title('Welcome!');
+
+  # "reply"コントローラーメソッドではなく、ネストされたヘルパーを使う
+  $c->helpers->reply->not_found;
+
 =head2 on
 
   my $cb = $c->on(finish => sub {...});
@@ -136,7 +188,7 @@ C<tx>は通常、[[Mojo::Transaction::HTTP]]か[[Mojo::Transaction::WebSocket]]�
   # トランザクションが終了した後に何かを行う
   $c->on(finish => sub {
     my $c = shift;
-    $c->app->log->debug('We are done!');
+    $c->app->log->debug('We are done');
   });
 
   # WebSocketメッセージを受ける
@@ -155,7 +207,7 @@ C<tx>は通常、[[Mojo::Transaction::HTTP]]か[[Mojo::Transaction::WebSocket]]�
   $c->on(binary => sub {
     my ($c, $bytes) = @_;
     my $len = length $bytes;
-    $c->app->log->debug("Received $len bytes.");
+    $c->app->log->debug("Received $len bytes");
   });
 
 =head2 param
