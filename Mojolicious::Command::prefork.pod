@@ -59,14 +59,14 @@ Mojolicious::Command::prefork - プリフォークコマンド
 =head2 説明
 
   my $description = $prefork->description;
-  $prefork        = $prefork->description('Foo!');
+  $prefork        = $prefork->description('Foo');
 
 このコマンドの短い説明。コマンドの一覧のために利用されます。
 
 =head2 usage
 
   my $usage = $prefork->usage;
-  $prefork  = $prefork->usage('Foo!');
+  $prefork  = $prefork->usage('Foo');
 
 このコマンドの使用方法。ヘルプ画面のために使用されます。
 
@@ -85,6 +85,6 @@ Mojolicious::Command::prefork - プリフォークコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
