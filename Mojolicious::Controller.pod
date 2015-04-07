@@ -505,13 +505,15 @@ C<HMAC-SHA1>による書名つきクッキーをつけてC<Base64>でエンコ�
 
 =head2 signed_cookie
 
-  my $foo         = $c->signed_cookie('foo');
-  my @foo         = $c->signed_cookie('foo');
-  my ($foo, $bar) = $c->signed_cookie(['foo', 'bar']);
-  $c              = $c->signed_cookie(foo => 'bar');
+  my $value = $c->signed_cookie('foo');
+  $c        = $c->signed_cookie(foo => 'bar');
+  $c        = $c->signed_cookie(foo => 'bar', {path => '/'});
 
 暗号化されたリクエストのクッキーにアクセスし、
 新しい暗号化されたレスポンスのクッキーを作成します。
+同じ名前共有される複数の値があり、
+最後のひとつ以外の値にアクセスしたい場合は、
+C<every_signed_cookie>を使用できます。
 C<HMAC-SHA1>による署名による照合が失敗したクッキーは自動的に破棄されます。
 
 =head2 stash
@@ -532,6 +534,9 @@ C<template>, C<text>, C<variant>です。
   # 値を削除
   my $foo = delete $c->stash->{foo};
 
+  # 複数の値を一度に代入
+  $c->stash(foo => 'test', bar => 23);
+
 =head2 url_for
 
   my $url = $c->url_for;
@@ -539,21 +544,21 @@ C<template>, C<text>, C<variant>です。
   my $url = $c->url_for({name => 'sebastian'});
   my $url = $c->url_for('test', name => 'sebastian');
   my $url = $c->url_for('test', {name => 'sebastian'});
-  my $url = $c->url_for('/perldoc');
-  my $url = $c->url_for('//mojolicio.us/perldoc');
-  my $url = $c->url_for('http://mojolicio.us/perldoc');
+  my $url = $c->url_for('/index.html');
+  my $url = $c->url_for('//example.com/index.html');
+  my $url = $c->url_for('http://example.com/index.html');
   my $url = $c->url_for('mailto:sri@example.com');
 
 ルートやパスやURLのためにベース(URL)を持ったポータブルな[[Mojo::URL]]オブジェクトを生成します。
 
-  # "http://127.0.0.1:3000/perldoc" (アプリケーションがMorboで開始された場合)
-  $c->url_for('/perldoc')->to_abs;
+  # "http://127.0.0.1:3000/index.html" (アプリケーションがMorboで開始された場合)
+  $c->url_for('/index.html')->to_abs;
 
-  # "/perldoc?foo=bar" (アプリケーションが"/"の下にデプロイされた場合)
-  $c->url_for('/perldoc')->query(foo => 'bar');
+  # "/index.html?foo=bar" (アプリケーションが"/"の下にデプロイされた場合)
+  $c->url_for('/index.html')->query(foo => 'bar');
 
-  # "/myapp/perldoc?foo=bar" (アプリケーションが"/myapp"の下にデプロイされた場合)
-  $c->url_for('/perldoc')->query(foo => 'bar');
+  # "/myapp/index.html?foo=bar" (アプリケーションが"/myapp"の下にデプロイされた場合)
+  $c->url_for('/index.html')->query(foo => 'bar');
 
 現在のリクエストからクエリパラメーターを受け継ぐために、
 [[Mojolicious::Plugin::DefaultHelpers]]のC<url_with>を使うこともできます。
@@ -570,7 +575,7 @@ C<GET>とC<POST>パラメーターを検証するための現在のリクエス�
 リクエストボディの部分は、C<POST>パラメーターを解析するために、
 メモリ上にロードされる必要があります。
 そのために大きくなりすぎないように注意してください、
-デフォルトは10MBの制限があります。
+デフォルトは16MBの制限があります。
 
   my $validation = $c->validation;
   $validation->required('title')->size(3, 50);
@@ -579,6 +584,7 @@ C<GET>とC<POST>パラメーターを検証するための現在のリクエス�
 =head2 write
 
   $c = $c->write;
+  $c = $c->write('');
   $c = $c->write($bytes);
   $c = $c->write(sub {...});
   $c = $c->write($bytes => sub {...});
@@ -590,7 +596,7 @@ C<GET>とC<POST>パラメーターを検証するための現在のリクエス�
   $c->res->headers->content_length(6);
   $c->write('Hel', sub {
     my $c = shift;
-    $c->write('lo!')
+    $c->write('lo!');
   });
 
   # 終了したときに接続を閉じる(Content-Lengthヘッダーをつけない)
@@ -605,12 +611,37 @@ C<GET>とC<POST>パラメーターを検証するための現在のリクエス�
 コメット(ロングポーリング)をするためには、コネクションタイムアウトの値
 (デフォルトで15秒)を増やす必要があるかもしれません。
 
+タイムアウトは、C<15>秒がデフォルトです。
+C<finish>を呼ぶか、ストリーム最後に空のデータチャンクをいつでも、書き込むことができます。
+
+  HTTP/1.1 200 OK
+  Connection: keep-alive
+  Date: Sat, 13 Sep 2014 16:48:29 GMT
+  Content-Length: 6
+  Server: Mojolicious (Perl)
+
+  Hello!
+
+  HTTP/1.1 200 OK
+  Connection: close
+  Date: Sat, 13 Sep 2014 16:48:29 GMT
+  Server: Mojolicious (Perl)
+
+  Hello!
+
+Comet (ロングポーリングにおいては)、
+インアクティビティタイムアウトの値を
+[[Mojolicious::Plugin::DefaultHelpers]]のC<inactivity_timeout>
+を使って、増やすこともできます。
+デフォルトはC<15>秒です。
+
   # 現在のコネクションのタイムアウトを300秒に増やす
-  Mojo::IOLoop->stream($c->tx->connection)->timeout(300);
+  $c->inactivity_timeout(300);
 
 =head2 write_chunk
 
   $c->write_chunk;
+  $c = $c->write_chunk('');
   $c->write_chunk('Hello!');
   $c->write_chunk(sub {...});
   $c->write_chunk('Hello!', sub {...});
@@ -618,20 +649,27 @@ C<GET>とC<POST>パラメーターを検証するための現在のリクエス�
 C<chunked>トランスファーエンコードで、動的なコンテンツをノンブロッキングで書き込みます。
 オプションの排出コールバックは、すべてのデータが書き込まれた後に一度だけ実行されます。
 
-  $c->write_chunk('He', sub {
+  $c->write_chunk('H' => sub {
     my $c = shift;
-    $c->write_chunk('ll', sub {
+    $c->write_chunk('ell' => sub {
       my $c = shift;
       $c->finish('o!');
     });
   });
 
 ストリームの終わりには、いつでもC<finish>を呼ぶことができます。
+または、空のデータチャンクを書き込むことができます。
 
-  2
-  He
-  2
-  ll
+  HTTP/1.1 200 OK
+  Connection: keep-alive
+  Date: Sat, 13 Sep 2014 16:48:29 GMT
+  Transfer-Encoding: chunked
+  Server: Mojolicious (Perl)
+
+  1
+  H
+  3
+  ell
   2
   o!
   0
@@ -642,13 +680,17 @@ C<chunked>トランスファーエンコードで、動的なコンテンツを�
 これは[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]の
 すべてのヘルパーを含んでいます。
 
+  # ヘルパーを呼ぶ
   $c->layout('green');
   $c->title('Welcome!');
+
+  # 長いバージョン
+  $c->helpers->layout('green');
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
