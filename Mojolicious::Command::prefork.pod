@@ -8,39 +8,39 @@ Mojolicious::Command::prefork - プリフォークコマンド
 
 =head1 使い方
 
-  Usage: APPLICATION prefork [OPTIONS]
+  使用方法: APPLICATION prefork [OPTIONS]
 
+    ./myapp.pl prefork
     ./myapp.pl prefork -m production -l http://*:8080
     ./myapp.pl prefork -l http://127.0.0.1:8080 -l https://[::]:8081
+    ./myapp.pl prefork -l 'https://*:443?cert=./server.crt&key=./server.key'
 
-  Options:
-    -A, --accepts <number>               アクセプトするワーカーのためのコネクションの数。
-                                         デフォルトは1000。
-    -a, --accept-interval <seconds>      アクセプトの間隔、デフォルトは0.025.
-    -b, --backlog <size>                 リッスンバックログのサイズ、
-                                         デフォルトはSOMAXCONN。
-    -c, --clients <number>               並列クライアントの最大数。デフォルトは1000。
-    -G, --graceful-timeout <seconds>     グレースフルタイムアウト、デフォルトは20。
-    -g, --group <name>                   プロセスのためのグループ名。
-        --heartbeat-interval <seconds>   ハートビートの間隔。デフォルトは5。
-    -H, --heartbeat-timeout <seconds>    ハートビートのタイムアウト。デフォルトは20。
+  オプション:
+    -a, --accepts <number>               ワーカーが受け入れる接続の数
+                                         デフォルトは1000
+    -b, --backlog <size>                 リッスンバックログのサイズ
+                                         デフォルトはSOMAXCONN
+    -c, --clients <number>               並列クライアントの最大数。デフォルトは1000
+    -G, --graceful-timeout <seconds>     グレースフルタイムアウト、デフォルトは20
+    -g, --group <name>                   プロセスのためのグループ名
+    -I, --heartbeat-interval <seconds>   ハートビートの間隔。デフォルトは5
+    -H, --heartbeat-timeout <seconds>    ハートビートのタイムアウト。デフォルトは20
     -i, --inactivity <seconds>           インアクティビティタイムアウト。デフォルトは
-                                         MOJO_INACTIVITY_TIMEOUTの値か15。
-        --lock-file <path>               ロックファイルのパス。
-                                         デフォルトはランダムなファイル。
-    -L, --lock-timeout <seconds>         ロックのタイムアウト。デフォルトは、1。
-    -l, --listen <location>              リッスンしたいひとつかひとつ以上の位置。
-                                         デフォルトはMOJO_LISTENの値か"http://*:3000".
-        --multi-accept <number>          一度に受け付けるアクセプトの接続の数。
-                                         デフォルトは50。
-    -P, --pid-file <path>                プロセスIDファイルのパス。
-                                         デフォルトはランダムなファイル。
-    -p, --proxy                          アクティブなリバースプロキシのサポート。
-                                         デフォルトは、MOJO_REVERSE_PROXYの値。
+                                         MOJO_INACTIVITY_TIMEOUTの値か15
+    -l, --listen <location>              リッスンしたいひとつかひとつ以上の位置
+                                         デフォルトはMOJO_LISTENの値か"http://*:3000"
+        --multi-accept <number>          一度に受け付けるアクセプトの接続の数
+                                         デフォルトは50
+    -M, --multi-accept <number>          一度に受け入れる接続の数
+                                         デフォルトは50
+    -P, --pid-file <path>                プロセスIDファイルのパス
+                                         デフォルトはランダムなファイル
+    -p, --proxy                          アクティブなリバースプロキシのサポート
+                                         デフォルトは、MOJO_REVERSE_PROXYの値
     -r, --requests <number>              キープアライブコネクションあたりの
-                                         リクエスト数の最大。デフォルトは25。
+                                         リクエスト数の最大。デフォルトは25
     -u, --user <name>                    プロセスのユーザー名。
-    -w, --workers <number>               ワーカーの数。デフォルトは4。
+    -w, --workers <number>               ワーカーの数。デフォルトは4
 
 =head1 説明
 
