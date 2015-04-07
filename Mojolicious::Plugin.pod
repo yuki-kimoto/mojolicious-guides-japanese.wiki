@@ -42,6 +42,6 @@ Mojolicious::Plugin - プラグイン基底クラス
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を更新)
+(Mojolicious 6.05を更新)
 
 =cut
