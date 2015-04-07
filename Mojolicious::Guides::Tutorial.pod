@@ -1,6 +1,6 @@
 =encoding utf8
 
-[[Home]] | [[Mojolicious API リファレンス]]
+[[Mojolicious API リファレンス]]
 
 =head1 名前
 
