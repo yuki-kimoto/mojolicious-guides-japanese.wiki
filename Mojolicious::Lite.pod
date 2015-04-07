@@ -27,6 +27,8 @@ Mojolicious::Lite - 小さなリアルタイムWebフレームワーク
 
 [[Mojolicious::Lite]]は[[Mojolicious]]を中心にして構築された小さなリアルタイムWebフレームワークです。
 
+より多くを知りたい場合は、[[Mojolicious::Guides::Tutorial]]を見てください。
+
 =head1 関数
 
 [[Mojolicious::Lite]]は次の関数を実装しています。
@@ -34,33 +36,45 @@ Mojolicious::Lite - 小さなリアルタイムWebフレームワーク
 =head2 any
 
   my $route = any '/:foo' => sub {...};
+  my $route = any '/:foo' => {foo => 'bar'} => sub {...};
+  my $route = any '/:foo' => sub {...};
   my $route = any '/:foo' => [foo => qr/\w+/] => sub {...};
+  my $route = any [qw(GET POST)] => '/:foo' => [foo => qr/\w+/] => sub {...};
 
 [[Mojolicious::Routes::Route]]のC<any>によるルーティングを
 生成し、リストされたHTTPのリクエストメソッドにマッチします。
-さらなる引数のバリエーションについては上のチュートリアルを見てください。
+さらなる引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]を見てください。
 
 =head2 app
 
   my $app = app;
 
 [[Mojolicious::Lite]]アプリケーションです。
+これは、[[Mojolicious]]のサブクラスです。
+
+  # すべての利用可能な属性とメソッドが利用できます
+  app->log->level('error');
+  app->defaults(foo => 'bar');
 
 =head2 del
 
+  my $route = del '/:foo' => sub {...};
+  my $route = del '/:foo' => {foo => 'bar'} => sub {...};
   my $route = del '/:foo' => [foo => qr/\w+/] => sub {...};
 
 [[Mojolicious::Routes::Route]]のC<delete>によるルーティングを生成し、
 C<DELETE>リクエストにだけマッチします。
-さらなる引数のバリエーションについては上のチュートリアルを見てください。
+さらなる引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]を見てください。
 
 =head2 get
 
+  my $route = get '/:foo' => sub {...};
+  my $route = get '/:foo' => {foo => 'bar'} => sub {...};
   my $route = get '/:foo' => [foo => qr/\w+/] => sub {...};
 
 [[Mojolicious::Routes::Route]]のC<get>によるルーティングを生成し、
 C<GET>リクエストにだけマッチします。
-さらなる引数のバリエーションについては上のチュートリアルを見てください。
+さらなる引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]を見てください。
 
 =head2 group
 
@@ -82,14 +96,18 @@ C<GET>リクエストにだけマッチします。
 
 =head2 options
 
+  my $route = options '/:foo' => sub {...};
+  my $route = options '/:foo' => {foo => 'bar'} => sub {...};
   my $route = options '/:foo' => [foo => qr/\w+/] => sub {...};
 
 [[Mojolicious::Routes::Route]]のC<options>によるルーティングを生成し、
 C<OPTIONS>リクエストにだけマッチします。
-さらなる引数のバリエーションについては上のチュートリアルを見てください。
+さらなる引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]を見てください。
 
 =head2 patch
 
+  my $route = patch '/:foo' => sub {...};
+  my $route = patch '/:foo' => {foo => 'bar'} => sub {...};
   my $route = patch '/:foo' => [foo => qr/\w+/] => sub {...};
 
 [[Mojolicious::Routes::Route]]のC<patch>によるルーティングを生成し、
@@ -104,36 +122,45 @@ C<PATCH>リクエストにだけマッチします。
 
 =head2 post
 
+  my $route = post '/:foo' => sub {...};
+  my $route = post '/:foo' => {foo => 'bar'} => sub {...};
   my $route = post '/:foo' => [foo => qr/\w+/] => sub {...};
 
 [[Mojolicious::Routes::Route]]のC<post>によるルーティングを生成し、
 C<POST>リクエストにだけマッチします。
-さらなる引数のバリエーションについては上のチュートリアルを見てください。
+さらなる引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]を見てください。
 
 =head2 put
 
+  my $route = put '/:foo' => sub {...};
+  my $route = put '/:foo' => {foo => 'bar'} => sub {...};
   my $route = put '/:foo' => [foo => qr/\w+/] => sub {...};
 
 [[Mojolicious::Routes::Route]]のC<put>によるルーティングを生成し、
 C<PUT>リクエストにだけマッチします。
-さらなる引数のバリエーションについては上のチュートリアルを見てください。
+さらなる引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]を見てください。
 
 =head2 under
 
-  my $bridge = under sub {...};
-  my $bridge = under '/:foo';
+  my $route = under sub {...};
+  my $route = under '/:foo' => sub {...};
+  my $route = under '/:foo' => {foo => 'bar'};
+  my $route = under '/:foo' => [foo => qr/\w+/];
+  my $route = under [format => 0];
 
 [[Mojolicious::Routes::Route]]のC<under>でブリッジを生成し、
 すべての続くルーティングに自動的に処理が追加されます。
-さらなる引数のバリエーションについては上のチュートリアルを見てください。
+さらなる引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]を見てください。
 
 =head2 websocket
 
+  my $route = websocket '/:foo' => sub {...};
+  my $route = websocket '/:foo' => {foo => 'bar'} => sub {...};
   my $route = websocket '/:foo' => [foo => qr/\w+/] => sub {...};
 
 [[Mojolicious::Routes::Route]]のC<websocket>でルーティングを生成し、
 C<WebSocket>ハンドシェイクにだけマッチします。
-さらなる引数のバリエーションについては上のチュートリアルを見てください。
+さらなる引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]を見てください。
 
 =head2 属性
 
@@ -143,6 +170,6 @@ C<WebSocket>ハンドシェイクにだけマッチします。
 
 [[Mojolicious::Lite]]は[[Mojolicious]]からすべてのメソッドを継承しています。
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
