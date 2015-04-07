@@ -8,15 +8,15 @@ Mojolicious::Commands - コマンドラインインターフェース
 
 =head1 使い方
 
-  Usage: APPLICATION COMMAND [OPTIONS]
+  使用方法: APPLICATION COMMAND [OPTIONS]
 
   Tip: CGI and PSGI environments can be automatically detected very often and
        work without commands.
 
-  Options (for all commands):
+  オプション (for all commands):
     -h, --help          特定のコマンドのより多くの情報を取得する
-        --home <path>   アプリケーションのホームディレクトリのパス。
-                        デフォルトはMOJO_HOMEの値か、自動的に検知される。
+        --home <path>   アプリケーションのホームディレクトリのパス
+                        デフォルトはMOJO_HOMEの値か、自動的に検知される
     -m, --mode <name>   アプリケーションのオペレーティングモード。デフォルトは
                         MOJO_MODE/PLACK_ENVの値か「development」
 
