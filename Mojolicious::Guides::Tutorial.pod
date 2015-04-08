@@ -56,7 +56,7 @@ Mojolicious::Guides::Tutorial - チュートリアル
 
 Mojoliciousコマンドシステムを開始するための「app->start」の呼び出しは、標準の@ARGVの用途をオーバーライドすることによってカスタマイズできます。
 
-  app->start('cgi');
+  app->start('daemon');
 
 =head2 リロード
 
@@ -94,16 +94,25 @@ C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicio
 [[Mojolicious::Controller]]のC<stash>はデータをテンプレートに渡すために利用されます。
 テンプレートはC<DATA>セクションに埋め込むことができます。
 
-  # /bar
-  get '/bar' => sub {
-    my $self = shift;
-    $self->stash(one => 23);
-    $self->render('baz', two => 24);
+C<template>,
+C<text>、C<data>のような少しのスタッシュの値は、
+予約されており、
+レスポンスがどのように生成されるかを決定するために、
+[[Mojolicious::Controller]]のC<render>によって利用されます。
+
+  use Mojolicious::Lite;
+
+  # テンプレートを描画するアクションに至るルート
+  get '/foo' => sub {
+    my $c = shift;
+    $c->stash(one => 23);
+    $c->render(template => 'magic', two => 24);
   };
 
+  app->start;
   __DATA__
 
-  @@ baz.html.ep
+  @@ magic.html.ep
   The magic numbers are <%= $one %> and <%= $two %>.
 
 テンプレートのさらなる情報については
@@ -148,7 +157,7 @@ C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicio
   use Mojolicious::Lite;
 
   # Not found (404)
-  get '/missing' => sub { shift->render('does_not_exist') };
+  get '/missing' => sub { shift->render(template => 'does_not_exist') };
 
   # Exception (500)
   get '/dies' => sub { die 'Intentional error' };
@@ -158,9 +167,13 @@ C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicio
 実際に興味がある情報だけを取り出すために、[[Mojolicious::Command::get]]
 を使って必要な情報だけを取り出すこともできます。
 
+  $ ./myapp.pl get /dies '#error'
+
 =head2 ルーティング名
 
 すべてのルーティング(routes)は関連付けられた名前を持つことができます。名前を付けておけばテンプレートの自動的な検索や[[Mojolicious::Controller]]のC<url_for>によるバックリファレンスや[[Mojolicious::Plugin::TagHelpers]]のC<link_to>などの多くのヘルパーを使ったりすることができます。ルーティング名を指定しない場合は自動的にルーティング名が設定されます。ルーティング名は、ワード文字以外の文字を取り除いたルーティングと等しくなります。
+
+  use Mojolicious::Lite;
 
   # "index.html.ep"というテンプレートを描画
   get '/' => sub {
@@ -180,6 +193,10 @@ C<$self>は、HTTPリクエストとレスポンスを含んでいる[[Mojolicio
 
   @@ hello.html.ep
   Hello World!
+
+名前のないルートが、自動的に生成されます。
+この名前は、ルート自身の名前から、ノンワード文字を取り除いたもの
+と等しくなります。
 
 =head2 レイアウト
 
