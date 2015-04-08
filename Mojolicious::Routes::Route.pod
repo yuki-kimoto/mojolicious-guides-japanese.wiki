@@ -66,7 +66,9 @@ Mojolicious::Routes::Route - ルートコンテナ
 =head2 new
 
   my $r = Mojolicious::Routes->new;
-  my $r = Mojolicious::Routes->new('/:controller/:action');
+  my $r = Mojolicious::Routes::Route->new('/:action');
+  my $r = Mojolicious::Routes::Route->new('/:action', action => qr/\w+/);
+  my $r = Mojolicious::Routes::Route->new(format => 0);
 
 新しいルートオブジェクトを構築します。
 
@@ -142,12 +144,6 @@ C<to>と同じ引数をとります。
 
   $r->get('/user')->to('user#show');
 
-=head2 has_conditions
-
-  my $bool = $r->has_conditions;
-
-ルートが条件を含んでいたら真を返却します。
-
 =head2 has_custom_name
 
   my $bool = $r->has_custom_name;
@@ -159,7 +155,7 @@ C<to>と同じ引数をとります。
 
   my $bool = $r->has_websocket;
 
-このルートがWebSocketの祖先を持っている場合は真を返却します。
+このルートがWebSocketの祖先を持っている場合は真を返却し、将来のために結果をキャッシュします。
 
 =head2 is_endpoint
 
@@ -186,6 +182,9 @@ C<current>という名前は現在のルートを参照するために予約さ�
 
 =head2 options
 
+  my $route = $r->options('/:foo');
+  my $route = $r->options('/:foo' => sub {...});
+  my $route = $r->options('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->options('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<OPTIONS>リクエストにだけマッチするルートを生成します。
@@ -215,6 +214,9 @@ C<OPTIONS>リクエストにだけマッチするルートを生成します。
 
 =head2 patch
 
+  my $route = $r->patch('/:foo');
+  my $route = $r->patch('/:foo' => sub {...});
+  my $route = $r->patch('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->patch('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<PATCH>リクエストのみにマッチするルートを生成します。
@@ -225,6 +227,9 @@ C<PATCH>リクエストのみにマッチするルートを生成します。
 
 =head2 post
 
+  my $route = $r->post('/:foo');
+  my $route = $r->post('/:foo' => sub {...});
+  my $route = $r->post('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->post('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<POST>リクエストのみにマッチするルートを生成します。
@@ -235,6 +240,9 @@ C<POST>リクエストのみにマッチするルートを生成します。
 
 =head2 put
 
+  my $route = $r->put('/:foo');
+  my $route = $r->put('/:foo' => sub {...});
+  my $route = $r->put('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->put('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<PUT>リクエストのみにマッチするルートを生成します。
@@ -257,8 +265,7 @@ C<PUT>リクエストのみにマッチするルートを生成します。
 
 =head2 render
 
-  my $path = $r->render($suffix);
-  my $path = $r->render($suffix, {foo => 'bar'});
+  my $path = $r->render({foo => 'bar'});
 
 パラメータつきのルートをパスに描画します。
 
@@ -268,8 +275,6 @@ C<PUT>リクエストのみにマッチするルートを生成します。
 
 このルートの先祖である[[Mojolicious::Routes]]オブジェクト。
 
-  $r->root->cache(0);
-
 =head2 route
 
   my $route = $r->route;
@@ -278,6 +283,13 @@ C<PUT>リクエストのみにマッチするルートを生成します。
   my $route = $r->route(format => 0);
 
 すべてのHTTPリクエストメソッドにマッチするルートを生成します。
+
+=head2 suggested_method
+
+  my $method = $r->suggested_method;
+
+このルートに到達するためのHTTPメソッドを推測します。
+C<GET>とC<POST>が好まれます。
 
 =head2 to
 
@@ -304,8 +316,12 @@ C<PUT>リクエストのみにマッチするルートを生成します。
 
 =head2 under
 
-  my $bridge = $r->under(sub {...});
-  my $bridge = $r->under('/:foo');
+  my $route = $r->under(sub {...});
+  my $route = $r->under('/:foo' => sub {...});
+  my $route = $r->under('/:foo' => {foo => 'bar'});
+  my $route = $r->under('/:foo' => [foo => qr/\w+/]);
+  my $route = $r->under([format => 0]);
+
 
 ブリッジを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
@@ -329,6 +345,9 @@ C<PUT>リクエストのみにマッチするルートを生成します。
 
 =head2 websocket
 
+  my $route = $r->websocket('/:foo');
+  my $route = $r->websocket('/:foo' => sub {...});
+  my $route = $r->websocket('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->websocket('/:foo' => [foo => qr/\w+/] => sub {...});
 
 C<WebSocket>ハンドシェイクにだけマッチするルートを生成します。
@@ -339,11 +358,13 @@ C<WebSocket>ハンドシェイクにだけマッチするルートを生成し�
 
 上記の属性やメソッドに加えて、[[Mojolicious::Routes]]のインスタンスからショートカットを呼ぶこともできます。
 
+  # "firefox"ショートカットを追加
   $r->add_shortcut(firefox => sub {
     my ($r, $path) = @_;
     $r->get($path, agent => qr/Firefox/);
   });
 
+  # ルートを生成するために"firefox"ショートカットを使用する
   $r->firefox('/welcome')->to('firefox#welcome');
   $r->firefox('/bye')->to('firefox#bye');
 
@@ -351,6 +372,6 @@ C<WebSocket>ハンドシェイクにだけマッチするルートを生成し�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
