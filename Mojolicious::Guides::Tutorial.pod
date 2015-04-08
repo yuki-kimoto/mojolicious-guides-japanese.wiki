@@ -312,10 +312,9 @@ C</>が出現するまでのすべてにマッチさせることができます�
 
   use Mojolicious::Lite;
 
-  # /test/hello
-  # /test123/hello
-  # /test.123/hello
-  get '/#you/hello' => 'groovy';
+  # /hello/test
+  # /hello/test.html
+  get '/hello/#you' => 'groovy';
 
   app->start;
   __DATA__
@@ -374,13 +373,9 @@ C</>が出現するまでのすべてにマッチさせることができます�
 
 =head2 オプショナルなプレースホルダー
 
-ルーティング(routes)では、プレースホルダをオプションにするために、デフォルト値を与えることができます。
-
 すべてのプレースホルダーは値を必要としますが、
 プレースホルダーにデフォルト値を設定することにより
 キャプチャをオプショナルなものにすることができます。
-プレースホルダーに属していないデフォルト値は
-単純にスタッシュにマージされます。
 
   use Mojolicious::Lite;
 
@@ -388,7 +383,7 @@ C</>が出現するまでのすべてにマッチさせることができます�
   # /hello/Sara
   get '/hello/:name' => {name => 'Sebastian', day => 'Monday'} => sub {
     my $self = shift;
-    $self->render('groovy', format => 'txt');
+    $self->render(template => 'groovy', format => 'txt');
   };
 
   app->start;
@@ -416,6 +411,8 @@ C</>が出現するまでのすべてにマッチさせることができます�
 
 すべてのプレースホルダーは内部的には正規表現にコンパイルされます。
 この処理は簡単にカスタマイズすることができます。
+C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わないでください。
+けれどもC<(?:...)>は大丈夫。
 
   use Mojolicious::Lite;
 
@@ -429,9 +426,10 @@ C</>が出現するまでのすべてにマッチさせることができます�
 
   app->start;
 
-C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わないでください。
-プレースホルダーは内部の大きな正規表現の一部だからです。
-けれどもC<(?:...)>は大丈夫。
+すべての生成された正規表現を見るのに、
+[[Mojolicious::Command::routes]]を使うことができます。
+
+  $ ./myapp.pl routes -v
 
 =head2 アンダー(Under)
 
@@ -448,7 +446,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
     return 1 if $name eq 'Bender';
 
     # 認証されなかった
-    $self->render('denied');
+    $self->render(template => 'denied');
     return;
   };
 
@@ -490,7 +488,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
 
   use Mojolicious::Lite;
 
-  # Global logic shared by all routes
+  # すべてのルートで共有されるグローバルなロジック
   under sub {
     my $self = shift;
     return 1 if $self->req->headers->header('X-Bender');
@@ -498,10 +496,10 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
     return;
   };
 
-  # Admin section
+  # Adminの部分
   group {
 
-    # Local logic shared only by routes in this group
+    # このグループにおいてのルートによってだけ共有されるローカルなロジック
     under '/admin' => sub {
       my $self = shift;
       return 1 if $self->req->heaers->header('X-Awesome');
