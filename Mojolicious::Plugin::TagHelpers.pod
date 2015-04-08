@@ -35,7 +35,7 @@ For fields that failed validation with
 C<tag_with_error>ヘルパーを通して追加されます。
 CSSでスタイルするのを簡単にします。
 
-  <input class="field-with-error" name="age" type="text" value="250" />
+  <input class="field-with-error" name="age" type="text" value="250">
 
 これはコアプラグインなので、いつでも使用可能であり、
 新しくプラグインを作成する方法を学ぶための良いコード例となります。
@@ -54,8 +54,8 @@ CSSでスタイルするのを簡単にします。
 チェックボックスとなる input 要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="employed" type="checkbox" value="1" />
-  <input disabled="disabled" name="employed" type="checkbox" value="1" />
+  <input name="employed" type="checkbox" value="1">
+  <input disabled="disabled" name="employed" type="checkbox" value="1">
 
 =head2 color_field
 
@@ -66,9 +66,9 @@ CSSでスタイルするのを簡単にします。
 色入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="background" type="color" />
-  <input name="background" type="color" value="#ffffff" />
-  <input id="foo" name="background" type="color" value="#ffffff" />
+  <input name="background" type="color">
+  <input name="background" type="color" value="#ffffff">
+  <input id="foo" name="background" type="color" value="#ffffff">
 
 =head2 csrf_field
 
@@ -77,7 +77,7 @@ CSSでスタイルするのを簡単にします。
 [[Mojolicious::Plugin::DefaultHelpers]]のC<csrf_token>を使って、
 C<hidden>タイプのC<input>タグを生成します。
 
-  <input name="csrf_token" type="hidden" value="fa6a08..." />
+  <input name="csrf_token" type="hidden" value="fa6a08...">
 
 =head2 date_field
 
@@ -88,9 +88,9 @@ C<hidden>タイプのC<input>タグを生成します。
 日付入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="end" type="date" />
-  <input name="end" type="date" value="2012-12-21" />
-  <input id="foo" name="end" type="date" value="2012-12-21" />
+  <input name="end" type="date">
+  <input name="end" type="date" value="2012-12-21">
+  <input id="foo" name="end" type="date" value="2012-12-21">
 
 =head2 datetime_field
 
@@ -101,9 +101,9 @@ C<hidden>タイプのC<input>タグを生成します。
 日付時刻入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="end" type="datetime" />
-  <input name="end" type="datetime" value="2012-12-21T23:59:59Z" />
-  <input id="foo" name="end" type="datetime" value="2012-12-21T23:59:59Z" />
+  <input name="end" type="datetime">
+  <input name="end" type="datetime" value="2012-12-21T23:59:59Z">
+  <input id="foo" name="end" type="datetime" value="2012-12-21T23:59:59Z">
 
 =head2 email_field
 
@@ -114,9 +114,9 @@ C<hidden>タイプのC<input>タグを生成します。
 Eメール入力エレメントを生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="notify" type="email" />
-  <input name="notify" type="email" value="nospam@example.com" />
-  <input id="foo" name="notify" type="email" value="nospam@example.com" />
+  <input name="notify" type="email">
+  <input name="notify" type="email" value="nospam@example.com">
+  <input id="foo" name="notify" type="email" value="nospam@example.com">
 
 =head2 file_field
 
@@ -125,8 +125,8 @@ Eメール入力エレメントを生成します。
 
 ファイルアップロードのための input 要素を生成します。
 
-  <input name="avatar" type="file" />
-  <input id="foo" name="avatar" type="file" />
+  <input name="avatar" type="file">
+  <input id="foo" name="avatar" type="file">
 
 =head2 form_for
 
@@ -146,26 +146,32 @@ Eメール入力エレメントを生成します。
     %= text_field 'first_name'
     %= submit_button
   % end
+  %= form_for some_delete_route => begin
+    %= submit_button 'Remove'
+  % end
 
 ルート、パス、URL に対する form 要素を生成します。
 GETではなくPOSTを許可するルートのために、
 C<method>属性は自動的に追加されます。
 
   <form action="/path/to/login">
-    <input name="first_name" type="text" />
-    <input value="Ok" type="submit" />
+    <input name="first_name" type="text">
+    <input value="Ok" type="submit">
   </form>
   <form action="/path/to/login.txt" method="POST">
-    <input name="first_name" type="text" />
-    <input value="Ok" type="submit" />
+    <input name="first_name" type="text">
+    <input value="Ok" type="submit">
   </form>
   <form action="/path/to/login" enctype="multipart/form-data">
-    <input disabled="disabled" name="first_name" type="text" />
-    <input value="Ok" type="submit" />
+    <input disabled="disabled" name="first_name" type="text">
+    <input value="Ok" type="submit">
   </form>
   <form action="http://example.com/login" method="POST">
-    <input name="first_name" type="text" />
-    <input value="Ok" type="submit" />
+    <input name="first_name" type="text">
+    <input value="Ok" type="submit">
+  </form>
+  <form action="/path/to/delete/route?_method=DELETE" method="POST">
+    <input value="Remove" type="submit">
   </form>
 
 
@@ -176,8 +182,8 @@ C<method>属性は自動的に追加されます。
 
 隠れた(hidden) input 要素を生成します。
 
-  <input name="foo" type="hidden" value="bar" />
-  <input id="bar" name="foo" type="hidden" value="bar" />
+  <input name="foo" type="hidden" value="bar">
+  <input id="bar" name="foo" type="hidden" value="bar">
 
 =head2 image
 
@@ -186,8 +192,8 @@ C<method>属性は自動的に追加されます。
 
 画像タグ (訳注: img 要素) を生成します。
 
-  <img src="/path/to/images/foo.png" />
-  <img alt="Foo" src="/path/to/images/foo.png" />
+  <img src="/path/to/images/foo.png">
+  <img alt="Foo" src="/path/to/images/foo.png">
 
 =head2 input_tag
 
@@ -198,20 +204,20 @@ C<method>属性は自動的に追加されます。
 フォームの input 要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="first_name" />
-  <input name="first_name" value="Default name" />
-  <input name="employed" type="checkbox" />
+  <input name="first_name">
+  <input name="first_name" value="Default name">
+  <input name="employed" type="checkbox">
 
 =head2 javascript
 
-  %= <script src="/path/to/script.js" />
+  <script src="/path/to/script.js"></script>
   %= javascript begin
     var a = 'b';
   % end
 
 C<Javascript>資源のためのscriptタグを生成します。
 
-  <script src="/script.js" type="text/javascript" />
+  <script src="/script.js" type="text/javascript">
   <script type="text/javascript"><![CDATA[
     var a = 'b';
   ]]></script>
@@ -275,9 +281,9 @@ C<label>タグを生成します。
 月入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="vacation" type="month" />
-  <input name="vacation" type="month" value="2012-12" />
-  <input id="foo" name="vacation" type="month" value="2012-12" />
+  <input name="vacation" type="month">
+  <input name="vacation" type="month" value="2012-12">
+  <input id="foo" name="vacation" type="month" value="2012-12">
 
 =head2 number_field
 
@@ -288,9 +294,9 @@ C<label>タグを生成します。
 数値入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="age" type="number" />
-  <input name="age" type="number" value="25" />
-  <input id="foo" max="200" min="0" name="age" type="number" value="25" />
+  <input name="age" type="number">
+  <input name="age" type="number" value="25">
+  <input id="foo" max="200" min="0" name="age" type="number" value="25">
   
 =head2 password_field
 
@@ -299,8 +305,8 @@ C<label>タグを生成します。
 
 パスワードのための input 要素を生成します。
 
-  <input name="pass" type="password" />
-  <input id="foo" name="pass" type="password" />
+  <input name="pass" type="password">
+  <input id="foo" name="pass" type="password">
 
 =head2 radio_button
 
@@ -310,8 +316,8 @@ C<label>タグを生成します。
 ラジオボタンとなる input 要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="country" type="radio" value="germany" />
-  <input id="foo" name="country" type="radio" value="germany" />
+  <input name="country" type="radio" value="germany">
+  <input id="foo" name="country" type="radio" value="germany">
 
 =head2 range_field
 
@@ -322,9 +328,9 @@ C<label>タグを生成します。
 範囲入力要素。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="age" type="range" />
-  <input name="age" type="range" value="25" />
-  <input id="foo" max="200" min="200" name="age" type="range" value="25" />
+  <input name="age" type="range">
+  <input name="age" type="range" value="25">
+  <input id="foo" max="200" min="200" name="age" type="range" value="25">
 
 =head2 search_field
 
@@ -335,9 +341,9 @@ C<label>タグを生成します。
 検索入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="q" type="search" />
-  <input name="q" type="search" value="perl" />
-  <input id="foo" name="q" type="search" value="perl" />
+  <input name="q" type="search">
+  <input name="q" type="search" value="perl">
+  <input id="foo" name="q" type="search" value="perl">
   
 =head2 select_field
 
@@ -389,7 +395,7 @@ select, option, optgroup 要素を生成します。
 
 C<CSS>資源のためのstyleタグかlinkタグを生成します。
 
-  <link href="/path/to/foo.css" rel="stylesheet" />
+  <link href="/path/to/foo.css" rel="stylesheet">
   <style type="text/css"><![CDATA[
     body {color: #000}
   ]]></style>
@@ -401,8 +407,8 @@ C<CSS>資源のためのstyleタグかlinkタグを生成します。
 
 送信ボタンとなる input 要素を生成します。
 
-  <input type="submit" value="Ok" />
-  <input id="foo" type="submit" value="Ok!" />
+  <input type="submit" value="Ok">
+  <input id="foo" type="submit" value="Ok!">
 
 =head2 t
 
@@ -414,8 +420,9 @@ C<tag>のエイリアス。
 
 =head2 tag
 
+  %= tag 'br'
   %= tag 'div'
-  %= tag 'div', id => 'foo'
+  %= tag 'div', id => 'foo', hidden => undef
   %= tag div => 'test & 123'
   %= tag div => (id => 'foo') => 'test & 123'
   %= tag div => (data => {my_id => 1, Name => 'test'}) => 'test & 123'
@@ -426,9 +433,9 @@ C<tag>のエイリアス。
 
 HTML5タグジェネレータ。
 
-  <div />
-  <div id="foo" />
-  <div>test &amp; 123</div>
+  <br>
+  <div></div>
+  <div id="foo" hidden></div>
   <div id="foo">test &amp; 123</div>
   <div data-my-id="1" data-name="test">test &amp; 123</div>
   <div>
@@ -438,9 +445,10 @@ HTML5タグジェネレータ。
 
 より特定のタグヘルパーにおいて再利用するために便利です。
 
-  $self->tag('div');
-  $self->tag('div', id => 'foo');
-  $self->tag(div => sub { 'Content' });
+  my $output = $c->tag('meta');
+  my $output = $c->tag('meta', charset => 'UTF-8');
+  my $output = $c->tag(div => '<p>This will be escaped</p>');
+  my $output = $c->tag(div => sub { '<p>This will not be escaped</p>' });
 
 結果は、不注意のダブルエスケープを阻止するために、自動的に[[Mojo::ByteStream]]オブジェクトにラップされます。
 
@@ -450,7 +458,7 @@ HTML5タグジェネレータ。
 
 c<tag>と同じだが、C<field-with-error>を追加します。
 
-  <input class="foo field-with-error" />
+  <input class="foo field-with-error">
 
 =head2 tel_field
 
@@ -461,41 +469,41 @@ c<tag>と同じだが、C<field-with-error>を追加します。
 電話入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="work" type="tel" />
-  <input name="work" type="tel" value="123456789" />
-  <input id="foo" name="work" type="tel" value="123456789" />
+  <input name="work" type="tel">
+  <input name="work" type="tel" value="123456789">
+  <input id="foo" name="work" type="tel" value="123456789">
 
 =head2 text_area
 
-  %= text_area 'foo'
-  %= text_area 'foo', cols => 40
-  %= text_area foo => 'Default!', cols => 40
-  %= text_area foo => (cols => 40) => begin
-    Default!
+  %= text_area 'story'
+  %= text_area 'story', cols => 40
+  %= text_area story => 'Default', cols => 40
+  %= text_area story => (cols => 40) => begin
+    Default
   % end
 
 textarea 要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <textarea name="foo"></textarea>
-  <textarea cols="40" name="foo"></textarea>
-  <textarea cols="40" name="foo">Default!</textarea>
-  <textarea cols="40" name="foo">
-    Default!
+  <textarea name="story"></textarea>
+  <textarea cols="40" name="story"></textarea>
+  <textarea cols="40" name="story">Default</textarea>
+  <textarea cols="40" name="story">
+    Default
   </textarea>
 
 =head2 text_field
 
   %= text_field 'first_name'
-  %= text_field first_name => 'Default name'
-  %= text_field first_name => 'Default name', class => 'user'
+  %= text_field first_name => 'Default'
+  %= text_field first_name => 'Default', class => 'user'
 
 テキスト入力のための input 要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="first_name" />
-  <input name="first_name" value="Default name" />
-  <input class="user" name="first_name" value="Default name" />
+  <input name="first_name" type="text">
+  <input name="first_name" type="text" value="Default">
+  <input class="user" name="first_name" type="text" value="Default">
 
 =head2 time_field
 
@@ -505,9 +513,9 @@ textarea 要素を生成します。
 
 時間入力要素を生成します。
 
-  <input name="start" type="time" />
-  <input name="start" type="time" value="23:59:59" />
-  <input id="foo" name="start" type="time" value="23:59:59" />
+  <input name="start" type="time">
+  <input name="start" type="time" value="23:59:59">
+  <input id="foo" name="start" type="time" value="23:59:59">
 
 =head2 url_field
 
@@ -518,9 +526,9 @@ textarea 要素を生成します。
 URL入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="address" type="url" />
-  <input name="address" type="url" value="http://mojolicio.us" />
-  <input id="foo" name="address" type="url" value="http://mojolicio.us" />
+  <input name="address" type="url">
+  <input name="address" type="url" value="http://mojolicio.us">
+  <input id="foo" name="address" type="url" value="http://mojolicio.us">
 
 =head2 week_field
 
@@ -531,9 +539,9 @@ URL入力要素を生成します。
 週入力要素を生成します。
 以前の入力値は自動的に拾われ、デフォルトとして表示されるでしょう。
 
-  <input name="vacation" type="week" />
-  <input name="vacation" type="week" value="2012-W17" />
-  <input id="foo" name="vacation" type="week" value="2012-W17" />
+  <input name="vacation" type="week">
+  <input name="vacation" type="week" value="2012-W17">
+  <input id="foo" name="vacation" type="week" value="2012-W17">
   
 =head1 メソッド
 
@@ -550,6 +558,6 @@ URL入力要素を生成します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
