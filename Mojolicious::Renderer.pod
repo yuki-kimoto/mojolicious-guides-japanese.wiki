@@ -9,7 +9,7 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
 =head1 使い方
 
   my $renderer = Mojolicious::Renderer->new;
-  push @{$renderer->classes}, 'MyApp::Foo';
+  push @{$renderer->classes}, 'MyApp::Controller::Foo';
   push @{$renderer->paths}, '/home/sri/templates';
 
 
@@ -35,6 +35,7 @@ Mojolicious::Renderer - MIMEタイプに基づくレンダラ
   my $classes = $renderer->classes;
   $renderer   = $renderer->classes(['main']);
 
+[[Mojo::Loader]]を使って、
 C<DATA> セクションに記述されたテンプレートを探すためのクラス。
 先頭にあるクラスから順に探します。デフォルトは C<main> です。
 
@@ -140,9 +141,19 @@ C<GET>/C<POST>パラメータのC<format>の値から
 
 新しいレンダラを構築します。
 
+=head2 get_helper
+
+  my $helper = $renderer->get_helper('url_for');
+
+完全な名前でヘルパーを取得し、プレフィックスつきのヘルパーを
+動的に生成します。
+ヘルパーかプレフィックスが見つからなければC<undef>を返します。
+生成されたヘルパーは現在のコントローラーオブジェクトを含んでいる
+プロキシオブジェクトを返却し、
+ネストされたヘルパーを呼び出すことができます。
+
 =head2 render
 
-  my ($output, $type) = $renderer->render(Mojolicious::Controller->new);
   my ($output, $type) = $renderer->render(Mojolicious::Controller->new, {
     template => 'foo/bar',
     foo      => 'bar'
@@ -194,6 +205,6 @@ C<template>, C<format>, C<handler>を持つオプションのハッシュに基�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
