@@ -37,6 +37,21 @@ Test::Mojo - Mojoの試験
 [[Test::Mojo]] は、[[Mojo]] と [[Mojolicious]] アプリケーションを開発する
 すべての人への、テストのためのヘルパーの集まりです。
 
+[[Test::Mojo]]は[[Mojo::UserAgent]]に基づいたテストのためのユーザーエージェントです。
+通常は、[[Mojolicious]]アプリケーションをテストするために、L<Test::More>と
+一緒に利用されます。
+[[Mojolicious::Command::test]]コマンドかL<prove>を使って、
+テストを実行することができます。
+
+  $ ./script/my_app test
+  $ ./script/my_app test -v t/foo.t
+  $ prove -l -v t/foo.t
+
+まだ定義されていなかった場合は、
+C<MOJO_LOG_LEVEL>環境変数は
+C<HARNESS_IS_VERBOSE>環境変数の値に応じて、
+C<debug>かC<fatal>に設定されます。
+
 =head1 属性
 
 [[Test::Mojo]]は次の属性を実装しています。
@@ -46,9 +61,16 @@ Test::Mojo - Mojoの試験
   my $msg = $t->message;
   $t      = $t->message([text => $bytes]);
 
-現在のWebSocketメッセージ。
+フレームとペイロードを含んだ
+配列のリファレンスとして表現された現在のWebSocketメッセージ。
 
-  # Test custom message
+  # もっと仕様の試験をする
+  use Mojo::JSON 'decode_json';
+  my $hash = decode_json $t->message->[1];
+  is ref $hash, 'HASH', 'right reference';
+  is $hash->{foo}, 'bar', 'right value';
+
+  # カスタムメッセージのテスト
   $t->message([binary => $bytes])
     ->json_message_has('/foo/bar')
     ->json_message_hasnt('/bar')
@@ -78,7 +100,8 @@ Test::Mojo - Mojoの試験
   my $tx = $t->tx;
   $t     = $t->tx(Mojo::Transaction::HTTP->new);
 
-現在のトランザクション。通常は [[Mojo::Transaction::HTTP]] 
+現在のトランザクション。
+通常は [[Mojo::Transaction::HTTP]]または[[Mojo::Transaction::WebSocket]]
 オブジェクトです。
 
   # よりスペシフィックな試験
@@ -119,7 +142,7 @@ Test::Mojo - Mojoの試験
 =head2 app
 
   my $app = $t->app;
-  $t      = $t->app(MyApp->new);
+  $t      = $t->app(Mojolicious->new);
 
 [[Mojo::UserAgent::Server]]のC<app>にアクセスします。
 
@@ -204,9 +227,9 @@ C<content_type_like>の否定です。
 =head2 delete_ok
 
   $t = $t->delete_ok('/foo');
-  $t = $t->delete_ok('/foo' => {DNT => 1} => 'Hi!');
-  $t = $t->delete_ok('/foo' => {DNT => 1} => form => {a => 'b'});
-  $t = $t->delete_ok('/foo' => {DNT => 1} => json => {a => 'b'});
+  $t = $t->delete_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->delete_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
+  $t = $t->delete_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
 C<DELETE> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<delete>と同じ引数を受け取ります。
@@ -218,6 +241,14 @@ C<DELETE> リクエストを実行し、成功するかどうかをチェック�
 
 [[Mojo::DOM]] のC<at>を使って、CSS3 セレクタと最初にマッチする XML/HTML 要素が
 存在するかをチェックします。
+
+  # 属性値のチェック
+  $t->get_ok('/login')
+    ->element_exists('label[for=email]')
+    ->element_exists('input[name=email][type=text][value*="example.com"]')
+    ->element_exists('label[for=pass]')
+    ->element_exists('input[name=pass][type=password]')
+    ->element_exists('input[type=submit][value]');
 
 =head2 element_exists_not
 
@@ -237,9 +268,9 @@ WebSocket接続が終了しているか。
 =head2 get_ok
 
   $t = $t->get_ok('/foo');
-  $t = $t->get_ok('/foo' => {DNT => 1} => 'Hi!');
-  $t = $t->get_ok('/foo' => {DNT => 1} => form => {a => 'b'});
-  $t = $t->get_ok('/foo' => {DNT => 1} => json => {a => 'b'});
+  $t = $t->get_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->get_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
+  $t = $t->get_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
 C<GET> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<get>と同じ引数を受け取ります。
@@ -247,41 +278,50 @@ C<GET> リクエストを実行し、成功するかどうかをチェックし�
   # リモートホストに対して、試験を実行
   $t->get_ok('http://mojolicio.us/perldoc')->status_is(200);
 
+  # ベーシック認証においてリクエストのために相対URLを使用する
+  $t->get_ok('//sri:secr3t@/secrets.json')
+    ->status_is(200)
+    ->json_is('/1/content', 'Mojo rocks!');
+
+  # トランザクションの追加の試験をする
+  $t->get_ok('/foo')->status_is(200);
+  is $t->tx->res->dom->at('input')->{value}, 'whatever', 'right value';
+
 =head2 head_ok
 
   $t = $t->head_ok('/foo');
-  $t = $t->head_ok('/foo' => {DNT => 1} => 'Hi!');
-  $t = $t->head_ok('/foo' => {DNT => 1} => form => {a => 'b'});
-  $t = $t->head_ok('/foo' => {DNT => 1} => json => {a => 'b'});
+  $t = $t->head_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->head_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
+  $t = $t->head_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
 C<HEAD> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<head>と同じ引数を受け取ります。
 
 =head2 header_is
 
-  $t = $t->header_is(Expect => 'fun');
-  $t = $t->header_is(Expect => 'fun', 'right header');
+  $t = $t->header_is(ETag => '"abc321"');
+  $t = $t->header_is(ETag => '"abc321"', 'right header');
 
 レスポンスヘッダが完全に一致するかどうかをチェックします。
 
 =head2 header_isnt
 
-  $t = $t->header_isnt(Expect => 'fun');
-  $t = $t->header_isnt(Expect => 'fun', 'different header');
+  $t = $t->header_isnt(Etag => '"abc321"');
+  $t = $t->header_isnt(ETag => '"abc321"', 'different header');
 
 C<header_is>の否定です。
 
 =head2 header_like
 
-  $t = $t->header_like(Expect => qr/fun/);
-  $t = $t->header_like(Expect => qr/fun/, 'right header!');
+  $t = $t->header_like(ETag => qr/abc/);
+  $t = $t->header_like(ETag => qr/abc/, 'right header');
 
 レスポンスヘッダが類似マッチするかどうかをチェックします。
 
 =head2 header_unlike
 
-  $t = $t->header_like(Expect => qr/fun/);
-  $t = $t->header_like(Expect => qr/fun/, 'different header');
+  $t = $t->header_unlike(ETag => qr/abc/);
+  $t = $t->header_unlike(ETag => qr/abc/, 'different header');
 
 C<header_like>の否定です。
 
@@ -317,6 +357,15 @@ C<json_has>の否定。
 JSONレスポンスから抽出された値をチェックします。
 JSONポインタが省略された場合は、ルート(C</>)になります。
 
+=head2 json_like
+
+  $t = $t->json_like('/foo/1' => qr/^\d+$/);
+  $t = $t->json_like('/foo/1' => qr/^\d+$/, 'right value');
+
+[[Mojo::JSON::Pointer]]で
+与えられたJSONポインタを使って、
+JSONレスポンスから抽出された値を、類似チェックします。
+
 =head2 json_message_has
 
   $t = $t->json_message_has('/foo');
@@ -330,6 +379,29 @@ JSONポインタが省略された場合は、ルート(C</>)になります。
   $t = $t->json_message_hasnt('/minibar', 'no minibar');
 
 C<json_message_has>の否定。
+
+=head2 json_message_like
+
+  $t = $t->json_message_like('/foo/1' => qr/^\d+$/);
+  $t = $t->json_message_like('/foo/1' => qr/^\d+$/, 'right value');
+
+[[Mojo::JSON::Pointer]]によって
+与えられたJSONポインタを使用して、
+JSON WebSocketメッセージから抽出された値の類似チェックします。
+
+=head2 json_message_unlike
+
+  $t = $t->json_message_unlike('/foo/1' => qr/^\d+$/);
+  $t = $t->json_message_unlike('/foo/1' => qr/^\d+$/, 'different value');
+
+C<json_message_like>の反対。
+
+=head2 json_unlike
+
+  $t = $t->json_unlike('/foo/1' => qr/^\d+$/);
+  $t = $t->json_unlike('/foo/1' => qr/^\d+$/, 'different value');
+
+C<json_like>の反対。
 
 =head2 json_message_is
 
@@ -402,9 +474,9 @@ C<message_like>の否定。
 =head2 options_ok
 
   $t = $t->options_ok('/foo');
-  $t = $t->options_ok('/foo' => {DNT => 1} => 'Hi!');
-  $t = $t->options_ok('/foo' => {DNT => 1} => form => {a => 'b'});
-  $t = $t->options_ok('/foo' => {DNT => 1} => json => {a => 'b'});
+  $t = $t->options_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->options_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
+  $t = $t->options_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
 C<OPTIONS> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<options>とまったく同じ引数を受け取ります。
@@ -422,9 +494,9 @@ C<success>の値が偽であれば、コールバックを実行します。
 =head2 patch_ok
 
   $t = $t->patch_ok('/foo');
-  $t = $t->patch_ok('/foo' => {DNT => 1} => 'Hi!');
-  $t = $t->patch_ok('/foo' => {DNT => 1} => form => {a => 'b'});
-  $t = $t->patch_ok('/foo' => {DNT => 1} => json => {a => 'b'});
+  $t = $t->patch_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->patch_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
+  $t = $t->patch_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
 C<PATCH> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<patch>とまったく同じ引数を受け取ります。
@@ -432,9 +504,9 @@ C<PATCH> リクエストを実行し、成功するかどうかをチェック�
 =head2 post_ok
 
   $t = $t->post_ok('/foo');
-  $t = $t->post_ok('/foo' => {DNT => 1} => 'Hi!');
-  $t = $t->post_ok('/foo' => {DNT => 1} => form => {a => 'b'});
-  $t = $t->post_ok('/foo' => {DNT => 1} => json => {a => 'b'});
+  $t = $t->post_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->post_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
+  $t = $t->post_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
 C<POST> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<post>とまったく同じ引数を受け取ります。
@@ -448,8 +520,8 @@ C<POST> フォームを送信し、成功するかどうかをチェックしま
 [[Mojo::UserAgent]]のC<post_form>とまったく同じ引数を受け取ります。
 
   # ファイルアップロードの試験
-  $t->post_ok('/upload' => form => {foo => {content => 'bar'}})
-    ->status_is(200);
+  my $upload = {foo => {content => 'bar', filename => 'baz.txt'}};
+  $t->post_ok('/upload' => form => $upload)->status_is(200);
 
   # JSON APIの試験
   $t->post_json_ok('/hello.json' => json => {hello => 'world'})
@@ -459,9 +531,9 @@ C<POST> フォームを送信し、成功するかどうかをチェックしま
 =head2 put_ok
 
   $t = $t->put_ok('/foo');
-  $t = $t->put_ok('/foo' => {DNT => 1} => 'Hi!');
-  $t = $t->put_ok('/foo' => {DNT => 1} => form => {a => 'b'});
-  $t = $t->put_ok('/foo' => {DNT => 1} => json => {a => 'b'});
+  $t = $t->put_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->put_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
+  $t = $t->put_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
 C<PUT> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<put>とまったく同じ引数を受け取ります。
@@ -476,6 +548,11 @@ C<PUT> リクエストを実行し、成功するかどうかをチェックし�
   # カスタムメソッドによるリクエスト
   my $tx = $t->ua->build_tx(FOO => '/test.json' => json => {foo => 1});
   $t->request_ok($tx)->status_is(200)->json_is({success => 1});
+
+  # カスタムクッキーでリクエスト
+  my $tx = $t->ua->build_tx(GET => '/account');
+  $tx->req->cookies({name => 'user', value => 'sri'});
+  $t->request_ok($tx)->status_is(200)->text_is('head > title' => 'Hello sri');
 
   # カスタムWebSocketハンドシェイク
   my $tx = $t->ua->build_websocket_tx('/foo');
@@ -559,7 +636,7 @@ C<text_like>の否定です。
 [[Mojo::UserAgent]]のC<websocket>とまったく同じ引数を受け取ります。
 
   # permessage-deflate圧縮のついたWebSocket
-  $t->websocket('/x' => {'Sec-WebSocket-Extensions' => 'permessage-deflate'})
+  $t->websocket_ok('/' => {'Sec-WebSocket-Extensions' => 'permessage-deflate'})
     ->send_ok('y' x 50000)
     ->message_ok
     ->message_is('z' x 50000)
@@ -569,6 +646,6 @@ C<text_like>の否定です。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 5.03を更新)
+(Mojolicious 6.05を更新)
 
 =cut
