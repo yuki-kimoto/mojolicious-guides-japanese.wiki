@@ -47,13 +47,6 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 フォーマットマッチングのためのコンパイルされた正規表現。
 
-=head2 pattern
-
-  my $pattern = $pattern->pattern;
-  $pattern    = $pattern->pattern('/(foo)/(bar)');
-
-生の解析されていないパターン。
-
 =head2 placeholder_start
 
   my $start = $pattern->placeholder_start;
@@ -109,9 +102,16 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 =head2 tree
 
   my $tree = $pattern->tree;
-  $pattern = $pattern->tree([ ... ]);
+  $pattern = $pattern->tree([['text', '/foo']]);
 
 解析された形式におけるパターン。
+
+=head2 unparsed
+
+  my $unparsed = $pattern->unparsed;
+  $pattern     = $pattern->unparsed('/(foo)/(bar)');
+
+生の解析されていないバターン。
 
 =head2 wildcard_start
 
@@ -142,7 +142,7 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 =head2 new
 
-  my $pattern = Mojolicious::Routes::Pattern->new('/:action');
+  my $pattern = Mojolicious::Routes::Pattern->new;
   my $pattern
     = Mojolicious::Routes::Pattern->new('/:action', action => qr/\w+/);
   my $pattern = Mojolicious::Routes::Pattern->new(format => 0);
@@ -168,6 +168,6 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojoliciosu 5.03を反映)
+(Mojoliciosu 6.05を反映)
 
 =cut
