@@ -11,12 +11,16 @@ Mojolicious::Static - 静的ファイルを提供
   use Mojolicious::Static;
 
   my $static = Mojolicious::Static->new;
-  push @{$static->classes}, 'MyApp::Foo';
+  push @{$static->classes}, 'MyApp::Controller::Foo';
   push @{$static->paths}, '/home/sri/public';
 
 =head1 説明
 
-[[Mojolicious::Static]] は、 C<Range> と C<If-Modified-Since> をサポートした
+[[Mojolicious::Static]] は、 
+L<RFC 7232|http://tools.ietf.org/html/rfc7232>と
+L<RFC 7233|http://tools.ietf.org/html/rfc7233>
+に基づく
+C<Range> と C<If-Modified-Since>とC<If-None-Match> をサポートした
 静的ファイルへのディスパッチャです。
 
 =head1 属性
@@ -28,8 +32,9 @@ Mojolicious::Static - 静的ファイルを提供
   my $classes = $static->classes;
   $static     = $static->classes(['main']);
 
-C<DATA> セクションにある静的ファイルを探すためのクラス。
+[[Mojo::Loader]]を使って、C<DATA> セクションにある静的ファイルを探すためのクラス。
 先頭にあるクラスから順に探します。デフォルトは C<main> です。
+C<index.html>のようにひとつの拡張子が利用されたファイルだけを探します。
 
   # DATA セクションに静的ファイルが記述された別のクラスを追加
   push @{$static->classes}, 'Mojolicious::Plugin::Fun';
@@ -62,9 +67,34 @@ C<DATA> セクションにある静的ファイルを探すためのクラス。
 
 ファイルのための[[Mojo::Asset::File]]あるいは[[Mojo::Asset::Memory]]オブジェクト。
 C<paths>への相対か、C<classes>からの相対になります。
+見つからなかった場合はC<undef>を返します。
 このメソッドは親ディレクトリへのトラバーサルを保護しないので注意してください。
 
   my $content = $static->file('foo/bar.html')->slurp;
+
+=head2 is_fresh
+
+  my $bool = $static->is_fresh(Mojolicious::Controller->new, {etag => 'abc'});
+
+C<If-None-Match>、C<If-Modified-Since>リクエストヘッダを
+C<ETag>、C<Last-Modified>レスポンスと比較して、
+新鮮さをチェックします。
+
+以下のオプションが現在では利用可能です。
+
+=over 2
+
+=item etag
+
+  etag => 'abc'
+
+比較の前にC<ETag>ヘッダーを追加します。
+
+=item last_modified
+
+  last_modified => $epoch
+
+比較の前にC<Last-Modified>ヘッダを追加します。
 
 =head2 serve
 
@@ -85,6 +115,6 @@ C<Range>とC<If-Modified-Since>をサポートした
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
