@@ -22,7 +22,7 @@ Mojolicious::Plugin::EPRenderer - EPレンダラプラグイン
 
 [[Mojolicious::Plugin::EPRenderer]]はC<ep>テンプレートのためのレンダラです。
 
-C<ep>あるいはC<Embedded Perl>は、Perlのコードをドキュメントに
+C<Embedded Perl>は、Perlのコードをドキュメントに
 埋め込むことができるシンプルなテンプレートフォーマットです。
 これは[[Mojo::Template]]を基盤にしていますが、
 特に[[Mojolicious]]のために設計された
@@ -68,6 +68,6 @@ L<Mojolicious::Plugin>からすべてのメソッドを継承しており、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
