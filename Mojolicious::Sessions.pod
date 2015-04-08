@@ -69,6 +69,19 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
   # 有効日付を過去に設定してセッション全体を削除
   $c->session(expires => 1);
 
+=head2 deserialize
+
+  my $cb    = $sessions->deserialize;
+  $sessions = $sessions->deserialize(sub {...});
+
+セッションをデシリアライズするために使用されるコールバック。
+デフォルトは[[Mojo::JSON]]のC<j>です。
+
+  $sessions->deserialize(sub {
+    my $bytes = shift;
+    return {};
+  });
+
 =head2 secure
 
   my $bool  = $sessions->secure;
@@ -76,6 +89,19 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
 
 すべてのセッションクッキーにセキュアフラグを設定します。
 ブラウザーはクッキーをHTTPS接続のみによって送信することができます。
+
+=head2 serialize
+
+  my $cb    = $sessions->serialize;
+  $sessions = $sessions->serialize(sub {...});
+
+セッションをシリアライズするために使用されるコールバック。
+デフォルトは、[[Mojo::JSON]]のC<encode_json>です。
+
+  $sessions->serialize(sub {
+    my $hash = shift;
+    return '';
+  });
 
 =head1 メソッド
 
@@ -98,6 +124,6 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
