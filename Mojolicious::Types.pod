@@ -51,12 +51,12 @@ Mojolicious::Types - MIMEタイプ
 
 [[Mojolicious::Types]]は次の属性を実装しています。
 
-=head2 types
+=head2 mapping
 
-  my $map = $types->types;
-  $types  = $types->types({png => 'image/png'});
+  my $map = $types->mapping;
+  $types  = $types->mapping({png => 'image/png'});
 
-MIMEタイプのリスト。
+MIMEタイプのマッピング。
 
 =head1 メソッド
 
@@ -90,6 +90,6 @@ C<Accept>ヘッダーからファイルの拡張子を検知します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
