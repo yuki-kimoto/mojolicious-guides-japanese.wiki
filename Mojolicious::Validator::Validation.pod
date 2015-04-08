@@ -29,8 +29,8 @@ Mojolicious::Validator::Validation - 検証の実行
 
 =head2 csrf_token
 
-  my $token   = $validation->token;
-  $validation = $validation->token('fa6a08...');
+  my $token   = $validation->csrf_token;
+  $validation = $validation->csrf_token('fa6a08...');
 
 CSRFトークン.
 
@@ -88,7 +88,27 @@ C<csrf_token>を検証し、クロスサイトリクエストフォージェリ�
 失敗した検証のために詳細を設定します。
 フィールドあたりひとつだけ設定できます。
 
+  # 失敗したバリデーションについての詳細
   my ($check, $result, @args) = @{$validation->error('foo')};
+
+=head2 every_param
+
+  my $values = $validation->every_param('foo');
+
+C<param>と似ていますが、同じ名前で共有されるすべての値を
+配列のリファレンスとして、返却します。
+
+  # 最初の値を取得
+  my $first = $validation->every_param('foo')->[0];
+
+=head2 failed
+
+  my $names = $validation->failed;
+
+失敗したバリデーションのすべてのパラメーター名をリストで返却します。
+
+  # 失敗したすべてのパラメーター名
+  say for @{$validation->failed};
 
 =head2 has_data
 
@@ -120,13 +140,21 @@ C<input>が検証のために利用できるデータを持っているかチェ
 
 =head2 param
 
-  my @names       = $validation->param;
-  my $foo         = $validation->param('foo');
-  my @foo         = $validation->param('foo');
-  my ($foo, $bar) = $validation->param(['foo', 'bar']);
+  my $value = $validation->param('foo');
 
 検証パラメーターにアクセスします。
-[[Mojolicious::Controller]]のC<param>に似ています。
+同じ名前で共有される複数の値があり、
+ひとつ以上の値にアクセスしたい場合は、
+C<every_param>を使用することができます。
+
+=head2 passed
+
+  my $names = $validation->passed;
+
+成功したバリデーションのすべてのパラメーター名をリストで返却します。
+
+  # 成功したすべてのパラメーターの名前
+  say for @{$validation->passed};
 
 =head2 required
 
@@ -138,14 +166,18 @@ C<input>が検証のために利用できるデータを持っているかチェ
 
 属性とメソッドに加えて、C<validator>で提供される[[Mojolicious::Validator::Validation]]上のすべてのチェックを利用できます。C<check>に似ています。
 
+  # バリデーションチェックを呼ぶ
   $validation->required('foo')->size(2, 5)->like(qr/^[A-Z]/);
   $validation->optional('bar')->equal_to('foo');
   $validation->optional('baz')->in(qw(test 123));
+
+  # 長いバージョン
+  $validation->required('foo')->check('size', 2,5)->check('like', qr/^[A-Z]/);
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
