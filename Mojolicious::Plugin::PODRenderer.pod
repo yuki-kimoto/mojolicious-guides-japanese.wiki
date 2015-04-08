@@ -10,18 +10,24 @@ Mojolicious::Plugin::PODRenderer - PODレンダラープラグイン
 
 =head1 使い方
 
-  # Mojolicious
+  # Mojolicious ("/perldoc"でドキュメントをブラウズ)
   my $route = $self->plugin('PODRenderer');
   my $route = $self->plugin(PODRenderer => {name => 'foo'});
   my $route = $self->plugin(PODRenderer => {preprocess => 'epl'});
 
-  # Mojolicious::Lite
+  # Mojolicious::Lite ("/perldoc"でドキュメントをブラウズ)
   my $route = plugin 'PODRenderer';
   my $route = plugin PODRenderer => {name => 'foo'};
   my $route = plugin PODRenderer => {preprocess => 'epl'};
 
+  # ドキュメントブラウザなし
+  plugin PODRenderer => {no_perldoc => 1};
+
   # foo.html.ep
   %= pod_to_html "=head1 TEST\n\nC<123>"
+
+  # foo.html.pod
+  =head1 <%= uc 'test' %>
 
 =head1 説明
 
@@ -78,6 +84,6 @@ PODをHTMLに変換します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
