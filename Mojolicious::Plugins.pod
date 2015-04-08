@@ -12,7 +12,7 @@ Mojolicious::Plugins - プラグインマネージャー
 
   use Mojolicious::Plugins;
 
-  my $plugins = Mojolicious::Plugin->new;
+  my $plugins = Mojolicious::Plugins->new;
   push @{$plugins->namespaces}, 'MyApp::Plugin';
 
 =head1 説明
@@ -155,6 +155,6 @@ PODをHTMLに変換するためと、[[Mojolicious::Guides]]のドキュメン�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を更新)
+(Mojolicious 6.05を更新)
 
 =cut
