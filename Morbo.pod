@@ -10,16 +10,17 @@ morbo - Morbo HTTP 1.1 and WebSocket 開発サーバー
 
   使用方法: morbo [OPTIONS] [APPLICATION]
 
-    morbo script/myapp
-    morbo myapp.pl
-    morbo -m production -l https://*:443 -l http://[::]:3000 myapp.pl
-    morbo -w /usr/local/lib -w public myapp.pl
+    morbo ./script/my_app
+    morbo ./myapp.pl
+    morbo -m production -l https://*:443 -l http://[::]:3000 ./myapp.pl
+    morbo -l 'https://*:443?cert=./server.crt&key=./server.key' ./myapp.pl
+    morbo -w /usr/local/lib -w public ./myapp.pl
 
   オプション:
     -h, --help                     このメッセージを表示
     -l, --listen <location>        リッスンしたいひとつ、またはひとつ以上の
                                    位置。デフォルトはMOJO_LISTENの値か
-                                   「http://*:3000」。
+                                   「http://*:3000」
     -m, --mode <name>              アプリケーションのオペレーションモード
                                    デフォルトはMOJO_MODE/PLACK_ENVの値か
                                    「development」
@@ -38,6 +39,6 @@ morbo - Morbo HTTP 1.1 and WebSocket 開発サーバー
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
