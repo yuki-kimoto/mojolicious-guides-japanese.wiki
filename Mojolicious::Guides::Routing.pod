@@ -184,12 +184,65 @@ c</>とc<.>を含むすべてにマッチします。C<(.+)>
 [[Mojolicious::Routes::Route]]のC<to>メソッドを使ったハッシュの内容を使って
 レスポンスを生成するために適切なコードを見つけようとするでしょう。
 
+=head2 HTTPメソッド
+
+ルーティングオブジェクトの[[Mojolicious::Routes::Route]]のC<via>メソッドを使えば、
+特別なHTTPメソッドのみを通過させることができます。
+
+[[Mojolicious::Routes::Route]]のC<post>のような
+ほとんど一般的なHTTPリクエストメソッドには、
+ショートカットがあります。
+もっとコントロールしたい場合は、
+[[Mojolicious::Routes::Route]]のC<any>
+を使えば、
+最初の引数として、任意のリクエストメソッドを
+配列のリファレンスで指定することができます。
+
+  # PUT /hello  -> undef
+  # GET /hello  -> {controller => 'foo', action => 'hello'}
+  $r->get('/hello')->to(controller => 'foo', action => 'hello');
+
+  # PUT /hello -> {controller => 'foo', action => 'hello'}
+  $r->put('/hello')->to(controller => 'foo', action => 'hello');
+
+  # POST /hello -> {controller => 'foo', action => 'hello'}
+  $r->post('/hello')->to(controller => 'foo', action => 'hello');
+
+  # GET|POST /bye  -> {controller => 'foo', action => 'bye'}
+  $r->any([qw(GET POST)] => '/bye')->to(controller => 'foo', action => 'bye');
+
+  # * /whatever -> {controller => 'foo', action => 'whatever'}
+  $r->any('/whatever')->to(controller => 'foo', action => 'whatever');
+
+ひとつの小さな例外として、HEADリクエストはGETリクエストと同じですが、
+たとえ存在しても、レスポンスにおいてコンテンツは送られません。
+
+  # GET /test  -> {controller => 'bar', action => 'test'}
+  # HEAD /test -> {controller => 'bar', action => 'test'}
+  $r->get('/test')->to(controller => 'bar', action => 'test');
+
+また、リクエストメソッドをオーバーライドするために、C<_method>クエリパラメーター
+を使用することもできます。
+これは、C<GET>とC<POST>だけをサポートするブラウザーのフォームのサブミットを行うときに
+とても便利です。
+
+  # PUT  /stuff             -> {controller => 'baz', action => 'stuff'}
+  # POST /stuff?_method=PUT -> {controller => 'baz', action => 'stuff'}
+  $r->put('/stuff')->to(controller => 'baz', action => 'stuff');
+
+=head2 IRIs
+
+IRIsを透過的に扱うことができます。これはパスがアンエスケープされ、Perlの文字にデコードされることが保証されるということです。
+
+  # /&#9731; (unicode snowman) -> {controller => 'foo', action => 'snowman'}
+  $r->route('/&#9731;')->to(controller => 'foo', action => 'snowman');
+
 =head2 スタッシュ
 
 ルーティングにマッチして生成されたハッシュは、実際の[[Mojolicious]]のリクエストサイクル全体の中心です。私たちはそれをスタッシュと呼び、レスポンスが生成されるまで存続します。
 
   # /bye -> {controller => 'foo', action => 'bye', mymessage => 'Bye'}
-  $r->route('/bye')
+  $r->get('/bye')
     ->to(controller => 'foo', action => 'bye', mymessage => 'Bye');
 
 C<controller>やC<action>などのスタッシュの値のいくつかは特別な意味を持ちますが、一般的にはレスポンスを生成するために必要などんなデータでも入れることができます。いったんディスパッチされれば、スタッシュのすべての内容をいつでも変更することができます。
@@ -214,20 +267,18 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
 
   # /foo     -> undef
   # /foo/bar -> {controller => 'foo', action => 'bar'}
-  my $foo = $r->route('/foo')->to(controller => 'foo');
-  $foo->route('/bar')->to(action => 'bar');
+  my $foo = $r->any('/foo')->to(controller => 'foo');
+  $foo->get('/bar')->to(action => 'bar');
 
 スタッシュは単にルーティングからルーティングに移動して、新しい値が古い値をオーバーライドします。
 
-  # /foo     -> undef
-  # /foo/abc -> undef
-  # /foo/bar -> {controller => 'foo', action => 'bar'}
-  # /foo/baz -> {controller => 'foo', action => 'baz'}
-  # /foo/cde -> {controller => 'foo', action => 'abc'}
-  my $foo = $r->route('/foo')->to(controller => 'foo', action => 'abc');
-  $foo->route('/bar')->to(action => 'bar');
-  $foo->route('/baz')->to(action => 'baz');
-  $foo->route('/cde');
+  # /cats      -> {controller => 'cats', action => 'index'}
+  # /cats/nyan -> {controller => 'cats', action => 'nyan'}
+  # /cats/lol  -> {controller => 'cats', action => 'default'}
+  my $cats = $r->any('/cats')->to(controller => 'cats', action => 'default');
+  $cats->get('/')->to(action => 'index');
+  $cats->get('/nyan')->to(action => 'nyan');
+  $cats->get('/lol');
 
 =head2 特別なスタッシュの値
 
@@ -243,14 +294,14 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
     # ルーター
     my $r = $self->routes;
 
-    # /bye -> {controller => 'foo', action => 'bye'} -> MyApp::Foo->bye
-    $r->route('/bye')->to(controller => 'foo', action => 'bye');
+    # /bye -> MyApp::Controller::Foo->bye
+    $self->routes->get('/bye')->to(controller => 'foo', action => 'bye');
   }
 
   1;
 
   # コントローラー
-  package MyApp::Foo;
+  package MyApp::Controller::Foo;
   use Mojo::Base 'Mojolicious::Controller';
 
   # アクション
@@ -266,48 +317,55 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
 コントローラクラスは大きなプロジェクトでコードを体系化するのにぴったりです。より多くのディスパッチの戦略がありますが、コントローラはもっとも一般的に使用されるものなので、「controller#action」という形式の特別なショートカットが用意されています。
 
   # /bye -> {controller => 'foo', action => 'bye', mymessage => 'Bye'}
-  $r->route('/bye')->to('foo#bye', mymessage => 'Bye');
+  $r->get('/bye')->to('foo#bye', mymessage => 'Bye');
 
-キャメライゼーション(camelization)によって「-」は「::」に置換されます。これによって複数レベルのcontrollerの階層が可能になります。
+C<->はキャメライゼーションの間に、C<::>に置き換えられます。
+これは複数レベルのC<controller>の階層を許可しています。
 
-  # / -> {controller => 'foo-bar', action => 'hi'} -> MyApp::Foo::Bar->hi
-  $r->route('/')->to('foo-bar#hi');
+  # / -> MyApp::Controller::Foo::Bar->hi
+  $r->get('/')->to('Foo::Bar#hi');
 
 セキュリティ上の理由で、ディスパッチャーはいつも、
 ディスパッチを行う前に
 C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラスかどうかをチェックします。
 
-=head2 クラスへのルーティング(C<namespace>)
+=head2 名前空間
 
 ときどきまったく異なる名前空間へとディスパッチしたいかもしれません。
 
-  # /bye -> MyApp::Controller::Foo->bye
-  $r->route('/bye')
-    ->to(namespace => 'MyApp::Controller::Foo', action => 'bye');
+  # /bye -> MyApp::MyController::Foo::Bar->bye
+  $r->get('/bye')
+    ->to(namespace => 'MyApp::MyController::Foo::Bar', action => 'bye');
 
 コントローラは可能であれば、いつでも名前空間を追加することができます。
 
-  # /bye -> MyApp::Controller::Foo::Bar->bye
-  $r->route('/bye')->to('foo-bar#bye', namespace => 'MyApp::Controller');
+  # /bye -> MyApp::MyController::Foo::Bar->bye
+  $r->get('/bye')->to('foo-bar#bye', namespace => 'MyApp::MyController');
 
-  # /hey -> MyApp::Controller::Foo::Bar->hey
-  $r->route('/hey')->to('Foo::Bar#hey', namespace => 'MyApp::Controller');
+  # /hey -> MyApp::MyController::Foo::Bar->hey
+  $r->get('/hey')->to('Foo::Bar#hey', namespace => 'MyApp::MyController');
 
 すべてのルーティングのためのデフォルトの名前空間を、
 [[Mojolicious::Routes]]のC<namespaces>属性を使って変更することもできます。
 
-  $r->namespaces(['MyApp::Controller']);
+  $r->namespaces(['MyApp::MyController']);
 
 =head2 コールバックへのルーティング(C<cb>)
 
 コントローラをバイパスして、代わりにコールバックを実行するためにスタッシュのC<cb>を使うことができます。
 
-  $r->route('/bye')->to(cb => sub {
-    my $self = shift;
-    $self->render(text => 'Good bye.');
+  $r->get('/bye')->to(cb => sub {
+    my $c = shift;
+    $c->render(text => 'Good bye.');
   });
 
-このテクニックは[[Mojolicious::Lite]]の基盤です。埋め込みのチュートリアルからそれについてもっと学ぶことができるでしょう。
+[[Mojolicious::Lite]]と同じようにコールバックを直接渡すこともできます。
+これは通常はよりよく見えます。
+
+  $r->get('/bye' => sub {
+    my $c = shift;
+    $c->render(text => 'Good bye.');
+  });
 
 =head2 プレースホルダーと行き先
 
@@ -460,30 +518,6 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
   # 複数のルーティングで共有されるコードにおいてルーティング名をチェック
   $self->stash(button => 'green') if $self->current_route('login');
-
-=head2 HTTPメソッド
-
-ルーティングオブジェクトの[[Mojolicious::Routes::Route]]のC<via>メソッドを使えば、
-特別なHTTPメソッドのみを通過させることができます。
-
-  # GET /bye    -> {controller => 'foo', action => 'bye'}
-  # POST /bye   -> undef
-  # DELETE /bye -> undef
-  $r->route('/bye')->via('GET')->to(controller => 'foo', action => 'bye');
-
-  # GET /bye    -> {controller => 'foo', action => 'bye'}
-  # POST /bye   -> {controller => 'foo', action => 'bye'}
-  # DELETE /bye -> undef
-  $r->route('/bye')->via('GET', 'POST')
-    ->to(controller => 'foo', action => 'bye');
-
-ひとつの小さな例外として、HEADリクエストはGETリクエストと同じだとみなされ、
-レスポンスによるコンテンツは送られません。
-
-  # GET /test  -> {controller => 'bar', action => 'test'}
-  # HEAD /test -> {controller => 'bar', action => 'test'}
-  # PUT /test  -> undef
-  $r->route('/test')->via('GET')->to(controller => 'bar', action => 'test');
 
 =head2 WebSocket
 
@@ -757,13 +791,6 @@ especially for plugins.
 =head1 高度な機能
 
 利用頻度は低いけれども強力な機能.
-
-=head2 IRIs
-
-IRIsを透過的に扱うことができます。これはパスがアンエスケープされ、Perlの文字にデコードされることが保証されるということです。
-
-  # /&#9731; (unicode snowman) -> {controller => 'foo', action => 'snowman'}
-  $r->route('/&#9731;')->to(controller => 'foo', action => 'snowman');
 
 =head2 ルーティングのリアレンジ
 
