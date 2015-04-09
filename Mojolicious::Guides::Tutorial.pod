@@ -392,6 +392,9 @@ C</>が出現するまでのすべてにマッチさせることができます�
   @@ groovy.txt.ep
   My name is <%= $name %> and it is <%= $day %>.
 
+プレースホルダーに所属しないデフォルト値は、
+いつでも単純にスタッシュにマージされます。
+
 =head2 制約的なプレースホルダー
 
 プレースホルダーをより制約的なものにする最も簡単なもうひとつの方法は、
@@ -441,13 +444,13 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
   under sub {
     my $self = shift;
 
-    # 認証されなかった
+    # 認証されなた
     my $name = $self->param('name') || '';
     return 1 if $name eq 'Bender';
 
     # 認証されなかった
     $self->render(template => 'denied');
-    return;
+    return undef;
   };
 
   # / (with authentication)
@@ -493,7 +496,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
     my $self = shift;
     return 1 if $self->req->headers->header('X-Bender');
     $self->render(text => "You're not Bender.");
-    return;
+    return undef;
   };
 
   # Adminの部分
@@ -504,7 +507,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
       my $self = shift;
       return 1 if $self->req->heaers->header('X-Awesome');
       $self->render(text => "You're not awesome enough.");
-      return;
+      return undef;
     };
 
     # GET /admin/dashboard
@@ -522,11 +525,12 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
 
   use Mojolicious::Lite;
 
+  # /detection
   # /detection.html
   # /detection.txt
   get '/detection' => sub {
     my $self = shift;
-    $self->render('detected');
+    $self->render(template => 'detected');
   };
 
   app->start;
@@ -564,7 +568,7 @@ C<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わない�
   # /hello
   get '/hello' => [format => 0] => {text => 'No format detection.'};
 
-  # Disable detection and allow the following routes selective re-enabling
+  # 検知を無効にして、以下のルートが再び選択的にできるようにする
   under [format => 0];
 
   # /foo
@@ -619,13 +623,18 @@ MIMEタイプのマッピンは、[[Mojolicious]]のC<types>によって、拡�
   dGVzdCAxMjMKbGFsYWxh
 
 外部に配置された静的ファイルは単一の拡張子に制限されず、
-C<public>ディレクトリが存在すれば自動的にサーブさｒます。
+C<public>ディレクトリが存在すれば自動的にサーブされます。
 
   $ mkdir public
   $ mv something.js public/something.js
   $ mv mojolicious.tar.gz public/mojolicious.tar.gz
 
-両方ともルーティングよりも高い優先順位を持ちます。
+両方ともC<GET>、C<HEAD>リクエストのルーティングよりも高い優先順位を持ちます。
+C<Range>, C<If-None-Match>、C<If-Modified-Since>ヘッダー
+によるコンテンツネゴシエーションがサポートされ、
+[[Mojolicious::Command::get]]で簡単に試験できます。
+
+  $ ./myapp.pl get /something.js -v -H 'Range: bytes=2-4'
 
 =head2 外部テンプレート
 
