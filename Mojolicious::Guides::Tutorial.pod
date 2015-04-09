@@ -784,18 +784,21 @@ HTMLフォームを効率的に構築するために、
 
   # 並列のノンブロッキング
   get '/titles' => sub {
-    my $self = shift;
-    my $delay = Mojo::IOLoop->delay(sub {
-      my ($delay, @titles) = @_;
-      $self->render(json => \@titles);
-    });
-    for my $url ('http://mojolicio.us', 'https://metacpan.org') {
-      my $end = $delay->begin(0);
-      $self->ua->get($url => sub {
-        my ($ua, $tx) = @_;
-        $end->($tx->res->dom->html->head->title->text);
-      });
-    }
+    my $c = shift;
+    $c->delay(
+      sub {
+        my $delay = shift;
+        $c->ua->get('http://mojolicio.us'  => $delay->begin);
+        $c->ua->get('https://metacpan.org' => $delay->begin);
+      },
+      sub {
+        my ($delay, $mojo, $cpan) = @_;
+        $c->render(json => {
+          mojo => $mojo->res->dom->at('title')->text,
+          cpan => $cpan->res->dom->at('title')->text
+        });
+      }
+    );
   };
 
   app->start;
@@ -902,3 +905,5 @@ C<log>ディレクトリが存在している場合はC<log/$mode.log>に出力�
 
 あなたは今や[[Mojolicious::Guides]]を続けてゆくことができます。
 楽しむのを忘れないで!
+
+(Mojolicious 6.05を反映)
