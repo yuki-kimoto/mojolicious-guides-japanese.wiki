@@ -701,55 +701,68 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
   
 フックのすべてのリストについは[[Mojolicious]]のC<hook>をご覧ください。
 
+=head2 内観
+
+すべての利用可能なルーティングとその実体である正規表現を列挙するために、コマンドラインから[[Mojolicious::Command::routes]]のコマンドが利用できます。
+
+  $ ./myapp.pl routes -v
+  /foo/:name  ....  POST  fooname  ^/foo/([^/\.]+))(?:\.([^/]+)$)?
+  /bar        B...  *     bar      ^/bar
+    +/baz     ...W  GET   baz      ^/baz(?:\.([^/]+)$)?
+  /yada       ....  *     yada     ^/yada(?:\.([^/]+)$)?
+
+=head1 発展
+
+一般的ではないが、より強力な機能
+
 =head2 ショートカット
 
 ルーティングの生成をより表現豊かにするために、
 [[Mojolicious::Routes]]のC<add_shortcut>で
 ショートカットを追加することもできます。
 
-  # シンプルな"resource"ショートカット
+  # 簡単な"resource"ショートカット
   $r->add_shortcut(resource => sub {
     my ($r, $name) = @_;
 
-    # "/$name"ルーティングを生成
-    my $resource = $r->route("/$name")->to("$name#");
+    # リソースのプレフィックス
+    my $resource = $r->any("/$name")->to("$name#");
 
-    # POSTリクエストの処理
-    $resource->post->to('#create')->name("create_$name");
+    # リソースのリストの描画
+    $resource->get->to('#index')->name($name);
 
-    # GETリクエストの処理
-    $resource->get->to('#show')->name("show_$name");
+    # 新しいリソースを作成するために、フォームを描画する("store"によってサブミット)
+    $resource->get('/create')->to('#create')->name("create_$name");
 
-    # OPTIONSリクエストの処理
-    $resource->options(sub {
-      my $self = shift;
-      $self->res->headers->allow('POST, GET, OPTIONS');
-      $self->render(data => '', status => 204);
-    });
-    
+    # 新しく作成されたリソースを保存する ("create"によってサブミット)
+    $resource->post->to('#store')->name("store_$name");
+
+    # 特別なリソースを描画する
+    $resource->get('/:id')->to('#show')->name("show_$name");
+
+    # リソースを編集するためにフォームを描画する ("update"へのサブミット)
+    $resource->get('/:id/edit')->to('#edit')->name("edit_$name");
+
+    # リソースをアップデートする("edit"によるサブミット)
+    $resource->put('/:id')->to('#update')->name("update_$name");
+
+    # リソースを削除する
+    $resource->delete('/:id')->to('#remove')->name("remove_$name");
+
     return $resource;
   });
 
-  # POST    /user -> {controller => 'user', action => 'create'}
-  # GET     /user -> {controller => 'user', action => 'show'}
-  # OPTIONS /user
-  $r->resource('user');
+  # GET /users         -> {controller => 'users', action => 'index'}
+  # GET /users/create  -> {controller => 'users', action => 'create'}
+  # POST /users        -> {controller => 'users', action => 'store'}
+  # GET /users/23      -> {controller => 'users', action => 'show', id => 23}
+  # GET /users/23/edit -> {controller => 'users', action => 'edit', id => 23}
+  # PUT /users/23      -> {controller => 'users', action => 'update', id => 23}
+  # DELETE /users/23   -> {controller => 'users', action => 'remove', id => 23}
+  $r->resource('users');
 
 ショートカットはルーティングでも、ブリッジでも、さらに両方でも、なんにでもなります。
 危険な情報にならないように気をつけてください。
-
-=head2 内観
-
-すべての利用可能なルーティングとその実体である正規表現を列挙するために、コマンドラインから[[Mojolicious::Command::routes]]のコマンドが利用できます。
-
-  /foo/:name  ....  POST  fooname  ^/foo/([^/\.]+))(?:\.([^/]+)$)?
-  /bar        B...  *     bar      ^/bar
-    +/baz     ...W  GET   baz      ^/baz(?:\.([^/]+)$)?
-  /yada       ....  *     yada     ^/yada(?:\.([^/]+)$)?
-
-=head1 高度な機能
-
-利用頻度は低いけれども強力な機能.
 
 =head2 ルーティングのリアレンジ
 
@@ -851,42 +864,7 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 
   1;
 
-=head2 アプリケーションの埋め込み
-
-コントローラの代わりに、アプリケーション全体を簡単に埋め込むことができます。これによって、たとえば[[Mojolicious]]のコントローラの中で、[[Mojolicious::Lite]]のドメイン固有言語を使用することができます。
-
-  # コントローラー
-  package MyApp::Bar;
-  use Mojolicious::Lite;
-
-  # /hello
-  get '/hello' => sub {
-    my $self = shift;
-    my $name = $self->param('name');
-    $self->render(text => "Hello $name.");
-  };
-
-  1;
-
-[[Mojolicious::Routes::Route]]のC<to>ととてもよくにている[[Mojolicious::Routes::Route]]のC<detour>を使えば、
-埋め込みのアプリケーションの中で、部分的にマッチするルーティングと残りのパスを使用する記述を行うことができます。
-
-    # /foo/*
-    $r->route('/foo')->detour('bar#', name => 'Mojo');
-
-最小の埋め込み可能なアプリケーションは、[[Mojo]]のサブクラスで[[Mojolicious::Controller]]オブジェクトを受け入れるためのC<handler>メソッドだけを持つクラスです。
-
-  package MyApp::Bar;
-  use Mojo::Base 'Mojo';
-
-  sub handler {
-    my ($self, $c) = @_;
-    $c->res->code(200);
-    my $name = $c->param('name');
-    $c->res->body("Hello $name.");
-  }
-
-  1;
+=head2 マウントアプリケーション
 
 完全な自分を含んだアプリケーションをあるドメインあるいはプレフィックス(もしくは両方)の下にマウントするのに、
 [[Mojolicious::Plugin::Mount]]を利用することができます。
@@ -904,6 +882,43 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 
   app->start;
 
+=head2 埋め込みアプリケーション
+
+コントローラの代わりに、アプリケーション全体を簡単に埋め込むことができます。これによって、たとえば[[Mojolicious]]のコントローラの中で、[[Mojolicious::Lite]]のドメイン固有言語を使用することができます。
+
+  # コントローラー
+  package MyApp::Controller::Bar;
+  use Mojolicious::Lite;
+
+  # /hello
+  get '/hello' => sub {
+    my $c    = shift;
+    my $name = $c->param('name');
+    $c->render(text => "Hello $name.");
+  };
+
+  1;
+
+[[Mojolicious::Routes::Route]]のC<to>ととてもよくにている[[Mojolicious::Routes::Route]]のC<detour>を使えば、
+埋め込みのアプリケーションの中で、部分的にマッチするルーティングと残りのパスを使用する記述を行うことができます。
+
+  # /foo/*
+  $r->any('/foo')->detour('bar#', name => 'Mojo');
+
+最小の埋め込み可能なアプリケーションは、[[Mojo]]のサブクラスで[[Mojolicious::Controller]]オブジェクトを受け入れるためのC<handler>メソッドだけを持つクラスです。
+
+  package MyApp::Controller::Bar;
+  use Mojo::Base 'Mojo';
+
+  sub handler {
+    my ($self, $c) = @_;
+    $c->res->code(200);
+    my $name = $c->param('name');
+    $c->res->body("Hello $name.");
+  }
+
+  1;
+
 =head2 アプリケーションプラグイン
 
 [[Mojolicious]]アプリケーションを埋め込むのは簡単ですが、自身を含めた再利用可能なプラグインとしてすべてをパッケージ化すればより簡単です。
@@ -915,8 +930,8 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
   sub register {
     my ($self, $app) = @_;
 
-    # Automatically add route
-    $app->routes->route('/foo')->detour(app => EmbeddedApp::app());
+    # ルートを自動的に追加
+    $app->routes->any('/foo')->detour(app => EmbeddedApp::app());
   }
 
   package EmbeddedApp;
@@ -954,6 +969,6 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
