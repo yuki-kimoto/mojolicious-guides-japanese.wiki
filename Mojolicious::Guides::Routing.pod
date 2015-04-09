@@ -470,6 +470,58 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
 このようにして読みやすいルーティングと生の正規表現の力を簡単に得ることができます。
 
+=head2 アンダー
+
+[[Mojolicious::Routes::Route]]のC<under>メソッドで作られたブリッジのルーティングは
+複数のネストされたルーティングで共有されるコードとして利用されます。
+通常のネストされたルーティングとは異なるので、
+それらがマッチしたときに追加的なディスパッチサイクルをもたらします。
+
+  # /foo     -> undef
+  # /foo/bar -> {controller => 'foo', action => 'baz'}
+  #             {controller => 'foo', action => 'bar'}
+  my $foo = $r->under('/foo')->to('foo#baz');
+  $foo->get('/bar')->to('#bar');
+
+実際のブリッジのコードは真の値を返す必要があります。そうでなければ、ディスパッチのチェーンは壊れます。このためにブリッジは認証のためのとても強力なツールになっています。
+
+  # /blackjack -> {cb => sub {...}}
+  #               {controller => 'hideout', action => 'blackjack'}
+  my $auth = $r->under('/' => sub {
+    my $c = shift;
+
+    # 認証された
+    return 1 if $c->req->headers->header('X-Bender');
+
+    # 認証されなかった
+    $c->render(text => "You're not Bender.");
+    return undef;
+  });
+  $auth->get('/blackjack')->to('hideout#blackjack');
+
+壊れたディスパッチチェーンは
+[[Mojolicious::Controller]]のC<continue>メソッドを呼び出すことによって、
+続けることができます。
+これによって、たとえば、ノンブロッキング処理を次のディスパッチサイクルに到達する前に
+終了することができます。
+
+  my $maybe = $r->under('/maybe' => sub {
+    my $c = shift;
+
+    # 3秒まって、50%の確率で継続する
+    Mojo::IOLoop->timer(3 => sub {
+
+      # Loser
+      return $c->render(text => 'No luck.') unless int rand 2;
+
+      # Winner
+      $c->continue;
+    });
+
+    return undef;
+  });
+  $maybe->get('/')->to('maybe#winner');
+
 =head2 フォーマット
 
 ルーティングの末尾にあるC<.html>やC<.txt>などのファイルの拡張子は自動的に検知されスタッシュのC<format>に保存されます。
@@ -477,13 +529,13 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   # /foo      -> {controller => 'foo', action => 'bar'}
   # /foo.html -> {controller => 'foo', action => 'bar', format => 'html'}
   # /foo.txt  -> {controller => 'foo', action => 'bar', format => 'txt'}
-  $r->route('/foo')->to(controller => 'foo', action => 'bar');
+  $r->get('/foo')->to('foo#bar');
 
-たとえばこれによって異なるフォーマットの複数のテンプレートで、同じコードを共有することができます。
+たとえばこれによって異なるフォーマットの複数のテンプレートで、同じアクションのコードを共有することができます。
+制約的なプレースホルダーは許可されたフォーマットを制限するのに利用されます。
 
-  # /foo      -> {controller => 'foo', action => 'hyper'}
-  # /foo.html -> {controller => 'foo', action => 'hyper', format => 'html'}
-  $r->route('/foo')->to(controller => 'foo', action => 'hyper');
+  # /foo.txt -> undef
+  $r->get('/foo' => [format => [qw(rss xml)]])->to('foo#bar');
 
 制約的なプレースホルダーもまた、フォーマットの検知に利用することができます。
 
@@ -493,13 +545,14 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   $r->route('/foo', format => [qw(rss xml)])
     ->to(controller => 'foo', action => 'bar');
 
-あるいは、フォーマットの検知を無効にすることができます。
+あるいは、特別な種類の制限プレースホルダーを使って、
+フォーマットの検知を無効にすることができます。
 これはネストされたルーティングに受け継がれ、
 選択的に再度有効にすることができます。
 
   # /foo      -> {controller => 'foo', action => 'bar'}
   # /foo.html -> undef
-  $r->route('/foo', format => 0)->to('foo#bar');
+  $r->get('/foo' => [format => 0])->to('foo#bar');
 
   # /foo      -> {controller => 'foo', action => 'bar'}
   # /foo.html -> undef
@@ -507,11 +560,6 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   # /baz.txt  -> {controller => 'bar', action => 'baz', format => 'txt'}
   # /baz.html -> {controller => 'bar', action => 'baz', format => 'html'}
   # /baz.xml  -> undef
-  my $inactive = $r->route(format => 0);
-  $inactive->route('/foo')->to('foo#none');
-  $inactive->route('/baz', format => [qw(txt html)])->to('bar#baz');
-
-
 
 =head2 WebSocket
 
@@ -519,13 +567,13 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 これは追加の情報がついた普通のGETリクエストです。
 
   # /echo (WebSocket handshake)
-  $r->websocket('/echo')->to(controller => 'foo', action => 'echo');
+  $r->websocket('/echo')->to('foo#echo');
 
-  # Controller
-  package MyApp::Foo;
+  # コントローラー
+  package MyApp::Controller::Foo;
   use Mojo::Base 'Mojolicious::Controller';
 
-  # Action
+  # アクション
   sub echo {
     my $self = shift;
     $self->on(message => sub {
@@ -540,109 +588,33 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 これは[[Mojolicious::Controller]]のC<on>でイベントを購読したとき、また[[Mojolicious::Controller]]
 のC<send>でメッセージを送ったときにも、自動的に行われます。
 
-=head2 ブリッジ
+  GET /echo HTTP/1.1
+  Host: mojolicio.us
+  User-Agent: Mojolicious (Perl)
+  Connection: Upgrade
+  Upgrade: websocket
+  Sec-WebSocket-Key: IDM3ODE4NDk2MjA1OTcxOQ==
+  Sec-WebSocket-Version: 13
 
-[[Mojolicious::Routes::Route]]のC<bridge>メソッドで作られたブリッジのルーティングは
-複数のネストされたルーティングで共有されるコードとして利用されます。
-通常のネストされたルーティングとは異なるので、
-それらがマッチしたときに追加的なディスパッチサイクルをもたらします。
+  HTTP/1.1 101 Switching Protocols
+  Server: Mojolicious (Perl)
+  Date: Tue, 03 Feb 2015 17:08:24 GMT
+  Connection: Upgrade
+  Upgrade: websocket
+  Sec-WebSocket-Accept: SWsp5N2iNxPbHlcOTIw8ERvyVPY=
 
-  # /foo     -> undef
-  # /foo/bar -> {controller => 'foo', action => 'baz'}
-  #             {controller => 'foo', action => 'bar'}
-  my $foo = $r->bridge('/foo')->to(controller => 'foo', action => 'baz');
-  $foo->route('/bar')->to(action => 'bar');
+=head2 キャッチオールルート
 
-実際のブリッジのコードは真の値を返す必要があります。そうでなければ、ディスパッチのチェーンは壊れます。このためにブリッジは認証のためのとても強力なツールになっています。
+定義された順番でルートはマッチするので、
+オプショナルなワイルドカードプレースホルダーによって、
+最後のルートにおいてマッチしない、
+すべてのリクエストをキャッチすることができます。
 
-  # /foo     -> undef
-  # /foo/bar -> {cb => sub {...}}
-  #             {controller => 'foo', action => 'bar'}
-  my $foo = $r->bridge('/foo')->to(cb => sub {
-    my $self = shift;
-
-    # 認証された
-    return 1 if $self->req->headers->header('X-Bender');
-
-    # 認証されなかった
-    $self->render(text => "You're not Bender.");
-    return undef;
-  });
-  $foo->route('/bar')->to(controller => 'foo', action => 'bar');
-
-壊れたディスパッチチェーンはBroken dispatch chains can be continued by calling the method
-[[Mojolicious::Controller]]のC<continue>メソッドを呼び出すことによって、
-続けることができます。
-これによって、たとえば、ノンブロッキング処理を次のディスパッチサイクルに到達する前に
-終了することができます。
-
-  # /foo     -> undef
-  # /foo/bar -> {cb => sub {...}}
-  #          -> {controller => 'foo', action => 'bar'}
-  my $foo = $r->bridge('/foo')->to(cb => sub {
-    my $self = shift;
-
-    # Wait 3秒待って、50%の確率で継続するために、ビジターを与える
-    Mojo::IOLoop->timer(3 => sub {
-
-      # Loser
-      return $self->render(text => 'No luck.') unless int rand 2;
-
-      # Winner
-      $self->continue;
-    });
-
-    return undef;
-  });
-  $foo->route('/bar')->to(controller => 'foo', action => 'bar');
-
-=head2 より便利なルーティング
-
-[[Mojolicious::Lite]]のルーティングは実際には、上で解説されたすべての周囲に構築され、通常のルーターの一部ともなる、
-小さな便利なレイヤーです。
-
-  # POST /foo -> {controller => 'foo', action => 'abc'}
-  $r->post('/foo')->to(controller => 'foo', action => 'abc');
-
-  # PATCH /bar -> {controller => 'foo', action => 'bar', test => 23}
-  $r->patch('/bar')->to('foo#bar', test => 23);
-
-  # GET /baz -> {template => 'foo/bar'}
-  $r->get('/baz')->to(template => 'foo/bar');
-
-  # * /yada.txt  -> {controller => 'foo', action => 'yada', format => 'txt'}
-  # * /yada.json -> {controller => 'foo', action => 'yada', format => 'json'}
-  $r->any('/yada' => [format => [qw(txt json)]])->to('foo#yada');
-
-  # GET   /foo/bar  -> {controller => 'foo', action => 'bar'}
-  # PUT   /foo/baz  -> {controller => 'foo', action => 'baz'}
-  # PATCH /foo      -> {controller => 'foo', action => 'yada'}
-  my $foo = $r->any('/foo')->to('foo#');
-  $foo->get('/bar')->to('#bar');
-  $foo->put('/baz')->to('#baz');
-  $foo->patch->to('#yada');
-
-これは[[Mojolicious::Lite]]プロトタイプを、完全な[[Mojolicious]]アプリケーションに成長されるプロセスを
-とても簡単なものにします。
-
-  # POST /bar
-  $r->post('/bar' => sub {
-    my $self = shift;
-    $self->render(text => 'Just like a Mojolicious::Lite action.');
-  });
-
-[[Mojolicious::Routes::Route]]のC<under>さらにより抽象的な概念も利用可能です。
-
-  # GET  /yada
-  # POST /yada
-  my $yada = $r->under('/yada');
-  $yada->get(sub {
-    my $self = shift;
-    $self->render(text => 'Hello.');
-  });
-  $yada->post(sub {
-    my $self = shift;
-    $self->render(text => 'Go away.');
+  # * /*
+  $r->any('/*whatever' => {whatever => ''} => sub {
+    my $c        = shift;
+    my $whatever = $c->param('whatever');
+    $c->render(text => "/$whatever did not match.", status => 404);
   });
 
 =head2 フック
@@ -651,12 +623,6 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 すべてのリクエストで共有することによって、
 [[Mojolicious]]を拡張することができます。
 プラグインにとって特に強力なツールになります。
-
-Hooks operate outside the routing system and allow you to extend
-the framework itself by sharing code with all requests indiscriminately
-through L<Mojolicious/"hook">, which makes them a very powerful tool
-especially for plugins.
-
 フックはルーティングシステムの外側で実行され、
 [[Mojolicious]]のC<hook>を使って、
 すべてのリクエストでコードを共有することによって
@@ -671,14 +637,14 @@ especially for plugins.
   sub startup {
     my $self = shift;
 
-    # "/test"プレフィックスのつくすべてのリクエストをチェック
+    # "/test"プレフィックスを含んでいるすべてのリクエストをチェック
     $self->hook(before_dispatch => sub {
       my $c = shift;
       $c->render(text => 'This request did not reach the router.')
         if $c->req->url->path->contains('/test');
     });
 
-    # 上記のフックがレスポンスを描画すれば、こちらには到着しないでしょう
+    # 上のフックがレスポンスを描画すれば、これには到達しない。
     my $r = $self->routes;
     $r->get('/welcome')->to('foo#welcome');
     $r->post('/bye')->to('foo#bye');
@@ -689,28 +655,27 @@ especially for plugins.
 追加のレスポンスヘッダを設定するような後処理の仕事などは一般的な使用方法でしょう。
 
   # 静的ファイルがキャッシュされるようにする
-  $self->hook(after_static => sub {
+  $app->hook(after_static => sub {
     my $c = shift;
     $c->res->headers->cache_control('max-age=3600, must-revalidate');
   });
 
-リクエストを前処理する
-
-  # 「_method」クエリパラメーターがリクエストメソッドをオーバーライドするのを許可する
-  $self->hook(before_dispatch => sub {
+  # デフォルトヘッダを削除
+  $app->hook(after_dispatch => sub {
     my $c = shift;
-    return unless my $method = $c->req->url->query->param('_method');
-    $c->req->method($method);
+    $c->res->headers->remove('Server');
   });
 
-  # リクエストヘッダーに基づいて、テンプレートバリアントを選択する
-  $self->hook(before_dispatch => sub {
+リクエストのプリプロセッシングにおいて同じことをする。
+
+  # リクエストヘッダーに基づいたテンプレートバリアントを選択
+  $app->hook(before_dispatch => sub {
     my $c = shift;
     return unless my $agent = $c->req->headers->user_agent;
     $c->stash(variant => 'ie') if $agent =~ /Internet Explorer/;
   });
 
-モニタリングのタスクも同じようにできます。
+モニタリングをアプリケーションに加える発展的な拡張
 
   # Webサービスに例外を通知する
   $self->hook(after_dispatch => sub {
@@ -722,14 +687,14 @@ especially for plugins.
 コアの機能の多くを拡張することも可能です。
 
   # コントローラーオブジェクトをアクションの中で$_で利用できるようにする
-  $self->hook(around_action => sub {
+  $app->hook(around_action => sub {
     my ($next, $c, $action, $last) = @_;
     local $_ = $c;
     return $next->();
   });
 
   # ルーティング名をアクションへの引数として渡す
-  $self->hook(around_action => sub {
+  $app->hook(around_action => sub {
     my ($next, $c, $action, $last) = @_;
     return $c->$action($c->current_route);
   });
