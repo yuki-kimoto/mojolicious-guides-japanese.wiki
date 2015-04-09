@@ -20,35 +20,35 @@ Mojolicious::Guides::Routing - ルーティング
 
 すべてのWebフレームワークの基盤は、到着したリクエストと適切なレスポンスを生成するコードを結びつける小さなブラックボックスです。
 
-  GET /user/show/1 -> $self->render(text => 'Sebastian');
+  GET /user/show/1 -> $c->render(text => 'Sebastian');
 
 このブラックボックスは普通ディスパッチャと呼ばれます。これらの接続を確立するため、いろいろな戦略を使う多くの実装がありますが、そのかなり多くはリクエストのパスと、いくつかの種類のレスポンスジェネレータを対応させることに基づいています。
 
-  /user/show/1 -> $self->render(text => 'Sebastian');
-  /user/show/2 -> $self->render(text => 'Sara');
-  /user/show/3 -> $self->render(text => 'Baerbel');
-  /user/show/4 -> $self->render(text => 'Wolfgang');
+  /user/show/2 -> $c->render(text => 'Daniel');
+  /user/show/3 -> $c->render(text => 'Sara');
+  /user/show/4 -> $c->render(text => 'Baerbel');
+  /user/show/5 -> $c->render(text => 'Wolfgang');
 
 これらすべてのコネクションを静的なものにすることは可能ですが、少し非効率です。それでディスパッチ処理をより動的にするために、通常は正規表現が利用されます。
 
-  qr|/user/show/(\d+)| -> $self->render(text => $users{$1});
+  qr!/user/show/(\d+)! -> $c->render(text => $users{$1});
 
 現代的なディスパッチャは、ほとんどすべてのHTTPを自由に扱うために、リクエストメソッド、ヘッダ(Host、User-Agent、Acceptなど)の、リクエストのパスよりもさらに多くの情報を利用することがあります。
 
   GET /user/show/23 HTTP/1.1
   Host: mojolicio.us
-  User-Agent: Mozilla/5.0 (compatible; Mojolicious; Perl)
+  User-Agent: Mojolicious (Perl)
   Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
 
 =head2 ルーティング(routes)
 
 正規表現はとても強力である一方、見た目はあまりよくないですし、一般的に言って普通のパスのマッチングには行きすぎな面があります。
 
-  qr|/user/show/(\d+)| -> $self->render(text => $users{$1});
+  qr!/user/show/(\d+)! -> $c->render(text => $users{$1});
 
 ここにルーティング(routes)があります。プレースホルダーによってパスを表すために徹底的にデザインされています。
 
-  /user/show/:id -> $self->render(text => $users{$id});
+  /user/show/:id -> $c->render(text => $users{$id});
 
 上記の例において、静的なパスとルーティングのたったひとつの違いは「:id」プレースホルダーです。一つ以上のプレースホルダーをルーティングの中のどこにでも置くことができます。
 
@@ -60,7 +60,7 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
 このハッシュは基本的にすべてのMojoliciousアプリケーションの中心です。これについては後で学びます。内部的にはルーティングは正規表現にコンパイルされます。少しの経験でふたつの世界を乗り越えることができるでしょう。
 
-  /user/show/:id -> qr/(?-xism:^\/user\/show/([^\/\.]+))/
+  /user/show/:id -> qr/(?-xism:^\/user\/show/([^\/.]+))/
 
 パスの末尾のスラッシュは任意です。
 
@@ -75,9 +75,9 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
 たとえ空の文字列であっても、すべてのプレースホルダーは名前を持ちます。
 
-=head2 一般的なプレースホルダー
+=head2 標準的なプレースホルダー
 
-一般的なプレースホルダーはプレースホルダーのもっとも簡単な形式で「/」と「.」を除くすべての文字にマッチします。
+標準的なプレースホルダーはプレースホルダーのもっとも簡単な形式で「/」と「.」を除くすべての文字にマッチします。
 
   /hello              -> /:name/hello -> undef
   /sebastian/23/hello -> /:name/hello -> undef
@@ -109,6 +109,12 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   /sebastian/hello    -> /#name/hello -> {name => 'sebastian'}
   /sebastian23/hello  -> /#name/hello -> {name => 'sebastian23'}
   /sebastian 23/hello -> /#name/hello -> {name => 'sebastian 23'}
+
+特に拡張子のついたファイル名を手動でマッチングさせるときに、
+フォーマット検知を使うよりも、
+便利です。
+
+  /music/song.mp3 -> /music/#filename -> {filename => 'song.mp3'}
 
 =head2 ワイルドカードプレースホルダー
 
@@ -143,7 +149,7 @@ c</>とc<.>を含むすべてにマッチします。C<(.+)>
     my $r = $self->routes;
 
     # ルーティング
-    $r->route('/welcome')->to(controller => 'foo', action => 'welcome');
+    $r->get('/welcome')->to(controller => 'foo', action => 'welcome');
   }
 
   1;
@@ -151,7 +157,7 @@ c</>とc<.>を含むすべてにマッチします。C<(.+)>
 上記の例の最小のルーティングは、C<MyApp::Foo>というクラスをロードし、そのインスタンスを生成してC<welcome>メソッドを呼び出します。
 
   # コントローラー
-  package MyApp::Foo;
+  package MyApp::Controller::Foo;
   use Mojo::Base 'Mojolicious::Controller';
 
   # アクション
@@ -172,7 +178,7 @@ c</>とc<.>を含むすべてにマッチします。C<(.+)>
 [[Mojolicious::Routes]]のC<to>メソッドをチェーンして、行き先をハッシュ形式で与えることができます。
 
     # /welcome -> {controller => 'foo', action => 'welcome'}
-    $r->route('/welcome')->to(controller => 'foo', action => 'welcome');
+    $r->get('/welcome')->to(controller => 'foo', action => 'welcome');
 
 [[Mojolicious::Routes::Route]]のC<route>メソッドで、やってきたリクエストにルーティングがマッチすれば、
 [[Mojolicious::Routes::Route]]のC<to>メソッドを使ったハッシュの内容を使って
