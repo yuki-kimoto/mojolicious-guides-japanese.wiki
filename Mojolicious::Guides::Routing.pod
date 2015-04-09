@@ -406,33 +406,30 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
   # 複数のルーティングで共有されるコードにおいてルーティング名をチェック
   $c->stash(button => 'green') if $c->current_route('login');
 
-=head2 プレースホルダーと行き先
+=head2 オプショナルなプレースホルダー
 
 抽出されたプレースホルダーの値は古いスタッシュの値が存在していれば単に再定義されます。
 
   # /bye -> {controller => 'foo', action => 'bar', mymessage => 'bye'}
   # /hey -> {controller => 'foo', action => 'bar', mymessage => 'hey'}
-  $r->route('/:mymessage')
-    ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
+  $r->get('/:mymessage')->to('foo#bar', mymessage => 'hi');
 
-さらにもうひとつの興味深い効果として、プレースホルダーがルーティングの最後にあって、同じ名前のスタッシュの値がすでに存在していれば、自動的に補助的なものになります。正規表現C<([^/.]+)?>に似ています。
+さらにもうひとつの興味深い効果として、プレースホルダーは、もし同じ名前のスタッシュの値がすでに存在していれば、自動的にオプショナルになります。正規表現C<([^/.]+)?>に似ています。
 
   # / -> {controller => 'foo', action => 'bar', mymessage => 'hi'}
-  $r->route('/:mymessage')
-    ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
+  $r->get('/:mymessage')->to('foo#bar', mymessage => 'hi');
 
-これは複数のプレースホルダーが、その中のひとつのもののすぐ後ろにきて、C</>以外の文字によって分割されていない場合にも当てはまります。
+  # /test/123     -> {controller => 'foo', action => 'bar', mymessage => 'hi'}
+  # /test/bye/123 -> {controller => 'foo', action => 'bar', mymessage => 'bye'}
+  $r->get('/test/:mymessage/123')->to('foo#bar', mymessage => 'hi');
+
+ふたつのオプショナルなプレースホルダーが、スラッシュによって分割されている場合だけ、
+スラッシュはオプショナルなものになります。
 
   # /           -> {controller => 'foo',   action => 'bar'}
   # /users      -> {controller => 'users', action => 'bar'}
   # /users/list -> {controller => 'users', action => 'list'}
-  $r->route('/:controller/:action')
-    ->to(controller => 'foo', action => 'bar');
-
-  # /test/123     -> {controller => 'foo', action => 'bar', mymessage => 'hi'}
-  # /test/bye/123 -> {controller => 'foo', action => 'bar', mymessage => 'bye'}
-  $r->route('/test/:mymessage/123')
-    ->to(controller => 'foo', action => 'bar', mymessage => 'hi');
+  $r->get('/:controller/:action')->to('foo#bar');
 
 C<controller>やC<action>などの特別なスタッシュの値もまたプレースホルダーとなりえます。これによってきわめて柔軟なルーティングの構築が可能になります。
 これは開発の間は特にとても便利ですが、
@@ -453,11 +450,10 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 よりプレースホルダーを制約する簡単な方法がもうひとつあります。
 可能な値をリストにするだけです。これは正規表現C<(bender|leela)>に似ています。
 
+  # /fry    -> undef
   # /bender -> {controller => 'foo', action => 'bar', name => 'bender'}
   # /leela  -> {controller => 'foo', action => 'bar', name => 'leela'}
-  # /fry    -> undef
-  $r->route('/:name', name => ['bender', 'leela'])
-    ->to(controller => 'foo', action => 'bar');
+  $r->get('/:name' => [name => [qw(bender leela)]])->to('foo#bar');
 
 必要があればプレースホルダーの正規表現を調節することができます。
 <^>とC<$>を使ったりグループC<(...)>のキャプチャは行わないでください。
@@ -466,13 +462,11 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
   # /23   -> {controller => 'foo', action => 'bar', number => 23}
   # /test -> undef
-  $r->route('/:number', number => qr/\d+/)
-    ->to(controller => 'foo', action => 'bar');
+  $r->get('/:number' => [number => qr/\d+/])->to('foo#bar');
 
   # /23   -> undef
   # /test -> {controller => 'foo', action => 'bar', name => 'test'}
-  $r->route('/:name', name => qr/[a-zA-Z]+/)
-    ->to(controller => 'foo', action => 'bar');
+  $r->get('/:name' => [name => qr/[a-zA-Z]+/])->to('foo#bar');
 
 このようにして読みやすいルーティングと生の正規表現の力を簡単に得ることができます。
 
