@@ -353,16 +353,6 @@ L<Mojolicious::Plugin::DefaultHelpers>
 とL<Mojolicious::Plugin::TagHelpers>
 で見ることができます。
 
-
-[[Mojolicious::Plugin::DefaultHelpers]]のC<dumper>ヘルパーは渡されたすべてのデータ構造をシリアライズするために、L<Data::Dumper>を使用しています。デバッグするのにとても便利です。C<dumper>のようなより一般的なC<default_helper>と、テンプレート固有でほとんどの場合HTMLタグを生成するのに利用されるC<tag_helper>の間に区別を設けています。
-
-  %= javascript '/script.js'
-
-  %= javascript begin
-    var a = 'b';
-  % end
-
-[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]のプラグインはそれらのすべてを含んでいます。
 =head2 コンテントネゴシエーション
 
 異なる表現のリソースの表現や本当のC<RESTful>なコンテントネゴーシエーションの必要のために、 C<render>の代わりにC<respond_to>を使用することもできます。
@@ -503,6 +493,13 @@ C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画し�
 
 ほとんどいつもC<ep>テンプレートを使うとき、生成されたコンテンツをHTMLの雛形の中に包みたいと思うでしょう。レイアウトのおかげでものすごくささいなことです。
 
+  use Mojolicious::Lite;
+
+  get '/' => {template => 'foo/bar'};
+
+  app->start;
+  __DATA__
+
   @@ foo/bar.html.ep
   % layout 'mylayout';
   Hello World!
@@ -517,6 +514,13 @@ C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画し�
 在のテンプレートの結果を[[Mojolicious::Plugin::DefaultHelpers]]のC<content>
 ヘルパーで置換するだけです。普通のスタッシュの値をC<layout>ヘルパーに渡すこともできます。
 
+  use Mojolicious::Lite;
+
+  get '/' => {template => 'foo/bar'};
+
+  app->start;
+  __DATA__
+
   @@ foo/bar.html.ep
   % layout 'mylayout', title => 'Hi there!';
   Hello World!
@@ -530,12 +534,12 @@ C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画し�
 C<layout>ヘルパーを使う代わりに、スタッシュのC<layout>の値か
 C<layout>引数を使ってrenderを呼び出すこともできます。
 
-  $self->render(template => 'mytemplate', layout => 'mylayout');
+  $c->render(template => 'mytemplate', layout => 'mylayout');
 
 アプリケーション全体で利用されるレイアウトのスタッシュの値には
 [[Mojolicious]]のC<defaults>を使うこともできます。
 
-  # Application
+  # アプリケーション
   package MyApp;
   use Mojo::Base 'Mojolicious';
 
@@ -551,56 +555,67 @@ C<layout>引数を使ってrenderを呼び出すこともできます。
 レイアウトは[[Mojolicious::Controller]]のC<render_to_string>でも利用可能ですが、
 C<layout>の値はレンダラーの引数(スタッシュの値ではなく)として渡される必要があります。
 
-  my $html = $self->render_to_string('reminder', layout => 'mail');
+  my $html = $c->render_to_string('reminder', layout => 'mail');
 
-=head2 部分的なテンプレートの取り込み
+=head2 テンプレートの取り込み
 
 ほとんどのヘルパーと同様に、[[Mojolicious::Plugin::DefaultHelpers]]のC<include>ヘルパーは
 あなたの生活を少し簡単にするためのショートカットです。
 
-  @@ foo/bar.html.ep
+  use Mojolicious::Lite;
+
+  get '/' => 'foo';
+
+  app->start;
+  __DATA__
+
+  @@ foo.html.ep
   <!doctype html><html>
-    <%= include 'header' %>
+    %= include 'header', title => 'Howdy'
     <body>Bar!</body>
   </html>
 
   @@ header.html.ep
-  <head><title>Howdy!</title></head>
+  <head><title><%= $title %></title></head>
 
 C<include>の代わりに[[Mojolicious]]のC<render_to_string>を単に呼ぶこともできます。
 
   @@ foo/bar.html.ep
+  use Mojolicious::Lite;
+
+  get '/' => 'foo';
+
+  app->start;
+  __DATA__
+
+  @@ foo.html.ep
   <!DOCTYPE html>
   <html>
-    %= $self->render_to_string('header')
+    %= $c->render_to_string('header', title => 'Howdy')
     <body>Bar</body>
   </html>
 
   @@ header.html.ep
-  <head><title>Howdy</title></head>
+  <head><title><%= $title %></title></head>
 
 =head2 再利用可能なテンプレートブロック
 
 繰り返すのがどうしても楽しくないなら、epテンプレートの中で、通常のPerlの関数によく似た働きをする再利用可能なテンプレートブロックを構築することができます。
 
+  use Mojolicious::Lite;
+
+  get '/' => 'welcome';
+
+  app->start;
+  __DATA__
+
   @@ welcome.html.ep
   <% my $block = begin %>
-    <% my $name = shift; %>
+    % my $name = shift;
     Hello <%= $name %>.
   <% end %>
   <%= $block->('Sebastian') %>
   <%= $block->('Sara') %>
-
-ブロックはいつも「begin」と「end」キーワードで区切られます。
-
-  @@ welcome.html.ep
-  % my $block = begin
-    % my $name = shift;
-    Hello <%= $name %>.
-  % end
-  % for (1 .. 10) {
-    %== $block->('Sebastian')
-  % }
 
 Perlコードへの自然な変換は次のようになるでしょう。
 
@@ -610,21 +625,122 @@ Perlコードへの自然な変換は次のようになるでしょう。
     my $name   = shift;
     my $output = '';
     $output .= 'Hello ';
-    $output .= xml_escape scalar $name;
+    $output .= xml_escape scalar + $name;
     $output .= '.';
     return Mojo::ByteStream->new($output);
   }
   for (1 .. 10) {
     $output .= scalar $block->('Sebastian');
-  }
-  return $output;
+  };
+  $output .= xml_escape scalar + $block->('Sebastian');
+  $output .= xml_escape scalar + $block->('Sara');
+
+テンプレートブロックはテンプレートの間では共有されませんが、
+ヘルパーのためにテンプレートの部分を渡すことで、
+共通に利用可能です。
+
+=head2 ヘルパーの追加
+
+ヘルパーの追加と再定義はとても簡単です。
+ほとんとすべての場所で利用することができます。
+
+  use Mojolicious::Lite;
+
+  helper debug => sub {
+    my ($c, $str) = @_;
+    $c->app->log->debug($str);
+  };
+
+  get '/' => sub {
+    my $c = shift;
+    $c->debug('Hello from an action!');
+  } => 'index';
+
+  app->start;
+  __DATA__
+
+  @@ index.html.ep
+  % debug 'Hello from a template!';
+
+ヘルパーは最後の引数としてテンプレートブロックを受け取ることが可能です。
+たとえば、タグヘルパーとフィルターではとてもうれしいものとなります。
+
+  use Mojolicious::Lite;
+  use Mojo::ByteStream;
+
+  helper trim_newline => sub {
+    my ($c, $block) = @_;
+    my $result = $block->();
+    $result =~ s/\n//g;
+    return Mojo::ByteStream->new($result);
+  };
+
+  get '/' => 'index';
+
+  app->start;
+  __DATA__
+
+  @@ index.html.ep
+  %= trim_newline begin
+    Some text.
+    %= 1 + 1
+    More text.
+  % end
+
+ヘルパーの結果は、予想していないダブルエスケープを防ぐために、[[Mojo::ByteStream]]オブジェクトにラッピングされます。
+
+スタッシュの値と似ていますが、
+関数として、テンプレートの中で、展開されなないようにし、
+それらを、アプリケーションの成長に伴って名前空間に組織化するために、
+C<myapp.*>のようなプレフィックスを利用することができます。
+すべてのプレフィックスは、自動的に、
+現在のコントローラーオブジェクトを含んだプロキシオブジェクトを返却する
+ヘルパーになり、
+そこから、ネストされたヘルパーを呼び出すことができます。
+
+  use Mojolicious::Lite;
+
+  helper 'cache_control.no_caching' => sub {
+    my $c = shift;
+    $c->res->headers->cache_control('private, max-age=0, no-cache');
+  };
+
+  helper 'cache_control.five_minutes' => sub {
+    my $c = shift;
+    $c->res->headers->cache_control('public, max-age=300');
+  };
+
+  get '/news' => sub {
+    my $c = shift;
+    $c->cache_control->no_caching;
+    $c->render(text => 'Always up to date.');
+  };
+
+  get '/some_older_story' => sub {
+    my $c = shift;
+    $c->cache_control->five_minutes;
+    $c->render(text => 'This one can be cached for a bit.');
+  };
+
+  app->start;
+
+ヘルパーは再定義可能ですが、
+これは衝突を避けるために、
+できるだけ注意深く行ってください。
 
 =head2 コンテントブロック
 
 ブロックと[[Mojolicious::Plugin::DefaultHelpers]]のC<content_for>ヘルパーは
 レイアウトテンプレートセクション全体を渡すことにも利用されます。
 
-  @@ foo/bar.html.ep
+  use Mojolicious::Lite;
+
+  get '/' => 'foo';
+
+  app->start;
+  __DATA__
+
+  @@ foo.html.ep
   % layout 'mylayout';
   % content_for header => begin
     <meta http-equiv="Content-Type" content="text/html">
@@ -637,7 +753,7 @@ Perlコードへの自然な変換は次のようになるでしょう。
   @@ layouts/mylayout.html.ep
   <!DOCTYPE html>
   <html>
-    <head><%= content_for 'header' %></head>
+    <head><%= content 'header' %></head>
     <body><%= content %></body>
   </html>
 
@@ -649,6 +765,13 @@ Perlコードへの自然な変換は次のようになるでしょう。
 使って、
 子テンプレートがオーバーライド可能な名前のついたコンテンツブロック
 でスケルトンテンプレートを構築することができます。
+
+  use Mojolicious::Lite;
+
+  get '/' => 'third';
+
+  app->start;
+  __DATA__
 
   @@ first.html.ep
   <!DOCTYPE html>
@@ -671,7 +794,59 @@ Perlコードへの自然な変換は次のようになるでしょう。
     New header
   % end
 
+  @@ third.html.ep
+  % extends 'second';
+  % content footer => begin
+    New footer
+  % end
+
 この連鎖を進めれば、とてもハイレベルなテンプレートの再利用が可能になります。
+
+=head2 Forms
+
+To build HTML forms more efficiently you can use tag helpers like
+L<Mojolicious::Plugin::TagHelpers/"form_for">, which can automatically select a
+request method for you if a route name is provided. And since most browsers
+only allow forms to be submitted with C<GET> and C<POST>, but not request
+methods like C<PUT> or C<DELETE>, they are spoofed with an C<_method> query
+parameter.
+
+  use Mojolicious::Lite;
+
+  get '/' => 'form';
+
+  # PUT  /nothing
+  # POST /nothing?_method=PUT
+  put '/nothing' => sub {
+    my $c = shift;
+
+    # Prevent double form submission with redirect
+    my $value = $c->param('whatever');
+    $c->flash(confirmation => "We did nothing with your value ($value).");
+    $c->redirect_to('form');
+  };
+
+  app->start;
+  __DATA__
+
+  @@ form.html.ep
+  <!DOCTYPE html>
+  <html>
+    <body>
+      % if (my $confirmation = flash 'confirmation') {
+        <p><%= $confirmation %></p>
+      % }
+      %= form_for nothing => begin
+        %= text_field whatever => 'I ♥ Mojolicious!'
+        %= submit_button
+      % end
+    </body>
+  </html>
+
+The methods L<Mojolicious::Controller/"flash"> and
+L<Mojolicious::Controller/"redirect_to"> are often used together to prevent
+double form submission, allowing users to receive a confirmation message that
+will vanish if they decide to reload the page they've been redirected to.
 
 =head2 フォームの検証
 
@@ -848,56 +1023,6 @@ CSRFはWebアプリケーションに対するとても一般的な攻撃です�
   </html>
 
 このトークンは、C<X-CSRF-Token>リクエストヘッダーで、サブミットされることもできます。
-
-=head2 ヘルパーの追加
-
-ヘルパーの追加と再定義はとても簡単です。
-ほとんとすべての場所で利用することができます。
-
-  use Mojolicious::Lite;
-
-  helper debug => sub {
-    my ($self, $str) = @_;
-    $self->app->log->debug($str);
-  };
-
-  get '/' => sub {
-    my $self = shift;
-    $self->debug('Hello from an action!');
-  } => 'index';
-
-  app->start;
-  __DATA__
-
-  @@ index.html.ep
-  % debug 'Hello from a template!';
-
-ヘルパーは最後の引数としてテンプレートブロックを受け取ることが可能です。
-たとえば、タグヘルパーとフィルターではとてもうれしいものとなります。
-
-  use Mojolicious::Lite;
-  use Mojo::ByteStream;
-
-  helper trim_newline => sub {
-    my ($self, $block) = @_;
-    my $result = $block->();
-    $result =~ s/\n//g;
-    return Mojo::ByteStream->new($result);
-  };
-
-  get '/' => 'index';
-
-  app->start;
-  __DATA__
-
-  @@ index.html.ep
-  %= trim_newline begin
-    Some text.
-    %= 1 + 1
-    More text.
-  % end
-
-ヘルパーの結果は、予想していないダブルエスケープを防ぐために、[[Mojo::ByteStream]]オブジェクトにラッピングされます。
 
 =head2 ヘルパープラグイン
 
