@@ -323,6 +323,46 @@ epのようないくつかのレンダラではテンプレートをインライ
 それで、スタッシュをオプショナルにすることよりも、スタッシュにC<undef>の値を渡すことが、
 いつでも、好ましいです。
 
+=head2 ヘルパー
+
+ヘルパーはレンダラの中に蓄えられた小さな関数です。
+
+  <%= dumper [1, 2, 3] %>
+
+  my $serialized = $app->dumper([1, 2, 3]);
+
+デフォルトのヘルパーとの間の違いを言うと、
+[[Mojolicious::Plugin::DefaultHelpers]]のC<dumper>
+のように、一般的な目的に利用されるのと、
+[[Mojolicious::Plugin::TagHelpers]]のC<link_to>
+のようにテンプレートに限定的で、ほとんどが一般的なHTMLタグを
+生成するのに利用されるものがあります。
+
+  %= link_to Mojolicious => 'http://mojolicio.us'
+
+コントローラーにおいては、
+完全修飾されたヘルパーを呼び出すために
+[[Mojolicious::Controller]]のC<helpers>
+メソッドを使用することができます。
+すでに、存在するメソッドとの衝突を防ぐことができます。
+
+  my $serialized = $c->helpers->dumper([1, 2, 3]);
+
+すべての組み込みのヘルパーのリストは、
+L<Mojolicious::Plugin::DefaultHelpers>
+とL<Mojolicious::Plugin::TagHelpers>
+で見ることができます。
+
+
+[[Mojolicious::Plugin::DefaultHelpers]]のC<dumper>ヘルパーは渡されたすべてのデータ構造をシリアライズするために、L<Data::Dumper>を使用しています。デバッグするのにとても便利です。C<dumper>のようなより一般的なC<default_helper>と、テンプレート固有でほとんどの場合HTMLタグを生成するのに利用されるC<tag_helper>の間に区別を設けています。
+
+  %= javascript '/script.js'
+
+  %= javascript begin
+    var a = 'b';
+  % end
+
+[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]のプラグインはそれらのすべてを含んでいます。
 =head2 コンテントネゴシエーション
 
 異なる表現のリソースの表現や本当のC<RESTful>なコンテントネゴーシエーションの必要のために、 C<render>の代わりにC<respond_to>を使用することもできます。
@@ -458,23 +498,6 @@ C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画し�
   get '/' => sub { die "This sho...ALL GLORY TO THE HYPNOTOAD!\n" };
 
   app->start;
-=head2 ヘルパー
-
-ヘルパーはレンダラの中に蓄えられた小さな関数です。
-
-  <%= dumper [1, 2, 3] %>
-
-  my $serialized = $self->dumper([1, 2, 3]);
-
-[[Mojolicious::Plugin::DefaultHelpers]]のC<dumper>ヘルパーは渡されたすべてのデータ構造をシリアライズするために、L<Data::Dumper>を使用しています。デバッグするのにとても便利です。C<dumper>のようなより一般的なC<default_helper>と、テンプレート固有でほとんどの場合HTMLタグを生成するのに利用されるC<tag_helper>の間に区別を設けています。
-
-  %= javascript '/script.js'
-
-  %= javascript begin
-    var a = 'b';
-  % end
-
-[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]のプラグインはそれらのすべてを含んでいます。
 
 =head2 レイアウト
 
