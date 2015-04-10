@@ -27,8 +27,16 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 開発者かルート(routes)によって与えられる情報が十分なものであれば、テンプレートは自動的に検知されます。テンプレート名は「名前.フォーマット.ハンドラ(name.format.handler)」の組み合わせに従うものと期待します。デフォルトの名前(name)は「コントローラ/アクション名(controller/action)」かルート名、フォーマットは「html」、ハンドラは「ep」です。
 
   {controller => 'users', action => 'list'} -> 'users/list.html.ep'
-  {name => 'foo', format => 'txt'}          -> 'foo.txt.ep'
-  {name => 'foo', handler => 'epl'}         -> 'foo.html.epl'
+  {template => 'foo', format => 'txt'}      -> 'foo.txt.ep'
+  {template => 'foo', handler => 'epl'}     -> 'foo.html.epl'
+
+C<controller>の値は、
+[[Mojo::Util]]のC<decamelize>を使って
+キャメルケースから、スネークケースへ変換されます。
+C<->はC</>へ置換されます。
+
+  {controller => 'My::Users', action => 'add'} -> 'my/users/add.html.ep'
+  {controller => 'my-users', action => 'show'} -> 'my/users/show.html.ep'
 
 すべてのテンプレートは、アプリケーションのC<templates>ディレクトリ
 (これは[[Mojolicious::Renderer]]のC<paths>でカスタマイズすることができます)か
@@ -53,6 +61,7 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 =head2 埋め込みのPerl(Embedded Perl)
 
 [[Mojolicious]]は、埋め込みのPerl(略してC<ep>)と呼ばれる最小限のとても強力なテンプレートシステムを備えています。特別なタグや行開始文字の小さなセットを使って、Perlのコードを実際のコンテンツに埋め込むことができます。
+5.10の機能が自動的に有効になります。
 
   <% Perl code %>
   <%= Perl expression, replaced with XML escaped result %>
@@ -93,7 +102,7 @@ Mojoliciousのレンダラを使ってコンテンツを生成
   $output .= '<ul>';
   for my $j (1 .. $i) {
     $output .= '<li>';
-    $output .= xml_escape scalar $j;
+    $output .= xml_escape scalar + $j;
     $output .= '</li>';
   }
   $output .= '</ul>';
@@ -101,12 +110,19 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 
 式(Perl expression)を使って、実際のコードの結果を挿入することができます。アプリケーションに対するXSS攻撃を防ぐために、デフォルトでは「>」「<」「&」「'」「"」はエスケープされます。セミコロンはすべての式に自動的に追加されます。
 
-  <%= 'lalala' %>
-  <%== '<p>test</p>' %>
+  <%= 'I ♥ Mojolicious!' %>
+  <%== '<p>I ♥ Mojolicious!</p>' %>
 
 [[Mojo::ByteStream]]オブジェクトだけが自動的なエスケープの対象外です。
 
-  <%= b('<p>test</p>') %>
+  <%= b('<p>I ♥ Mojolicious!</p>') %>
+
+タグに囲まれた空白文字は、追加のイコール記号をタグの最後につけることによって、
+除去することができます。
+
+  <% for (1 .. 3) { %>
+    <%= 'trim all whitespace characters around this expression' =%>
+  <% } %>
 
 改行はバックスラッシュでエスケープすることができます。
 
@@ -122,15 +138,14 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 
 すべての周囲の空白を自動的に取り除くために、追加の等号記号「=」をタグの最後に追加することができます。このため結果を壊すことなしに、自由なインデントを行うことができます。
 
-  <% for (1 .. 3) { %>
-      <%= $foo =%>
-  <% } %>
-
-名前の中に無効な文字を持たないスタッシュの値は、テンプレートの中で自動的に通常の変数に、コントローラインスタンスはC<$self>として初期化されます。
-
-  $self->stash(name => 'tester');
+  $c->stash(name => 'tester');
 
   Hello <%= $name %> from <%= $self->tx->remote_address %>.
+
+C<myapp.*>のようなプレフィックスは、通常はテンプレートの中で、
+見せたくないスタッシュの値に利用されます。
+
+  $c->stash('myapp.name' => 'tester');
 
 たくさんのヘルパー関数が利用可能ですが、後ほど紹介します。
 
@@ -145,11 +160,11 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 レンダラは[[Mojolicious::Controller]]のC<render>メソッドを呼ぶことで手動で開始されますが、ルートディスパッチャがその仕事を終えた後に、何も描画されなければ自動的に呼ばれるので、通常は必ず必要というわけではありません。
 これは実際の処理を指定しないで、ルートがテンプレートのみを指し示すことができるということを意味します。
 
-  $self->render;
+  $c->render;
 
 けれども大きなひとつの違いがあります。C<render>を手動で呼ぶことによって、テンプレートが現在のコントローラインスタンスを使用しており、アプリケーションクラスの[[Mojolicious]]のC<controller_class>属性の中で、指定されたデフォルトのコントローラを使用していないということを保証できます。
 
-  $self->render_later;
+  $c->render_later;
 
 [[Mojolicious::Controller]]のC<render_later>を使えば自動的な描画を無効にすることもできます。
 ノンブロッキングな処理が最初に行われなければならない場合に、遅れた描画を行うのに便利でしょう。
@@ -160,17 +175,16 @@ Mojoliciousのレンダラを使ってコンテンツを生成
 最後のスラッシュはテンプレートの探すためにサブディレクトリとして解釈されます。
 
   # foo/bar/baz.*.*
-  $self->render(template => 'foo/bar/baz');
+  $c->render(template => 'foo/bar/baz');
 
 指定したC<format>やC<handler>を選択することも同様に簡単です。
 
   # foo/bar/baz.txt.epl
-  $self->render(template => 'foo/bar/baz', format => 'txt', handler => 'epl');
-
+  $c->render(template => 'foo/bar/baz', format => 'txt', handler => 'epl');
 
 指定したテンプレートを描画することは、もっともよくある作業なのでショートカットもあります。
 
-  $self->render('foo/bar/baz');
+  $c->render('foo/bar/baz');
 
 C<render>の呼び出しに渡されたすべての値は、一時的にスタッシュに保存され、いったん描画が終了した後にリセットされます。
 
@@ -178,7 +192,7 @@ C<render>の呼び出しに渡されたすべての値は、一時的にスタ�
 いくつかの代わりのテンプレートを試すために
 [[Mojolicious::Controller]]のC<render_maybe>メソッドを使うこともできます。
 
-  $self->render_maybe('localized/bar') or $self->render('foo/bar');
+  $c->render_maybe('localized/bar') or $self->render('foo/bar');
 
 =head2 文字列への描画
 
@@ -188,13 +202,13 @@ C<render>の呼び出しに渡されたすべての値は、一時的にスタ�
 これは[[Mojolicious::Controller]]のC<render_to_string>
 を使って行うことができます。
 
-  my $html = $self->render_to_string('mail');
+  my $html = $c->render_to_string('mail');
 
 エンコーディングは実行されません。
 これは、他のテンプレートで結果を再利用することと、
 バイナリデータの生成を簡単にするためです。
 
-  my $pdf = $self->render_to_string('invoice', format => 'pdf');
+  my $pdf = $c->render_to_string('invoice', format => 'pdf');
   $self->render(data => $pdf, format => 'pdf');
 
 すべての渡された引数は、自動的にローカライズされ、
@@ -208,7 +222,7 @@ C<render>の呼び出しに渡されたすべての値は、一時的にスタ�
 
   # foo/bar/baz.html+phone.ep
   # foo/bar/baz.html.ep
-  $self->render('foo/bar/baz', variant => 'phone');
+  $c->render('foo/bar/baz', variant => 'phone');
 
 正しい名前のテンプレートが実際に存在したときだけ適用され、
 そうでなければ、一般的なテンプレートにフォールバックするので、
@@ -218,45 +232,45 @@ C<render>の呼び出しに渡されたすべての値は、一時的にスタ�
 
 epのようないくつかのレンダラではテンプレートをインラインで渡すことが可能です。
 
-  $self->render(inline => 'The result is <%= 1 + 1%>!');
+  $c->render(inline => 'The result is <%= 1 + 1%>!');
 
 自動的な検知はパスに依存するので、C<handler>を与える必要があるかもしれません。
 
-  $self->render(inline => "<%= shift->param('foo') %>", handler => 'epl');
+  $c->render(inline => "<%= shift->param('foo') %>", handler => 'epl');
 
 =head2 テキストの描画
 
 プレーンテキストはスタッシュのC<text>の値で描画することができます。文字は自動的にバイトにエンコードされます。
 
-  $self->render(text => 'Hello Wörld!');
+  $c->render(text => 'I ♥ Mojolicious!');
 
 =head2 データの描画
 
 生のバイトはスタッシュのC<data>の値によって描画することができます。エンコーディングは実行されません。
 
-  $self->render(data => $octets);
+  $c->render(data => $bytes);
 
 =head2 JSONの描画
 
 スタッシュのC<json>の値によって、Perlのデータ構造を、[[Mojo::JSON]]で直接JSONにエンコードしてレンダラに渡すことができます。
 
-  $self->render(json => {foo => [1, 'test', 3]});
+  $c->render(json => {foo => [1, 'test', 3]});
 
 =head2 ステータスコード
 
 レスポンスのステータスコードを、スタッシュのC<status>の値によって変更できます。
 
-  $self->render(text => 'Oops!', status => 500);
+  $c->render(text => 'Oops.', status => 500);
 
 =head2 コンテントタイプ
 
 レスポンスのC<Content-Type>ヘッダは、実際にはスタッシュのC<format>の値に対応するMIMEタイプが元になっています。
 
   # Content-Type: text/plain
-  $self->render(text => 'Hello!', format => 'txt');
+  $c->render(text => 'Hello.', format => 'txt');
 
   # Content-Type: image/png
-  $self->render(data => $bytes, format => 'png');
+  $c->render(data => $bytes, format => 'png');
 
 この対応は、[[Mojolicious]]のC<types>を使って、簡単に拡張したり、変更したりすることができます。
 
@@ -277,23 +291,37 @@ epのようないくつかのレンダラではテンプレートをインライ
 
 データは、どのようなPerlのネイティブなデータ型のものであれ、C<stash>を通してテンプレートに渡すことができます。
 
-  $self->stash(author => 'Sebastian');
-  $self->stash(frameworks => [qw/Catalyst Mojolicious/]);
-  $self->stash(examples => {tweetylicious => 'a microblogging app'});
+  $c->stash(description => 'web framework');
+  $c->stash(frameworks  => [qw(Catalyst Mojolicious)]);
+  $c->stash(spinoffs    => {minion => 'job queue'});
 
-  %= $author
+  %= $description
   %= $frameworks->[1]
-  %= $examples->{tweetylicious}
+  %= $spinoffs->{minion}
 
 以下のすべてはPerlの制御構造なので、うまく動きます。
 
   % for my $framework (@$frameworks) {
-    <%= $framework %> was written by <%= $author %>.
+    <%= $framework %> is a <%= $description %>.
   % }
 
-  % if (my $description = $examples->{tweetylicious}) {
-    Tweetylicious is a <%= $description %>.
+  % if (my $description = $spinoffs->{minion}) {
+    Minion is a <%= $description %>.
   % }
+
+異なる方法で、描画されており、実際にスタッシュの値が設定されて
+いないかもしれないテンプレートでは、
+[[Mojolicious::Plugin::DefaultHelpers]]のC<stash>ヘルパー
+を使うことができます。
+
+  % if (my $spinoffs = stash 'spinoffs') {
+    Minion is a <%= $spinoffs->{minion} %>.
+  % }
+
+たくさんのオプショなるなスタッシュの値はテンプレートをキャッシュ
+しにくくすることを意識してください。これはパフォーマンスを減少させます。
+それで、スタッシュをオプショナルにすることよりも、スタッシュにC<undef>の値を渡すことが、
+いつでも、好ましいです。
 
 =head2 コンテントネゴシエーション
 
