@@ -71,13 +71,13 @@ C<PUT>やC<GET>やC<DELETE>のようなHTTPメソッドは直接的にはRESTの
 
 HTTPはステートレスなプロトコルとしてデザインされていて、Webサーバは以前のリクエストについては何も知らないので、ユーザフレンドリーなログインシステムはとてもトリッキーなものになります。セッションはこの問題をいくつかのリクエストを通してWebアプリケーションが状態の情報を維持することによって解決します。
 
-  GET /login?user=sri&pass=s3cret HTTP/1.1
+  GET /login?user=sebastian&pass=s3cret HTTP/1.1
   Host: mojolicio.us
 
   HTTP/1.1 200 OK
   Set-Cookie: sessionid=987654321
   Content-Length: 10
-  Hello sri!
+  Hello sebastian.
 
   GET /protected HTTP/1.1
   Host: mojolicio.us
@@ -116,22 +116,23 @@ TDDは、開発者が要求された機能を定義した失敗するテスト�
 
   myapp                      # アプリケーションディレクトリ
   |- script                  # スクリプトディレクトリ
-  |  `- myapp                # アプリケーションスクリプト
+  |  +- my_app                # アプリケーションスクリプト
   |- lib                     # ライブラリディレクトリ
   |  |- MyApp.pm             # アプリケーションクラス
-  |  `- MyApp                # アプリケーション名前空間
-  |     `- Example.pm        # コントローラクラス
+  |  +- MyApp                # アプリケーション名前空間
+  |     +- Controller        # Controller namespace
+  |        +- Example.pm     # Controller class
   |- t                       # テストディレクトリ
-  |  `- basic.t              # ランダムテスト
+  |  +- basic.t              # ランダムテスト
   |- log                     # ログディレクトリ
-  |  `- development.log      # 開発モードのログファイル
+  |  +- development.log      # 開発モードのログファイル
   |- public                  # 静的ファイルのディレクトリ(自動的にサーブされる)
-  |  `- index.html           # 静的なHTMLファイル
-  `- templates               # テンプレートディレクトリ
+  |  +- index.html           # 静的なHTMLファイル
+  +- templates               # テンプレートディレクトリ
      |- layouts              # レイアウトのためのテンプレートディレクトリ
-     |  `- default.html.ep   # レイアウトテンプレート
-     `- example              # Exampleコントローラーのためのテンプレートディレクトリ
-        `- welcome.html.ep   # "welcome"アクションのためのテンプレート
+     |  +- default.html.ep   # レイアウトテンプレート
+     +- example              # Exampleコントローラーのためのテンプレートディレクトリ
+        +- welcome.html.ep   # "welcome"アクションのためのテンプレート
 
 [[Mojolicious::Command::generate::lite_app]]と
 [[Mojolicious::Command::generate::app]]を使って
@@ -155,18 +156,44 @@ TDDは、開発者が要求された機能を定義した失敗するテスト�
   use Mojolicious::Lite;
 
   get '/' => sub {
-    my $self = shift;
-    $self->render(text => 'Hello world!');
+    my $c = shift;
+    $c->render(text => 'Hello world!');
   };
 
   app->start;
 
 組み込みのWebサーバの上で、自動的なリロード機能を使って、楽しくWebアプリケーションを作成することができます。
 
-  $ morbo myapp.pl
-  Server available at http://127.0.0.1:3000.
+  $ morbo ./myapp.pl
+  Server available at http://127.0.0.1:3000
 
 変更を保存するだけで、次回にブラウザをリフレッシュしたときに自動的に効果をもちます。
+
+=head2 A birds-eye view
+
+このようなHTTPリクエストでの開始が、ブラウザに送られます。
+
+  GET / HTTP/1.1
+  Host: localhost:3000
+
+Once the request has been received by the web server through the event loop, it
+will be passed on to L<Mojolicious>, where it will be handled in a few simple
+steps.
+
+  1. Check if a static file exists that would meet the requirements.
+  2. Try to find a route that would meet the requirements.
+  3. Dispatch the request to this route, usually reaching one or more actions.
+  4. Process the request, maybe generating a response with the renderer.
+  5. Return control to the web server, and if no response has been generated
+     yet, wait for a non-blocking operation to do so through the event loop.
+
+With our application the router would have found an action in step 2, and
+rendered some text in step 4, resulting in an HTTP response like this being
+sent back to the browser.
+
+  HTTP/1.1 200 OK
+  Content-Length: 12
+  Hello world!
 
 =head2 モデル
 
