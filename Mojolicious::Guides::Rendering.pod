@@ -1028,15 +1028,17 @@ CSRFはWebアプリケーションに対するとても一般的な攻撃です�
 
 このトークンは、C<X-CSRF-Token>リクエストヘッダーで、サブミットされることもできます。
 
-=head1 ADVANCED
+=head1 発展的な話題
 
-Less commonly used and more powerful features.
+利用頻度は低いが、より強力な機能。
 
-=head2 Serving static files
+=head2 静的ファイルのサーブ
 
-Static files are automatically served from your C<DATA> sections and C<public>
-directories, and if that's not enough you can also serve them manually with
-L<Mojolicious::Plugin::DefaultHelpers/"reply-E<gt>static">.
+静的ファイルはC<DATA>セクションか、C<public>ディレクトリから、
+自動的にサーブされますが、
+手動で、サーブしたい場合は、
+[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>static>
+を使うことができます。
 
   use Mojolicious::Lite;
   get '/' => sub {
@@ -1050,14 +1052,19 @@ L<Mojolicious::Plugin::DefaultHelpers/"reply-E<gt>static">.
     $c->reply->static('foo/bar.png');
   };
 
-=head2 Custom responses
+=head2 カスタムレスポンス
 
-Most response content, static as well as dynamic, gets served through
-L<Mojo::Asset::File> and L<Mojo::Asset::Memory> objects. For somewhat static
-content, like cached JSON data or temporary files, you can create your own and
-use the helper L<Mojolicious::Plugin::DefaultHelpers/"reply-E<gt>asset"> to
-serve them while allowing content negotiation to be performed with C<Range>,
-C<If-Modified-Since> and C<If-None-Match> headers.
+ほとんどのレスポンスのコンテント
+は、
+動的なものと同様、静的なものも、
+[[Mojo::Asset::File]]と[[Mojo::Asset::Memory]]オブジェクト
+を通して、サーブされます。
+キャッシュされたJSONデータや一時ファイルなどの、静的コンテンツ
+のために、
+[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>asset>
+を使用することができます。
+C<Range>,C<If-Modified-Since>、C<If-None-Match>
+ヘッダで実行されたコンテンツネゴシエーションを行うことが可能です。
 
   use Mojolicious::Lite;
   get '/leak' => sub {
@@ -1066,9 +1073,9 @@ C<If-Modified-Since> and C<If-None-Match> headers.
     $c->reply->asset(Mojo::Asset::File->new(path => '/etc/passwd'));
   };
 
-For even more control you can also just skip the helper and use
-L<Mojolicious::Controller/"rendered"> to tell the renderer when you're done
-generating a response.
+より多くのコントロールのために、ヘルパーをスキップし、
+レスポンスが生成されたことをレンダラーに教えるために、
+[[Mojolicious::Controller]]のC<rendered>を使うことも可能です。
 
   use Mojolicious::Lite;
 
@@ -1090,8 +1097,8 @@ generating a response.
   sub register {
     my ($self, $app) = @_;
     $app->helper(debug => sub {
-      my ($self, $string) = @_;
-      $self->app->log->debug($string);
+      my ($c, $str) = @_;
+      $c->app->log->debug($str);
     });
   }
 
@@ -1104,9 +1111,9 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   plugin 'DebugHelper';
 
   get '/' => sub {
-    my $self = shift;
-    $self->debug('It works.');
-    $self->render(text => 'Hello.');
+    my $c = shift;
+    $c->debug('It works!');
+    $c->render(text => 'Hello!');
   };
 
   app->start;
@@ -1139,7 +1146,10 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   $ mkdir templates
   $ echo '%= javascript "/alertassets.js"' > templates/alertassets.html.ep
 
-それぞれのディレクトリをC<register>が呼ばれる検索パスの一覧に追加するだけです。
+
+プラグインの名前に基づいた
+合理的なユニークな名前をそれらに与えてください。
+そして、それぞれのディレクトリをC<register>が呼ばれる検索パスの一覧に追加するだけです。
 
   package Mojolicious::Plugin::AlertAssets;
   use Mojo::Base 'Mojolicious::Plugin';
@@ -1151,7 +1161,7 @@ C<register>メソッドは、プラグインがロードされるときに呼び
     my ($self, $app) = @_;
 
     # Append "templates" and "public" directories
-    my $base = catdir(dirname(__FILE__), 'AlertAssets');
+    my $base = catdir dirname(__FILE__), 'AlertAssets';
     push @{$app->renderer->paths}, catdir($base, 'templates');
     push @{$app->static->paths},   catdir($base, 'public');
   }
@@ -1207,27 +1217,6 @@ C<register>メソッドは、プラグインがロードされるときに呼び
 
 利用頻度は小さいが、より強力な機能。
 
-=head2 静的なファイルの描画
-
-自動的な静的ファイルの描画が十分でない場合は、
-[[Mojolicious::Controller]]のrender_staticメソッドを使って
-DATAセクションかpublicディレクトリから手動で
-テンプレートを描画することができます。
-
-  $self->res->headers->content_disposition('attachment; filename=bar.png;');
-  $self->render_static('foo/bar.png');
-
-=head2 レスポンスのカスタマイズ
-
-完全にカスタマイズされたレスポンスのために、たとえば、ファイルから直接コンテンツをストリーミングした
-い場合もあるでしょう。
-レスポンスが生成されたことをレンダラーに伝えるために、
-[[Mojolicious::Controller]]のC<rendered>メソッドを使用することができます。
-
-  $self->res->headers->content_type('text/plain');
-  $self->res->content->asset(Mojo::Asset::File->new(path => '/etc/passwd'));
-  $self->rendered(200);
-
 =head2 動的なコンテンツの後処理
 
 一般的に[[Mojolicious]]のC<after_dispatch>フックによる後処理はとても簡単ですが、
@@ -1243,11 +1232,11 @@ DATAセクションかpublicディレクトリから手動で
     # Check if "gzip => 1" has been set in the stash
     return unless $c->stash->{gzip};
 
-    # Check if user agent accepts GZip compression
+    # Check if user agent accepts gzip compression
     return unless ($c->req->headers->accept_encoding // '') =~ /gzip/i;
     $c->res->headers->append(Vary => 'Accept-Encoding');
 
-    # Compress content with GZip
+    # Compress content with gzip
     $c->res->headers->content_encoding('gzip');
     gzip $output, \my $compressed;
     $$output = $compressed;
