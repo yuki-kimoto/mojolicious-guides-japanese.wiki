@@ -1261,10 +1261,30 @@ C<register>メソッドは、プラグインがロードされるときに呼び
 一般的な用途として、HTMLドキュメントのC<head>セクションを、ブラウザに前もって送信し、
 イメージやスタイルシートの参照の事前ロードをスピードアップさせることができます。
 
-  $self->write_chunk('<html><head><title>Example</title></head>', sub {
-    my $self = shift;
-    $self->finish('<body>Example</body></html>');
-  });
+  use Mojolicious::Lite;
+  get '/' => sub {
+    my $c = shift;
+    $c->write_chunk('<html><head><title>Example</title></head>' => sub {
+      my $c = shift;
+      $c->finish('<body>Example</body></html>');
+    });
+  };
+
+  app->start;
+
+オプショナルな排出コールバック
+すべての以前のチャンクが継続を処理する前に
+書き込まれることを保障します。
+ストリームの最後で、
+[[Mojolicious::Controller]]のC<finish>
+を呼び出すか、
+データの空のチャンクを書き込むことができます。
+
+  HTTP/1.1 200 OK
+  Connection: keep-alive
+  Date: Sat, 13 Sep 2014 16:48:29 GMT
+  Transfer-Encoding: chunked
+  Server: Mojolicious (Perl)
 
 オプションの排出コールバックは、プロセスが継続する前に、すべての前のチャンクが書きこまれることを保証します。
 空のチャンクか[[Mojolicious::Controller]]のC<finish>の呼び出しが、ストリームの終端を示します。
@@ -1275,7 +1295,7 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   <body>Example</body></html>
   0
 
-ロングコネクションタイムアウトとの組み合わせは特にComet(ロングポーリング)で便利でしょう。
+長いインアクティブなタイムアウトとの組み合わせは特にComet(ロングポーリング)で便利でしょう。
 いくつかのWebサーバーの制限のために、すべての環境では、完璧には動作しないかもしれません。
 
 =head2 エンコーディング
@@ -1296,7 +1316,17 @@ C<register>メソッドは、プラグインがロードされるときに呼び
 
   1;
 
-C<DATA>セクションからのすべてのテンプレートは、必ずPerlスクリプトのエンコーディングになりますので、必要に応じてL<utf8>プラグマを使用するのを忘れないようにしてください。
+C<DATA>セクションからのすべてのテンプレートは、必ずPerlスクリプトのエンコーディングになります。
+
+  use Mojolicious::Lite;
+
+  get '/heart';
+
+  app->start;
+  __DATA__
+
+  @@ heart.html.ep
+  I ♥ Mojolicious!
 
 =head2 Base64エンコードデータファイル
 
@@ -1364,7 +1394,7 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
       ...
 
       # エラーが起こった場合はdie
-      die 'Something went wrong';
+      die 'Something went wrong with the template';
 
       # そうでなければ描画された結果を出力わたす
       $$output = 'Hello World!';
@@ -1395,22 +1425,23 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
 しかし、代わりにバイトを生成すれば、これを簡単に無効にすることができます。
 
   use Mojolicious::Lite;
-  use Mango::BSON ':bson';
+  use Storable 'nfreeze';
 
-  # Add "bson" handler
-  app->renderer->add_handler(bson => sub {
+  # "storable"ハンドラを追加
+  app->renderer->add_handler(storable => sub {
+
     my ($renderer, $c, $output, $options) = @_;
 
-    # Disable automatic encoding
+    # 自動的なエンコーディングを削除
     delete $options->{encoding};
 
-    # Encode BSON data from stash value
-    $$output = bson_encode delete $c->stash->{bson};
+    # スタッシュの値からデータをエンコード
+    $$output = nfreeze delete $c->stash->{storable};
 
     return 1;
   });
 
-  get '/' => {bson => {i => '♥ mojolicious'}, handler => 'bson'};
+  get '/' => {storable => {i => '♥ mojolicious'}, handler => 'storable'};
 
   app->start;
 
@@ -1424,6 +1455,6 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
