@@ -727,6 +727,6 @@ CPANスタンダードにしたがって、C<my_app>にリネームされます�
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
