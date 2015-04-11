@@ -1229,8 +1229,33 @@ JSONデータ構造から本当に必要な情報を抽出できます。
 
 =head1 アプリケーション
 
-頻繁には使わないかもしれませんが、いつか役に立つかもしれないハックを
+いつでもアプリケーションのハックを
 お楽しみ下さい。
+
+=head2 ベーシック認証
+
+ベーシック認証のデータは、C<Authorization>ヘッダから、
+自動的に抽出されます。
+
+  use Mojolicious::Lite;
+
+  get '/' => sub {
+    my $c = shift;
+
+    # ユーザー名"Bender"とパスワード"rocks"をチェック
+    return $c->render(text => 'Hello Bender!')
+      if $c->req->url->to_abs->userinfo eq 'Bender:rocks';
+
+    # 認証を要求
+    $c->res->headers->www_authenticate('Basic');
+    $c->render(text => 'Authentication required!', status => 401);
+  };
+
+  app->start;
+
+これは、安全な認証メカニズムのために、TLSを一緒に使うこともできます。
+
+  $ ./myapp.pl daemon -l 'https://*:3000?cert=./server.crt&key=./server.key'
 
 =head2 設定ファイルを追加
 
@@ -1258,7 +1283,7 @@ JSONデータ構造から本当に必要な情報を抽出できます。
   plugin 'Config';
  
   my $name = app->config('name');
-  app->log->debug("Welcome to $name.");
+  app->log->debug("Welcome to $name");
 
   get '/' => 'with_config';
 
@@ -1273,6 +1298,51 @@ JSONデータ構造から本当に必要な情報を抽出できます。
 
 Alternatively you can also use configuration files in the JSON format with
 L<Mojolicious::Plugin::JSONConfig>.
+
+=head2 Adding a plugin to your application
+
+To organize your code better and to prevent helpers from cluttering your
+application, you can use application specific plugins.
+
+  $ mkdir -p lib/MyApp/Plugin
+  $ touch lib/MyApp/Plugin/MyHelpers.pm
+
+They work just like normal plugins and are also subclasses of
+L<Mojolicious::Plugin>. Nested helpers with a prefix based on the plugin name
+are an easy way to avoid conflicts.
+
+  package MyApp::Plugin::MyHelpers;
+  use Mojo::Base 'Mojolicious::Plugin';
+
+  sub register {
+    my ($self, $app) = @_;
+    $app->helper('my_helpers.render_with_header' => sub {
+      my ($c, @args) = @_;
+      $c->res->headers->header('X-Mojo' => 'I <3 Mojolicious!');
+      $c->render(@args);
+    });
+  }
+
+  1;
+
+You can have as many application specific plugins as you like, the only
+difference to normal plugins is that you load them using their full class name.
+
+  use Mojolicious::Lite;
+
+  use lib 'lib';
+
+  plugin 'MyApp::Plugin::MyHelpers';
+
+  get '/' => sub {
+    my $c = shift;
+    $c->my_helpers->render_with_header(text => 'I ♥ Mojolicious!');
+  };
+
+  app->start;
+
+Of course these plugins can contain more than just helpers, take a look at
+L<Mojolicious::Plugins/"PLUGINS"> for a few ideas.
 
 =head2 Mojoliciousにコマンドを追加
 
