@@ -1,6 +1,6 @@
 =encoding utf8
 
-[[Mojoliciosuガイド|Home]] | [[Mojolicious API リファレンス]]
+[[Mojoliciosuガイド|Home]]
 
 =head1 名前
 
@@ -25,8 +25,8 @@ Mojolicious::Guides::Cookbook - クックブック
 含んでいます。これは通常、開発時に利用されますが、小から中規模の
 アプリケーションであれば、十分に堅固で速いです。
 
-  $ ./script/myapp daemon
-  Server available at http://127.0.0.1:3000.
+  $ ./script/my_app daemon
+  Server available at http://127.0.0.1:3000
 
 多くの設定オプションがあり、Perl が実行できるすべてのプラットフォームで
 実行できることが知られています。
@@ -37,7 +37,7 @@ Mojolicious::Guides::Cookbook - クックブック
 Perlが動くシングルプロセスのアーキテクチャを持つ
 すべてのプラットフォームで動くことが知られています。
 
-  $ ./script/myapp help daemon
+  $ ./script/my_app daemon -h
   ...List of available options...
 
 もうひとつの大きな利点は、そのままで TLS と WebSoket をサポートして
@@ -45,15 +45,15 @@ Perlが動くシングルプロセスのアーキテクチャを持つ
 しかし、[[Mojo::Server::Daemon]]のC<listen>によってサポートされている
 すべてのリッスンの位置を指定することができます。
 
-  $ ./script/myapp daemon -l https://[::]:3000
+  $ ./script/my_app daemon -l https://[::]:3000
   Server available at https://[::]:3000.
 
 UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]によるプリフォークサーバーを追加で利用でき、
 [[Mojolicious::Command::prefork]]を使って、複数プロセスアークテクチャに切り替えることができます。
-これは複数CPUコアとコピーオンライトを利用できる利点を持っています。
+これは複数CPUコアとコピーオンライトメモリ管理を利用できる利点を持っています。
 
-  $ ./script/myapp prefork
-  Server available at http://127.0.0.1:3000.
+  $ ./script/my_app prefork
+  Server available at http://127.0.0.1:3000
   
 組み込みのWebサーバーは[[Mojo::IOLoop]]のイベントループに基づいているので、
 ノンブロッキングの処理をスケールするのに最適です。
@@ -62,13 +62,15 @@ UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]による
 ワーカープロセスを増やして、ひとつのワーカーあたりが同時に処理できる接続数を減らすことができます。
 (C<1>程度に小さく)
 
-  $ ./script/myapp prefork -m production -w 10 -c 1
-  Server available at http://127.0.0.1:3000.
+  $ ./script/my_app prefork -m production -w 10 -c 1
+  Server available at http://127.0.0.1:3000
 
 スタートアップの間にマネージャプロセスにおいて、
 アプリケーションが事前ロードされます。
-新しいワーカープロセスがフォームされるときにいつでもコードを実行するために、
-[[Mojo::IOLoop]]のC<next_tick>を使うことができます。
+これは、イベントループを開始しないので、
+新しいワーカープロセスがフォークされ、イベントループの開始するときは
+いつでも、
+[[Mojo::IOLoop]]のC<next_tick>を使用することができます。
 
   use Mojolicious::Lite;
 
@@ -80,7 +82,7 @@ UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]による
 
 =head2 Morbo
 
-[[Mojolicious::Lite]]チュートリアルを読んだら、
+[[Mojolicious::Guides::Tutorial]]読んだら、
 [[Mojo::Server::Morbo]]に親しんでください。
 
   Mojo::Server::Morbo
@@ -90,7 +92,7 @@ UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]による
 新しい[[Mojo::Server::Daemon]]をフォークするリスターターです。
 ですので、開発モードだけで利用するようにしてください。
 
-  $ morbo script/myapp
+  $ morbo script/my_app
   Server available at http://127.0.0.1:3000.
 
 =head2 Hypnotoad
@@ -106,11 +108,16 @@ UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]による
   |- Mojo::Server::Daemon [3]
   `- Mojo::Server::Daemon [4]
 
-これは、通常の組込みウェブサーバに基いていますが、
-そのままの状態で明確に製品環境のために最適化されています。
+これは[[Mojo::Server::Prefork]] Webサーバーを基礎にしていおり、
+[[Mojo::Server::Daemon]]にプリフォーク機能を追加するものですが、
+プロダクション環境において、特別に最適化されています。
+アプリケーションを開始するには、[[hypnotoad]]スクリプトを使用します。
+これは、ポートC<8080>でリッスンし、サーバープロセスを
+自動的にデーモン化し、for [[Mojolicious]]と
+[[Mojolicious::Lite]]アプリケーション
+のモードをC<production>にします。
 
-  $ hypnotoad script/myapp
-  Server available at http://127.0.0.1:8080.
+  $ hypnotoad ./script/my_app
 
 書かれたアプリケーションから、[[Mojo]]のC<config>を使って、多くのコンフィグの設定をすることができます。
 すべての設定のリストは[[Mojo::Server::Hypnotoad]]の設定の項目をみてください.
@@ -139,7 +146,7 @@ UNIXプラットフォームでは、加えて[[Mojo::Server::Prefork]]による
 することなく、ただコマンドを再実行するだけで [[Mojolicious]] や 
 Perl、システムライブラリでさえ更新できることを意味しています。
 
-  $ hypnotoad script/myapp
+  $ hypnotoad script/my_app
   Starting hot deployment for Hypnotoad server 31841.
 
 リバースプロキシーの後ろでC<Hypnotoad>を使っている場合は、プロキシのサーポートを有効にしたい
@@ -169,12 +176,16 @@ Perl、システムライブラリでさえ更新できることを意味して�
 また、C<SO_REUSEPORT>をサポートしているモダンなオペレーティングシステム上では、
 組み込みのすべてのWebサーバーで機能する他の利用可能な方法もあります。
  
-  $ ./script/myapp prefork -P /tmp/first.pid -l http://*:8080?reuse=1
-  Server available at http://127.0.0.1:8080.
+  $ ./script/my_app prefork -P /tmp/first.pid -l http://*:8080?reuse=1
+  Server available at http://127.0.0.1:8080
  
 しなければならないことは、二つ目のWebサーバーを同じポートで起動して、
 その後に、最初のWebサーバーを緩やかに停止することだけです。
  
+  $ ./script/my_app prefork -P /tmp/second.pid -l http://*:8080?reuse=1
+  Server available at http://127.0.0.1:8080
+  $ kill -s TERM `cat /tmp/first.pid`
+
 両方のWebサーバーはC<reuse>パラメーターで起動する必要があることを
 覚えておいてください。
 
@@ -225,7 +236,7 @@ C<CGI>がサポートされており、あなたの [[Mojolicious]]
 アプリケーションは C<CGI> スクリプトとして実行されていることを
 自動的に検知します。
 
-  ScriptAlias / /home/sri/myapp/script/myapp
+  ScriptAlias / /home/sri/myapp/script/my_app
 
 =head2 PSGI/Plack
 
@@ -236,7 +247,7 @@ L<PSGI> と L<Plack> は Python の WSGI と Ruby の Rack に触発されてい
 [[Mojolicious]] アプリケーションは、 L<Plack> でデプロイするのが
 とてつもなく簡単です。
 
-  $ plackup ./script/myapp
+  $ plackup ./script/my_app
   HTTP::Server::PSGI: Accepting connections at http://0:5000/
 
 L<Plack> は、あなたが C<FCGI>, C<SCGI>, C<mod_perl> などから
@@ -244,7 +255,7 @@ L<Plack> は、あなたが C<FCGI>, C<SCGI>, C<mod_perl> などから
 必ずアプリケーションのホームディレクトリから C<plackup> を実行してください。
 そうでないとライブラリが見つからないかもしれません。
 
-  $ plackup ./script/myapp -s FCGI -l /tmp/myapp.sock
+  $ plackup ./script/my_app -s FCGI -l /tmp/myapp.sock
 
 C<plackup> はスクリプトをロードするのに奇妙なトリックを使っているため、
 [[Mojolicious]] がアプリケーションのホームディレクトリを常に検知できるとは
@@ -252,7 +263,7 @@ C<plackup> はスクリプトをロードするのに奇妙なトリックを使
 同じ理由で、C<app-E<gt>start> はアプリケーションのスクリプトの中の
 最後の Perl の文である必要があります。
 
-  $ MOJO_HOME=/home/sri/myapp plackup ./script/myapp
+  $ MOJO_HOME=/home/sri/myapp plackup ./script/my_app
   HTTP::Server::PSGI: Accepting connections at http://0:5000/
 
 いくつかのサーバのアダプタは C<.psgi> ファイルを要求するかもしれません。
