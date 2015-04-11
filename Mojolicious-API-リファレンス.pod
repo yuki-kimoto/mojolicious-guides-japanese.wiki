@@ -4,6 +4,8 @@
 
 =head1 Mojolicious API リファレンス 日本語訳
 
+MojoliciousのAPIリファレンスです。
+
 =head2 クラス
 
 =over 2
