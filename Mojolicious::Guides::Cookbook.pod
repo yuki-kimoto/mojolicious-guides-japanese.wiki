@@ -208,7 +208,7 @@ Perl、システムライブラリでさえ更新できることを意味して�
       proxy_set_header Connection "upgrade";
       proxy_set_header Host $host;
       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto "http";
+      proxy_set_header X-Forwarded-Proto $scheme;
     }
   }
 
@@ -248,7 +248,6 @@ L<PSGI> と L<Plack> は Python の WSGI と Ruby の Rack に触発されてい
 とてつもなく簡単です。
 
   $ plackup ./script/my_app
-  HTTP::Server::PSGI: Accepting connections at http://0:5000/
 
 L<Plack> は、あなたが C<FCGI>, C<SCGI>, C<mod_perl> などから
 選択できるように、多くのサーバやプロトコルへのアダプタを提供します。
@@ -263,8 +262,19 @@ C<plackup> はスクリプトをロードするのに奇妙なトリックを使
 同じ理由で、C<app-E<gt>start> はアプリケーションのスクリプトの中の
 最後の Perl の文である必要があります。
 
-  $ MOJO_HOME=/home/sri/myapp plackup ./script/my_app
-  HTTP::Server::PSGI: Accepting connections at http://0:5000/
+C<MOJO_REVERSE_PROXY>環境変数はプロキシのサポートのために
+利用することができます。
+これは[[Mojolicious]]が自動的に、
+C<X-Forwarded-For>とC<X-Forwarded-Proto>
+を見ることによって自動的に行います。
+
+  $ MOJO_REVERSE_PROXY=1 plackup ./script/my_app
+
+古いサーバーのアダプタで、アプリケーションのホームディレクトリが、
+正しく検地されなかった場合は、
+C<MOJO_HOME>環境変数を使用することができます。
+
+  $ MOJO_HOME=/home/sri/my_app plackup ./script/my_app
 
 いくつかのサーバのアダプタは C<.psgi> ファイルを要求するかもしれません。
 そのような場合は、それらにアプリケーションのスクリプトを指定すれば
@@ -281,7 +291,22 @@ C<myapp.fcgi>などのラッパースクリプトは、デプロイメントと�
 
   builder {
     enable 'Deflater';
-    require 'myapp.pl';
+    require './script/my_app';
+  };
+
+[[Mojo::Server::PSGI]]は、ラップされたスクリプトにおいて、
+アプリケーションをロードし、カスタマイズするために、直接利用できます。
+
+  #!/usr/bin/env plackup -s FCGI
+  use Mojo::Server::PSGI;
+  use Plack::Builder;
+
+  builder {
+    enable 'Deflater';
+    my $server = Mojo::Server::PSGI->new;
+    $server->load_app('./script/my_app');
+    $server->app->config(foo => 'bar');
+    $server->to_psgi_app;
   };
 
 けれども、アプリケーションの中でミドルウェアを使うこともできます。
@@ -290,8 +315,8 @@ C<myapp.fcgi>などのラッパースクリプトは、デプロイメントと�
   use Plack::Builder;
 
   get '/welcome' => sub {
-    my $self = shift;
-    $self->render(text => 'Hello Mojo!');
+    my $c = shift;
+    $c->render(text => 'Hello Mojo!');
   };
 
   builder {
@@ -308,22 +333,22 @@ C<myapp.fcgi>などのラッパースクリプトは、デプロイメントと�
 そのような場合、あなたは入ってくるリクエストを書き換えるのに
 [[Mojolicious]]のC<before_dispatch> フックを使用できます。
 
-  # "X-Forwarded-Protocol"ヘッダーが"https"に設定されていた場合にスキーマを変更
-  app->hook(before_dispatch => sub {
+  # "X-Forwarded-HTTPS"ヘッダーが"https"に設定されていた場合にスキーマを変更
+  $app->hook(before_dispatch => sub {
     my $c = shift;
     $c->req->url->base->scheme('https')
-      if $c->req->headers->header('X-Forwarded-Protocol') eq 'https';
+      if $c->req->headers->header('X-Forwarded-HTTPS');
   });
 
 リバースプロキシは、通常はアプリケーションはデプロイされたパスの情報渡さないので、
 やってくるリクエストのベースパスを書き換えることが一般的です。
 
   # productionモードではパスの最初の部分とスラッシュをベースパスに移動
-  app->hook(before_dispatch => sub {
+  $app->hook(before_dispatch => sub {
     my $c = shift;
     push @{$c->req->url->base->path->trailing_slash(1)},
       shift @{$c->req->url->path->leading_slash(0)};
-  }) if app->mode eq 'production';
+  }) if $app->mode eq 'production';
 
 [[Mojo::URL]]オブジェクトは扱いやすいです。
 ルーティングの行き先を表現したURL (foo/bar?baz=yada)がいつでもベースURL(http://example.com/myapp/)からの相対的なものになるからです。このURLはは開発環境においての表現です。
@@ -395,10 +420,10 @@ Since [[Mojo::UserAgent]]は[[Mojo::IOLoop]]のリアクターをベースに作
 
   # MetaCPANで「mojolicious」を検索
   get '/' => sub {
-    my $self = shift;
-    $self->ua->get('api.metacpan.org/v0/module/_search?q=mojolicious' => sub {
+    my $c = shift;
+    $c->ua->get('api.metacpan.org/v0/module/_search?q=mojolicious' => sub {
       my ($ua, $tx) = @_;
-      $self->render('metacpan', hits => $tx->res->json->{hits}{hits});
+      $c->render('metacpan', hits => $tx->res->json->{hits}{hits});
     });
   };
 
@@ -416,35 +441,36 @@ Since [[Mojo::UserAgent]]は[[Mojo::IOLoop]]のリアクターをベースに作
     </body>
   </html>
 
+=head2 同期イベント
+
 並列リクエストのような複数のイベントは[[Mojo::IOLoop]]のC<delay>で簡単に同期させることができます。
+これは、継続パススタイルを使って、ネストされた深いクロージャーを避けるのに役立ちます。
 
   use Mojolicious::Lite;
-  use Mojo::IOLoop;
   use Mojo::URL;
 
   # MetaCPANで"mojo"と"mango"を検索
   get '/' => sub {
-    my $self = shift;
+    my $c = shift;
 
     # ふたつのステップででレスポンスを準備
-    Mojo::IOLoop->delay(
+    $c->delay(
 
       # 並列リクエスト
       sub {
         my $delay = shift;
         my $url   = Mojo::URL->new('api.metacpan.org/v0/module/_search');
         $url->query({sort => 'date:desc'});
-        $self->ua->get($url->clone->query({q => 'mojo'})  => $delay->begin);
-        $self->ua->get($url->clone->query({q => 'mango'}) => $delay->begin);
+        $c->ua->get($url->clone->query({q => 'mojo'})   => $delay->begin);
+        $c->ua->get($url->clone->query({q => 'minion'}) => $delay->begin);
       },
 
       # 遅らせた描画
       sub {
-        my ($delay, $mojo, $mango) = @_;
-        $self->render(json => {
-          mojo  => $mojo->res->json('/hits/hits/0/_source/release'),
-          mango => $mango->res->json('/hits/hits/0/_source/release')
-        });
+        my ($delay, $mojo, $minion) = @_;
+        $c->render(json => {
+          mojo   => $mojo->res->json('/hits/hits/0/_source/release'),
+          minion => $minion->res->json('/hits/hits/0/_source/release')
       }
     );
   };
@@ -463,9 +489,9 @@ C<sleep>とことなって、並列に処理される他のリクエストがブ
 
   # レスポンスを描画する前に3秒待つ
   get '/' => sub {
-    my $self = shift;
+    my $c = shift;
     Mojo::IOLoop->timer(3 => sub {
-      $self->render(text => 'Delayed by 3 seconds!');
+      $c->render(text => 'Delayed by 3 seconds!');
     });
   };
 
@@ -481,17 +507,17 @@ C<sleep>とことなって、並列に処理される他のリクエストがブ
 
   # Count to 5 in 1 second steps
   get '/' => sub {
-    my $self = shift;
+    my $c = shift;
 
     # 再燃タイマーを開始
     my $i = 1;
     my $id = Mojo::IOLoop->recurring(1 => sub {
-      $self->write_chunk($i);
-      $self->finish if $i++ == 5;
+      $c->write_chunk($i);
+      $c->finish if $i++ == 5;
     });
 
     # 再燃タイマーを停止
-    $self->on(finish => sub { Mojo::IOLoop->remove($id) });
+    $c->on(finish => sub { Mojo::IOLoop->remove($id) });
   };
 
   app->start;
@@ -513,16 +539,27 @@ C<sleep>とことなって、並列に処理される他のリクエストがブ
  
   # 現在のタイトルを表示
   get '/' => sub {
-    my $self = shift;
-    $self->render(json => {title => $title});
+    my $c = shift;
+    $c->render(json => {title => $title});
   };
 
   app->start;
 
-タイマーと他の低レベルなイベントウォッチャーはアプリケーションから独立しています。
-エラーは自動的にはログに出力されませんが、
-[[Mojo::Reactor]]のC<error>イベントを購読することによって
-変更することができます。
+すべてのイベントは、協調的に処理されることを覚えておいてください。
+ですので、コールバックで長くブロックしてはいけません。
+
+=head2 イベントの中での例外
+
+タイマーと他のノンブロッキング処理は、単一のイベントループの中で
+実行されているので、
+アプリケーションの外側において、
+コールバックの中で投げられた例外は、
+自動的にキャッチすることができません。
+けれども、[[Mojo::Reactor]]のC<error>イベントを購読することによって、
+手動で処理することができます。また、コールバックの中では、キャッチすることができます。
+
+  use Mojolicious::Lite;
+  use Mojo::IOLoop;
 
   # アプリケーションのログにエラーメッセージをフォワードする
   Mojo::IOLoop->singleton->reactor->on(error => sub {
@@ -530,8 +567,33 @@ C<sleep>とことなって、並列に処理される他のリクエストがブ
     app->log->error($err);
   });
 
-すべてのイベントが協調して処理されることを覚えておいてください。
-ですので、コールバックは決して長い時間ブロックしないようにするべきです。
+  # 例外だけをロギング (と、接続のタイムアウト)
+  get '/connection_times_out' => sub {
+    my $c = shift;
+    Mojo::IOLoop->timer(2 => sub {
+      die 'This request will not be getting a response';
+    });
+  };
+
+  # 例外が捕らえられ、処理される
+  get '/catch_exception' => sub {
+    my $c = shift;
+    Mojo::IOLoop->timer(2 => sub {
+      eval { die 'This request will be getting a response' };
+      $c->reply->exception($@) if $@;
+    });
+  };
+
+  app->start;
+
+すべてのエラーは、警告に変換される、デフォルトのサブスクライバーが、
+通常、フォールバックとして[[Mojo::IOLoop]]に追加されます。
+
+  Mojo::IOLoop->singleton->reactor->unsubscribe('error');
+
+開発中、あるいは、クラッシュが単に好ましいアプリケーションにおいては、
+すべてのサブスクライバーを取り除くことによって、
+コールバックの中で投げられる、すべての例外を、致命的なものにすることができます。
 
 =head2 WebSocketによるWebサービス
 
