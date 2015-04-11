@@ -201,21 +201,21 @@ Webサーバーによって受け取られれば、
 [[Mojolicious]]においては、わたしたちはWebアプリケーションを、存在するビジネスロジックの単なるフロントエンドであると考えます。
 つまりこれは、意図的に[[Mojolicious]]は完全にモデルレイヤー不可知であり、あなたがもっとも好きなPerlモジュールを利用すればよいということを意味しています。
 
-  $ mkdir lib
-  $ touch lib/MyUsers.pm
-  $ chmod 644 lib/MyUsers.pm
+  $ mkdir -p lib/MyApp/Model
+  $ touch lib/MyApp/Model/Users.pm
+  $ chmod 644 lib/MyApp/Model/Users.pm
 
 わたしたちのログインマネージャーは、単純に、ユーザー名とパスワードのマッチングに関連した、すべてのロジックを抽象化した簡潔なPerlモジュールを利用しています
 
-  package MyUsers;
+  package MyApp::Model::Users;
 
   use strict;
   use warnings;
 
   my $USERS = {
-    sri    => 'secr3t',
-    marcus => 'lulz',
-    yko    => 'zeecaptain'
+    joel      => 'las3rs',
+    marcus    => 'lulz',
+    sebastian => 'secr3t'
   };
 
   sub new { bless {}, shift }
@@ -241,28 +241,25 @@ C<helper>関数は[[Mojolicious]]のC<helper>メソッドで簡単に登録す�
   use Mojolicious::Lite;
 
   use lib 'lib';
-  use MyUsers;
+  use MyApp::Model::Users;
 
-  # モデルインスタンス
-  my $users = MyUsers->new;
+  # 遅延させた初期化を行い、モデルオブジェクトを保存するヘルパー
+  helper users => sub { state $users = MyApp::Model::Users->new };
 
-  # モデルインスタンスを返すヘルパー関数
-  app->helper(users => sub { return $users });
-
-  # /?user=sri&pass=secr3t
+  # /?user=sebastian&pass=secr3t
   any '/' => sub {
-    my $self = shift;
+    my $c = shift;
 
     # クエリパラメーター
-    my $user = $self->param('user') || '';
-    my $pass = $self->param('pass') || '';
+    my $user = $c->param('user') || '';
+    my $pass = $c->param('pass') || '';
 
     # パスワードのチェック
-    return $self->render(text => "Welcome $user!")
-      if $self->users->check($user, $pass);
+    return $c->render(text => "Welcome $user.")
+      if $c->users->check($user, $pass);
 
     # 失敗
-    $self->render(text => 'Wrong username or password!');
+    $c->render(text => 'Wrong username or password.');
   };
 
   app->start;
@@ -297,8 +294,8 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
     ->element_exists('form input[type="submit"]');
 
   # 正しい認証情報でログインしたかの試験
-  $t->post_ok('/' => form =>  {user => 'sri', pass => 'secr3t'})
-    ->status_is(200)->text_like('html body' => qr/Welcome sri/);
+  $t->post_ok('/' => form => {user => 'sebastian', pass => 'secr3t'})
+    ->status_is(200)->text_like('html body' => qr/Welcome sebastian/);
 
   # 保護されたベージへのアクセスの試験
   $t->get_ok('/protected')->status_is(200)->text_like('a' => qr/Logout/);
@@ -329,26 +326,26 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
   $ ./myapp.pl get /
   Wrong username or password.
 
-  $ ./myapp.pl get -v '/?user=sri&pass=secr3t'
-  HTTP/1.1 200 OK
+  $ ./myapp.pl get -v '/?user=sebastian&pass=secr3t'
+  GET /?user=sebastian&pass=secr3t HTTP/1.1
   Connection: Keep-Alive
   Date: Sun, 18 Jul 2010 13:09:58 GMT
   Server: Mojolicious (Perl)
   Content-Length: 12
   Content-Type: text/plain
 
-  Welcome sri.
+  Welcome sebastian.
 
 =head2 ステートの維持
 
 [[Mojolicious]]のセッションはすぐに使えてとてもよく機能しますし、セットアップは必要ありませんが、より安全な秘密のパスフレーズを設定することをお勧めします。
 
-  app->secrets(['Mojolicious rocks']);
+  $app->secrets(['Mojolicious rocks']);
 
 このパスフレーズは署名つきクッキーをセキュアにするためにHMAC-MD5アルゴリズムによって利用されます。またすべての存在するセッションを無効なものにするためにいつでも変更することが可能です。
 
-  $self->session(user => 'sri');
-  my $user = $self->session('user');
+  $c->session(user => 'sebastian');
+  my $user = $c->session('user');
 
 デフォルトではすべてのセッションの有効期限は1時間です。
 さらに調整するにはセッションのC<expires>の値を、特定の時刻のエポック秒で、有効期限の日付に設定します。
@@ -358,21 +355,21 @@ Mojoliciousにおいては、テスト駆動開発をしなければならない
 セッションのC<expiration>の値を使って、
 有効日付を現在からの秒で指定することができます。
 
-  $self->session(expiration => 3600);
+  $c->session(expiration => 3600);
 
 すべてのセッションはセッションのC<expires>の値を使って、過去の期限日を設定すると削除されます。
 
-  $self->session(expires => 1);
+  $c->session(expires => 1);
 
 C<302>リダイレクトの後の確認メッセージのような、次のリクエストに現れるはずのデータのために、
 [[Mojolicious::Controller]]のC<flash>を使用することができます。
 
-  $self->flash(message => 'Everything is fine!');
-  $self->redirect_to('goodbye');
+  $c->flash(message => 'Everything is fine.');
+  $c->redirect_to('goodbye');
 
 すべてのセッションデータは[[Mojo::JSON]]によってシリアライズされ、
 C<HMAC-MD5>による署名つきクッキーに保存されることを忘れないでください。
-ですのでブラウザーに依存して、通常は4096バイトの限界があります。
+ですのでブラウザーに依存して、通常は4096バイト(4KB)の限界があります。
 
 =head2 最終的なプロトタイプ
 
@@ -382,43 +379,42 @@ C<HMAC-MD5>による署名つきクッキーに保存されることを忘れな
   use Mojolicious::Lite;
 
   use lib 'lib';
-  use MyUsers;
+  use MyApp::Model::Users;
 
   # 署名つきクッキーをセキュアにする
   app->secrets(['Mojolicious rocks']);
 
-  my $users = MyUsers->new;
-  helper users => sub { state $users = MyUsers->new };
+  helper users => sub { state $users = MyApp::Model::Users->new };
 
   # メインのログインアクション
   any '/' => sub {
-    my $self = shift;
+    my $c = shift;
 
     # クエリかPOSTパラメーター
-    my $user = $self->param('user') || '';
-    my $pass = $self->param('pass') || '';
+    my $user = $c->param('user') || '';
+    my $pass = $c->param('pass') || '';
 
     # パスワードをチェックして、必要ならば"index.html.ep"を描画
-    return $self->render unless $self->users->check($user, $pass);
+    return $c->render unless $c->users->check($user, $pass);
 
     # セッションにユーザー名を保存
-    $self->session(user => $user);
+    $c->session(user => $user);
 
     # フラッシュに次のページのための親切なメッセージを保存
-    $self->flash(message => 'Thanks for logging in.');
+    $c->flash(message => 'Thanks for logging in.');
 
     # 302レスポンスで保護されたページにリダイレクト
-    $self->redirect_to('protected');
+    $c->redirect_to('protected');
   } => 'index';
 
   # このグループに属するアクションにおいてユーザーがログインしていることを保障する
   group {
     under sub {
-      my $self = shift;
+      my $c = shift;
 
       # ユーザーがログインしていない場合は302レスポンスでメインページにリダイレクト
-      return 1 if $self->session('user');
-      $self->redirect_to('index');
+      return 1 if $c->session('user');
+      $c->redirect_to('index');
       return undef;
     };
 
@@ -428,13 +424,13 @@ C<HMAC-MD5>による署名つきクッキーに保存されることを忘れな
 
   # ログアウトアクション
   get '/logout' => sub {
-    my $self = shift;
+    my $c = shift;
 
     # 有効期限がきたらセッションを自動的にクリアーする
-    $self->session(expires => 1);
+    $c->session(expires => 1);
 
     # 302レスポンスでメインページにリダイレクト
-    $self->redirect_to('index');
+    $c->redirect_to('index');
   };
 
   app->start;
@@ -469,7 +465,16 @@ C<HMAC-MD5>による署名つきクッキーに保存されることを忘れな
     <body><%= content %></body>
   </html>
 
-組み込みのテンプレートヘルパーについての情報は[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]を見てください。
+ディレクトリの構造は、今は、以下のようになっています。
+
+  myapp
+  |- myapp.pl
+  |- lib
+  |  +- MyApp
+  |     +- Model
+  |        +- Users.pm
+  +- t
+     +- login.t
 
 =head1 よく構成されたアプリケーション
 
