@@ -169,27 +169,28 @@ TDDは、開発者が要求された機能を定義した失敗するテスト�
 
 変更を保存するだけで、次回にブラウザをリフレッシュしたときに自動的に効果をもちます。
 
-=head2 A birds-eye view
+=head2 概観
 
 このようなHTTPリクエストでの開始が、ブラウザに送られます。
 
   GET / HTTP/1.1
   Host: localhost:3000
 
-Once the request has been received by the web server through the event loop, it
-will be passed on to L<Mojolicious>, where it will be handled in a few simple
-steps.
+いったんリクエストが、イベントループを通して、
+Webサーバーによって受け取られれば、
+それは、[[Mojolicious]]に渡されます。
+次のような簡単なステップで、処理されます。
 
-  1. Check if a static file exists that would meet the requirements.
-  2. Try to find a route that would meet the requirements.
-  3. Dispatch the request to this route, usually reaching one or more actions.
-  4. Process the request, maybe generating a response with the renderer.
-  5. Return control to the web server, and if no response has been generated
-     yet, wait for a non-blocking operation to do so through the event loop.
+  1. 要求に合致する静的ファイルが存在するかをチェック
+  2. 要求に合致するルートを見つけようとする
+  3. このルートにリクエストをディスパッチする。通常は、ひとつ、あるいは複数のアクションンに到達する。
+  4. リクエストを処理。レンダラーでレスポンスを描画することが多い。
+  5. Webサーバーに制御を返す。レスポンスが生成まだ生成されていない場合は、
+     イベントループをとおして、ノンブロッキング処理を待つ。
 
-With our application the router would have found an action in step 2, and
-rendered some text in step 4, resulting in an HTTP response like this being
-sent back to the browser.
+アプリケーションでは、ルーターは、スッテプ2においてアクションを見つけ、
+ステップ4において、何らかのテキストを描画し、以下のようなHTTPレスポンス
+をブラウザーに返します。
 
   HTTP/1.1 200 OK
   Content-Length: 12
