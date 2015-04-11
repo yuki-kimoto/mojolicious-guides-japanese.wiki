@@ -1,3 +1,7 @@
+h2. Mojolicious6の変更については、以下のChangeを見てください。
+
+https://github.com/kraih/mojo/blob/v6.05/Changes
+
 h2. 2013年6月追記(主に4.0での変更点が記述されています)
 
 h3. 機能の追加
