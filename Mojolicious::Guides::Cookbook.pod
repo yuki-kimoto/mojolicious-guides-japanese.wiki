@@ -1299,17 +1299,18 @@ JSONデータ構造から本当に必要な情報を抽出できます。
 Alternatively you can also use configuration files in the JSON format with
 L<Mojolicious::Plugin::JSONConfig>.
 
-=head2 Adding a plugin to your application
+=head2 アプリケーションにプラグインを追加
 
-To organize your code better and to prevent helpers from cluttering your
-application, you can use application specific plugins.
+コードをよりよくまとめ、アプリケーションの早口からヘルパーを守るために、
+プラグインを作成することができます。
 
   $ mkdir -p lib/MyApp/Plugin
   $ touch lib/MyApp/Plugin/MyHelpers.pm
 
-They work just like normal plugins and are also subclasses of
-L<Mojolicious::Plugin>. Nested helpers with a prefix based on the plugin name
-are an easy way to avoid conflicts.
+これは、通常のプラグイン、または、[[Mojolicious::Plugin]]
+のサブクラスとして、動作します。
+プラグイン名にプレフィックスを使うことによって、ネストしたヘルパーを使って、
+衝突を避けることができます。
 
   package MyApp::Plugin::MyHelpers;
   use Mojo::Base 'Mojolicious::Plugin';
@@ -1325,8 +1326,9 @@ are an easy way to avoid conflicts.
 
   1;
 
-You can have as many application specific plugins as you like, the only
-difference to normal plugins is that you load them using their full class name.
+多くのアプリケーション限定のプラグインを持つことができませす。
+通常のプラグインと異なる部分は、完全なクラス名を使って
+ロードする必要があることです。
 
   use Mojolicious::Lite;
 
@@ -1341,8 +1343,13 @@ difference to normal plugins is that you load them using their full class name.
 
   app->start;
 
-Of course these plugins can contain more than just helpers, take a look at
-L<Mojolicious::Plugins/"PLUGINS"> for a few ideas.
+もちろん、
+これらのプラグインは、
+ひとつ以上のヘルパーを
+含むことができます。
+より多くのアイデアは、
+[[Mojolicious::Plugins]]にあります。
+
 
 =head2 Mojoliciousにコマンドを追加
 
@@ -1354,14 +1361,17 @@ L<Mojolicious::Plugins/"PLUGINS"> for a few ideas.
   package Mojolicious::Command::spy;
   use Mojo::Base 'Mojo::Command';
 
-  has description => 'Spy on application.';
+  has description => 'Spy on application';
   has usage       => "Usage: APPLICATION spy [TARGET]\n";
 
   sub run {
     my ($self, @args) = @_;
 
-    # シークレットパスフレーズをリークする
+    # シークレットパスフレーズを出力
     say for @{$self->app->secrets} if $args[0] eq 'secrets';
+
+    # モードの出力
+    say $self->app->mode if $args[0] eq 'mode';
   }
 
   1;
@@ -1400,6 +1410,17 @@ L<Mojolicious::Plugins/"PLUGINS"> for a few ideas.
   }
 
   1;
+
+C<-h>/C<--help>, C<--home>、C<-m>/C<--mode>コマンドは、
+[[Mojolicious::Commands]]によって、
+自動的に処理され、
+すべてのコマンドで共有されます。
+
+  $ ./myapp.pl spy -m production mode
+  production
+
+すべての共有されるオプションの完全なリストは、
+[[Mojolicious::Commands]]のC<使い方>をみてください。
 
 =head2 アプリケーションの上でコードを実行する
 
