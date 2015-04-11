@@ -1,4 +1,4 @@
-h2. Mojolicious6の変更については、以下のChangesを見てください。
+h2. Mojolicious6の変更については、以下のChangesの5.0から6.04の部分を見てください。
 
 "Mojolicious 6.05 Changes":https://github.com/kraih/mojo/blob/v6.05/Changes
 
