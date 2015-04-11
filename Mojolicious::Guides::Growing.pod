@@ -581,13 +581,14 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
 
 ハイブリッドなルートはよい中間的なステップですが、メンテナンス性を最大化するにはルート情報からアクションのコードを分離するのは利にかなっています。
 
-  $ mkdir lib/MyApp
-  $ touch lib/MyApp/Login.pm
-  $ chmod 644 lib/MyApp/Login.pm
+  $ mkdir lib/MyApp/Controller
+  $ touch lib/MyApp/Controller/Login.pm
+  $ chmod 644 lib/MyApp/Controller/Login.pm
 
 実際のアクションのコードにはまったく変更はありません。
+コントローラーは、単にインボカントなので、C<$c>をC<$self>に変更します。
 
-  package MyApp::Login;
+  package MyApp::Controller::Login;
   use Mojo::Base 'Mojolicious::Controller';
 
   sub index {
@@ -626,18 +627,20 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
   package MyApp;
   use Mojo::Base 'Mojolicious';
 
-  use MyUsers;
+  use MyApp::Model::Users;
 
   sub startup {
     my $self = shift;
 
     $self->secrets(['Mojolicious rocks']);
-    $self->helper(users => sub { state $users = MyUsers->new });
+    $self->helper(users => sub { state $users = MyApp::Model::Users->new });
 
     my $r = $self->routes;
     $r->any('/')->to('login#index')->name('index');
-    my $logged_in = $r->under->to('login#logged_in');
+
+    my $logged_in = $r->under('/')->to('login#logged_in');
     $logged_in->get('/protected')->to('login#protected');
+
     $r->get('/logout')->to('login#logout');
   }
 
@@ -655,26 +658,11 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
 
 =head2 スクリプト
 
-最後にはmyapp.plは適切なMojoliciousスクリプトに置き換えられます。
+最後に、C<myapp.pl>は、C<script>ディレクトリに移動され、
+CPANスタンダードにしたがって、C<my_app>にリネームされます。
 
-  $ rm myapp.pl
   $ mkdir script
-  $ touch script/myapp
-  $ chmod 744 script/myapp
-
-ライブラリの検知のためのコードはトリッキーなプロダクション環境のために特別にデザインされています。
-
-  #!/usr/bin/env perl
-
-  use strict;
-  use warnings;
-
-  use FindBin;
-  BEGIN { unshift @INC, "$FindBin::Bin/../lib" }
-
-  # アプリケーションのためのコマンドラインインターフェースを開始
-  require Mojolicious::Commands;
-  Mojolicious::Commands->start_app('MyApp');
+  $ mv myapp.pl script/my_app
 
 =head2 簡易化されたテスト
 
@@ -694,8 +682,8 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
     ->element_exists('form input[name="pass"]')
     ->element_exists('form input[type="submit"]');
 
-  $t->post_ok('/' => form => {user => 'sri', pass => 'secr3t'})
-    ->status_is(200)->text_like('html body' => qr/Welcome sri/);
+  $t->post_ok('/' => form => {user => 'sebastian', pass => 'secr3t'})
+    ->status_is(200)->text_like('html body' => qr/Welcome sebastian/);
 
   $t->get_ok('/protected')->status_is(200)->text_like('a' => qr/Logout/);
 
@@ -705,6 +693,27 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
     ->element_exists('form input[type="submit"]');
 
   done_testing();
+
+ついに、ディレクトリ構造は、以下のようになりました。
+
+  myapp
+  |- script
+  |  +- my_app
+  |- lib
+  |  |- MyApp.pm
+  |  +- MyApp
+  |     |- Controller
+  |     |  +- Login.pm
+  |     +- Model
+  |        +- Users.pm
+  |- t
+  |  +- login.t
+  +- templates
+     |- layouts
+     |  +- default.html.ep
+     +- login
+        |- index.html.ep
+        +- protected.html.ep
 
 テスト駆動開発は少し慣れる必要がありますが、するだけの価値はとてもあります。
 
