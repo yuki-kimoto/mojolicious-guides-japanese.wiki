@@ -33,7 +33,7 @@ LWPのように一般的に利用されてきたモジュールが設計され�
 すばやい苦労のないインストール処理を好むので、今のところオプショナルなものではないものを
 追加する気持ちは起きません。
 実際はすでに、高度な機能を提供するために、もしインストールされているのであれば、
-L<EV>, L<IO::Socket::IP>, L<IO::Socket::SSL>,
+L<EV>, L<IO::Socket::IP>, L<IO::Socket::SSL>,L<Net::DNS::Native>、
  L<Plack>などのいくつかのオプショナルなモジュールを利用しています。
 
 =head2 なぜ再発明をするのですか
@@ -92,8 +92,10 @@ Mojoliciousは、内部的にも外部的にも、多くの環境変数を使用
 I<blocking>処理は、サブルーチンが終了するまで、
 サブルーチンの呼び出しの実行をブロックするサブルーチンです。
 
-  my $result = blocking_subroutine();
-  ...
+  sub foo {
+    my $result = blocking_subroutine();
+    ...
+  }
 
 一方、I<non-blocking>処理は、サブルーチンがたとえ終了していなくても、
 サブルーチン呼び出しを続けて、実行することができます。
@@ -102,11 +104,12 @@ I<blocking>処理は、サブルーチンが終了するまで、
 伴います。
 これは継続パススタイルと呼ばれます。
 
-  non_blocking_subroutine(sub {
-    my $result = shift;
-    ...
-  });
-  ...
+  sub foo {
+    non_blocking_subroutine(sub {
+      my $result = shift;
+      ...
+    });
+  }
 
 =head2 Mojoliciousを使えば、コードは魔法のように、ノンブロッキングになりますか
 
@@ -141,6 +144,21 @@ I<blocking>処理は、サブルーチンが終了するまで、
   }
 
 [[Mojolicious]]において、このイベントループは[[Mojo::IOLoop]]です。
+
+=head2 ファイル拡張子は、どこに行ってしまったのですか。
+
+標準のルートプレースホルダーは、C<.>文字にはマッチしません。
+しかしながら、
+[[Mojolicious]]のルートは、C<.html>のようなファイル拡張子を見、
+続くC<.>を除去し、C<format>スタッシュ値の中に、結果を保存します。
+これは、ファイル拡張子に基づいた、
+自動的に描画される異なるテンプレートのような
+URLベースのコンテントネゴシエーションで便利です。
+フォーマットのカスタマイズの情報は
+[[Mojolicious::Guides::Routing]]のC<フォマット>を見てください。
+また、[[Mojolicious::Guides::Routing]]のC<リラックスプレースホルダー>
+を使うことを考慮してください。
+これは、C<.>文字のマッチを許可します。
 
 =head2 "Maximum message size exceeded."のエラーは何を意味していますか
 
