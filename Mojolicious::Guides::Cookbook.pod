@@ -505,7 +505,7 @@ C<sleep>とことなって、並列に処理される他のリクエストがブ
   use Mojolicious::Lite;
   use Mojo::IOLoop;
 
-  # Count to 5 in 1 second steps
+  # ふたつめのステップで、5から1まで数える
   get '/' => sub {
     my $c = shift;
 
@@ -602,31 +602,30 @@ WebSocketプロトコルは、サーバーとクライアントの間での、�
 C<message>イベントを[[Mojolicious::Controller]]のC<on>で購読するだけなのでとても簡単です。
 
   use Mojolicious::Lite;
-  use Mojo::IOLoop;
 
   # ブラウザ側のコードによるテンプレート
   get '/' => 'index';
 
   # WebSocketのエコーサービス
   websocket '/echo' => sub {
-    my $self = shift;
+    my $c = shift;
 
     # 接続された
-    $self->app->log->debug('WebSocket connected.');
+    $c->app->log->debug('WebSocket opened');
 
     # 接続のために少しだけインアクティビティタイムアウトを増やす
-    Mojo::IOLoop->stream($self->tx->connection)->timeout(300);
+    $c->inactivity_timeout(300);
 
     # やってきたメッセージ
-    $self->on(message => sub {
-      my ($self, $message) = @_;
-      $self->send("echo: $message");
+    $c->on(message => sub {
+      my ($c, $msg) = @_;
+      $c->send("echo: $msg");
     });
 
     # 接続が閉じられた
-    $self->on(finish => sub {
-      my $self = shift;
-      $self->app->log->debug('WebSocket disconnected.');
+    $c->on(finish => sub {
+      my ($c, $code, $reason) = @_;
+      $c->app->log->debug("WebSocket closed with status $code");
     });
   };
 
@@ -647,16 +646,14 @@ C<message>イベントを[[Mojolicious::Controller]]のC<on>で購読するだ�
         };
 
         // でていくメッセージ
-        window.setInterval(function() {
-          ws.send('Hello Mojo!');
-        }, 1000);
+        window.setInterval(function () { ws.send('Hello Mojo!') }, 1000);
       </script>
     </body>
   </html>
 
 [[Mojo::Transaction::WebSocket]]のC<finish>イベントはWebSocketの接続が閉じられた直後に発行されます。
 
-  $self->tx->with_compression;
+  $c->tx->with_compression;
 
 You can activate C<permessage-deflate> compression with
 [[Mojo::Transaction::WebSocket]]のC<with_compression>を使って、
@@ -703,31 +700,31 @@ Ajaxリクエストを使う必要があります。
 低レベルのインフラしか必要としないことです。
 
   use Mojolicious::Lite;
-  use Mojo::IOLoop;
   
   # ブラウザサイドのコードによるテンプレート
   get '/' => 'index';
 
   # ログメッセージのためのイベントソース
   get '/events' => sub {
-    my $self = shift;
+    my $c = shift;
 
     # 接続のタイムアウトを少し増加させる
-    Mojo::IOLoop->stream($self->tx->connection)->timeout(300);
+    $c->inactivity_timeout(300);
 
-    # コンテントタイプの変更
-    $self->res->headers->content_type('text/event-stream');
+    # コンテンツタイプを変更して、レスポンスヘッダをファイナライズ
+    $c->res->headers->content_type('text/event-stream');
+    $c->write;
 
     # "message"イベントを購読紙、"log"イベントをブラウザに送る
-    my $cb = $self->app->log->on(message => sub {
+    my $cb = $c->app->log->on(message => sub {
       my ($log, $level, $message) = @_;
-      $self->write("event:log\ndata: [$level] $message\n\n");
+       $c->write("event:log\ndata: [$level] @lines\n\n");
     });
 
     # 終わったら、"message"イベントを購読するのを再びやめる
-    $self->on(finish => sub {
-      my $self = shift;
-      $self->app->log->unsubscribe(message => $cb);
+     $c->on(finish => sub {
+      my $c = shift;
+      $c->app->log->unsubscribe(message => $cb);
     });
   };
 
@@ -787,7 +784,7 @@ Ajaxリクエストを使う必要があります。
             my ($single, $bytes) = @_;
 
             # 受け取ったすべてのチャンクのサイズをログに出力
-            app->log->debug(length($bytes) . ' bytes uploaded.');
+            app->log->debug(length($bytes) . ' bytes uploaded');
           });
         });
       });
@@ -883,12 +880,12 @@ L<AnyEvent>のようなイベントループも正しく動かすことができ
   $tx->res->dom('h1, h2, h3')->each(sub { say 'Heading: ', shift->all_text });
 
   # テキストより多くの者を抽出するためにすべてのノードを再帰的に訪れる
-  for my $n ($tx->res->dom->all_contents->each) {
+    for my $n ($tx->res->dom->descendant_nodes->each) {
     # テキストかCDATAノード
-    print $n->content if $n->node eq 'text' || $n->node eq 'cdata';
+    print $n->content if $n->type eq 'text' || $n->type eq 'cdata';
 
     # 画像のための代わりのテキストをインクルード
-    print $n->{alt} if $n->node eq 'tag' && $n->type eq 'img';
+    print $n->{alt} if $n->type eq 'tag' && $n->tag eq 'img';
   }
 
 特に、あなたの [[Mojolicious]] アプリケーションの単体テストでは、
