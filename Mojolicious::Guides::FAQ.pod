@@ -160,6 +160,20 @@ URLベースのコンテントネゴシエーションで便利です。
 を使うことを考慮してください。
 これは、C<.>文字のマッチを許可します。
 
+=head2 "Maximum start-line size exceeded."のエラーは何を意味していますか
+
+これは、リクエスト行、ステータス行、ヘッダーなどの、HTTPメッセージのC<\r\n>で終わる部分の最大の長さの制限です。
+この制限はデフォルトでC<10KB>ですが、C<MOJO_MAX_LINE_SIZE>環境変数を使って、この値を変更することができます。
+
+=head2 "Maximum header size exceeded"のエラーは何を意味していますか?
+
+これは前の答えで説明されたものとほぼ同じですが、
+HTTPリクエストとHTTPレスポンスのヘッダーの最大の長さの制限です。
+制限は、デフォルトで、8KBで100のヘッダです。
+[[Mojo::Headers]]のC<max_lines>と[[Mojo::Headers]]のC<max_line_size>
+あるはC<MOJO_MAX_LINES>、C<MOJO_MAX_LINE_SIZE>環境変数で、
+変更することができます。
+
 =head2 "Maximum message size exceeded."のエラーは何を意味していますか
 
 アプリケーションをとても大きなリクエストとレスポンスから
@@ -167,13 +181,6 @@ URLベースのコンテントネゴシエーションで便利です。
 上限を設けており、ほとんどの場合接続を切断します。
 この制限はデフォルトでC<10MB>で、C<MOJO_MAX_MESSAGE_SIZE>
 環境変数でこの値を変更することができます。
-
-=head2 "Maximum line size exceeded."のエラーは何を意味していますか
-
-これは前の答えで説明されたものと、とてもよくにた保護のためのメカニズムですが、
-少し特別なものです。
-これは、リクエスト行、ステータス行、ヘッダーなどの、HTTPメッセージのC<\r\n>で終わる部分の最大の長さの制限です。
-この制限はデフォルトでC<10KB>ですが、C<MOJO_MAX_LINE_SIZE>環境変数を使って、この値を変更することができます。
 
 =head2 "Maximum buffer size exceeded"のエラーは何を意味していますか
 
@@ -199,7 +206,7 @@ C<MOJO_REACTOR>環境変数の値をよりポータブルなものにするた�
 ですので記憶しておいてもらうために、デフォルトのログメッセージ追加しています。
 [[Mojolicious]]のC<secrets>属性でこのパスフレーズを変更することができます。
 
-  app->secrets(['My very secret passphrase.']);
+  $app->secrets(['My very secret passphrase.']);
 
 =head2 "What does "Nothing has been rendered, expecting delayed response"は何を意味していますか
 
@@ -248,6 +255,6 @@ Hypnotoadワーカープロセスは、マネージャプロセスに、まだ�
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
