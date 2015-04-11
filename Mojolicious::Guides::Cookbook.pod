@@ -1479,6 +1479,28 @@ C<public>, C<templates> ディレクトリを移動することにあります�
 
   1;
 
+ついに、少しの小さな変更が、アプリケーションスクリプト
+になされました。
+シェバングは、推奨されるC<#!perl>になりました。
+これは、ツールチェーンが、
+インストール中に適切なシェバングに書き換えるでしょう。
+また、
+インストール可能なスクリプトはアップデートされたデュアルライフモジュールを
+壊さないように、
+L<lib>よりも、L<FindBin>を使いましょう。
+
+  #!perl
+
+  use strict;
+  use warnings;
+
+  use FindBin;
+  BEGIN { unshift @INC, "$FindBin::Bin/../lib" }
+
+  # アプリケーションのコマンドラインインターフェースを開始
+  require Mojolicious::Commands;
+  Mojolicious::Commands->start_app('MyApp');
+
 これが本当にすべてであり、今、あなたのアプリケーションは、他のいかなる
 CPAN モジュールのようにもパッケージすることができます。
 
@@ -1528,6 +1550,6 @@ C<Hello World> アプリケーションです。
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(Mojolicious 5.03を反映)
+(Mojolicious 6.05を反映)
 
 =cut
