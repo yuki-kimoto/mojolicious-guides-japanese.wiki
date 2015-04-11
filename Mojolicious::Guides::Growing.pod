@@ -501,40 +501,40 @@ DATAセクションの中のインライン化されたすべてのテンプレ�
   package MyApp;
   use Mojo::Base 'Mojolicious';
 
-  use MyUsers;
+  use MyApp::Model::Users;
 
   sub startup {
     my $self = shift;
 
     $self->secrets(['Mojolicious rocks']);
-    $self->helper(users => sub { state $users = MyUsers->new });
+    $self->helper(users => sub { state $users = MyApp::Model::Users->new });
 
     my $r = $self->routes;
 
     $r->any('/' => sub {
-      my $self = shift;
+      my $c = shift;
 
-      my $user = $self->param('user') || '';
-      my $pass = $self->param('pass') || '';
-      return $self->render unless $self->users->check($user, $pass);
+      my $user = $c->param('user') || '';
+      my $pass = $c->param('pass') || '';
+      return $c->render unless $c->users->check($user, $pass);
 
-      $self->session(user => $user);
-      $self->flash(message => 'Thanks for logging in.');
-      $self->redirect_to('protected');
+      $c->session(user => $user);
+      $c->flash(message => 'Thanks for logging in.');
+      $c->redirect_to('protected');
     } => 'index');
 
     my $logged_in = $r->under(sub {
-      my $self = shift;
-      return 1 if $self->session('user');
-      $self->redirect_to('index');
+      my $c = shift;
+      return 1 if $c->session('user');
+      $c->redirect_to('index');
       return undef;
     });
     $logged_in->get('/protected');
 
     $r->get('/logout' => sub {
-      my $self = shift;
-      $self->session(expires => 1);
-      $self->redirect_to('index');
+      my $c = shift;
+      $c->session(expires => 1);
+      $c->redirect_to('index');
     });
   }
 
@@ -556,7 +556,26 @@ C<myapp.pl>自体は今や、単体テストを再び実行するための、簡
   use Mojolicious::Commands;
 
   # アプリケーションのためのコマンドラインインターフェースを開始
+  require Mojolicious::Commands;
   Mojolicious::Commands->start_app('MyApp');
+
+ハイブリッドアプリケーションのディレクトリ構造は、
+以下のようになっています。
+
+  myapp
+  |- myapp.pl
+  |- lib
+  |  |- MyApp.pm
+  |  +- MyApp
+  |     +- Model
+  |        +- Users.pm
+  |- t
+  |  +- login.t
+  +- templates
+     |- layouts
+     |  +- default.html.ep
+     |- index.html.ep
+     +- protected.html.ep
 
 =head2 コントローラークラス
 
