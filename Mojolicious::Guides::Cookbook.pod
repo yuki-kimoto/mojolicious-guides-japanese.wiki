@@ -911,9 +911,10 @@ L<AnyEvent>のようなイベントループも正しく動かすことができ
     say "$hit->{_source}{name} ($hit->{_source}{author})";
   }
 
-=head2 基本認証
+=head2 ベーシック認証
 
 ユーザ名とパスワードを URL に追加するだけです。
+C<Authorization>ヘッダーは、自動的に生成されます。
 
   my $ua = Mojo::UserAgent->new;
   say $ua->get('https://sri:secret@mojolicio.us/hideout')->res->body;
@@ -956,7 +957,7 @@ C<start>イベントによって、トランザクションが初期化された
 
   # PUTとPOSTを通して複数のファイルのストリーミングを送信
   $ua->put('http://example.com/upload'  => stream => '/home/sri/mojo.png');
-  $ua->post('http://example.com/upload' => stream => '/home/sri/mango.png');
+  $ua->post('http://example.com/upload' => stream => '/home/sri/minion.png');
   
 C<json>とC<form>コンテンツジェネレーターがいつでも利用可能です。
 
@@ -989,11 +990,13 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
 
   # 最新の Mojolicious tarball を取得しよう
   my $ua = Mojo::UserAgent->new(max_redirects => 5);
-  my $tx = $ua->get('latest.mojolicio.us');
+  my $tx = $ua->get('https://www.github.com/kraih/mojo/tarball/master');
   $tx->res->content->asset->move_to('mojo.tar.gz');
 
-また、極端に大きなファイルからの保護のため、デフォルトで C<5MB> の
-大域的な限界があります。これは C<MOJO_MAX_MESSAGE_SIZE> 環境変数で
+また、極端に大きなファイルからの保護のため、デフォルトで C<16MB> の
+大域的な限界があります。これは
+[[Mojo::Message]]のC<max_message_size>か
+C<MOJO_MAX_MESSAGE_SIZE> 環境変数で
 調整することができます。
 
   # 1GBに制限を増やす
@@ -1083,10 +1086,11 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
   $ua->get('http://metacpan.org/search?q=mojo' => sub {
     my ($ua, $mojo) = @_;
      ...
-   });
-  $ua->get('http://metacpan.org/search?q=mango' => sub {
-    my ($ua, $mango) = @_;
-    ...
+    say $mojo->res->dom->at('title')->text;
+  });
+  $ua->get('http://metacpan.org/search?q=minion' => sub {
+    my ($ua, $minion) = @_;
+    say $minion->res->dom->at('title')->text;
   });
 
   # 必要であればイベントループを開始
@@ -1118,15 +1122,19 @@ C<250KB> を越えるものすべてを自動的に一時ファイルに流す�
   # ノンブロッキングリクエストを同期させる
   my $ua    = Mojo::UserAgent->new;
   my $delay = Mojo::IOLoop->delay(sub {
-    my ($delay, $mojo, $mango) = @_;
-    ...
+    my ($delay, $mojo, $minion) = @_;
+    say $mojo->res->dom->at('title')->text;
+    say $minion->res->dom->at('title')->text;
   });
-  $ua->get('http://metacpan.org/search?q=mojo'  => $delay->begin);
-  $ua->get('http://metacpan.org/search?q=mango' => $delay->begin);
+  $ua->get('http://metacpan.org/search?q=mojo'   => $delay->begin);
+  $ua->get('http://metacpan.org/search?q=minion' => $delay->begin);
   $delay->wait;
- 
-=head2 WebSockets
 
+[[Mojo::IOLoop::Delay]]のC<wait>はこのコードをポータブルにします。
+すでに実行されているイベントループの中、あるいは、
+要求に応じて開始して、働きます。
+
+=head2 WebSockets
 
 WebSocketはサーバーサイドだけではなく、
 新しいコネクションを開くために
@@ -1217,7 +1225,7 @@ JSONデータ構造から本当に必要な情報を抽出できます。
 
 試験のためのすばやいハックのために、[[ojo]]ワンライナーはすぐれた選択です。
 
-  $ perl -Mojo -E 'say g("mojolicio.us")->dom->html->head->title->text'
+  $ perl -Mojo -E 'say g("mojolicio.us")->dom->at("title")->text'
 
 =head1 アプリケーション
 
