@@ -1387,7 +1387,7 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
       # 完全なテンプレートパスをチェック
       my $path = $renderer->template_path($options);
 
-      # DATAセクションから適せk綱テンプレートをチェック
+      # DATAセクションから適切なテンプレートをチェック
       my $data = $renderer->get_data_template($options);
 
       # This part is up to you and your template system :)
