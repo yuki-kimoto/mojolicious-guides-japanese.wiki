@@ -250,7 +250,7 @@ Perlのコードをコンパイルされたテンプレートに追加します�
   my $namespace = $mt->namespace;
   $mt           = $mt->namespace('main');
 
-テンプレートをコンパイルするために利用されrう名前空間。
+テンプレートをコンパイルするために利用される名前空間。
 デフォルトは[[ Mojo::Template::SandBox]]。
 
 =head2 prepend
@@ -313,7 +313,10 @@ Perlのコードをコンパイルされたテンプレートに追加します�
   $mt          = $mt->unparsed($unparsed);
 
 生の未解析のテンプレート。
+
+
 =head1 メソッド
+
 
 [[Mojo::Template]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
