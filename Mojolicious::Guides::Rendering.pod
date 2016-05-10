@@ -426,7 +426,7 @@ MIMEタイプのマッピングを変更するのに、
 あなたが間違いをしたときに自動的に描画されます。
 自身の例外の処理が失敗した場合に自動的にこれらにフォールバックします
 が、どくにデバッグをしている最中はとても役立と思います。
-[[Mojolicious::Controller]]のC<render_exception>メソッドとC<render_not_found>メソッドを使って
+[[Mojolicious::Controller]]のC<reply->exception>メソッドとC<reply->not_found>メソッドを使って
 手動で描画することもできます。
 
   use Mojolicious::Lite;
@@ -437,11 +437,11 @@ MIMEタイプのマッピングを変更するのに、
     my ($dividend, $divisor) = $self->param(['dividend', 'divisor']);
 
     # 404
-    return $self->render_not_found
+    return $self->reply->not_found
       unless looks_like_number $dividend && looks_like_number $divisor;
 
     # 500
-    return $self->render_exception('Division by zero!') if $divisor == 0;
+    return $self->reply->exception('Division by zero!') if $divisor == 0;
 
     # 200
     $self->render(text => $dividend / $divisor);
