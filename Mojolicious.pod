@@ -183,6 +183,38 @@ C<before_dispatch>の直前に発生し、ディスパッチプロセス全体�
 [[Mojolicious]] は [[Mojo]] から全ての属性を継承しており、 以下の新しい
 属性を実装しています。
 
+=head2 home
+
+  my $home = $app->home;
+  $app     = $app->home(Mojo::Home->new);
+
+アプリケーションのホームディレクトリで、デフォルトでは[[Mojo::Home]]オブジェクトです。
+このオブジェクトは実際のパスに文字列化することができます。
+
+  # ホームディレクトリを基準にしたポータブルなパスを生成
+  my $path = $app->home->rel_file('data/important.txt');
+
+=head2 log
+
+  my $log = $app->log;
+  $app    = $app->log(Mojo::Log->new);
+    
+アプリケーションのロギング層です。デフォルトでは[[Mojo::Log]]オブジェクトです。
+
+ # debugメッセージをログに出力
+  $app->log->debug('It works!');
+
+=head2 ua
+
+  my $ua = $app->ua;
+  $app   = $app->ua(Mojo::UserAgent->new);
+
+アプリケーションで利用するための完全な機能を持つHTTP1.1ユーザーエージェント。
+デフォルトは[[Mojo::UserAgent]]オブジェクトです。
+
+  # ブロッキングなリクエストを実行
+  say $app->ua->get('example.com')->res->body;
+
 =head2 commands
 
   my $commands = $app->commands;
@@ -352,6 +384,42 @@ L<Mojolicious::Static> オブジェクトです。
 
 [[Mojolicious]] は [[Mojo]] から全てのメソッドを継承しており、以下の新しい
 メソッドを実装しています。
+
+=head2 build_tx
+
+  my $tx = $app->build_tx;
+
+トランザクションビルダー。デフォルトでは[[Mojo::Transaction::HTTP]]オブジェクトを構築します。
+
+=head2 config
+
+  my $hash = $app->config;
+  my $foo  = $app->config('foo');
+  $app     = $app->config({foo => 'bar'});
+  $app     = $app->config(foo => 'bar');
+
+アプリケーションの設定。
+
+  # 値の削除
+  my $foo = delete $app->config->{foo};
+
+  # 複数の値を一度に代入する
+  $app->config(foo => 'test', bar => 23);
+
+=head2 handler
+
+  $app->handler(Mojo::Transaction::HTTP->new);
+
+ハンドラーはアプリケーションやフレームワークへの主要なエントリーポイントで、
+それぞれの新しいトランザクション(通常は[[Mojo::Transaction::HTTP]]か
+[[Mojo::Transaction::WebSocket]])
+のために呼び出されます。
+サブクラスでオーバーロードされることを想定しています。
+
+  sub handler {
+    my ($self, $tx) = @_;
+    ...
+  }
 
 =head2 build_controller
  
