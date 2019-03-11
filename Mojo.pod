@@ -4,118 +4,51 @@
 
 =head1 名前
 
-Mojo - HTML5 Webのためのダクトテープ
+Mojo - Web開発のツールキット
 
 =head1 使い方
 
-  package MyApp;
-  use Mojo::Base 'Mojo';
+  # HTTP/WebSocketユーザーエージェント
+  use Mojo::UserAgent;
+  my $ua = Mojo::UserAgent->new;
+  say $ua->get('www.mojolicious.org')->result->headers->server;
 
-  # CGI, PSGI, HTTP, WebSocketsの複雑さのすべてをひとつのメソッド
-  # コールに削減
-  sub handler {
-    my ($self, $tx) = @_;
+  # CSSセレクタつきのHTML/XML DOMパーサー
+  use Mojo::DOM;
+  my $dom = Mojo::DOM->new('<div><b>Hello Mojo!</b></div>');
+  say $dom->at('div > b')->text;
 
-    # リクエスト
-    my $method = $tx->req->method;
-    my $path   = $tx->req->url->path;
+  # Perl風のテンプレート
+  use Mojo::Template;
+  my $mt = Mojo::Template->new(vars => 1);
+  say $mt->render('Hello <%= $what %>!', {what => 'Mojo'});
 
-    # レスポンス
+  # HTTP/WebSocketサーバー
+  use Mojo::Server::Daemon;
+  my $daemon = Mojo::Server::Daemon->new(listen => ['http://*:8080']);
+  $daemon->unsubscribe('request')->on(request => sub {
+    my ($daemon, $tx) = @_;
     $tx->res->code(200);
-    $tx->res->headers->content_type('text/plain');
-    $tx->res->body("$method request for $path!");
-
-    # トランザクションを再び始める
+    $tx->res->body('Hello Mojo!');
     $tx->resume;
+  });
+  $daemon->run;
+
+  # イベントループ
+  use Mojo::IOLoop;
+  for my $seconds (1 .. 5) {
+    Mojo::IOLoop->timer($seconds => sub { say $seconds });
   }
+  Mojo::IOLoop->start;
 
 =head1 説明
 
-PerlのリアルタイムWebフレームワークのための柔軟な実行環境。簡単なWebアプリケーションと[[Mojolicious]]のような高いレベルのWebフレームワークを書くための機能がそろっています。
+パワフルなWeb開発のツールキット。簡単なWebアプリケーションと、[[Mojolicious]]のようなさらにハイレベルなWebフレームワークを書くために必要な、すべての基本的なツールとヘルパーを持っています。
 
-もっとよく知りたいなら[[Mojolicious]]を見てください。
+PerlのリアルタイムWebフレームワークのための柔軟な実行環境。簡単なWebアプリケーションと[[Mojolicious]]のような高いレベルのWebフレームワークを書くための機能がそろっています。もっとも一般的に利用されるツールは、[[Mojo::UserAgent]],
+[[Mojo::DOM]],、[[Mojo::JSON]]、 [[Mojo::Server::Daemon]]、 [[Mojo::Server::Prefork]],
+[[Mojo::IOLoop]]、[[Mojo::Template]]などです。
 
-=head1 属性
+もっとよく知りたいなら[[Mojolicious::Guides]]を見てください。
 
-[[Mojo]]は次の属性を実装しています。
-
-=head2 home
-
-  my $home = $app->home;
-  $app     = $app->home(Mojo::Home->new);
-
-アプリケーションのホームディレクトリで、デフォルトでは[[Mojo::Home]]オブジェクトです。
-このオブジェクトは実際のパスに文字列化することができます。
-
-  # ホームディレクトリを基準にしたポータブルなパスを生成
-  my $path = $app->home->rel_file('data/important.txt');
-
-=head2 log
-
-  my $log = $app->log;
-  $app    = $app->log(Mojo::Log->new);
-    
-アプリケーションのロギング層です。デフォルトでは[[Mojo::Log]]オブジェクトです。
-
- # debugメッセージをログに出力
-  $app->log->debug('It works!');
-
-=head2 ua
-
-  my $ua = $app->ua;
-  $app   = $app->ua(Mojo::UserAgent->new);
-
-アプリケーションで利用するための完全な機能を持つHTTP1.1ユーザーエージェント。
-デフォルトは[[Mojo::UserAgent]]オブジェクトです。
-
-  # ブロッキングなリクエストを実行
-  say $app->ua->get('example.com')->res->body;
-
-=head1 メソッド
-
-[[Mojo]]は[[Mojo::Base]]のすべてのメソッドを継承して、
-以下の新しいメソッドを実装しています。
-
-=head2 build_tx
-
-  my $tx = $app->build_tx;
-
-トランザクションビルダー。デフォルトでは[[Mojo::Transaction::HTTP]]オブジェクトを構築します。
-
-=head2 config
-
-  my $hash = $app->config;
-  my $foo  = $app->config('foo');
-  $app     = $app->config({foo => 'bar'});
-  $app     = $app->config(foo => 'bar');
-
-アプリケーションの設定。
-
-  # 値の削除
-  my $foo = delete $app->config->{foo};
-
-  # 複数の値を一度に代入する
-  $app->config(foo => 'test', bar => 23);
-
-=head2 handler
-
-  $app->handler(Mojo::Transaction::HTTP->new);
-
-ハンドラーはアプリケーションやフレームワークへの主要なエントリーポイントで、
-それぞれの新しいトランザクション(通常は[[Mojo::Transaction::HTTP]]か
-[[Mojo::Transaction::WebSocket]])
-のために呼び出されます。
-サブクラスでオーバーロードされることを想定しています。
-
-  sub handler {
-    my ($self, $tx) = @_;
-    ...
-  }
-
-=head1 参考
-
-[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
-
-(Mojolicious 6.05を反映)
-
-=cut
+(v8.12 2019/03/11更新)
