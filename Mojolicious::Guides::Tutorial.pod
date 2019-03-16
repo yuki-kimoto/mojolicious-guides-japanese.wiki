@@ -938,5 +938,5 @@ C<log>ディレクトリが存在する場合はC<log/$mode.log>に出力され�
 [[mailing list|http://groups.google.com/group/mojolicious]] かC<irc.freenode.net> (L<chat
 now!|https://kiwiirc.com/nextclient/#irc://irc.freenode.net/mojo?nick=guest-?>)の公式IRCチャンネル C<#mojo> まで気軽に質問してください。
 
-=cut
 (v8.12 2019/03/16更新）
+=cut
