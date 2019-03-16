@@ -326,7 +326,7 @@ JSONは、ウェブサービスでもっともよく使われるデータ交換�
 
   app->start;
 
-プレースホルダーを周囲の文字列と区別するためには、 C<E<lt>> と C<E<gt>> で囲みます。こうした場合、プレフィックスのコロンは付けても付けなくてもよくなります。
+プレースホルダーを周囲の文字列と区別するためには、 C<E<lt>> と C<E<gt>> で囲みます。こうした場合、プレフィックスのコロンはオプションになります。
 
 =head2 リラックスプレースホルダー
 
@@ -938,5 +938,10 @@ C<log>ディレクトリが存在する場合はC<log/$mode.log>に出力され�
 [[mailing list|http://groups.google.com/group/mojolicious]] かC<irc.freenode.net> (L<chat
 now!|https://kiwiirc.com/nextclient/#irc://irc.freenode.net/mojo?nick=guest-?>)の公式IRCチャンネル C<#mojo> まで気軽に質問してください。
 
-(v8.12 2019/03/16更新）
+=head1 参考
+
+[[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
+
+(2019/03/16 Mojolicious 8.12)
+
 =cut
