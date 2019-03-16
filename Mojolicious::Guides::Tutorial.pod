@@ -923,7 +923,7 @@ C<log>ディレクトリが存在する場合はC<log/$mode.log>に出力され�
 
   done_testing();
 
-テストは[[prove]]で実行します。
+テストはC<prove>で実行します。
 
   $ prove -l -v
   $ prove -l -v t/basic.t
