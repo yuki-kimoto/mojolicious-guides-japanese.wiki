@@ -25,6 +25,10 @@ Mojo::Asset - HTTPコンテンツのストレージの基底クラス
 
 [[Mojo::Asset]]は、[[Mojo::Asset::File]],[[Mojo::Asset::Memory]]のような、HTTPコンテンツの保存のための抽象基底クラスです。
 
+=head1 イベント
+
+[[Mojo::Asset]]は、[[Mojo::EventEmitter]]のすべてのイベントを継承しています。
+
 =head1 属性
 
 [[Mojo::Asset]]は次の属性を実装しています。
@@ -75,7 +79,7 @@ C<131072>バイト(128KB)が最大のチャンクサイズのデフォルトで�
 
   my $false = $asset->is_file;
 
-常に偽になります。
+常に偽になります。これは[[Mojo::Asset::File]]オブジェクトではありません。
 
 =head2 is_range
 
@@ -110,10 +114,17 @@ C<131072>バイト(128KB)が最大のチャンクサイズのデフォルトで�
 一度にすべての資源データを読み込みます。
 サブクラスでオーバーロードされます。
 
+=head2 to_file
+
+  my $file = $asset->to_file;
+
+資源を[[Mojo::Asset::File]]オブジェクトに変換します。
+サブクラスでオーバーロードされます。
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(2019/03/16 Mojolicious 8.12)
 
 =cut
