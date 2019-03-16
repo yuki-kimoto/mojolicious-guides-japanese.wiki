@@ -27,6 +27,10 @@ Mojo::Asset::File - HTTPコンテンツのファイルストレージ
 
 [[Mojo::Asset::File]]はHTTP1.1のためのファイルストレージのバックエンドです。
 
+=head1 イベント
+
+[[Mojo::Asset::File]]は[[Mojo::Asset]]のすべてのイベントを継承しています。
+
 =head1 属性
 
 [[Mojo::Asset::File]]は[[Mojo::Asset]]からすべての属性を継承しており、
@@ -41,22 +45,22 @@ Mojo::Asset::File - HTTPコンテンツのファイルストレージ
 
 =head2 handle
 
-  my $handle = $asset->handle;
-  $asset     = $asset->handle(IO::File->new);
+  my $handle = $file->handle;
+  $file     = $file->handle(IO::File->new);
 
-実際のファイルハンドル。
+ファイルハンドル。"path"に要求があったときに、生成されます。これは、自動的に生成され、"tmpdir"に基づき安全です。
 
 =head2 path
 
-  my $path = $asset->path;
-  $asset   = $asset->path('/home/sri/foo.txt');
+  my $path = $file->path;
+  $file   = $file->path('/home/sri/foo.txt');
 
-C<handle>を生成するためのファイルパス。必要であれば自動的に生成されます。
+C<handle>を生成するためのファイルパス。
 
 =head2 tmpdir
 
-  my $tmpdir = $asset->tmpdir;
-  $asset     = $asset->tmpdir('/tmp');
+  my $tmpdir = $file->tmpdir;
+  $file     = $file->tmpdir('/tmp');
 
 C<path>を生成するために使われる一時ディレクトリ。デフォルトは、
 C<MOJO_TMPDIR>環境変数の値か、自動的な検知です。
@@ -68,13 +72,13 @@ C<MOJO_TMPDIR>環境変数の値か、自動的な検知です。
 
 =head2 add_chunk
 
-  $asset = $asset->add_chunk('foo bar baz');
+  $file = $file->add_chunk('foo bar baz');
 
 データのチャンクを資源に追加します。
 
 =head2 contains
 
-  my $position = $asset->contains('bar');
+  my $position = $file->contains('bar');
 
 資源が、指定した文字列を含んでいるかをチェックします。
 
@@ -90,7 +94,7 @@ C<MOJO_TMPDIR>環境変数の値か、自動的な検知です。
 
   my $true = $file->is_file;
 
-常に真になります。
+常に真になります。これは[[Mojo::Asset::File]]オブジェクトです。
 
 =head2 move_to
 
@@ -105,22 +109,36 @@ C<cleanup>を無効にします。
 
 アセットの修正された時刻。
 
+=head2 new
+
+  my $file = Mojo::Asset::File->new;
+  my $file = Mojo::Asset::File->new(path => '/home/sri/test.txt');
+  my $file = Mojo::Asset::File->new({path => '/home/sri/test.txt'});
+
+新しい[[Mojo::Asset::File]]オブジェクトを構築します。
+
 =head2 size
 
-  my $size = $asset->size;
+  my $size = $file->size;
 
 資源データのバイトサイズです。
 
 =head2 slurp
 
-  my $string = $file->slurp;
+  my $bytes = $file->slurp;
 
 一度にすべての資源データを読み込みます。
+
+=head2 to_file
+
+  $file = $file->to_file;
+
+すでに[[Mojo::Asset::File]]オブジェクトなので、何もしませんが、インボカントを返します。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05の内容を反映)
+(2019/03/16 Mojolicious 8.12)
 
 =cut
