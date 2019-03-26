@@ -10,15 +10,16 @@ Mojo::ByteStream - バイトストリーム
 
 =head1 使い方
 
-  # バイトストリームの操作
   use Mojo::ByteStream;
+
+  # バイトストリームの操作
   my $stream = Mojo::ByteStream->new('foo_bar_baz');
   say $stream->camelize;
 
   # チェーンメソッド
   my $stream = Mojo::ByteStream->new('foo bar baz')->quote;
-  $stream = $stream->unquote->encode('UTF-8')->b64_encode;
-  say $stream;
+  $stream = $stream->unquote->encode('UTF-8')->b64_encode('');
+  say "$stream";
 
   # もうひとつのコンストラクタを使用
   use Mojo::ByteStream 'b';
@@ -44,13 +45,7 @@ Mojo::ByteStream - バイトストリーム
 
 =head1 メソッド
 
-L<Mojo::ByteStream>は次のメソッドを実装しています。
-
-=head2 new
-
-  my $stream = Mojo::ByteStream->new('test123');
-
-新しい[[Mojo::ByteStream]]オブジェクトを生成します。
+[[Mojo::ByteStream]]は次のメソッドを実装しています。
 
 =head2 b64_decode
 
@@ -108,6 +103,18 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
   # "%E2%99%A5"
   b('♥')->encode->url_escape;
 
+=head2 gunzip
+
+  $stream = $stream->gunzip;
+
+ [[Mojo::Util]]の「gunzip」を使って、バイトストリームを展開します。
+
+=head2 gzip
+
+  stream = $stream->gzip;
+
+[[Mojo::Util]]の「gzip」を使って、バイトストリームを圧縮します。
+
 =head2 hmac_sha1_sum
 
   $stream = $stream->hmac_sha1_sum($secret);
@@ -141,6 +148,12 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
 [[Mojo::Util]]のC<md5_sum>を使って、
 バイトストリームのためにMD5を生成します。
+
+=head2 new
+
+  my $stream = Mojo::ByteStream->new('test123');
+
+新しい[[Mojo::ByteStream]]オブジェクトを生成します。
 
 =head2 punycode_decode
 
@@ -197,41 +210,38 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
 
 バイトストリームのサイズです。
 
-=head2 slurp
+=head2 slugify
 
-  $stream = $stream->slurp;
+  $stream = $stream->slugify;
+  $stream = $stream->slugify($bool);
 
-[[Mojo::Util]]のC<slurp>メソッドを使って、
-ファイルからすべてのデータを、バイトストリームの中に、一度に読み込みます。
-
-  # ファイルを読み込んでランダムな順で行を出力
-  b('/home/sri/myapp.pl')->slurp->split("\n")->shuffle->join("\n")->say;
-
-=head2 spurt
-
-  $stream = $stream->spurt('/home/sri/myapp.pl');
-
-[[Mojo::Util]]のC<spurt>を使って、
-バイトストリームからファイルに一度にすべてのデータを書き込みます。
-
-  # ファイルから不要な空白を取り除く
-  b('/home/sri/foo.txt')->slurp->squish->spurt('/home/sri/bar.txt');
+[[Mojo::Util]]の「slugify」を使って、バイトストリームのためのURLのスラグを生成します。
 
 =head2 split
 
   my $collection = $stream->split(',');
+  my $collection = $stream->split(',', -1);
+
+バイトストリームを、複数の[[Mojo::ByteStream]]オブジェクトを含む[[Mojo::Collection]]オブジェクトに変換します。
+
+  # "One,Two,Three"
+  b("one,two,three")->split(',')->map('camelize')->join(',');
+
+  # "One,Two,Three,,,"
+  b("one,two,three,,,")->split(',', -1)->map('camelize')->join(',');
+
+=head2 split
+
+  my $collection = $stream->split(',');
+  my $collection = $stream->split(',', -1);
 
 バイトストリームを[[Mojo::ByteStream]]オブジェクトを含んだ[[Mojo::Collection]]オブジェクトに変換します。
 
   # "One,Two,Three"
   b("one,two,three")->split(',')->map('camelize')->join(',');
 
-=head2 squish
-
-  $stream = $stream->squish;
-
-[[Mojo::Util]]のC<squish>を使って、
-バイトストリームの両端から空白を削って、空白のすべての連続したグループをひとつの空白に変換します。
+  # "One,Two,Three,,,"
+  b("one,two,three,,,")->split(',', -1)->map('camelize')->join(',');
 
 =head2 tap
 
@@ -297,6 +307,14 @@ L<Mojo::ByteStream>は次のメソッドを実装しています。
   # "&lt;html&gt;"
   b('%3Chtml%3E')->url_unescape->xml_escape;
 
+=head2 with_roles
+
+  my $new_class = Mojo::ByteStream->with_roles('Mojo::ByteStream::Role::One');
+  my $new_class = Mojo::ByteStream->with_roles('+One', '+Two');
+  $stream       = $stream->with_roles('+One', '+Two');
+
+[[Mojo::Base]]の「with_roles」のエイリアス。
+
 =head2 xml_escape
 
   $stream = $stream->xml_escape;
@@ -335,6 +353,6 @@ C<to_string>の別名。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
