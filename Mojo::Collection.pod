@@ -15,16 +15,13 @@ Mojo::Collection - コレクション
   # コレクションの操作
   my $collection = Mojo::Collection->new(qw(just works));
   unshift @$collection, 'it';
+  say $collection->join("\n");
 
   # チェーンメソッド
   $collection->map(sub { ucfirst })->shuffle->each(sub {
-    my ($word, $count) = @_;
-    say "$count: $word";
+    my ($word, $num) = @_;
+    say "$num: $word";
   });
-
-  # コレクションの文字列化
-  say $collection->join("\n");
-  say "$collection";
 
   # もうひとつのコンストラクタを使用
   use Mojo::Collection 'c';
@@ -52,6 +49,12 @@ Mojo::Collection - コレクション
 =head1 メソッド
 
 [[Mojo::Collection]]は次の新しいメソッドを実装しています。
+
+=head2 TO_JSON
+
+  my $array = $collection->TO_JSON;
+
+"to_array"のエイリアス。
 
 =head2 compact
 
@@ -81,10 +84,15 @@ Mojo::Collection - コレクション
   my $first = $collection->first;
   my $first = $collection->first(qr/foo/);
   my $first = $collection->first(sub {...});
+  my $first = $collection->first('some_method');
+  my $first = $collection->first('some_method', @args);
 
-コレクションの中のそれぞれの要素にクロージャーあるいは正規表現を適用し、
-正規表現がマッチあるいはクロージャーが真を返した最初の要素を返却します。
+コレクションの中のそれぞれの要素にコールバック、あるいは正規表現を適用し、
+正規表現がマッチあるいはコールバック・メソッドが真を返した最初の要素を返却します。
 要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
+
+  # 長いバージョン
+  my $first = $collection->first(sub { $_->some_method(@args) });
 
   # "mojo"という言葉を含む最初の値を捜す
   my $interesting = $collection->first(qr/mojo/i);
@@ -105,14 +113,16 @@ Mojo::Collection - コレクション
 
   my $new = $collection->grep(qr/foo/);
   my $new = $collection->grep(sub {...});
+  my $new = $collection->grep('some_method');
+  my $new = $collection->grep('some_method', @args);
 
-コレクションの中のそれぞれの要素に正規表現あるいはクロージャを適用し、
-正規表現がマッチあるいは、クロージャーが真を返したすべての要素
+コレクションの中のそれぞれの要素に正規表現あるいはコールバックを適用し、
+正規表現がマッチあるいは、コールバック・メソッドが真を返したすべての要素
 をもつ新しいコレクションを生成します。
 要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
-  # "mojo"という単語を含むすべての値を見つける
-  my $interesting = $collection->grep(sub { /mojo/i });
+  # 長いバージョン
+  my $new = $collection->grep(sub { $_->some_method(@args) });
 
   # "mojo"という単語を含むすべての値を見つける
   my $interesting = $collection->grep(qr/mojo/i);
@@ -139,15 +149,15 @@ Mojo::Collection - コレクション
 =head2 map
 
   my $new = $collection->map(sub {...});
-  my $new = $collection->map($method);
-  my $new = $collection->map($method, @args);
+  my $new = $collection->map('some_method');
+  my $new = $collection->map('some_method', @args);
 
 コレクションのそれぞれの要素にコールバックを適用、あるいはメソッドを呼び出し、
 結果から新しいコレクションを生成します。
 要素はコールバックに渡された最初の引数で、C<$_>として利用することもできます。
 
   # 長いバージョン
-  my $new = $collection->map(sub { $_->$method(@args) });
+  my $new = $collection->map(sub { $_->some_method(@args) });
 
   # "mojo"という値をすべての値に追加
   my $mojoified = $collection->map(sub { $_ . 'mojo' });
@@ -163,11 +173,11 @@ Mojo::Collection - コレクション
   my $result = $collection->reduce(sub {...});
   my $result = $collection->reduce(sub {...}, $initial);
 
-コールバックを使って、コレクションの要素をリディースします。
-最初の要素は、何も指定されなかった場合に、初期値として利用されます。
+コレクションに含まれる要素をコールバックを使って、リデュースし、コールバックが実行されるたびに、"$a", "$b"に設定される、最後の結果を返します。最初の時点で"$a"は、オプショナルな初期値に設定されるか、コレクションの最初の要素です。それから、"$a"はコールバックの戻り値に設定されます。一方で、"$b"は、いつもコレクションの次の値に設定されます。
 
   # すべての値の合計を計算
   my $sum = $collection->reduce(sub { $a + $b });
+
   # コレクションの中のそれぞれの値が発生した回数をカウント
   my $hash = $collection->reduce(sub { $a->{$b}++; $a }, {});
 
@@ -203,7 +213,7 @@ Mojo::Collection - コレクション
   my $new = $collection->sort;
   my $new = $collection->sort(sub {...});
 
-クロージャーの戻り値に基づいて要素を並べ替え、結果から新しいコレクションを生成します。
+コールバックの戻り値に基づいて要素を並べ替え、結果から新しいコレクションを生成します。コールバックが実行されるたびに、"$a"と"$b"は比較される要素に設定されます。
 
   # ケースインセンティブに値をソート
   my $case_insensitive = $collection->sort(sub { uc($a) cmp uc($b) });
@@ -223,13 +233,33 @@ Mojo::Collection - コレクション
 =head2 uniq
 
   my $new = $collection->uniq;
+  my $new = $collection->uniq(sub {...});
+  my $new = $collection->uniq('some_method');
+  my $new = $collection->uniq('some_method', @args);
 
-重複した要素をなくしたコレクションを作成します。
+一意性を決定するために、それぞれの要素の文字列表現か、コールバック・メソッドの戻り値を使って、重複した要素をなくしたコレクションを作成します。"undef"は空の文字列と同じものとして扱われることに注意してください。
+
+  # 長いバージョン
+  my $new = $collection->uniq(sub { $_->some_method(@args) });
+
+  # "foo bar baz"
+  c('foo', 'bar', 'bar', 'baz')->uniq->join(' ');
+
+  # "[[1, 2], [2, 1]]"
+  c([1, 2], [2, 1], [3, 2])->uniq(sub{ $_->[1] })->to_array;
+
+=head2 with_roles
+
+  my $new_class = Mojo::Collection->with_roles('Mojo::Collection::Role::One');
+  my $new_class = Mojo::Collection->with_roles('+One', '+Two');
+  $collection   = $collection->with_roles('+One', '+Two');
+
+[[Mojo::Base]]の"with_roles"のエイリアス。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
