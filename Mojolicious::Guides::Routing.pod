@@ -1,66 +1,62 @@
 =encoding utf8
 
-[[Mojoliciousガイド|Home]]
-
-=head1 Mojolicious::Guides::Routing
-
 =head1 名前
 
-Mojolicious::Guides::Routing - ルーティング
+Mojolicious::Guides::Routing - ルーティングリクエスト
 
-=head1 概観
+=head1 概要
 
 このドキュメントはMojoliciousのルータ(router)のシンプルで楽しい入門と基本的なコンセプトを含んでいます。
 
-=head1 コンセプト
+=head1 概念
 
-すべてのMojolicious開発者が知っておくべき必需品
+すべての[[Mojolicious]]開発者が知るべき本質
 
 =head2 ディスパッチャ
 
-すべてのWebフレームワークの基盤は、到着したリクエストと適切なレスポンスを生成するコードを結びつける小さなブラックボックスです。
+すべてのWebフレームワークの基盤は、受信したリクエストを適切なレスポンスを生成するコードを結びつける小さなブラックボックスです。
 
-  GET /user/show/1 -> $c->render(text => 'Sebastian');
+  GET /user/show/1 -> $c->render(text => 'Daniel');
 
-このブラックボックスは普通ディスパッチャと呼ばれます。これらの接続を確立するため、いろいろな戦略を使う多くの実装がありますが、そのかなり多くはリクエストのパスと、いくつかの種類のレスポンスジェネレータを対応させることに基づいています。
+このブラックボックスは普通ディスパッチャと呼ばれます。これらの接続を確立するため、いろいろな戦略を使う多くの実装がありますが、その大部分はリクエストのパスとある種のレスポンスジェネレータとの対応付けが基盤になっています。
 
-  /user/show/2 -> $c->render(text => 'Daniel');
+  /user/show/2 -> $c->render(text => 'Isabell');
   /user/show/3 -> $c->render(text => 'Sara');
-  /user/show/4 -> $c->render(text => 'Baerbel');
-  /user/show/5 -> $c->render(text => 'Wolfgang');
+  /user/show/4 -> $c->render(text => 'Stefan');
+  /user/show/5 -> $c->render(text => 'Fynn');
 
-これらすべてのコネクションを静的なものにすることは可能ですが、少し非効率です。それでディスパッチ処理をより動的にするために、通常は正規表現が利用されます。
+これらすべてのコネクションを静的なものにすることは可能ですが、かなり非効率になります。このため、ディスパッチ処理をより動的にするために正規表現がよく利用されるわけです。
 
   qr!/user/show/(\d+)! -> $c->render(text => $users{$1});
 
-現代的なディスパッチャは、ほとんどすべてのHTTPを自由に扱うために、リクエストメソッド、ヘッダ(Host、User-Agent、Acceptなど)の、リクエストのパスよりもさらに多くの情報を利用することがあります。
+モダンなディスパッチャは、HTTPが持つ機能の大部を自前で用意していて、リクエストパスにくわえてC<Host>, C<User-Agent>, C<Accept>といったその他さまざまな変数を利用できます。
 
   GET /user/show/23 HTTP/1.1
-  Host: mojolicio.us
+  Host: mojolicious.org
   User-Agent: Mojolicious (Perl)
   Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
 
-=head2 ルーティング(routes)
+=head2 ルーティング(Routes)
 
-正規表現はとても強力である一方、見た目はあまりよくないですし、一般的に言って普通のパスのマッチングには行きすぎな面があります。
+正規表現はとても強力である一方、あまり読みやすいとは言えません。それに、一般的に通常のパスのマッチングにはオーバースペックなところがあります。
 
   qr!/user/show/(\d+)! -> $c->render(text => $users{$1});
 
-ここにルーティング(routes)があります。プレースホルダーによってパスを表すために徹底的にデザインされています。
+ここでルーティングが役立ちます。これは、プレースホルダーを使ってパスを表すために一からデザインされています。
 
   /user/show/:id -> $c->render(text => $users{$id});
 
-上記の例において、静的なパスとルーティングのたったひとつの違いは「:id」プレースホルダーです。一つ以上のプレースホルダーをルーティングの中のどこにでも置くことができます。
+上記の例において、静的なパスとルーティングの違いは「:id」プレースホルダーだけです。一つ以上のプレースホルダーをルーティングの中のどこにでも置くことができます。
 
   /user/:action/:id
 
-Mojoliciousのルータの基本的なコンセプトは、抽出されたプレースホルダーの値はハッシュに変換されるということです。
+Mojoliciousのルータの基本的コンセプトとして、抽出されたプレースホルダーの値はハッシュに変換されます。
 
   /user/show/23 -> /user/:action/:id -> {action => 'show', id => 23}
 
-このハッシュは基本的にすべてのMojoliciousアプリケーションの中心です。これについては後で学びます。内部的にはルーティングは正規表現にコンパイルされます。少しの経験でふたつの世界を乗り越えることができるでしょう。
+このハッシュは、ほとんどの場合ですべてのMojoliciousアプリケーションの中心になります。これについては後で学びます。内部では、ルーティングは正規表現にコンパイルされます。少し経験すれば両方のやり方の良いところがわかるでしょう。
 
-  /user/show/:id -> qr/(?-xism:^\/user\/show/([^\/.]+))/
+  /user/show/:id -> qr/(?-xism:^\/user\/show\/([^\/.]+))/
 
 パスの末尾のスラッシュは任意です。
 
@@ -68,16 +64,16 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
 =head2 可逆性
 
-正規表現に対するひとつのより大きなルーティングの利点は、簡単に元に戻すことができることです。抽出されたプレースホルダーはいつでもパスに戻すことができます。
+ルーティングが正規表現に対して優れている点のひとつは、ルーティングは簡単に元に戻すことができることです。抽出されたプレースホルダーはいつでもパスに戻すことができます。
 
   /sebastian -> /:name -> {name => 'sebastian'}
   {name => 'sebastian'} -> /:name -> /sebastian
 
-たとえ空の文字列であっても、すべてのプレースホルダーは名前を持ちます。
+たとえ空文字列であっても、すべてのプレースホルダーは名前を持ちます。
 
-=head2 標準的なプレースホルダー
+=head2 標準プレースホルダー
 
-標準的なプレースホルダーはプレースホルダーのもっとも簡単な形式で「/」と「.」を除くすべての文字にマッチします。
+標準プレースホルダーは、もっとも簡単なプレースホルダーです。コロンをプレフィックスに取り、C</>とC<.>を除くすべての文字にマッチします。正規表現のC<([^/.]+)>に似ています。
 
   /hello              -> /:name/hello -> undef
   /sebastian/23/hello -> /:name/hello -> undef
@@ -86,22 +82,23 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   /sebastian23/hello  -> /:name/hello -> {name => 'sebastian23'}
   /sebastian 23/hello -> /:name/hello -> {name => 'sebastian 23'}
 
-一般的なプレースホルダーは、周囲のテキストから区別するために、括弧「()」で囲むことができます。正規表現のC<([^/.]+)>に似ています。
+プレースホルダーは、C<E<lt>> と C<E<gt>> で囲むことによって周囲の文字列と区別できます。
 
-  /hello             -> /(:name)hello -> undef
-  /sebastian/23hello -> /(:name)hello -> undef
-  /sebastian.23hello -> /(:name)hello -> undef
-  /sebastianhello    -> /(:name)hello -> {name => 'sebastian'}
-  /sebastian23hello  -> /(:name)hello -> {name => 'sebastian23'}
-  /sebastian 23hello -> /(:name)hello -> {name => 'sebastian 23'}
+  /hello             -> /<:name>hello -> undef
+  /sebastian/23hello -> /<:name>hello -> undef
+  /sebastian.23hello -> /<:name>hello -> undef
+  /sebastianhello    -> /<:name>hello -> {name => 'sebastian'}
+  /sebastian23hello  -> /<:name>hello -> {name => 'sebastian23'}
+  /sebastian 23hello -> /<:name>hello -> {name => 'sebastian 23'}
 
-コロンのプレフィックスは、括弧で囲まれた一般的なプレースホルダーのための任意のものです。
+The colon prefix is optional for standard placeholders that are surrounded by
+C<E<lt>> and C<E<gt>>.
 
-  /i♥mojolicious -> /(one)♥(two) -> {one => 'i', two => 'mojolicious'}
+  /i♥mojolicious -> /<one>♥<two> -> {one => 'i', two => 'mojolicious'}
 
 =head2 リラックスプレースホルダー
 
-リラックスプレースホルダーは、上記のふたつのプレースホルダーに似ていますが、「/」を除いたすべての文字にマッチする点が異なります。正規表現のC<([^/]+)>に似ています。
+リラックスプレースホルダーは、上記のふたつのプレースホルダーに似ていますが、C</>を除いたすべての文字にマッチする点が異なります。正規表現のC<([^/]+)>に似ています。
 
   /hello              -> /#name/hello -> undef
   /sebastian/23/hello -> /#name/hello -> undef
@@ -110,16 +107,14 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   /sebastian23/hello  -> /#name/hello -> {name => 'sebastian23'}
   /sebastian 23/hello -> /#name/hello -> {name => 'sebastian 23'}
 
-特に拡張子のついたファイル名を手動でマッチングさせるときに、
-フォーマット検知を使うよりも、
-便利です。
+とくに拡張子付きのファイル名を手動でマッチングさせるときに、フォーマット検知を使うよりも便利です。
 
   /music/song.mp3 -> /music/#filename -> {filename => 'song.mp3'}
 
 =head2 ワイルドカードプレースホルダー
 
-ワイルドカードプレースホルダーは、ジェネリックプレースホルダーに似ていますが、
-「/」と「.」を含むすべてにマッチします。C<(.+)>
+ワイルドカードプレースホルダーは、先に紹介したふたつのプレースホルダーに似ていますが、
+アスタリスクをプレフィックスに取りC</>とC<.>を含むすべてにマッチします。正規表現のC<(.+)>に似ています。
 
   /hello              -> /*name/hello -> undef
   /sebastian/23/hello -> /*name/hello -> {name => 'sebastian/23'}
@@ -128,15 +123,17 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   /sebastian23/hello  -> /*name/hello -> {name => 'sebastian23'}
   /sebastian 23/hello -> /*name/hello -> {name => 'sebastian 23'}
 
+ファイルパスの全体に手動でマッチさせたいときに便利です。
+
+  /music/rock/song.mp3 -> /music/*filepath -> {filepath => 'rock/song.mp3'}
+
 =head1 基礎
 
 すべてのMojolicious開発者が知っておくべきもっとも一般的に利用される機能
 
-=head2 最小のルーティング
+=head2 最小限のルーティング
 
-[[Mojolicious]]のC<routes>属性はルーティング構造を生成するために
-使用することができるルーターを含みます。
-これらは定義された順番にマッチします。
+[[Mojolicious]]のC<routes>属性はルーティング構造を生成するために使用できるルーターを含みます。
 
   # アプリケーション
   package MyApp;
@@ -154,7 +151,7 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
   1;
 
-上記の例の最小のルーティングは、C<MyApp::Foo>というクラスをロードし、そのインスタンスを生成してC<welcome>メソッドを呼び出します。
+上記の最小のルーティングでは、C<MyApp::Controller::Foo>というクラスをロードし、そのインスタンスを生成してC<welcome>メソッドを呼び出しています。ルーティングは普通はアプリケーションクラスのC<startup>メソッドの中で設定されますが、すべての場所(たとえ実行中であっても)からアクセスできます。
 
   # コントローラー
   package MyApp::Controller::Foo;
@@ -170,33 +167,24 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
   1;
 
-ルーティングは普通はアプリケーションクラスのC<startup>メソッドの中で設定されますが、すべての場所(たとえ実行中であっても)からアクセスすることができます。
+すべてのルーティングは、定義されたのと同じ順序でマッチし、適切なルーティングが見つかるとすぐにマッチングが停止します。そのため、最も頻繁にアクセスされるルーティングを最初に宣言することで、ルーティングのパフォーマンスを向上させることができます。突然のトラフィックの急増をより適切に処理するために、ルーティングキャッシュも自動的に使用されます。
 
 =head2 ルーティングの行き先
 
-[[Mojolicious::Routes]]のC<route>メソッドで新しいルーティングを開始した後、
-[[Mojolicious::Routes]]のC<to>メソッドをチェーンして、行き先をハッシュ形式で与えることができます。
+[[Mojolicious::Routes::Route]]のC<get>メソッドで新しいルーティングを開始した後、
+[[Mojolicious::Routes::Route]]のC<to>メソッドをチェーンして、行き先をハッシュ形式で与えることができます。
 
-    # /welcome -> {controller => 'foo', action => 'welcome'}
-    $r->get('/welcome')->to(controller => 'foo', action => 'welcome');
+  # /welcome -> {controller => 'foo', action => 'welcome'}
+  $r->get('/welcome')->to(controller => 'foo', action => 'welcome');
 
-[[Mojolicious::Routes::Route]]のC<route>メソッドで、やってきたリクエストにルーティングがマッチすれば、
+[[Mojolicious::Routes::Route]]のC<route>メソッドで、受信したリクエストにルーティングがマッチすれば、
 [[Mojolicious::Routes::Route]]のC<to>メソッドを使ったハッシュの内容を使って
-レスポンスを生成するために適切なコードを見つけようとするでしょう。
+レスポンスを生成するために適切なコードを見つけようとします。
 
 =head2 HTTPメソッド
 
-ルーティングオブジェクトの[[Mojolicious::Routes::Route]]のC<via>メソッドを使えば、
-特別なHTTPメソッドのみを通過させることができます。
-
-[[Mojolicious::Routes::Route]]のC<post>のような
-ほとんど一般的なHTTPリクエストメソッドには、
-ショートカットがあります。
-もっとコントロールしたい場合は、
-[[Mojolicious::Routes::Route]]のC<any>
-を使えば、
-最初の引数として、任意のリクエストメソッドを
-配列のリファレンスで指定することができます。
+よく使われるほとんどのHTTPリクエストメソッドにはショートカットがあらかじめ用意されていて、そのひとつに[[Mojolicious::Routes::Route]]のC<post>があります。もっとコントロールしたい場合は、
+[[Mojolicious::Routes::Route]]のC<any>を使えば、第一引数に配列レファレンスを渡すことによって、任意のリクエストメソッドを指定できます。
 
   # PUT /hello  -> undef
   # GET /hello  -> {controller => 'foo', action => 'hello'}
@@ -209,22 +197,20 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
   $r->post('/hello')->to(controller => 'foo', action => 'hello');
 
   # GET|POST /bye  -> {controller => 'foo', action => 'bye'}
-  $r->any([qw(GET POST)] => '/bye')->to(controller => 'foo', action => 'bye');
+  $r->any(['GET', 'POST'] => '/bye')->to(controller => 'foo', action => 'bye');
 
   # * /whatever -> {controller => 'foo', action => 'whatever'}
   $r->any('/whatever')->to(controller => 'foo', action => 'whatever');
 
-ひとつの小さな例外として、HEADリクエストはGETリクエストと同じですが、
-たとえ存在しても、レスポンスにおいてコンテンツは送られません。
+ひとつの小さな例外として、HEADリクエストはGETリクエストと同じものとみなされますが、
+コンテンツはたとえ存在したとしてもレスポンスで送信されません。
 
   # GET /test  -> {controller => 'bar', action => 'test'}
   # HEAD /test -> {controller => 'bar', action => 'test'}
   $r->get('/test')->to(controller => 'bar', action => 'test');
 
-また、リクエストメソッドをオーバーライドするために、C<_method>クエリパラメーター
-を使用することもできます。
-これは、C<GET>とC<POST>だけをサポートするブラウザーのフォームのサブミットを行うときに
-とても便利です。
+C<_method>クエリパラメータを使用してリクエストメソッドをオーバーライドすることもできます。
+C<GET>とC<POST>のみをサポートするブラウザでフォームを送信するとき、これは非常に役に立ちます。
 
   # PUT  /stuff             -> {controller => 'baz', action => 'stuff'}
   # POST /stuff?_method=PUT -> {controller => 'baz', action => 'stuff'}
@@ -232,20 +218,20 @@ Mojoliciousのルータの基本的なコンセプトは、抽出されたプレ
 
 =head2 IRIs
 
-IRIsを透過的に扱うことができます。これはパスがアンエスケープされ、Perlの文字にデコードされることが保証されるということです。
+IRIsは透過的に扱うことができます。これは、パスがアンエスケープされ、Perlの文字にデコードされることが保証されるということです。
 
   # /&#9731; (unicode snowman) -> {controller => 'foo', action => 'snowman'}
   $r->route('/&#9731;')->to(controller => 'foo', action => 'snowman');
 
 =head2 スタッシュ
 
-ルーティングにマッチして生成されたハッシュは、実際の[[Mojolicious]]のリクエストサイクル全体の中心です。私たちはそれをスタッシュと呼び、レスポンスが生成されるまで存続します。
+生成されるマッチしたルーティングのハッシュは、実は[[Mojolicious]]のリクエストサイクル全体の中心です。私たちはそれをスタッシュと呼び、これはレスポンスが生成されるまで存続します。
 
   # /bye -> {controller => 'foo', action => 'bye', mymessage => 'Bye'}
   $r->get('/bye')
     ->to(controller => 'foo', action => 'bye', mymessage => 'Bye');
 
-C<controller>やC<action>などのスタッシュの値のいくつかは特別な意味を持ちますが、一般的にはレスポンスを生成するために必要などんなデータでも入れることができます。いったんディスパッチされれば、スタッシュのすべての内容をいつでも変更することができます。
+C<controller>やC<action>などのスタッシュの値のいくつかは特別な意味を持ちますが、一般的にはレスポンスを生成するために必要なデータをなんでも入れることができます。いったんディスパッチされれば、スタッシュのすべての内容はいつでも変更できます。
 
   sub bye {
     my $self = shift;
@@ -261,16 +247,15 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
 
 =head2 ネストされたルーティング
 
-重複するコードを取り除くために、ルーティングからの木構造を構築することも可能です。
-子を持つルーティングはそれ自身はマッチしません。それらのネストしたルーティング
-の実際の終端だけがマッチします。
+重複するコードを取り除くために、ルーティングから木構造を構築することも可能です。子を持つルーティングは自身にはマッチしません。それらのネストしたルーティング
+の実際のエンドポイントだけがマッチします。
 
   # /foo     -> undef
   # /foo/bar -> {controller => 'foo', action => 'bar'}
   my $foo = $r->any('/foo')->to(controller => 'foo');
   $foo->get('/bar')->to(action => 'bar');
 
-スタッシュは単にルーティングからルーティングに移動して、新しい値が古い値をオーバーライドします。
+スタッシュは単にルーティングからルーティングに受け継がれ、古い値は新しい値でオーバーライドされます。
 
   # /cats      -> {controller => 'cats', action => 'index'}
   # /cats/nyan -> {controller => 'cats', action => 'nyan'}
@@ -280,9 +265,11 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
   $cats->get('/nyan')->to(action => 'nyan');
   $cats->get('/lol');
 
+よく使うプレフィックスを設定することで、多くのルートを持つアプリケーションのルーティングパフォーマンスを大幅に向上させることができます。これは、プレフィックスが最初にマッチした場合にのみ子が試行されるためです。
+
 =head2 特別なスタッシュの値
 
-ディスパチャはスタッシュの中のC<controller>とC<action>の値を見るとき、ディスパッチするためにいつでもそれらをクラスとメソッドに変換しようとします。C<controller>の値は[[Mojo::Util]]のC<camelize>によってキャメライズされ、C<namespace>(デフォルトではアプリケーションクラス)が先頭に追加されます。C<action>の値はまったく変更されません。このため両方の値は大文字と小文字が区別されます。
+ディスパチャはスタッシュの中のC<controller>とC<action>の値を見るとき、いつでもそれらをディスパッチ先のクラスとメソッドに変換しようとします。C<controller>の値は[[Mojo::Util]]のC<camelize>によってC<snake_case>からC<CamelCase>に変換され、ひとつかそれ以上のネームスペースの後ろに追加されます。デフォルトで追加先となるのは、アプリケーションクラス（C<MyApp::Controller>）に基づくコントローラーネームスペースと素のアプリケーションクラス（C<MyApp>）です。これらのネームスペースが順番に検索されます。このため両方の値は大文字と小文字が区別されます。
 
   # アプリケーション
   package MyApp;
@@ -290,9 +277,6 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
 
   sub startup {
     my $self = shift;
-
-    # ルーター
-    my $r = $self->routes;
 
     # /bye -> MyApp::Controller::Foo->bye
     $self->routes->get('/bye')->to(controller => 'foo', action => 'bye');
@@ -308,36 +292,38 @@ C<controller>やC<action>などのスタッシュの値のいくつかは特別�
   sub bye {
     my $self = shift;
 
-    # Render response
+    # レスポンスの描画
     $self->render(text => 'Good bye.');
   }
 
   1;
 
-コントローラクラスは大きなプロジェクトでコードを体系化するのにぴったりです。より多くのディスパッチの戦略がありますが、コントローラはもっとも一般的に使用されるものなので、「controller#action」という形式の特別なショートカットが用意されています。
+コントローラクラスは大きなプロジェクトでコードを体系化するのにぴったりです。たくさんのディスパッチ戦略がありますが、コントローラはもっとも一般的に使用されるものなので、C<controller#action>という形式の専用ショートカットが用意されています。
 
   # /bye -> {controller => 'foo', action => 'bye', mymessage => 'Bye'}
   $r->get('/bye')->to('foo#bye', mymessage => 'Bye');
 
-C<->はキャメライゼーションの間に、C<::>に置き換えられます。
-これは複数レベルのC<controller>の階層を許可しています。
+C<->はキャメルケース化の際にC<::>へ置き換えられます。これによって複数の階層をC<controller>に持たせることができます。
 
   # / -> MyApp::Controller::Foo::Bar->hi
   $r->get('/')->to('Foo::Bar#hi');
 
-セキュリティ上の理由で、ディスパッチャーはいつも、
-ディスパッチを行う前に
-C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラスかどうかをチェックします。
+スネークケースの代わりに、C<controller>をキャメルケースで指定することもできます。
+
+  # / -> MyApp::Controller::Foo::Bar->hi
+  $r->get('/')->to('Foo::Bar#hi');
+
+セキュリティ上の理由から、ディスパッチャは常にC<controller>が本当に[[Mojolicous::Controller]]のサブクラスまたは[[Mojo]]であるかどうかをディスパッチ前に調べます。
 
 =head2 名前空間
 
-ときどきまったく異なる名前空間へとディスパッチしたいかもしれません。
+C<namespace>スタッシュ値を使って、子ルーティングを含んだルーティング全体のネームスペースを変えることができます。
 
   # /bye -> MyApp::MyController::Foo::Bar->bye
   $r->get('/bye')
     ->to(namespace => 'MyApp::MyController::Foo::Bar', action => 'bye');
 
-コントローラは可能であれば、いつでも名前空間を追加することができます。
+C<controller>は、常にC<snake_case>からC<CamelCase>に[[Mojo::Util]]のC<camelize>によって変換され、このC<namespace>の後ろに追加されます。
 
   # /bye -> MyApp::MyController::Foo::Bar->bye
   $r->get('/bye')->to('foo-bar#bye', namespace => 'MyApp::MyController');
@@ -345,8 +331,7 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
   # /hey -> MyApp::MyController::Foo::Bar->hey
   $r->get('/hey')->to('Foo::Bar#hey', namespace => 'MyApp::MyController');
 
-すべてのルーティングのためのデフォルトの名前空間を、
-[[Mojolicious::Routes]]のC<namespaces>属性を使って変更することもできます。
+ルーター属性[[Mojolicous::Routes]]のC<namespaces>を使用して、アプリケーション内のすべてのルーティングは、デフォルトの名前空間を変更することもできます。通常、デフォルトはアプリケーションクラス（C<MyApp::Controller>）および素のアプリケーションクラス（C<MyApp>）に基づく名前空間になります。
 
   $r->namespaces(['MyApp::MyController']);
 
@@ -359,8 +344,7 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
     $c->render(text => 'Good bye.');
   });
 
-[[Mojolicious::Lite]]と同じようにコールバックを直接渡すこともできます。
-これは通常はよりよく見えます。
+[[Mojolicious::Lite]]と同じようにコールバックを直接渡すこともできます。通常、こちらの方が見た目が良くなります。
 
   $r->get('/bye' => sub {
     my $c = shift;
@@ -369,21 +353,21 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
 
 =head2 名前つきルーティング
 
-ルーティングに名前をつければフレームワーク全体をとおして、多くの種類のヘルパー関数によって逆参照することができます。
-これらのほとんどは、内部的には[[Mojolicious::Controller]]のC<url_for>を頼りにしています。
+ルーティングに名前をつければフレームワーク全体をとおして、多くのメソッドとヘルパー関数から逆引きできるようになります。ほとんどの場合、この機能は内部的に[[Mojolicious::Controller]]のC<url_for>を頼りにしています。
 
   # /foo/marcus -> {controller => 'foo', action => 'bar', user => 'marcus'}
   $r->get('/foo/:user')->to('foo#bar')->name('baz');
 
-  # Generate URL "/foo/marcus" for route "baz" を生成
+  # URL "/foo/marcus" for route "baz" を生成
   my $url = $c->url_for('baz');
 
   # URL "/foo/jan" for route "baz" を生成
   my $url = $c->url_for('baz', user => 'jan');
 
   # URL "http://127.0.0.1:3000/foo/jan" for route "baz" を生成
+  my $url = $c->url_for('baz', user => 'jan')->to_abs;
 
-名前のないルーティングは自動的に生成された名前を割り当てられます。その名前は単純にルーティング名からワード文字(a-zA-Z0-9_)以外を取り除いたものになります。
+[[Mojolicous::Routes::Route]]のC<name>で名前をつけることができます。または、ルーターが自動的に名前を生成するようにします。これはノンワード文字を含まないルート自体と同じになりますが、カスタム名の方が優先されます。
 
   # /foo/bar ("foobar")
   $r->get('/foo/bar')->to('test#stuff');
@@ -391,14 +375,14 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
   # URL "/foo/bar"を生成
   my $url = $c->url_for('foobar');
 
-現在のルーティングを言及するために、予約語のC<current>を使うか、何も名前を指定しないことができます。
+現在のルーティングを参照するためには、予約語のC<current>を使うか、名前の指定を省きます。
 
   # Generate URL for current route
   $self->url_for('current');
   $self->url_for;
 
 [[Mojolicious::Plugin::DefaultHelpers]]のC<current_route>で
-現在のルーティング名をチェックあるいは取得することができます。
+現在のルーティング名をチェックあるいは取得できます。
 
   # 現在のルーティング名
   my $name = $c->current_route;
@@ -406,15 +390,15 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
   # 複数のルーティングで共有されるコードにおいてルーティング名をチェック
   $c->stash(button => 'green') if $c->current_route('login');
 
-=head2 オプショナルなプレースホルダー
+=head2 プレースホルダーのオプション
 
-抽出されたプレースホルダーの値は古いスタッシュの値が存在していれば単に再定義されます。
+抽出されたプレースホルダーの値は、古いスタッシュの値が存在していればそれを上書きします。
 
   # /bye -> {controller => 'foo', action => 'bar', mymessage => 'bye'}
   # /hey -> {controller => 'foo', action => 'bar', mymessage => 'hey'}
   $r->get('/:mymessage')->to('foo#bar', mymessage => 'hi');
 
-さらにもうひとつの興味深い効果として、プレースホルダーは、もし同じ名前のスタッシュの値がすでに存在していれば、自動的にオプショナルになります。正規表現C<([^/.]+)?>に似ています。
+さらにもうひとつの興味深い効果として、プレースホルダーは、同じ名前のスタッシュの値がすでに存在していれば、自動的にオプショナルになります。これは正規表現C<([^/.]+)?>に似ています。
 
   # / -> {controller => 'foo', action => 'bar', mymessage => 'hi'}
   $r->get('/:mymessage')->to('foo#bar', mymessage => 'hi');
@@ -431,34 +415,23 @@ C<controller>が[[Mojolicious::Controller]]あるいは[[Mojo]]のサブクラ�
   # /users/list -> {controller => 'users', action => 'list'}
   $r->get('/:controller/:action')->to('foo#bar');
 
-C<controller>やC<action>などの特別なスタッシュの値もまたプレースホルダーとなりえます。これによってきわめて柔軟なルーティングの構築が可能になります。
-これは開発の間は特にとても便利ですが、
-すべてのコントローラーメソッドがルーティングになる可能性
-があるので、注意深く利用すべきです。
-アンダースコアで始まるこれらのメソッドと同じように、すべての大文字のメソッドは
-自動的にルーターから隠されます。
-追加的に隠すために[[Mojolicious::Routes]]のC<hide>を使うこともできます。
+C<controller>やC<action>などの特別なスタッシュの値もまたプレースホルダーとなりえます。これによってきわめて柔軟なルーティングの構築が可能になります。これは開発の間は特にとても便利ですが、すべてのコントローラーメソッドがルーティングになる可能性があるので、注意深く利用すべきです。アンダースコアで始まるこれらのメソッドと同じように、すべての大文字のメソッドは自動的にルーターから隠されます。隠す対象を追加するためには[[Mojolicious::Routes]]のC<hide>を使うこともできます。
 
-  # すべてのコントローラーで「create」メソッドを隠す
+  # すべてのコントローラーでC<create>メソッドを隠す
   $r->hide('create');
 
-[[Mojolicious::Controller]]のすべての属性とメソッドでは、
-これはすでに行われています。
+[[Mojolicious::Controller]]のすべての属性とメソッドでは、これがすでに行われています。
 
-=head2 より制約的なプレースホルダー
+=head2 制約的なプレースホルダー
 
-よりプレースホルダーを制約する簡単な方法がもうひとつあります。
-可能な値をリストにするだけです。これは正規表現C<(bender|leela)>に似ています。
+プレースホルダーにより多くの制約を加えるには、選択リストを使うのが簡単です。候補となる値のリストを作るだけでOKです。これは正規表現C<(bender|leela)>に似ています。
 
   # /fry    -> undef
   # /bender -> {controller => 'foo', action => 'bar', name => 'bender'}
   # /leela  -> {controller => 'foo', action => 'bar', name => 'leela'}
-  $r->get('/:name' => [name => [qw(bender leela)]])->to('foo#bar');
+  $r->get('/:name' => [name => ['bender', 'leela']])->to('foo#bar');
 
-必要があればプレースホルダーの正規表現を調節することができます。
-<^>とC<$>を使ったりグループC<(...)>のキャプチャは行わないでください。
-プレースホルダーは内部の大きな正規表現の一部だからです。
-けれどもC<(?:...)>は大丈夫。
+必要であればプレースホルダーの正規表現を調節できます。ただし、C<^>とC<$>を使うことや、グループC<(...)>のキャプチャは避けてください。これは、プレースホルダーが内部の大きな正規表現の一部だからです。けれどもキャプチャしないC<(?:...)>は使っても大丈夫です。
 
   # /23   -> {controller => 'foo', action => 'bar', number => 23}
   # /test -> undef
@@ -468,42 +441,76 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   # /test -> {controller => 'foo', action => 'bar', name => 'test'}
   $r->get('/:name' => [name => qr/[a-zA-Z]+/])->to('foo#bar');
 
-このようにして読みやすいルーティングと生の正規表現の力を簡単に得ることができます。
+このようにして読みやすいルーティングと正規表現の素の力を簡単に得ることができます。
 
-=head2 アンダー
+=head2 プレースホルダーの種類
 
-[[Mojolicious::Routes::Route]]のC<under>メソッドで作られたブリッジのルーティングは
-複数のネストされたルーティングで共有されるコードとして利用されます。
-通常のネストされたルーティングとは異なるので、
-それらがマッチしたときに追加的なディスパッチサイクルをもたらします。
+また、制限的なプレースホルダを使用するルーティングが複数ある場合は、それらを[[Mojolicious::Routes]]のC<add_type>でプレースホルダ型に変えることもできます。
+
+  # リストを使った型
+  $r->add_type(futurama_name => ['bender', 'leela']);
+
+  # /fry    -> undef
+  # /bender -> {controller => 'foo', action => 'bar', name => 'bender'}
+  # /leela  -> {controller => 'foo', action => 'bar', name => 'leela'}
+  $r->get('/<name:futurama_name>')->to('foo#bar');
+
+プレースホルダ型は制限的なプレースホルダと同じように機能します。それらはC<E<lt>プレースホルダー:typeE<gt>>表記で再利用できます。
+
+  ＃ 正規表現を適応させる型
+  $r->add_type(upper => qr/[A-Z]+/);
+
+  # /user/ROOT -> {controller => 'users', action => 'show', name => 'ROOT'}
+  # /user/root -> undef
+  # /user/23   -> undef
+  $r->get('/user/<name:upper>')->to('users#show');
+
+C<num>のようないくつかの型は非常に一般的に使われているので、デフォルトで利用可能です。
+
+  # /article/12   -> {controller => 'article', action => 'show', id => 12}
+  # /article/test -> undef
+  $r->get('/article/<id:num>')->to('articles#show');
+
+利用可能なプレースホルダタイプの全リストについては[[Mojolicious::Routes]]のC<TYPES>も見てください 。
+
+=head2 内観
+
+利用可能なすべてルーティングを名前と背後の正規表現と一緒に列挙するには、コマンドラインから[[Mojolicious::Command::routes]]のコマンドが利用できます。
+
+  $ ./myapp.pl routes -v
+  /foo/:name  ....  POST  fooname  ^/foo/([^/.]+)/?(?:\.([^/]+))?$
+  /bar        ..U.  *     bar      ^/bar
+    +/baz     ...W  GET   baz      ^/baz(?:\.([^/]+)$)?
+  /yada       ....  *     yada     ^/yada(?:\.([^/]+)$)?
+
+=head2 アンダー (Under)
+
+複数階層にネストしたルーティングのコードを共有するには、[[Mojolicious::Routes::Route]]のC<under>メソッドが利用できます。通常のネストしたルーティングとは異なり、この方法で生成されたルーティングはそれぞれが中間目的地を持ち、マッチしたときに追加のディスパッチサイクルが開始します。
 
   # /foo     -> undef
   # /foo/bar -> {controller => 'foo', action => 'baz'}
   #             {controller => 'foo', action => 'bar'}
   my $foo = $r->under('/foo')->to('foo#baz');
-  $foo->get('/bar')->to('#bar');
+  $foo->get('/bar')->to('#bar');実際のブリッジのコードは真の値を返す必要があります。
 
-実際のブリッジのコードは真の値を返す必要があります。そうでなければ、ディスパッチのチェーンは壊れます。このためにブリッジは認証のためのとても強力なツールになっています。
+ブリッジのコードは真の値を返す必要があります。そうでなければ、ディスパッチのチェーンは壊れます。このためにブリッジは認証のためのとても強力なツールになっています。
 
   # /blackjack -> {cb => sub {...}}
   #               {controller => 'hideout', action => 'blackjack'}
   my $auth = $r->under('/' => sub {
     my $c = shift;
 
-    # 認証された
+    # 認証済み
     return 1 if $c->req->headers->header('X-Bender');
 
-    # 認証されなかった
-    $c->render(text => "You're not Bender.");
+    # 未認証
+    $c->render(text => "You're not Bender.", status => 401);
     return undef;
   });
   $auth->get('/blackjack')->to('hideout#blackjack');
 
 壊れたディスパッチチェーンは
-[[Mojolicious::Controller]]のC<continue>メソッドを呼び出すことによって、
-続けることができます。
-これによって、たとえば、ノンブロッキング処理を次のディスパッチサイクルに到達する前に
-終了することができます。
+[[Mojolicious::Plugin::DefaultHelpers]]のC<continue>メソッドを呼び出すことによって続けることができます。これによって、たとえば、ノンブロッキング処理を次のディスパッチサイクルに到達する前に終了させることができます。
 
   my $maybe = $r->under('/maybe' => sub {
     my $c = shift;
@@ -511,10 +518,10 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
     # 3秒まって、50%の確率で継続する
     Mojo::IOLoop->timer(3 => sub {
 
-      # Loser
+      # 負け
       return $c->render(text => 'No luck.') unless int rand 2;
 
-      # Winner
+      # 勝ち
       $c->continue;
     });
 
@@ -522,33 +529,36 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
   });
   $maybe->get('/')->to('maybe#winner');
 
+フォーマットルーティングの末尾にあるC<.html>やC<.txt>などのファイルの拡張子は自動的に検知されスタッシュのC<format>に保存されます。もう少し強力にするには、L<Mojolicious::Controller>のC<match> で前後の目的地を詳しく調べてください。 
+
+  # 4回目のディスパッチサイクルのアクション
+  my $action = $c->match->stack->[3]{action};
+
 =head2 フォーマット
 
-ルーティングの末尾にあるC<.html>やC<.txt>などのファイルの拡張子は自動的に検知されスタッシュのC<format>に保存されます。
+ルートの終わりにあるC<.html>やC<.txt>のようなファイル拡張子は自動的に検出され、C<format>スタッシュ値に格納されます。
 
   # /foo      -> {controller => 'foo', action => 'bar'}
   # /foo.html -> {controller => 'foo', action => 'bar', format => 'html'}
   # /foo.txt  -> {controller => 'foo', action => 'bar', format => 'txt'}
   $r->get('/foo')->to('foo#bar');
 
-たとえばこれによって異なるフォーマットの複数のテンプレートで、同じアクションのコードを共有することができます。
-制約的なプレースホルダーは許可されたフォーマットを制限するのに利用されます。
+これにより、たとえば、異なるフォーマットの複数のテンプレートが同じアクションコードを共有できます。制限付きプレースホルダを使用して、許可されるフォーマットを制限することもできます。
 
   # /foo.txt -> undef
-  $r->get('/foo' => [format => [qw(rss xml)]])->to('foo#bar');
-
-制約的なプレースホルダーもまた、フォーマットの検知に利用することができます。
-
   # /foo.rss -> {controller => 'foo', action => 'bar', format => 'rss'}
   # /foo.xml -> {controller => 'foo', action => 'bar', format => 'xml'}
-  # /foo.txt -> undef
-  $r->route('/foo', format => [qw(rss xml)])
-    ->to(controller => 'foo', action => 'bar');
+  $r->get('/foo' => [format => ['rss', 'xml']])->to('foo#bar');
 
-あるいは、特別な種類の制限プレースホルダーを使って、
-フォーマットの検知を無効にすることができます。
-これはネストされたルーティングに受け継がれ、
-選択的に再度有効にすることができます。
+C<format>値はL<Mojolicious::Controller>のC<url_for> にも渡すことができます。
+
+  # /foo/bar.txt -> {controller => 'foo', action => 'bar', format => 'txt'}
+  $r->get('/foo/:action')->to('foo#')->name('baz');
+
+  # Generate URL "/foo/bar.txt" for route "baz"
+  my $url = $c->url_for('baz', action => 'bar', format => 'txt');
+
+あるいは、ネストしたルートによって継承される特別な種類の制限的なプレースホルダを使用してフォーマット検出を無効にしてから、必要に応じて再度有効にすることもできます。
 
   # /foo      -> {controller => 'foo', action => 'bar'}
   # /foo.html -> undef
@@ -556,15 +566,17 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
   # /foo      -> {controller => 'foo', action => 'bar'}
   # /foo.html -> undef
+  # /foo.html -> undef
   # /baz      -> undef
-  # /baz.txt  -> {controller => 'bar', action => 'baz', format => 'txt'}
-  # /baz.html -> {controller => 'bar', action => 'baz', format => 'html'}
+  # /baz.html -> {controller => 'baz', action => 'yada', format => 'html'}
   # /baz.xml  -> undef
+  my $inactive = $r->under([format => 0]);
+  $inactive->get('/foo')->to('foo#bar');
+  $inactive->get('/baz' => [format => ['txt', 'html']])->to('baz#yada');
 
 =head2 WebSocket
 
-[[Mojolicious::Routes::Route]]のC<websocket>メソッドを使ってWebSocketハンドシェイクへアクセスを制限することができます。
-これは追加の情報がついた普通のGETリクエストです。
+[[Mojolicious::Routes::Route]]のC<websocket>メソッドを使ってWebSocketハンドシェイクへのアクセスを制限できます。WebSocketハンドシェイクとは、普通のGETリクエストに追加の情報がついたものです。
 
   # /echo (WebSocket handshake)
   $r->websocket('/echo')->to('foo#echo');
@@ -584,12 +596,11 @@ C<controller>やC<action>などの特別なスタッシュの値もまたプレ�
 
   1;
 
-WebSocketハンドシェイクリクエストに、C<101>レスポンスで応答したときに、コネクションは確立されます。
-これは[[Mojolicious::Controller]]のC<on>でイベントを購読したとき、また[[Mojolicious::Controller]]
-のC<send>でメッセージを送ったときにも、自動的に行われます。
+WebSocketハンドシェイクリクエストに、C<101>レスポンスで応答したときに、コネクションは確立されます。このレスポンスは、[[Mojolicious::Controller]]のC<on>でイベントを定期受信したとき、また[[Mojolicious::Controller]]
+のC<send>でメッセージを送ったときに、自動的に発生します。
 
   GET /echo HTTP/1.1
-  Host: mojolicio.us
+  Host: mojolicious.org
   User-Agent: Mojolicious (Perl)
   Connection: Upgrade
   Upgrade: websocket
@@ -607,8 +618,8 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 
 定義された順番でルートはマッチするので、
 オプショナルなワイルドカードプレースホルダーによって、
-最後のルートにおいてマッチしない、
-すべてのリクエストをキャッチすることができます。
+最後のルートにおいてマッチしなかった
+すべてのリクエストをキャッチできます。
 
   # * /*
   $r->any('/*whatever' => {whatever => ''} => sub {
@@ -617,18 +628,30 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
     $c->render(text => "/$whatever did not match.", status => 404);
   });
 
+=head2 条件
+
+L<Mojolicious::Plugin::HeaderCondition>のC<headers>、C<agent>、C<host>メソッドなどは、L<Mojolicious::Routes::Route>のC<over>メソッドを使って任意のルーティングに適用できます。これによって、さらに強力なルートを構成できるようになります。
+
+  # / (Origin: http://perl.org)
+  $r->get('/')->over(headers => {Origin => qr/perl\.org/})->to('foo#bar');
+
+  # / (Firefox)
+  $r->get('/')->over(agent => qr/Firefox/)->to('browser-test#firefox');
+
+  # / (Internet Explorer)
+  $r->get('/')->over(agent => qr/Internet Explorer/)->to('browser-test#ie');
+
+  # http://mojolicious.org/perldoc
+  $r->get('/perldoc')->over(host => 'mojolicious.org')->to('perldoc#index');
+
+ルーティングキャッシュは通常、繰り返しのリクエストを高速化しますが、条件は複雑すぎるため、パフォーマンスが低下する可能性があります。
+
 =head2 フック
 
-ルーティングシステムの外でフックを実行し、
-すべてのリクエストで共有することによって、
-[[Mojolicious]]を拡張することができます。
-プラグインにとって特に強力なツールになります。
 フックはルーティングシステムの外側で実行され、
 [[Mojolicious]]のC<hook>を使って、
 すべてのリクエストでコードを共有することによって
-フレームワーク自体を拡張
-することを可能にします。
-これはプラグインのためのとても強力なツールです。
+フレームワーク自体を拡張することを可能にします。これはプラグインのためのとても強力なツールです。
 
   # アプリケーション
   package MyApp;
@@ -644,7 +667,7 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
         if $c->req->url->path->contains('/test');
     });
 
-    # 上のフックがレスポンスを描画すれば、これには到達しない。
+    # 上のフックがレスポンスを描画すれば、ここには到達しない。
     my $r = $self->routes;
     $r->get('/welcome')->to('foo#welcome');
     $r->post('/bye')->to('foo#bye');
@@ -661,14 +684,14 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
   });
 
   # デフォルトヘッダを削除
-  $app->hook(after_dispatch => sub {
+  $self->hook(after_dispatch => sub {
     my $c = shift;
     $c->res->headers->remove('Server');
   });
 
-リクエストのプリプロセッシングにおいて同じことをする。
+リクエストの前処理において同じことをする。
 
-  # リクエストヘッダーに基づいたテンプレートバリアントを選択
+  # リクエストヘッダーに基づいてテンプレートバリアントを選択
   $app->hook(before_dispatch => sub {
     my $c = shift;
     return unless my $agent = $c->req->headers->user_agent;
@@ -683,7 +706,7 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
     return unless my $e = $c->stash('exception');
     $c->ua->post('https://example.com/bugs' => form => {exception => $e});
   });
-  
+
 コアの機能の多くを拡張することも可能です。
 
   # コントローラーオブジェクトをアクションの中で$_で利用できるようにする
@@ -698,18 +721,8 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
     my ($next, $c, $action, $last) = @_;
     return $c->$action($c->current_route);
   });
-  
-フックのすべてのリストについは[[Mojolicious]]のC<hook>をご覧ください。
 
-=head2 内観
-
-すべての利用可能なルーティングとその実体である正規表現を列挙するために、コマンドラインから[[Mojolicious::Command::routes]]のコマンドが利用できます。
-
-  $ ./myapp.pl routes -v
-  /foo/:name  ....  POST  fooname  ^/foo/([^/\.]+))(?:\.([^/]+)$)?
-  /bar        B...  *     bar      ^/bar
-    +/baz     ...W  GET   baz      ^/baz(?:\.([^/]+)$)?
-  /yada       ....  *     yada     ^/yada(?:\.([^/]+)$)?
+すべてのフックの一覧は [[Mojolicious]]のC<HOOKS>を見てください。
 
 =head1 発展
 
@@ -717,9 +730,7 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 
 =head2 ショートカット
 
-ルーティングの生成をより表現豊かにするために、
-[[Mojolicious::Routes]]のC<add_shortcut>で
-ショートカットを追加することもできます。
+ルート生成の表現力を高めるためには[[Mojolicious::Routes]]のC<add_shortcut>を使って独自のショートカットを加えることができます。
 
   # 簡単な"resource"ショートカット
   $r->add_shortcut(resource => sub {
@@ -731,10 +742,10 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
     # リソースのリストの描画
     $resource->get->to('#index')->name($name);
 
-    # 新しいリソースを作成するために、フォームを描画する("store"によってサブミット)
+    # 新しいリソースを作成するために、フォームを描画する("store"へのサブミット)
     $resource->get('/create')->to('#create')->name("create_$name");
 
-    # 新しく作成されたリソースを保存する ("create"によってサブミット)
+    # 新しく作成したリソースを保存する ("create"によってサブミット)
     $resource->post->to('#store')->name("store_$name");
 
     # 特別なリソースを描画する
@@ -743,7 +754,7 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
     # リソースを編集するためにフォームを描画する ("update"へのサブミット)
     $resource->get('/:id/edit')->to('#edit')->name("edit_$name");
 
-    # リソースをアップデートする("edit"によるサブミット)
+    # リソースをアップデートする("edit"によってサブミット)
     $resource->put('/:id')->to('#update')->name("update_$name");
 
     # リソースを削除する
@@ -761,57 +772,68 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
   # DELETE /users/23   -> {controller => 'users', action => 'remove', id => 23}
   $r->resource('users');
 
-ショートカットはルーティングでも、ブリッジでも、さらに両方でも、なんにでもなります。
-危険な情報にならないように気をつけてください。
-
 =head2 ルーティングのリアレンジ
 
-最初のリクエストが処理されるまでは、すべてのルーティングは、
+アプリケーションが立ち上げってから最初のリクエストが処理されるまでは、すべてのルーティングは、
 [[Mojolicious::Routes::Route]]のC<add_child>や
 [[Mojolicious::Routes::Route]]のC<remove>などによって
-移動させたり、削除することができます。
-特にプラグインによって生成されたリアレンジされたルーティングにとって、
-これはとても便利でしょう。
+移動させたり、削除できます。
 
   # GET /example/show -> {controller => 'example', action => 'show'}
   my $show = $r->get('/show')->to('example#show');
   $r->any('/example')->add_child($show);
 
-  # Nothing
+  # なし
   $r->get('/secrets/show')->to('secrets#show')->name('show_secrets');
   $r->find('show_secrets')->remove;
 
-名前によってルーティングを探すために、
-[[Mojolicious::Routes::Route]]のC<find>を使うことができます。
+特にプラグインによって生成されたルーティングを再構成するためにとても便利でしょう。
+[[Mojolicious::Routes::Route]]のC<find>を使って名前によってルーティングを探すことができます。
 
-=head2 条件
+  # GET /example/test -> {controller => 'example', action => 'test'}
+  $r->get('/something/else')->to('something#else')->name('test');
+  my $test = $r->find('test');
+  $test->pattern->parse('/example/test');
+  $test->pattern->defaults({controller => 'example', action => 'test'});
 
-時々もう少しの力が必要になるかもしれません。たとえば複数のルーティングでC<User-Agent>ヘッダをチェックしたりする場合です。こういうときは条件の出番です。これは基本的にルータのプラグインで、ルーティングがマッチしたときは、
-真を返す必要があります。
+さらにルーティングパターンと目的地は、[[Mojolicious::Routes::Pattern]]のC<parse>や
+[[Mojolicious::Routes::Pattern]]のC<defaults>を使ってまだ変更できます。
 
-  # 簡単な"User-Agent"の条件
-  $r->add_condition(
-    agent => sub {
-      my ($r, $c, $captures, $pattern) = @_;
+=head2 条件の追加
 
-      # ユーザーが満たす正規表現
-      return unless $pattern && ref $pattern eq 'Regexp';
+独自の条件を[[Mojolicious::Routes]]のC<add_condition>を使って追加できます。すべての条件は基本的には、新しいリクエストが到着するたびに実行されるルータープラグインです。条件は、
+ルーティングとマッチしたときに真を返す必要があります。
 
-      # "User-Agent"ヘッダーがマッチすれば、成功して真を返す
-      my $agent = $c->req->headers->user_agent;
-      return 1 if $agent && $agent =~ $pattern;
+  # ランダムでルーティングにマッチする条件
+  $r->add_condition(random => sub {
+    my ($route, $c, $captures, $num) = @_;
 
-      # 失敗
-      return;
+    # 負け
+    return undef if int rand $num;
+
+    # 勝ち
+    return 1;
+  });
+
+  # /maybe（25% の確率）
+  $r->get('/maybe')->over(random => 4)->to('foo#bar');
+
+必要なリクエスト情報を使う
+
+  # クエリパラメーターをチェックする条件（モックウェブサービスに便利）
+  $r->add_condition(query => sub {
+    my ($route, $c, $captures, $hash) = @_;
+
+    for my $key (keys %$hash) {
+      my $param = $c->req->url->query->param($key);
+      return undef unless defined $param && $param eq $hash->{$key};
     }
-  );
 
-  # /firefox_only (Firefox) -> {controller => 'foo', action => 'bar'}
-  $r->route('/firefox_only')->over(agent => qr/Firefox/)
-    ->to(controller => 'foo', action => 'bar');
+    return 1;
+  });
 
-[[Mojolicious::Routes::Route]]のC<add_condition>メソッドはルータに新しい条件を登録します。
-一方[[Mojolicious::Routes::Route]]のC<over>は実際にそれをルーティングに適用します。
+  # /hello?to=world&test=1
+  $r->get('/hello')->over(query => {test => 1, to => 'world'})->to('foo#bar');
 
 =head2 条件プラグイン
 
@@ -826,23 +848,21 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
   sub register {
     my ($self, $app) = @_;
 
-    # "werewolf"条件を追加
-    $app->routes->add_condition(
-      werewolf => sub {
-        my ($r, $c, $captures, $days) = @_;
+    # “おおかみ男（werewolf）”条件を追加
+    $app->routes->add_condition(werewolf => sub {
+      my ($r, $c, $captures, $days) = @_;
 
-        # Keep the werewolfs out!
-        return if abs(14 - (phase(time))[2]) > ($days / 2);
+      # おおかみ男を入れるな！
+      return if abs(14 - (phase(time))[2]) > ($days / 2);
 
-        # It's ok, no werewolf
-        return 1;
-      }
-    );
+      # 大丈夫だ、おおかみ男ではない
+      return 1;
+    });
   }
 
   1;
 
-プラグインをロードして、すべてのアプリケーションでコンディションを使うことができます。
+プラグインをロードして、すべてのアプリケーションで条件を使うことができます。
 
   # アプリケーション
   package MyApp;
@@ -851,27 +871,23 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
   sub startup {
     my $self = shift;
 
-    # Plugin
+    # プラグイン
     $self->plugin('WerewolfCondition');
 
-    # Routes
-    my $r = $self->routes;
-
-    # /hideout (keep them out for 4 days after full moon)
-    $r->route('/hideout')->over(werewolf => 4)
+    # /hideout（満月から4日間は中に入れない）
+    $self->routes->get('/hideout')->over(werewolf => 4)
       ->to(controller => 'foo', action => 'bar');
   }
 
   1;
 
-=head2 マウントアプリケーション
+=head2 アプリケーションのマウント
 
-完全な自分を含んだアプリケーションをあるドメインあるいはプレフィックス(もしくは両方)の下にマウントするのに、
-[[Mojolicious::Plugin::Mount]]を利用することができます。
+完全な自分を含んだアプリケーションをあるドメインあるいはプレフィックス(もしくは両方)の下にマウントするのに、[[Mojolicious::Plugin::Mount]]を利用できます。
 
   use Mojolicious::Lite;
 
-  # 「/prefix」の下に完全なアプリケーションをマウント
+  # C</prefix>の下に完全なアプリケーションをマウント
   plugin Mount => {'/prefix' => '/home/sri/myapp.pl'};
 
   # サブドメインでアプリケーションをマウント
@@ -884,44 +900,46 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
 
 =head2 埋め込みアプリケーション
 
-コントローラの代わりに、アプリケーション全体を簡単に埋め込むことができます。これによって、たとえば[[Mojolicious]]のコントローラの中で、[[Mojolicious::Lite]]のドメイン固有言語を使用することができます。
+コントローラの代わりに、アプリケーション全体を簡単に埋め込むことができます。これによって、たとえば、[[Mojolicious]]のコントローラの中で、[[Mojolicious::Lite]]のドメイン固有言語を使用できるようになります。
 
   # コントローラー
   package MyApp::Controller::Bar;
   use Mojolicious::Lite;
 
   # /hello
-  get '/hello' => sub {
+  # "hello.html.ep"というテンプレートを描画
     my $c    = shift;
-    my $name = $c->param('name');
+    my $name = $c->param('name') || '';
     $c->render(text => "Hello $name.");
   };
 
   1;
 
-[[Mojolicious::Routes::Route]]のC<to>ととてもよくにている[[Mojolicious::Routes::Route]]のC<detour>を使えば、
-埋め込みのアプリケーションの中で、部分的にマッチするルーティングと残りのパスを使用する記述を行うことができます。
+[[Mojolicious::Routes::Route]]のC<to>にとてもよく似ている[[Mojolicious::Routes::Route]]のC<detour>を使えば、
+埋め込みのアプリケーションの中で、ルーティングを部分的にマッチさせ、残ったパスだけを使用できます。ベースパスはC<path>スタッシュ値として引き渡されます。
 
   # /foo/*
   $r->any('/foo')->detour('bar#', name => 'Mojo');
 
-最小の埋め込み可能なアプリケーションは、[[Mojo]]のサブクラスで[[Mojolicious::Controller]]オブジェクトを受け入れるためのC<handler>メソッドだけを持つクラスです。
+最小の埋め込みアプリケーションは、[[Mojolicious::Controller]]オブジェクトを受け入れるためのC<handler>メソッドを持つ、ただの[[Mojo]]のサブクラスです。
 
   package MyApp::Controller::Bar;
-  use Mojo::Base 'Mojo';
+  use Mojo::Base 'Mojolicious';
 
   sub handler {
     my ($self, $c) = @_;
     $c->res->code(200);
-    my $name = $c->param('name');
+    my $name = $c->param('name') || '';
     $c->res->body("Hello $name.");
   }
 
   1;
 
+ホストアプリケーションはスタッシュを通して組み込みアプリケーションとほとんど情報を共有しません。そのため、[[Mojolicious :: Controller]]のC<url_for>で問題が発生する可能性があるため、現在組み込みアプリケーションに至るルーティングにおいてルーティングプレースホルダーを使用することはできません。
+
 =head2 アプリケーションプラグイン
 
-[[Mojolicious]]アプリケーションを埋め込むのは簡単ですが、自身を含めた再利用可能なプラグインとしてすべてをパッケージ化すればより簡単です。
+再利用可能なプラグインとしてアプリケーションをパッケージ化することだってできます。
 
   # プラグイン
   package Mojolicious::Plugin::MyEmbeddedApp;
@@ -940,11 +958,11 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
   get '/bar' => 'bar';
 
   1;
-  __DATA__
+  __DATA__;
   @@ bar.html.ep
   Hello World!
 
-スタッシュのC<app>の値はすでにインスタンス化されたアプリケーションのために利用されます。単にプラグインをロードするだけです。
+スタッシュのC<app>の値は、すでにインスタンス化されたアプリケーションで利用できます。単にプラグインをロードするだけです。
 
   # アプリケーション
   package MyApp;
@@ -953,22 +971,20 @@ WebSocketハンドシェイクリクエストに、C<101>レスポンスで応�
   sub startup {
     my $self = shift;
 
-    # Plugin
+    # プラグイン
     $self->plugin('MyEmbeddedApp');
   }
 
   1;
 
-=head2 より学ぶには
+=head1 より学ぶには
 
-[[Mojolicious::Guides]]を学び続けてください。またL<Mojolicious wiki|http://github.com/kraih/mojo/wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
+さあ、[[Mojolicious::Guides]] を続けるか、[[Mojolicious wiki|http://github.com/mojolicious/mojo/wiki]]を見てみましょう。多くの著者がドキュメントやサンプルをたくさん書いています。
 
 =head1 サポート
 
-ドキュメントに答えが見つからなくって質問があるときは、
-L<メーリングリスト|http://groups.google.com/group/mojolicious>か
-公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
-
-(Mojolicious 6.05を反映)
+このドキュメントでわからない部分があれば、
+[[mailing list|http://groups.google.com/group/mojolicious]] かC<irc.freenode.net> (L<chat
+now!|https://kiwiirc.com/nextclient/#irc://irc.freenode.net/mojo?nick=guest-?>)の公式IRCチャンネル C<#mojo> まで気軽に質問してください。
 
 =cut
