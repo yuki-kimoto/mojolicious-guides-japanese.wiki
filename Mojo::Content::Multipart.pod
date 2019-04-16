@@ -35,6 +35,7 @@ HTTP 1.1マルチパートコンテンツのための
 
   $multi->on(part => sub {
     my ($multi, $single) = @_;
+    ...
   });
 
 新らしい[[Mojo::Content::Single]]の部分が開始するときに、発行されます。
@@ -53,7 +54,7 @@ HTTP 1.1マルチパートコンテンツのための
 =head2 parts
 
   my $parts = $multi->parts;
-  $multi    = $multi->parts([]);
+  $multi    = $multi->parts([Mojo::Content::Single->new]);
 
 このマルチパートコンテンツの中に埋め込まれたコンテンツのパーツ。
 通常は[[Mojo::Content::Single]]です。
@@ -79,25 +80,25 @@ HTTP 1.1マルチパートコンテンツのための
 
   my $boundary = $content->build_boundary;
 
-適切なコンテンツの境界を生成します。
+適切なコンテンツの境界を生成し、C<Content-Type>ヘッダにそれを追加します。
 
 =head2 clone
 
   my $clone = $multi->clone;
 
-可能であればコンテンツを複製し、できないときは未定義値を返却します。
+可能であればコンテンツを複製し、新しい[[Mojo::Content::MultiPart]]オブジェクトを生成します。できないときは未定義値を返却します。
 
 =head2 get_body_chunk
 
   my $chunk = $content->get_body_chunk(0);
 
-特定の位置から始まるコンテンツの断片を取得します。
+特定の位置から始まるコンテンツの断片を取得します。コンテンツが動的に生成されている場合は、同じチャンクを二度取得してしまう可能性があることに注意してください。
 
 =head2 is_multipart
 
   my $true = $multi->is_multipart;
 
-常に真になります。
+常に真になります。これは[[Mojo::Content::MultiPart]]オブジェクトです。
 
 =head2 new
 
@@ -114,6 +115,6 @@ HTTP 1.1マルチパートコンテンツのための
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
