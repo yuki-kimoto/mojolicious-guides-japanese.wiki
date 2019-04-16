@@ -33,6 +33,7 @@ L<RFC 7231|http://tools.ietf.org/html/rfc7231>を元にしています。
 
   $content->on(body => sub {
     my $content = shift;
+    ...
   });
 
 すべてのヘッダーが解析され、ボディが始まったときに一度だけ発行されます。
@@ -59,8 +60,8 @@ L<RFC 7231|http://tools.ietf.org/html/rfc7231>を元にしています。
 =head2 read
 
   $content->on(read => sub {
-    my ($content, $chunk) = @_;
-    ...
+    my ($content, $bytes) = @_;
+    say "Streaming: $bytes";
   });
 
 新しいコンテンツのチャンクが到着したときに発行されます。
@@ -88,13 +89,6 @@ C<is_compressed>が真ならば、自動的にコンテンツをデコンプレ�
   $content = $content->auto_relax($bool);
 
 壊れたWebサーバーを検知し、自動的に緩やかな解析を有効にします。
-
-=head2 expect_close
-
-  my $bool = $content->expect_close;
-  $content = $content->expect_close($bool);
-
-コネクションが閉じられて終了するレスポンスを期待します。
 
 =head2 headers
 
@@ -161,18 +155,6 @@ C<262144>(256KB)です。
 
 コンテントタイプヘッダからマルチパート境界を抽出します。
 
-=head2 build_body
-
-  my $string = $content->build_body;
-
-ボディすべてを描画します。
-
-=head2 build_headers
-
-  my $string = $content->build_headers;
-
-すべてのヘッダーを描画します。
-
 =head2 charset
 
   my $charset = $content->charset;
@@ -183,7 +165,7 @@ C<262144>(256KB)です。
 
   my $clone = $content->clone;
 
-可能であればコンテンツを複製します。そうでなければ未定義値を返却します。
+可能であればコンテンツを複製し新しい[[Mojo::Content]]オブジェクトを返します。そうでなければ未定義値を返却します。
 
 =head2 generate_body_chunk
 
@@ -201,25 +183,25 @@ C<262144>(256KB)です。
 
   my $chunk = $content->get_header_chunk(13);
 
-特定の位置から始まるヘッダーの断片を取得します。
+特定の位置から始まるヘッダーの断片を取得します。このメソッドは、コンテントをファイナライズすることに注意してください。
 
 =head2 header_size
 
   my $bool = $content->is_chunked;
 
-バイトでのヘッダーサイズ。
+バイトでのヘッダーサイズ。このメソッドは、コンテントをファイナライズすることに注意してください。
 
 =head2 is_chunked
 
   my $bool = $content->is_chunked;
 
-断片化された転送エンコーディング。
+"Transfer-Encoding"ヘッダが、断片化された転送エンコーディングを意味しているか確認します。
 
 =head2 is_compressed
 
   my $bool = $content->is_compressed;
 
-コンテンツがgzipで圧縮されているかをチェックします。
+コンテンツがgzipで圧縮のための"Content-Encoding"ヘッダがあるかを確認します。
 
 =head2 is_dynamic
 
@@ -244,7 +226,7 @@ C<262144>(256KB)です。
 
   my $multipart = $content->is_multipart;
 
-常に偽になります。
+常に偽になります。これは[[Mojo::Content::MultiPart]]オブジェクトではありません。
 
 =head2 is_parsing_body
 
@@ -260,7 +242,8 @@ C<262144>(256KB)です。
 
 =head2 parse
 
-  $content = $content->parse("Content-Length: 12\r\n\r\nHello World!");
+  $content
+    = $content->parse("Content-Length: 12\x0d\x0a\x0d\x0aHello World!");
 
 コンテンツを解析します。
 
@@ -268,7 +251,7 @@ C<262144>(256KB)です。
 
   $content = $content->parse_body("Hi!");
 
-ボディを解析します。
+ボディを解析し、ヘッダをスキップします。
 
 =head2 progress
 
@@ -330,6 +313,6 @@ C<headers>をファイナライズし、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
