@@ -32,6 +32,7 @@ L<RFC 7231|http://tools.ietf.org/html/rfc7231>
 
   $single->on(upgrade => sub {
     my ($single, $multi) = @_;
+    ...
   });
 
 コンテンツが[[Mojo::Content::MultiPart]]オブジェクトにアップグレードしたときに発行されます。
@@ -89,7 +90,7 @@ L<RFC 7231|http://tools.ietf.org/html/rfc7231>
 
   my $chunk = $content->get_body_chunk(0);
 
-特定の位置から始まるコンテンツの断片を取得します。
+特定の位置から始まるコンテンツの断片を取得します。コンテンツが動的に生成された場合は、同じチャンクを二度取得してしまう可能性があることに注意してください。
 
 =head2 new
 
@@ -101,7 +102,9 @@ L<RFC 7231|http://tools.ietf.org/html/rfc7231>
 
 =head2 parse
 
-  $content = $content->parse("Content-Length: 12\r\n\r\nHello World!");
+  $single = $single->parse("Content-Length: 12\x0d\x0a\x0d\x0aHello World!");
+  my $multi
+    = $single->parse("Content-Type: multipart/form-data\x0d\x0a\x0d\x0a");
 
 コンテンツの断片を解析し、必要であれば[[Mojo::Content::MultiPart]]オブジェクトにアップグレードします。
 
@@ -109,6 +112,6 @@ L<RFC 7231|http://tools.ietf.org/html/rfc7231>
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
