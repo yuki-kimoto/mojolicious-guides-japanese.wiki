@@ -77,6 +77,6 @@ HTTP 1.1クッキーの抽象基底クラスです。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
