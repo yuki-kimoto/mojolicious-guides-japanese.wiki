@@ -19,7 +19,7 @@ Mojo::Cookie::Response - HTTPレスポンスのクッキーのコンテナ
 
 =head1 説明
 
-[[Mojo::Cookie::Response]]はHTTPレスポンスクッキーです。
+[[Mojo::Cookie::Response]]は、HTTPレスポンスクッキーです。L<RFC 6265|http://tools.ietf.org/html/rfc6265>に基づいています。
 
 =head1 属性
 
@@ -32,6 +32,20 @@ Mojo::Cookie::Response - HTTPレスポンスのクッキーのコンテナ
   $cookie    = $cookie->domain('localhost');
 
 クッキーのドメイン。
+
+=head2 expires
+
+  my $expires = $cookie->expires;
+  $cookie     = $cookie->expires(time + 60);
+
+クッキーの有効期限。
+
+=head2 host_only
+
+  my $bool = $cookie->host_only;
+  $cookie  = $cookie->host_only($bool);
+
+Host-onlyフラグは、クッキーの"domain"によって、リクエストのホストが、識別できることを意味します。
 
 =head2 httponly
 
@@ -50,19 +64,23 @@ HTTPのみフラグ。
 
 クッキーの最大保持秒。
 
-=head2 origin
-
-  my $origin = $cookie->origin;
-  $cookie    = $cookie->origin('mojolicio.us');
-
-クッキーのオリジン。
-
 =head2 path
 
   my $path = $cookie->path;
   $cookie  = $cookie->path('/test');
 
 クッキーパス。
+
+=head2 samesite
+
+  my $samesite = $cookie->samesite;
+  $cookie      = $cookie->samesite('Lax');
+
+SameSiteの値。この属性は、ほとんどの一般的なブラウザがサポートしている機能ですが、実験的です。
+
+以下を表現する仕様はまだありません。
+
+L<this draft|https://tools.ietf.org/html/draft-west-first-party-cookies-07>.
 
 =head2 secure
 
@@ -77,13 +95,6 @@ HTTPS接続のみでこのクッキーを
 
 [[Mojo::Cookie::Response]]は[[Mojo::Cookie]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
-
-=head2 expires
-
-  my $expires = $cookie->expires;
-  $cookie     = $cookie->expires(time + 60);
-
-クッキーの有効期限。
 
 =head2 parse
 
@@ -101,6 +112,6 @@ HTTPS接続のみでこのクッキーを
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
