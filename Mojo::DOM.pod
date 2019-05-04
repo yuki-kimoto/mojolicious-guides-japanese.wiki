@@ -28,6 +28,7 @@ Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
 
   # 修正
   $dom->find('div p')->last->append('<p id="c">456</p>');
+  $dom->at('#c')->prepend($dom->new_tag('p', id => 'd', '789'));
   $dom->find(':not(p)')->map('strip');
 
   # 描画
@@ -39,6 +40,32 @@ Mojo::DOM - CSS3 セレクタを持つ最小限の XML/HTML5 DOM パーサ
 XML/HTML5 DOM パーサです。
 これは壊れた XML でさえ解釈しようとするので、妥当性検証には使用するべきでは
 ありません。
+
+=head1 ノードと要素
+
+HTML/XMLの断片を解析しようとしたとき、結果はノードのツリーに変換されます。
+
+  <!DOCTYPE html>
+  <html>
+    <head><title>Hello</title></head>
+    <body>World!</body>
+  </html>
+
+現在は、8種類のノード C<cdata>, C<comment>,
+C<doctype>, C<pi>, C<raw>, C<root>, C<tag> and C<text>があります。
+要素は、C<tag>のノードです。
+
+  root
+  |- doctype (html)
+  +- tag (html)
+     |- tag (head)
+     |  +- tag (title)
+     |     +- raw (Hello)
+     +- tag (body)
+        +- text (World!)
+
+すべてのノードタイプは、[[Mojo::DOM]]オブジェクトとして表現されますが、
+いくつかのメソッド、たとえば"attr"と"namespace"は、要素だけに適用されます。
 
 =head1 ケースセンシティビティ
 
@@ -54,11 +81,13 @@ XML/HTML5 DOM パーサです。
 
 XMLの検知はC<xml>メソッドで無効にすることも可能です。
 
-  # XMLの動作
-  $dom->xml(1);
+  # HTMLセマンティクスの強制
+  my $dom = Mojo::DOM->new->xml(0)->parse('<P ID="greeting">Hi!</P>');
+  say $dom->at('p[id]')->text;
 
-  # HTML5の動作
-  $dom->xml(0);
+  # XMLセマンティクスの強制
+  my $dom = Mojo::DOM->new->xml(1)->parse('<P ID="greeting">Hi!</P>');
+  say $dom->at('P[ID]')->text;
 
 =head1 メソッド
 
@@ -66,22 +95,18 @@ XMLの検知はC<xml>メソッドで無効にすることも可能です。
 
 =head2 all_text
 
-  my $trimmed   = $dom->all_text;
-  my $untrimmed = $dom->all_text(0);
+  my $text = $dom->all_text;
 
 この要素のすべての下部のノードからすべてのテキスト内容を抽出します。
 デフォルトでスマートな空白の除去が有効になっています。
 
-  # "foo bar baz"
-  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->at('div')->all_text;
-
   # "foo\nbarbaz\n"
-  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->at('div')->all_text(0);
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->at('div')->all_text;
 
 =head2 ancestors
 
   my $collection = $dom->ancestors;
-  my $collection = $dom->ancestors('div > p');
+  my $collection = $dom->ancestors('div ~ p');
 
 CSSセレクタにマッチするこのノードのすべての祖先を探索し、
 [[Mojo::DOM]]オブジェクトとしてこれらの要素を含んでいる[[Mojo::Collection]]オブジェクト
@@ -91,10 +116,10 @@ CSSセレクタにマッチするこのノードのすべての祖先を探索�
   # 祖先の要素のタグ名を一覧する
   say $dom->ancestors->map('tag')->join("\n");
 
-
 =head2 append
 
   $dom = $dom->append('<p>I ♥ Mojolicious!</p>');
+  $dom = $dom->append(Mojo::DOM->new);
 
 HTML/XMLの断片をこのノードに追加します。
 
@@ -109,6 +134,8 @@ HTML/XMLの断片をこのノードに追加します。
 =head2 append_content
 
   $dom = $dom->append_content('<p>I ♥ Mojolicious!</p>');
+  $dom = $dom->append_content(Mojo::DOM->new);
+
 
 HTML/XMLフラグメント(C<root>やC<tag>ノード)、または生のコンテンツを
 このノードのコンテンツに追加します。
@@ -126,7 +153,8 @@ HTML/XMLフラグメント(C<root>やC<tag>ノード)、または生のコンテ
 
 =head2 at
 
-  my $result = $dom->at('div > p');
+  my $result = $dom->at('div ~ p');
+  my $result = $dom->at('svg|line', svg => 'http://www.w3.org/2000/svg');
 
 CSSセレクタにより、この要素の最初の子孫の要素を見つけ、
 [[Mojo::DOM]]オブジェクトとして
@@ -135,6 +163,12 @@ CSSセレクタにより、この要素の最初の子孫の要素を見つけ�
 
   # svg名前空間定義で最初の要素を見つける
   my $namespace = $dom->at('[xmlns\:svg]')->{'xmlns:svg'};
+
+後ろに続くキーと値のペアは、xml名前空間のエイリアスを定義するために利用されます。
+
+  # "<rect />"
+  $dom->parse('<svg xmlns="http://www.w3.org/2000/svg"><rect /></svg>')
+    ->at('svg|rect', svg => 'http://www.w3.org/2000/svg');
 
 =head2 attr
 
@@ -145,20 +179,14 @@ CSSセレクタにより、この要素の最初の子孫の要素を見つけ�
 
 この要素の属性。
 
+  # 属性を削除する
+  delete $dom->attr->{id};
+
+  # 値のない属性
+  $dom->attr(selected => undef);
+
   # id属性を一覧する
   say $dom->find('*')->map(attr => 'id')->compact->join("\n");
-
-=head2 children
-
-  my $collection = $dom->children;
-  my $collection = $dom->children('div > p');
-
-C<find>と似ていて、この要素の子供を含む[[Mojo::Collection]]オブジェクトを返却します。
-[[Mojo::DOM]]オブジェクトの集まりです。
-[[Mojo::DOM::CSS]]のセレクタの項目に記述されているセレクタがサポートされます。
-
-  # ランダムな子要素のタグ名を表示する
-  say $dom->children->shuffle->first->tag;
 
 =head2 child_nodes
 
@@ -172,18 +200,28 @@ C<find>と似ていて、この要素の子供を含む[[Mojo::Collection]]オ�
   # "<!-- Test -->"
   $dom->parse('<!-- Test --><b>123</b>')->child_nodes->first;
 
+=head2 children
+
+  my $collection = $dom->children;
+  my $collection = $dom->children('div ~ p');
+
+C<find>と似ていて、この要素の子供を含む[[Mojo::Collection]]オブジェクトを返却します。
+[[Mojo::DOM]]オブジェクトの集まりです。
+[[Mojo::DOM::CSS]]のセレクタの項目に記述されているセレクタがサポートされます。
+
+  # ランダムな子要素のタグ名を表示する
+  say $dom->children->shuffle->first->tag;
+
 =head2 content
 
   my $str = $dom->content;
   $dom    = $dom->content('<p>I ♥ Mojolicious!</p>');
+  $dom    = $dom->content(Mojo::DOM->new);
 
 このエレメントのコンテンツを返却、あるいはHTML/XMLの断片か生のコンテンツに置換します。
 
   # "<b>Test</b>"
   $dom->parse('<div><b>Test</b></div>')->at('div')->content;
-
-  # "<div><h1>B</h1></div>"
-  $dom->parse('<div><h1>A</h1></div>')->at('h1')->content('B')->root;
 
   # "<div><h1>123</h1></div>"
   $dom->parse('<div><h1>Test</h1></div>')->at('h1')->content('123')->root;
@@ -207,13 +245,20 @@ C<find>と似ていて、この要素の子供を含む[[Mojo::Collection]]オ�
 
 [[Mojo::DOM]]オブジェクトとして、この要素の子孫ノードを含んでいる[[Mojo::Collection]]オブジェクトを返却します。
 
+  # "<p><b>123</b></p>"
   $dom->parse('<p><!-- Test --><b>123<!-- 456 --></b></p>')
     ->descendant_nodes->grep(sub { $_->type eq 'comment' })
     ->map('remove')->first;
 
+  # "<p><b>test</b>test</p>"
+  $dom->parse('<p><b>123</b>456</p>')
+    ->at('p')->descendant_nodes->grep(sub { $_->type eq 'text' })
+    ->map(content => 'test')->first->root;
+
 =head2 find
 
-  my $collection = $dom->find('div > p');
+  my $collection = $dom->find('div ~ p');
+  my $collection = $dom->find('svg|line', svg => 'http://www.w3.org/2000/svg');
 
 CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジェクトを返却します。
 [[Mojo::DOM]]オブジェクトの集まりです。
@@ -233,10 +278,16 @@ CSS3セレクタを使って要素を検索し、[[Mojo::Collection]]オブジ�
   # ドットを含むクラスを使って、要素を探す
   my @divs = $dom->find('div.foo\.bar')->each;
 
+後ろに続くキーと値のペアは、xml名前空間のエイリアスを宣言するために利用されます。
+
+  # "<rect />"
+  $dom->parse('<svg xmlns="http://www.w3.org/2000/svg"><rect /></svg>')
+    ->find('svg|rect', svg => 'http://www.w3.org/2000/svg')->first;
+
 =head2 following
 
   my $collection = $dom->following;
-  my $collection = $dom->following('div > p');
+  my $collection = $dom->following('div ~ p');
 
 CSSセレクタにマッチする、このノードの後のすべての兄弟要素を検索し、
 これらの要素を[[Mojo::DOM]]オブジェクトとして含む[[Mojo::Collection]]
@@ -258,7 +309,8 @@ CSSセレクタにマッチする、このノードの後のすべての兄弟�
 
 =head2 match
 
-  my $result = $dom->match('html title');
+  my $bool = $dom->matches('div ~ p');
+  my $bool = $dom->matches('svg|line', svg => 'http://www.w3.org/2000/svg');
 
 この要素へのCSSセレクタにマッチする、[[Mojo::DOM]]オブジェクトを返却します。
 [[Mojo::DOM::CSS]]のセレクタの項目に記述されているセレクタがサポートされます。
@@ -270,6 +322,12 @@ CSSセレクタにマッチする、このノードの後のすべての兄弟�
   # 偽
   $dom->parse('<p class="a">A</p>')->at('p')->matches('.b');
   $dom->parse('<p class="a">A</p>')->at('p')->matches('p[id]');
+
+後ろに続くキーと値のペアは、xml名前空間のエイリアスを宣言するために利用されます。
+
+  # 真
+  $dom->parse('<svg xmlns="http://www.w3.org/2000/svg"><rect /></svg>')
+    ->matches('svg|rect', svg => 'http://www.w3.org/2000/svg');
 
 =head2 namespace
 
@@ -286,10 +344,48 @@ CSSセレクタにマッチする、このノードの後のすべての兄弟�
 =head2 new
 
   my $dom = Mojo::DOM->new;
-  my $dom = Mojo::DOM->new('<foo bar="baz">test</foo>');
+  my $dom = Mojo::DOM->new('<foo bar="baz">I ♥ Mojolicious!</foo>');
 
 新しい配列ベースの[[Mojo::DOM]]オブジェクトを構築し、
-必要であればHTML/XMLドキュメントを解析します。
+必要であればHTML/XMLドキュメントを"parse"を使って解析します。
+
+=head2 new_tag
+
+  my $tag = Mojo::DOM->new_tag('div');
+  my $tag = $dom->new_tag('div');
+  my $tag = $dom->new_tag('div', id => 'foo', hidden => undef);
+  my $tag = $dom->new_tag('div', 'safe content');
+  my $tag = $dom->new_tag('div', id => 'foo', 'safe content');
+  my $tag = $dom->new_tag('div', data => {mojo => 'rocks'}, 'safe content');
+  my $tag = $dom->new_tag('div', id => 'foo', sub { 'unsafe content' });
+
+属性とコンテンツあり、または、なしのHTML/XMLタグを指定して[[Mojo::DOM]]オブジェクトを構築します。
+C<data>属性は、属性を生成するために、キーと値のペアのハッシュリファレンスを含むことができます。
+
+  # "<br>"
+  $dom->new_tag('br');
+
+  # "<div></div>"
+  $dom->new_tag('div');
+
+  # "<div id="foo" hidden></div>"
+  $dom->new_tag('div', id => 'foo', hidden => undef);
+
+  # "<div>test &amp; 123</div>"
+  $dom->new_tag('div', 'test & 123');
+
+  # "<div id="foo">test &amp; 123</div>"
+  $dom->new_tag('div', id => 'foo', 'test & 123');
+
+  # "<div data-foo="1" data-bar="test">test &amp; 123</div>""
+  $dom->new_tag('div', data => {foo => 1, Bar => 'test'}, 'test & 123');
+
+  # "<div id="foo">test & 123</div>"
+  $dom->new_tag('div', id => 'foo', sub { 'test & 123' });
+
+  # "<div>Hello<b>Mojo!</b></div>"
+  $dom->parse('<div>Hello</div>')->at('div')
+    ->append_content($dom->new_tag('b', 'Mojo!'))->root;
 
 =head2 next
 
@@ -322,11 +418,17 @@ CSSセレクタにマッチする、このノードの後のすべての兄弟�
 このノードの親を[[Mojo::DOM]]オブジェクトとして返却します。
 親要素がない場合は未定義値を返却します。
 
+  # "<b><i>Test</i></b>"
+  $dom->parse('<p><b><i>Test</i></b></p>')->at('i')->parent;
+
 =head2 parse
 
   $dom = $dom->parse('<foo bar="baz">I ♥ Mojolicious!</foo>');
 
 [[Mojo::DOM::HTML]]を使って、HTML/XMLの断片を解析します。
+
+  # XMLを解析
+  my $dom = Mojo::DOM->new->xml(1)->parse('<foo>I ♥ Mojolicious!</foo>');
 
 =head2 preceding
 
@@ -354,8 +456,9 @@ CSSセレクタにマッチする、このノードの前のすべての兄弟�
 =head2 prepend
 
   $dom = $dom->prepend('<p>I ♥ Mojolicious!</p>');
+  $dom = $dom->prepend(Mojo::DOM->new);
 
-HTML/XMLの断片をこのノードの要素の前に追加します。
+HTML/XMLの断片をこのノードの要素の前に追加します。C<root>を除くすべてのノードタイプ。
 
   # "<div><h1>Test</h1><h2>123</h2></div>"
   $dom->parse('<div><h2>123</h2></div>')
@@ -368,8 +471,9 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 =head2 prepend_content
 
   $dom = $dom->prepend_content('<p>I ♥ Mojolicious!</p>');
+  $dom = $dom->prepend_content(Mojo::DOM->new);
 
-新しいHTML/XMLの断片あるいは生のコンテンツを、このノードのコンテンツの前に追加します。
+新しいHTML/XMLの断片(C<root>とC<tag>のノード)あるいは生のコンテンツを、このノードのコンテンツの前に追加します。
 
   # "<div><h2>Test123</h2></div>"
   $dom->parse('<div><h2>123</h2></div>')
@@ -408,9 +512,9 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 
 =head2 remove
 
-  my $old = $dom->remove;
+  my $parent = $dom->remove;
   
-要素を削除して、その要素を[[Mojo::DOM]]オブジェクトとして返却します。
+要素を削除して、"root"(C<root>ノードのために)か"parent"を返却します。
 
   # "<div></div>"
   $dom->parse('<div><h1>Test</h1></div>')->at('h1')->remove;
@@ -422,8 +526,9 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 =head2 replace
 
   my $parent = $dom->replace('<div>I ♥ Mojolicious!</div>');
+  my $parent = $dom->replace(Mojo::DOM->new);
 
-要素を置換します。
+要素をXML/HTMLフラグメントで置換し、"root"(C<root>ノードのために)か"parent"を返却します。
 
   # "<div><h2>123</h2></div>"
   $dom->parse('<div><h1>Test</h1></div>')->at('h1')->replace('<h2>123</h2>');
@@ -437,7 +542,19 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 
 ルートノードを返却します。これは[[Mojo::DOM]]オブジェクトです。
 
-+=head2 strip
+=head2 selector
+
+  my $selector = $dom->selector;
+
+この要素のためのユニークなCSSセレクタを取得します。
+
+  # "ul:nth-child(1) > li:nth-child(2)"
+  $dom->parse('<ul><li>Test</li><li>123</li></ul>')->find('li')->last->selector;
+
+  # "p:nth-child(1) > b:nth-child(1) > i:nth-child(1)"
+  $dom->parse('<p><b><i>Test</i></b></p>')->at('i')->selector;
+
+=head2 strip
  
   my $parent = $dom->strip;
  
@@ -446,7 +563,7 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
   # "<div>Test</div>"
   $dom->parse('<div><h1>Test</h1></div>')->at('h1')->strip;
 
-+=head2 tag
+=head2 tag
  
   my $tag = $dom->tag;
   $dom    = $dom->tag('div');
@@ -465,15 +582,14 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 =head2 text
 
   my $trimmed   = $dom->text;
-  my $untrimmed = $dom->text(0);
 
-テキストコンテンツのみ(子要素を含まない)を抽出します。スマートな空白のトリミングがデフォルトで有効になっています。
+テキストコンテンツのみ(子要素を含まない)を抽出します。
 
-  # "foo baz"
-  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->at('div')->text;
+  # "bar"
+  $dom->parse("<div>foo<p>bar</p>baz</div>")->at('p')->text;
 
   # "foo\nbaz\n"
-  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->at('div')->text(0);
+  $dom->parse("<div>foo\n<p>bar</p>baz\n</div>")->at('div')->text;
 
 =head2 to_string
 
@@ -481,10 +597,8 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 
 このノードとコンテンツをHTML/XMLに描画します。
 
-  # "<b>test</b>"
   # "<b>Test</b>"
   $dom->parse('<div><b>Test</b></div>')->at('div b')->to_string;
-
 
 =head2 tree
 
@@ -501,11 +615,74 @@ HTML/XMLの断片をこのノードの要素の前に追加します。
 このノードのタイプ、通常はC<cdata>, C<comment>, C<doctype>, C<pi>, C<raw>,
 C<root>, C<tag> or C<text>。
 
+  # "cdata"
+  $dom->parse('<![CDATA[Test]]>')->child_nodes->first->type;
+
+  # "comment"
+  $dom->parse('<!-- Test -->')->child_nodes->first->type;
+
+  # "doctype"
+  $dom->parse('<!DOCTYPE html>')->child_nodes->first->type;
+
+  # "pi"
+  $dom->parse('<?xml version="1.0"?>')->child_nodes->first->type;
+
+  # "raw"
+  $dom->parse('<title>Test</title>')->at('title')->child_nodes->first->type;
+
+  # "root"
+  $dom->parse('<p>Test</p>')->type;
+
+  # "tag"
+  $dom->parse('<p>Test</p>')->at('p')->type;
+
+  # "text"
+  $dom->parse('<p>Test</p>')->at('p')->child_nodes->first->type;
+
+=head2 val
+
+  my $value = $dom->val;
+
+C<button>, C<input>, C<option>,
+C<select>,C<textarea>などの要素から値を抽出します。
+この要素が値を持たない場合は、未定義値を返します。
+C<multiple>属性を持つC<select>の場合は、C<selected>が指定されたC<option>を探し、すべての値を配列のリファレンスで返します。
+見つからなければ、未定義値を返します。
+
+  # "a"
+  $dom->parse('<input name=test value=a>')->at('input')->val;
+
+  # "b"
+  $dom->parse('<textarea>b</textarea>')->at('textarea')->val;
+
+  # "c"
+  $dom->parse('<option value="c">Test</option>')->at('option')->val;
+
+  # "d"
+  $dom->parse('<select><option selected>d</option></select>')
+    ->at('select')->val;
+
+  # "e"
+  $dom->parse('<select multiple><option selected>e</option></select>')
+    ->at('select')->val->[0];
+
+  # "on"
+  $dom->parse('<input name=test type=checkbox>')->at('input')->val;
+
+=head2 with_roles
+
+  my $new_class = Mojo::DOM->with_roles('Mojo::DOM::Role::One');
+  my $new_class = Mojo::DOM->with_roles('+One', '+Two');
+  $dom          = $dom->with_roles('+One', '+Two');
+
+[[Mojo::Base]]の「with_roles」のエイリアス。
+
 =head2 wrap
 
   $dom = $dom->wrap('<div></div>');
+  $dom = $dom->wrap(Mojo::DOM->new);
 
-HTML/XMLの断片をこのノードの周囲にラップします。もっとも内側の要素の最後の子として、それを配置します。
+HTML/XMLの断片をこのノード(C<root>以外のすべてのノード)の周囲にラップします。もっとも内側の要素の最後の子として、それを配置します。
 
   # "<p>123<b>Test</b></p>"
   $dom->parse('<b>Test</b>')->at('b')->wrap('<p>123</p>')->root;
@@ -523,7 +700,7 @@ HTML/XMLの断片をこのノードの周囲にラップします。もっとも
 
   $dom = $dom->wrap_content('<div></div>');
 
-HTML/XMLの断片をこのノードのコンテンツの周囲にラップします。もっとも内側の要素の最後の子供として、それを配置します。
+HTML/XMLの断片をこのノードのコンテンツ(C<root>とC<tag>ノード)の周囲にラップします。もっとも内側の要素の最後の子供として、それを配置します。
 
   # "<p><b>123Test</b></p>"
   $dom->parse('<p>Test<p>')->at('p')->wrap_content('<b>123</b>')->root;
@@ -573,6 +750,6 @@ C<attr>の別名。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月4日)
 
 =cut
