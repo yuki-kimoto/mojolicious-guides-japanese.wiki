@@ -249,4 +249,5 @@ MojoliciousのAPIリファレンスです。
 =item * [[Mojolicious::Guides::FAQ]] - FAQ
 
 =item * [[Mojolicious::Guides::CodingGuidelines]] - コーディングガイドライン
-　  　　　    
+
+=back
