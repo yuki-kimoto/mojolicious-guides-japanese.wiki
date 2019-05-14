@@ -17,10 +17,6 @@ Mojo::DOM::HTML - HTML5/XMLエンジン
 
 =head1 説明
 
-L<Mojo::DOM::HTML> is the HTML/XML engine used by L<Mojo::DOM> and based on the
-L<HTML Living Standard|https://html.spec.whatwg.org> as well as the
-L<Extensible Markup Language (XML) 1.0|http://www.w3.org/TR/xml/>.
-
 [[Mojo::DOM::HTML]]は、
 L<HTML Living Standard|https://html.spec.whatwg.org>、
 L<Extensible Markup Language (XML) 1.0|http://www.w3.org/TR/xml/>
@@ -64,10 +60,16 @@ HTML5/XMLの断片を解析します。
 
 DOMをHTML/XMLに描画します。
 
+=head2 tag
+
+  $html = $html->tag('div', id => 'foo', 'safe content');
+
+HTML/XMLタグを生成。
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月14日)
 
 =cut
