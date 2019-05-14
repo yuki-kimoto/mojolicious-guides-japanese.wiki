@@ -12,11 +12,16 @@ Mojo::Exception - 状況つきの例外
 
   use Mojo::Exception;
 
-  # 例外を投げる
-  Mojo::Exception->throw('Not again!');
+  # 例外を投げて、スタックトレースを表示
+  eval { Mojo::Exception->throw('Something went wrong!') };
+  say "$_->[1]:$_->[2]" for @{$@->frames};
 
   # 例外のカスタマイズ
-  die Mojo::Exception->new('Not again!')->trace(2)->verbose(1);
+  eval {
+    my $e = Mojo::Exception->new('Died at test.pl line 3.');
+    die $e->trace(2)->inspect->verbose(1);
+  };
+  say $@;
 
 =head1 説明
 
@@ -29,23 +34,27 @@ Mojo::Exception - 状況つきの例外
 =head2 frames
 
   my $frames = $e->frames;
-  $e         = $e->frames($frames);
+  $e         = $e->frames([$frame1, $frame2]);
 
-スタックトレース
+スタックトレース(もし利用可能であれば)。
+
+  # 最後のフレームからの情報を抽出
+  my ($package, $filename, $line, $subroutine, $hasargs, $wantarray, $evaltext,
+      $is_require, $hints, $bitmask, $hinthash) = @{$e->frames->[-1]};
 
 =head2 line
 
   my $line = $e->line;
   $e       = $e->line([3, 'foo']);
 
-例外が発生した行。
+例外が発生した行(もし利用可能であれば)。
 
 =head2 lines_after
 
   my $lines = $e->lines_after;
   $e        = $e->lines_after([ [1, 'bar'], [2, 'baz'] ]);
 
-例外が発生したラインの後の数行。
+例外が発生したラインの後の数行(もし利用可能であれば)。
 
 =head2 lines_before
 
@@ -73,13 +82,26 @@ Mojo::Exception - 状況つきの例外
 [[Mojo::Exception]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 inspect
+
+  $e = $e->inspect;
+  $e = $e->inspect($source1, $source2);
+
+「lines_before」と「line」と「lines_after」をコンテキスト情報で満たすために、
+「message」と「frames」とオプショナルな追加のソースを検査します。
+
 =head2 new
 
   my $e = Mojo::Exception->new;
-  my $e = Mojo::Exception->new('Oops!');
-  my $e = Mojo::Exception->new('Oops!', $file);
+  my $e = Mojo::Exception->new('Died at test.pl line 3.');
 
-新しい[[Mojo::Exception]]オブジェクトを生成します。
+新しい[[Mojo::Exception]]オブジェクトを生成し、必要であれば、メッセージを設定します。
+
+=head2 to_string
+
+  my $string = $e->to_string;
+
+例外を描画します。
 
 =head2 throw
 
@@ -88,18 +110,18 @@ Mojo::Exception - 状況つきの例外
 
 スタックトレースつきの例外を発生させます。
 
-=head2 to_string
-
-  my $string = $e->to_string;
-
-例外を描画します。
-
 =head2 trace
 
   $e = $e->trace;
-  $e = $e->trace(2);
+  $e = $e->trace($skip);
 
-スタックトレースを保存します。
+スタックトレースを保存します。デフォルトでは、1コールフレームをスキップします。
+
+  # 3コールフレームをスキップ
+  $e->trace(3);
+
+  # コールフレームをスキップしない
+  $e->trace(0);
 
 =head1 演算子
 
@@ -121,6 +143,6 @@ C<to_string>のエイリアス。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月14日)
 
 =cut
