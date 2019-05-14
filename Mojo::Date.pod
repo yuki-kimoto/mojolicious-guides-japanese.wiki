@@ -48,9 +48,9 @@ HTTPの日付と時刻の関数を実装しています。
 =head2 new
 
   my $date = Mojo::Date->new;
-  my $date = Mojo::Date->new($string);
+  my $date = Mojo::Date->new('Sun Nov  6 08:49:37 1994');
 
-新しい[[Mojo::Date]]オブジェクトを構築します。
+新しい[[Mojo::Date]]オブジェクトを構築します。必要であれば「parse」メソッドで、解析します。
 
 =head2 parse
 
@@ -119,6 +119,6 @@ C<to_string>のエイリアス。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.1を反映。2019年5月14日)
 
 =cut
