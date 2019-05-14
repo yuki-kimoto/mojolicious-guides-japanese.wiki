@@ -42,7 +42,7 @@ Mojo::EventEmitter - イベントエミッターの基底クラス
     ...
   });
 
-イベントのエラーのために安全に発行されます。処理できなければ致命的です。
+これは、エラーのための特別なイベントで、このクラスからは直接に発生しませんが、処理できない場合は、致命的になります。サブクラスは、発生させるかもしれませんが、必要不可欠ではありません。
 
   $e->on(error => sub {
     my ($e, $err) = @_;
@@ -105,6 +105,9 @@ C<error>イベントを購読します。
   # 最後の購読者の購読をやめる
   $e->unsubscribe(foo => $e->subscribers('foo')->[-1]);
 
+  # 購読者の順序を変える
+  @{$e->subscribers('foo')} = reverse @{$e->subscribers('foo')};
+
 =head2 unsubscribe
 
   $e = $e->unsubscribe('foo');
@@ -123,6 +126,6 @@ C<MOJO_EVENTEMITTER_DEBUG>環境変数を設定すれば、
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月14日更新)
 
 =cut
