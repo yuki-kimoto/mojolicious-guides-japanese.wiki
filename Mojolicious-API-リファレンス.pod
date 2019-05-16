@@ -50,6 +50,8 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojo::Exception]] - 状況つきの例外
 
+=item * [[Mojo::File]] - ファイルシステムのパス
+
 =item * [[Mojo::Headers]] - ヘッダー 
 
 =item * [[Mojo::HelloWorld]] - Hello World! 
