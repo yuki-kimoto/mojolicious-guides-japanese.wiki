@@ -1,5 +1,7 @@
 =encoding utf8
 
+[[Mojolicious API リファレンス]]
+
 =head1 NAME
 
 Mojo::File - File system paths
