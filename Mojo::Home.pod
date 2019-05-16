@@ -15,28 +15,16 @@ Mojo::Home - ホーム、スゥートホーム!
   # プロジェクトのルートディレクトリを見つけて、扱う
   my $home = Mojo::Home->new;
   $home->detect;
-  say $home->lib_dir;
-  say $home->rel_file('templates/layouts/default.html.ep');
+  say $home->child('templates', 'layouts', 'default.html.ep');
   say "$home";
 
 =head1 説明
 
-[[Mojo::Home]]はホームディレクトリのコンテナです。
-
-=head1 属性
-
-[[Mojo::Home]]は次の属性を実装しています。
-
-=head2 parts
-
-  my $parts = $home->parts;
-  $home     = $home->parts([]);
-
-ホームディレクトリのパーツ。
+[[Mojo::Home]]は、をベースにした、ホームディレクトリのコンテナです。
 
 =head1 メソッド
 
-[[Mojo::Home]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
+[[Mojo::Home]]は[[Mojo::Home]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 detect
@@ -46,78 +34,20 @@ Mojo::Home - ホーム、スゥートホーム!
 
 C<MOJO_HOME>環境変数かアプリケーションクラスからホームディレクトリを検知します。
 
-=head2 lib_dir
-
-  my $path = $home->lib_dir;
-
-C<lib>ディレクトリのパス。
-
-=head2 list_files
-
-  my $files = $home->list_files;
-  my $files = $home->list_files('foo/bar');
-
-ディレクトリとサブディレクトリを再帰的にたどって、すべてのファイルをリストします。
-
-  say $home->rel_file($home->list_files('templates/layouts')->[1]);
-
-=head2 mojo_lib_dir
-
-  my $path = $home->mojo_lib_dir;
-
-[[Mojolicious]]がインストールされているlibディレクトリのパス。
-
-=head2 new
-
-  my $home = Mojo::Home->new;
-  my $home = Mojo::Home->new('/home/sri/my_app');
-
-新しい[[Mojo::Home]]オブジェクトを構築します。
-
-=head2 parse
-
-  $home = $home->parse('/home/sri/my_app');
-
-パスを解析します。
-
-=head2 rel_dir
-
-  my $path = $home->rel_dir('foo/bar');
-
-ホームディレクトからの相対ディレクトリを指定して、絶対パスをポータブルに生成します。
-
 =head2 rel_file
 
   my $path = $home->rel_file('foo/bar.html');
 
-ホームディレクトからの相対ファイルを指定して、絶対パスをポータブルに生成します。
-
-=head2 to_string
-
-  my $string = $home->to_string;
-
-ホームディレクトリ。
+ホームディレクトからの相対ファイルを表現するL<Mojo::Home>オブジェクトを返却します。
 
 =head1 演算子
 
-[[Mojo::Home]]は次の演算子をオーバーロードしています。
-
-=head2 ブール
-
-  my $bool = !!$home;
-
-いつでも真。
-
-=head2 文字列化
-
-  my $str = "$home";
-
-C<to_string>のエイリアス。
+[[Mojo::Home]]は[[Mojo::File]]のオーバーロードされた演算子を継承しています。
 
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月16日更新)
 
 =cut
