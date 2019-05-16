@@ -60,42 +60,42 @@ C<MOJO_MAX_LINES>環境変数の値、
   my $accept = $headers->accept;
   $headers   = $headers->accept('application/json');
 
-C<Accept>ヘッダのショートカット
+ヘッダの値を取得あるいは置換します。C<Accept>ヘッダのショートカット
 
 =head2 accept_charset
 
   my $charset = $headers->accept_charset;
   $headers    = $headers->accept_charset('UTF-8');
 
-C<Accept-Charset>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<Accept-Charset>ヘッダのショートカット。
 
 =head2 accept_encoding
 
   my $encoding = $headers->accept_encoding;
   $headers     = $headers->accept_encoding('gzip');
 
-C<Accept-Encoding>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<Accept-Encoding>ヘッダのショートカット。
 
 =head2 accept_language
 
   my $accept_language = $headers->accept_language;
   $headers            = $headers->accept_language('de, en');
 
-C<Accept-Language> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Accept-Language> ヘッダへのショートカット。
 
 =head2 accept_ranges
 
   my $ranges = $headers->accept_ranges;
   $headers   = $headers->accept_ranges('bytes');
 
-C<Accept-Ranges> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Accept-Ranges> ヘッダへのショートカット。
 
 =head2 access_control_allow_origin
 
   my $origin = $headers->access_control_allow_origin;
   $headers   = $headers->access_control_allow_origin('*');
 
-C<Access-Control-Allow-Origin>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<Access-Control-Allow-Origin>ヘッダのショートカット。
 L<Cross-Origin Resource Sharing|http://www.w3.org/TR/cors/>より。
 
 =head2 add
@@ -114,7 +114,7 @@ L<Cross-Origin Resource Sharing|http://www.w3.org/TR/cors/>より。
   my $allow = $headers->allow;
   $headers  = $headers->allow('GET, POST');
 
-C<Allow>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<Allow>ヘッダのショートカット。
 
 =head2 append
 
@@ -127,13 +127,6 @@ C<Allow>ヘッダのショートカット。
  
   # "Vary: Accept, Accept-Encoding"
   $headers->vary('Accept')->append(Vary => 'Accept-Encoding')->to_string;
-
-=head2 allow
-
-  my $allow = $headers->allow;
-  $headers  = $headers->allow('GET, POST');
-
-C<Allow>ヘッダのショートカット。
 
 =head2 append
 
@@ -152,14 +145,14 @@ C<Allow>ヘッダのショートカット。
   my $authorization = $headers->authorization;
   $headers          = $headers->authorization('Basic Zm9vOmJhcg==');
 
-C<Authorization>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Authorization>ヘッダへのショートカット。
 
 =head2 cache_control
 
   my $cache_control = $headers->cache_control;
   $headers          = $headers->cache_control('max-age=1, no-cache');
 
-C<Cache-Control>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Cache-Control>ヘッダへのショートカット。
 
 =head2 clone
 
@@ -170,56 +163,56 @@ C<Cache-Control>ヘッダへのショートカット。
   my $connection = $headers->connection;
   $headers       = $headers->connection('close');
 
-C<Connection> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Connection> ヘッダへのショートカット。
 
 =head2 content_disposition
 
   my $content_disposition = $headers->content_disposition;
   $headers                = $headers->content_disposition('foo');
 
-C<Content-Disposition> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Content-Disposition> ヘッダへのショートカット。
 
 =head2 content_encoding
 
   my $encoding = $headers->content_encoding;
   $headers     = $headers->content_encoding('gzip');
 
-C<Content-Encoding>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<Content-Encoding>ヘッダのショートカット。
 
 =head2 content_language
 
   my $language = $headers->content_language;
   $headers     = $headers->content_language('en');
 
-C<Content-Language>ヘッダのショートカット.
+ヘッダの値を取得あるいは置換します。C<Content-Language>ヘッダのショートカット.
 
 =head2 content_length
 
   my $content_length = $headers->content_length;
   $headers           = $headers->content_length(4000);
 
-C<Content-Length> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Content-Length> ヘッダへのショートカット。
 
 =head2 content_location
 
   my $location = $headers->content_location;
   $headers     = $headers->content_location('http://127.0.0.1/foo');
 
-C<Content-Location>ヘッダのショートカット.
+ヘッダの値を取得あるいは置換します。C<Content-Location>ヘッダのショートカット.
 
 =head2 content_range
 
   my $range = $headers->content_range;
   $headers  = $headers->content_range('bytes 2-8/100');
 
-C<Content-Range> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Content-Range> ヘッダへのショートカット。
 
 =head2 content_security_policy
 
   my $policy = $headers->content_security_policy;
   $headers   = $headers->content_security_policy('default-src https:');
 
-C<Content-Security-Policy>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<Content-Security-Policy>ヘッダのショートカット。
 L<Content Security Policy 1.0|http://www.w3.org/TR/CSP/>より。
 
 =head2 content_type
@@ -227,21 +220,21 @@ L<Content Security Policy 1.0|http://www.w3.org/TR/CSP/>より。
   my $content_type = $headers->content_type;
   $headers = $headers->etag('"abc321"');
 
-C<Content-Type> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Content-Type> ヘッダへのショートカット。
 
 =head2 cookie
 
   my $cookie = $headers->cookie;
   $headers   = $headers->cookie('$Version=1; f=b; $Path=/');
 
-RFC 6265のC<Cookie>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。RFC 6265のC<Cookie>ヘッダへのショートカット。
 
 =head2 date
 
   my $date = $headers->date;
   $headers = $headers->date('Sun, 17 Aug 2008 16:27:35 GMT');
 
-C<Date>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Date>ヘッダへのショートカット。
 
 =head2 dnt
 
@@ -257,21 +250,30 @@ C<DNT>(Do Not Track)ヘッダへのショートカット。
   my $etag = $headers->etag;
   $headers = $headers->etag('abc321');
 
-C<ETag>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<ETag>ヘッダのショートカット。
+
+=head2 every_header
+
+  my $all = $headers->every_header('Location');
+
+「header」と似ていますが、同じ名前で共有しているすべてのヘッダを、配列のリファレンスで返します。
+
+  # 最初のヘッダの値を取得
+  say $headers->every_header('Location')->[0];
 
 =head2 expect
 
   my $expect = $headers->expect;
   $headers   = $headers->expect('100-continue');
 
-C<Expect> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Expect> ヘッダへのショートカット。
 
 =head2 expires
 
   my $expires = $headers->expires;
   $headers    = $headers->expires('Thu, 01 Dec 1994 16:00:00 GMT');
 
-C<Expires>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Expires>ヘッダへのショートカット。
 
 =head2 from_hash
 
@@ -295,21 +297,21 @@ $headers  = $headers->header(Foo => 'first value', 'second value');
   my $host = $headers->host;
   $headers = $headers->host('127.0.0.1');
 
-C<Host> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Host> ヘッダへのショートカット。
 
 =head2 if_modified_since
 
   my $m    = $headers->if_modified_since;
   $headers = $headers->if_modified_since('Sun, 17 Aug 2008 16:27:35 GMT');
 
-C<If-Modified-Since> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<If-Modified-Since> ヘッダへのショートカット。
 
 =head2 if_none_match
 
   my $etag = $headers->if_none_match;
   $headers = $headers->if_none_match('"abc321"');
 
-C<If-None-Match>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<If-None-Match>ヘッダのショートカット。
 
 =head2 is_finished
 
@@ -328,7 +330,7 @@ C<If-None-Match>ヘッダのショートカット。
   my $m    = $headers->last_modified;
   $headers = $headers->last_modified('Sun, 17 Aug 2008 16:27:35 GMT');
 
-C<Last-Modified> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Last-Modified> ヘッダへのショートカット。
 
 =head2 leftovers
 
@@ -341,21 +343,21 @@ C<Last-Modified> ヘッダへのショートカット。
   my $link = $headers->link;
   $headers = $headers->link('<http://127.0.0.1/foo/3>; rel="next"');
 
-RFC 5988のC<Link>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。RFC 5988のC<Link>ヘッダのショートカット。
 
 =head2 link
 
   my $link = $headers->link;
   $headers = $headers->link('<http://127.0.0.1/foo/3>; rel="next"');
 
-C<RFC 5988>のC<Link>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<RFC 5988>のC<Link>ヘッダへのショートカット。
 
 =head2 location
 
   my $location = $headers->location;
   $headers     = $headers->location('http://127.0.0.1/foo');
 
-C<Location> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Location> ヘッダへのショートカット。
 
 =head2 names
 
@@ -363,7 +365,7 @@ C<Location> ヘッダへのショートカット。
 
 すべての現在定義されているヘッダの一覧を返却します。
 
-  # Names of all headers
+  # すべてのヘッダの名前
   say for @{$headers->names};
 
 =head2 origin
@@ -371,7 +373,7 @@ C<Location> ヘッダへのショートカット。
   my $origin = $headers->origin;
   $headers   = $headers->origin('http://example.com');
 
-RFC 6454のC<Origin>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。RFC 6454のC<Origin>ヘッダのショートカット。
 
 =head2 parse
 
@@ -384,21 +386,21 @@ RFC 6454のC<Origin>ヘッダのショートカット。
   my $authenticate = $headers->proxy_authenticate;
   $headers         = $headers->proxy_authenticate('Basic "realm"');
 
-C<Proxy-Authenticate> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Proxy-Authenticate> ヘッダへのショートカット。
 
 =head2 proxy_authorization
 
   my $proxy_authorization = $headers->proxy_authorization;
   $headers = $headers->proxy_authorization('Basic Zm9vOmJhcg==');
 
-C<Proxy-Authorization> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Proxy-Authorization> ヘッダへのショートカット。
 
 =head2 range
 
   my $range = $headers->range;
   $headers  = $headers->range('bytes=2-8');
 
-C<Range> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Range> ヘッダへのショートカット。
 
 =head2 referrer
 
@@ -410,7 +412,7 @@ C<Referer> ヘッダへのショートカット。RFC 2068 には誤植があり
 
 =head2 remove
 
-  $headers = $headers->remove('Content-Type');
+  $headers = $headers->remove('Foo');
 
 ヘッダを除去します。
 
@@ -419,63 +421,63 @@ C<Referer> ヘッダへのショートカット。RFC 2068 には誤植があり
   my $accept = $headers->sec_websocket_accept;
   $headers   = $headers->sec_websocket_accept('s3pPLMBiTxaQ9kYGzzhZRbK+xOo=');
 
-C<Sec-WebSocket-Accept>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Sec-WebSocket-Accept>ヘッダへのショートカット。
 
 =head2 sec_websocket_extensions
 
   my $extensions = $headers->sec_websocket_extensions;
   $headers       = $headers->sec_websocket_extensions('foo');
 
-RFC 6455のC<Sec-WebSocket-Extensions>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。RFC 6455のC<Sec-WebSocket-Extensions>ヘッダのショートカット。
 
 =head2 sec_websocket_key
 
   my $key  = $headers->sec_websocket_key;
   $headers = $headers->sec_websocket_key('dGhlIHNhbXBsZSBub25jZQ==');
 
-RFC 6455のC<Sec-WebSocket-Key>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。RFC 6455のC<Sec-WebSocket-Key>ヘッダへのショートカット。
 
 =head2 sec_websocket_protocol
 
   my $protocol = $headers->sec_websocket_protocol;
   $headers     = $headers->sec_websocket_protocol('sample');
 
-RFC 6455のC<Sec-WebSocket-Protocol>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。RFC 6455のC<Sec-WebSocket-Protocol>ヘッダへのショートカット。
 
 =head2 sec_websocket_version
 
   my $version = $headers->sec_websocket_version;
   $headers    = $headers->sec_websocket_version(13);
 
-RFC 6455のC<Sec-WebSocket-Version>ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。RFC 6455のC<Sec-WebSocket-Version>ヘッダへのショートカット。
 
 =head2 server
 
   my $server = $headers->server;
   $headers   = $headers->server('Mojo');
 
-C<Server> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Server> ヘッダへのショートカット。
 
 =head2 set_cookie
 
   my $set_cookie = $headers->set_cookie;
   $headers       = $headers->set_cookie('f=b; Version=1; Path=/');
 
-C<Set-Cookie> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Set-Cookie> ヘッダへのショートカット。
 
 =head2 status
 
   my $status = $headers->status;
   $headers   = $headers->status('200 OK');
 
-RFC 3875のC<Status> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。RFC 3875のC<Status> ヘッダへのショートカット。
 
 =head2 strict_transport_security
 
   my $policy = $headers->strict_transport_security;
   $headers   = $headers->strict_transport_security('max-age=31536000');
 
-C<Strict-Transport-Security>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<Strict-Transport-Security>ヘッダのショートカット。
 L<RFC 6797|http://tools.ietf.org/html/rfc6797>より。
 
 =head2 te
@@ -483,7 +485,7 @@ L<RFC 6797|http://tools.ietf.org/html/rfc6797>より。
   my $te   = $headers->te;
   $headers = $headers->te('chunked');
 
-C<TE>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<TE>ヘッダのショートカット。
 
 =head2 to_hash
 
@@ -507,47 +509,47 @@ C<TE>ヘッダのショートカット。
   my $trailer = $headers->trailer;
   $headers    = $headers->trailer('X-Foo');
 
-C<Trailer> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Trailer> ヘッダへのショートカット。
 
 =head2 transfer_encoding
 
   my $transfer_encoding = $headers->transfer_encoding;
   $headers              = $headers->transfer_encoding('chunked');
 
-C<Transfer-Encoding> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Transfer-Encoding> ヘッダへのショートカット。
 
 =head2 upgrade
 
   my $upgrade = $headers->upgrade;
   $headers    = $headers->upgrade('WebSocket');
 
-C<Upgrade> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<Upgrade> ヘッダへのショートカット。
 
 =head2 user_agent
 
   my $user_agent = $headers->user_agent;
   $headers       = $headers->user_agent('Mojo/1.0');
 
-C<User-Agent> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<User-Agent> ヘッダへのショートカット。
 
 =head2 vary
 
   my $vary = $headers->vary;
   $headers = $headers->vary('*');
 
-C<Vary>ヘッダのショートカット。
+ヘッダの値を取得あるいは置換します。C<Vary>ヘッダのショートカット。
 
 =head2 www_authenticate
 
   my $authenticate = $headers->www_authenticate;
   $headers         = $headers->www_authenticate('Basic "realm"');
 
-C<WWW-Authenticate> ヘッダへのショートカット。
+ヘッダの値を取得あるいは置換します。C<WWW-Authenticate> ヘッダへのショートカット。
 
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月16日更新)
 
 =cut
