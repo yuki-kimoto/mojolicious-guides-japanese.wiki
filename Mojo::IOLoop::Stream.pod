@@ -107,20 +107,24 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 低レベルのイベントウォッチャー。
 デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンのC<reactor>属性の値。
-
-=head2 timeout
-
-  my $timeout = $stream->timeout;
-  $stream     = $stream->timeout(45);
-
-ストリームが自動的に閉じられる前に、ストリームが非アクティブになるまでの
-最大の秒数。デフォルトはC<15>です。この値をC<0>に設定すると、
-このストリームが無期限に非アクティブでいることを許可します。
+この属性は、弱参照になるので注意してください。
 
 =head1 メソッド
 
 [[Mojo::IOLoop::Stream]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
+
+=head2 bytes_read
+
+  my $num = $stream->bytes_read;
+
+受け取ったバイトの数。
+
+=head2 bytes_written
+
+  my $num = $stream->bytes_written;
+
+書き込まれたバイトの数。
 
 =head2 close
 
@@ -138,7 +142,7 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
   my $handle = $stream->handle;
 
-ストリームのためのハンドルを取得します。
+ストリームのためのハンドルを取得します。通常はL<IO::Socket::IP>かL<IO::Socket::SSL>。
 
 =head2 is_readable
 
@@ -177,6 +181,12 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 ストリームからハンドルを盗み、自動的に閉じられるのを防ぎます。
 
+=head2 stop
+
+  $stream->stop;
+
+ストリームにおける新しいデータのための監視を停止します。
+
 =head2 timeout
 
   my $timeout = $stream->timeout;
@@ -198,6 +208,6 @@ Mojo::IOLoop::Stream - ノンブロッキングなI/Oストリーム
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月22日更新)
 
 =cut
