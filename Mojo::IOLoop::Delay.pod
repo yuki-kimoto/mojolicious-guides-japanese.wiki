@@ -76,7 +76,7 @@ Mojo::IOLoop::Delay - Promises/A+とフローコントロールヘルパーの�
 
 =head1 属性
 
-[[Mojo::IOLoop::Delay]]は> [[Mojo::Promise]]からすべての属性を継承しています。
+[[Mojo::IOLoop::Delay]]は [[Mojo::Promise]]からすべての属性を継承しています。
 
 =head1 メソッド
 
