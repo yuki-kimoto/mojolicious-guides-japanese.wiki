@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Loader - ローダー
+Mojo::Loader - あらゆる種類のものをロードする
 
 =head1 使い方
 
@@ -77,19 +77,35 @@ Mojo::Loader - ローダー
 
 再起せずに、名前空間の中にあるモジュールを検索します。
 
+=head2 find_packages
+
+  my @pkgs = find_packages 'MyApp::Namespace';
+
+再帰せずに名前空間からパッケージを検索します。
+
 =head2 load_class
+
+  my $e = load_class 'Foo::Bar';
 
 クラスをロードし、例外をキャッチします。
 すでにロードされているかを見るためにC<new>によってチェックされることに注意してください。
 
+
+クラスをロードして例外をキャッチし、ロードが失敗した場合は偽を返します。
+成功した場合、クラスが見つからなかった場合は真の値、ロードに失敗した場合は[[Mojo::Exception]]を返します。
+オブジェクトクラスはC <new>メソッドをチェックして
+それらがすでにロードされているかどうかを確認します。そのため、同じクラスを複数回ロードしようとします。
+異なる結果が生じる可能性があります。
+
+  # 例外を処理する
   if (my $e = load_class 'Foo::Bar') {
-    die ref $e ? "Exception: $e" : 'Already loaded!';
+    die ref $e ? "Exception: $e" : 'Not found!';
   }
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月22日更新)
 
 =cut
