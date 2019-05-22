@@ -69,7 +69,7 @@ Mojo::IOLoop::Subprocess - Subprocesses
   my $cb      = $subprocess->deserialize;
   $subprocess = $subprocess->deserialize(sub {...});
 
-サブプロセスの戻り値をデシリアライズするために使用されるコールバック。デフォルトは[[Storable]]を使用します。
+サブプロセスの戻り値をデシリアライズするために使用されるコールバック。デフォルトはL<Storable>を使用します。
 
   $subprocess->deserialize(sub {
     my $bytes = shift;
@@ -89,7 +89,7 @@ Mojo::IOLoop::Subprocess - Subprocesses
   my $cb      = $subprocess->serialize;
   $subprocess = $subprocess->serialize(sub {...});
 
-サブプロセスの戻り値をシリアライズするために使用されるコールバック。デフォルトは[[Storable]]を使用します。
+サブプロセスの戻り値をシリアライズするために使用されるコールバック。デフォルトはL<Storable>を使用します。
 
   $subprocess->serialize(sub {
     my $array = shift;
@@ -110,7 +110,7 @@ Mojo::IOLoop::Subprocess - Subprocesses
 
   $subprocess->progress(@data);
 
-[[Storable]]でシリアライズされたデータを、サブプロセスの実行中いつでも、親プロセスに送ります
+L<Storable>でシリアライズされたデータを、サブプロセスの実行中いつでも、親プロセスに送ります
 サブプロセスによって呼び出されなければならず、データを持つ親プロセスにおいて、"progress"イベントを発行します。
 
   # 進捗情報を親プロセスに送信する
@@ -141,13 +141,14 @@ Mojo::IOLoop::Subprocess - Subprocesses
 子プロセスで最初のコールバックを実行し、それが、ひとつか複数の値を返すまで待ちます。
 親プロセスで"ioloopをブロックすることはありあせん。
 それから一つ目の実行結果を使って、親プロセス内の2番目のコールバックを実行します。
-最初のコールバックとそれによってスローされた例外は、[[Storable]]によってシリアライズされます。
+最初のコールバックとそれによってスローされた例外は、L<Storable>によってシリアライズされます。
 ですので、プロセス間で共有できます。
 
 =head1 SEE ALSO
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<https://mojolicious.org>.
 
+(Mojolicious 8.12。2019年5月22日更新)
+
 =cut
 
-(Mojolicious 8.12。2019年5月22日更新)
