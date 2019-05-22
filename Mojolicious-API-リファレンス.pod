@@ -66,6 +66,8 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojo::IOLoop::Server]] - ノンブロッキングなTCPサーバー
 
+=item * [[Mojo::IOLoop::Subprocess]] - サブプロセス
+
 =item * [[Mojo::IOLoop::Stream]] - ノンブロッキングなI/Oストリーム
 
 =item * [[Mojo::JSON]] - 小さなJSON
