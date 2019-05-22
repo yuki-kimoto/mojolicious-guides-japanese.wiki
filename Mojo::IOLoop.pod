@@ -96,26 +96,18 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 イベントループが、緩やかにシャットダウンを要求し、
 すべての存在する接続が閉じられるのを待っているときに発行されます。
 
+=head2 reset
+
+  $loop->on(reset => sub {
+    my $loop = shift;
+    ...
+  });
+
+イベントループがリセットされたときに発行されます。これは、通常は、プロセスが共有できないリソースをクリーンアップするために、フォークされたときです。
+
 =head1 属性
 
 [[Mojo::IOLoop]]は次の属性を実装しています。
-
-=head2 lock
-
-  my $cb = $loop->lock;
-  $loop  = $loop->lock(sub {...});
-
-ループが新しく来た接続の受け入れが許可することを決定したときに実行されるロックのためのコールバックです。
-複数のサーバープロセスを動機させるために利用されます。
-コールバックは真か偽を返却するべきです。
-コールバックの例外はキャッチされないことに注意してください。
-
-  $loop->lock(sub {
-    my $blocking = shift;
-
-    # ロックを得て、新しい接続のためにリッスンする
-    return 1;
-  });
 
 =head2 max_accepts
 
@@ -132,7 +124,7 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 =head2 max_connections
 
   my $max = $loop->max_connections;
-  $loop   = $loop->max_connections(1000);
+  $loop   = $loop->max_connections(100);
 
 新しくやってくる接続を受け入れることをやめる前に、
 このループが処理することの可能な並列接続の最大数。
@@ -140,14 +132,6 @@ C<LIBEV_FLAGS>環境変数は、もっともよいL<EV>バックエンドが選�
 この値をC<0>にするとこのループはすべての新しい接続の受け入れを
 停止し、存在する接続を中断することなしに、緩やかにシャットダウンを行うこと
 ができます。
-
-=head2 multi_accept
-
-  my $multi = $loop->multi_accept;
-  $loop     = $loop->multi_accept(100);
-
-一度に受け入れることができる接続の数。デフォルトはC<50>かC<1>。
-C<max_connections>がC<50>より小さい値かどうかに依存します。
 
 =head2 reactor
 
@@ -210,12 +194,23 @@ C<client_class>でTCPコネクションをオープンします。
 ひとつのコールバックは、終わったイベントへのサブスクライバーとして扱われ、
 複数のコールバックは、このステップのチェーンです。
 
-コールバックを管理するための[[Mojo::IOLoop::Delay]]オブジェクトが構築され、
-このイベントループのためのイベントの流れが制御されます。
-これらは、しばしば継続パッシングスタイルに由来する深くネストされたクロージャーを避けるのを助けます。
-コールバックは[[Mojo::IOLoop::Delay]]のC<steps>に渡されます。
+  # プロミスによる連続渡しスタイルのAPIでラッピング
+  my $ua = Mojo::UserAgent->new;
+  sub get {
+    my $promise = Mojo::IOLoop->delay;
+    $ua->get(@_ => sub {
+      my ($ua, $tx) = @_;
+      my $err = $tx->error;
+      if   (!$err || $err->{code}) { $promise->resolve($tx) }
+      else                         { $promise->reject($err->{message}) }
+    });
+    return $promise;
+  }
+  my $mojo = get('https://mojolicious.org');
+  my $cpan = get('https://metacpan.org');
+  Mojo::Promise->race($mojo, $cpan)->then(sub { say shift->req->url })->wait;
 
-  # 複数のイベントを同期
+  # 複数のノンブロックオペレーションを同期
   my $delay = Mojo::IOLoop->delay(sub { say 'BOOM!' });
   for my $i (1 .. 10) {
     my $end = $delay->begin;
@@ -248,7 +243,7 @@ C<client_class>でTCPコネクションをオープンします。
     sub { say 'And done after 5 seconds total.' }
   )->wait;
    
-  # すべてのステップデ、例外を処理
+  # すべてのステップで、例外を処理
   Mojo::IOLoop->delay(
     sub {
       my $delay = shift;
@@ -263,22 +258,12 @@ C<client_class>でTCPコネクションをオープンします。
     say "Something went wrong: $err";
   })->wait;
 
-=head2 generate_port
-
-  my $port = Mojo::IOLoop->generate_port;
-  my $port = $loop->generate_port;
-
-空いているTCPポートを検索します。
-これは主に試験のために利用されるユーティリティです。
-
 =head2 is_running
 
   my $bool = Mojo::IOLoop->is_running;
   my $bool = $loop->is_running;
 
 ループが実行されているかどうかをチェックします。
-
-  exit unless Mojo::IOLoop->is_running;
 
 =head2 next_tick
 
@@ -349,16 +334,14 @@ C<server_class>でTCPコネクションを受け入れます。
 通常は[[Mojo::IOLoop::Server]]になります。
 [[Mojo::IOLoop::Server]]のC<listen>メソッドと同じ引数を受け取ります。
 
-  Mojo::IOLoop->server({port => 3000} => sub {
-    my ($loop, $stream, $id) = @_;
-  });
-
   # ランダムポートでリッスン
+  # Listen on random port
   my $id = Mojo::IOLoop->server({address => '127.0.0.1'} => sub {
     my ($loop, $stream, $id) = @_;
     ...
   });
   my $port = Mojo::IOLoop->acceptor($id)->port;
+
 
 =head2 singleton
 
@@ -420,10 +403,36 @@ C<server_class>でTCPコネクションを受け入れます。
 
   my $stream = Mojo::IOLoop->stream($id);
   my $stream = $loop->stream($id);
-  my $id     = $loop->stream($stream);
+  my $id     = $loop->stream(Mojo::IOLoop::Stream->new);
 
 IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
 オブジェクトをコネクションに変換します。
+
+  # 接続のためのインアクティビティタイムアウトを300秒に増やす
+  Mojo::IOLoop->stream($id)->timeout(300);
+
+=head2 subprocess
+
+  my $subprocess = Mojo::IOLoop->subprocess(sub {...}, sub {...});
+  my $subprocess = $loop->subprocess;
+  my $subprocess = $loop->subprocess(sub {...}, sub {...});
+
+計算が高価なオペレーションを実行するために、イベントループのブロックなしで、[[Mojo::IOLoop::Subprocess]]オブジェクトを構築します。
+コールバックは[[Mojo::IOLoop::Subprocess]]の"run"メソッドに渡されます。
+
+  # 5秒ブロックするイベントループをブロックするオペレーション
+  Mojo::IOLoop->subprocess(
+    sub {
+      my $subprocess = shift;
+      sleep 5;
+      return '♥', 'Mojolicious';
+    },
+    sub {
+      my ($subprocess, $err, @results) = @_;
+      say "Subprocess error: $err" and return if $err;
+      say "I $results[0] $results[1]!";
+    }
+  );
 
 =head2 timer
 
@@ -439,10 +448,16 @@ IDを指定して[[Mojo::IOLoop::Stream]]オブジェクトを取得するか、
     ...
   });
 
+=head1 デバッグ
+
+より詳細な情報をC<STDERR>に出力するために、C<MOJO_IOLOOP_DEBUG>環境変数を設定できます。
+
+  MOJO_IOLOOP_DEBUG=1
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月22日更新)
 
 =cut
