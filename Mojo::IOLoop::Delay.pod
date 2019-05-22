@@ -4,12 +4,15 @@
 
 =head1 名前
 
-Mojo::IOLoop::Delay - イベントの同期
+Mojo::IOLoop::Delay - Promises/A+とフローコントロールヘルパーのイベントの同期
 
 =head1 使い方
 
-  # 複数のイベントを同期
-  my $delay = Mojo::IOLoop->delay(sub { say 'BOOM!' });
+  use Mojo::IOLoop::Delay;
+
+  # 複数のノンブロックオペレーションの同期
+  my $delay = Mojo::IOLoop::Delay->new;
+  $delay->steps(sub { say 'BOOM!' });
   for my $i (1 .. 10) {
     my $end = $delay->begin;
     Mojo::IOLoop->timer($i => sub {
@@ -17,79 +20,63 @@ Mojo::IOLoop::Delay - イベントの同期
       $end->();
     });
   }
+  $delay->wait;
 
-  # 連続する複数のイベント
-  my $delay = Mojo::IOLoop->delay(
+  # 複数のノンブロッキングオペレーションの直列化
+  Mojo::IOLoop::Delay->new->steps(
 
-    # 最初のステップ(簡単なタイマー)
+    # 最初のステップ(タイマーに似ている)
     sub {
       my $delay = shift;
       Mojo::IOLoop->timer(2 => $delay->begin);
       say 'Second step in 2 seconds.';
     },
 
-    # 二個目のステップ (並列タイマー)
+    # 次のステップ (連続したタイマー)
     sub {
-      my $delay = shift;
+      my ($delay, @args) = @_;
       Mojo::IOLoop->timer(1 => $delay->begin);
       Mojo::IOLoop->timer(3 => $delay->begin);
       say 'Third step in 3 seconds.';
     },
 
-    # 三個目のステップ (終わり)
-    sub { say 'And done after 5 seconds total.' }
-  );
-
-  # 必要であればイベントが終わるのを待つ
-  $delay->wait unless Mojo::IOLoop->is_running;
+    # 三回目のステップ (最後)
+    sub {
+      my ($delay, @args) = @_;
+      say 'And done after 5 seconds total.';
+    }
+  )->wait;
 
 =head1 説明
 
-[[Mojo::IOLoop::Delay]]は[[Mojo::IOLoop]]のためにイベントを同期します。
-継続渡しスタイルに起因する深くネストされたクロージャーを避けるのに役立ちます。
+[[Mojo::IOLoop::Delay]]は、フローコントロールヘルパーを[[Mojo::Promise]]に追加します。
+連続渡しスタイルで深くネストされたクロージャーを避けるのを助けます。
 
-=head1 イベント
+  use Mojo::IOLoop;
 
-L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを継承しており、
-以下の新しいイベントを発行できます。
+  # これらの深いネストのクロージャーは、コールバックヘルとして言及されています。
+  Mojo::IOLoop->timer(3 => sub {
+    my loop = shift;
 
-=head2 error
+    say '3 seconds';
+    Mojo::IOLoop->timer(3 => sub {
+      my $loop = shift;
 
-  $delay->on(error => sub {
-    my ($delay, $err) = @_;
-    ...
+      say '6 seconds';
+      Mojo::IOLoop->timer(3 => sub {
+        my $loop = shift;
+
+        say '9 seconds';
+        Mojo::IOLoop->stop;
+      });
+    });
   });
 
-ステップのひとつにおいて、エラーが発生すれば、チェーンをとめて、このイベントが発行されます。
-処理できない場合は、致命的です。
-
-=head2 finish
-
-  $delay->on(finish => sub {
-    my ($delay, @args) = @_;
-    ...
-  });
-
-アクティブなイベントのカウンターがゼロに達したときに一度だけ安全に発行されます。
+  Mojo::IOLoop->start;
 
 =head1 属性
 
-[[Mojo::IOLoop::Delay]]は次の属性を実装しています。
-
-=head2 ioloop
-
-  my $loop = $delay->ioloop;
-  $delay   = $delay->ioloop(Mojo::IOLoop->new);
-
-コントロールのためのループオブジェクト。
-デフォルトはグローバルな[[Mojo::IOLoop]]のシングルトン。
-
-=head2 remaining
-
-  my $remaining = $delay->remaining;
-  $delay        = $delay->remaining([]);
-
-チェーンでC<steps>を残す。
+[[Mojo::IOLoop::Delay]]は> [[Mojo::Promise]]からすべての属性を継承しています。
 
 =head1 メソッド
 
@@ -150,21 +137,6 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
   Mojo::IOLoop->client({port => 4000} => $delay->begin);
   $delay->wait;
 
-=head2 data
-
-  my $hash = $delay->data;
-  my $foo  = $delay->data('foo');
-  $delay   = $delay->data({foo => 'bar'});
-  $delay   = $delay->data(foo => 'bar');
-
-すべてのC<steps>の間でデータを共有。
-
-  # 値を削除
-  my $foo = delete $delay->data->{foo};
-
-  # 複数の値を一度に代入
-  $delay->data(foo => 'test', bar => 23);
-
 =head2 pass
 
   $delay = $delay->pass;
@@ -185,25 +157,10 @@ L<Mojo::IOLoop::Delay>は[[Mojo::EventEmitter]]からすべてのイベントを
 このチェーンは、コールバックがなくなるか、
 アクティブイベントカウンターがインクリメントできなくなるまで続きます。
 
-複数のイベントをを直列化します。すべての時刻で、アクティブなイベントカウンタは、
-ゼロに達し、コールバックが実行されます。
-アクティブなイベントカンタをインクリメントすることによって、遅らされることがなければ、
-最初のコールバックは、次のリアクターのティックの間に自動的に実行されます。
-このチェーンはC<remaining>コールバックがなくなるまで、継続します。
-コールバックがアクティブイベントカウンタをインクリメントしないなら、
-コールバックの中で、エラーが発生します。
-
-=head2 wait
-
-  $delay->wait;
-
-C<ioloop>を開始し、C<error>かC<finish>イベントが発行されるとすぐに再び停止します。
-C<ioloop>がすでに実行されていたときは、何もしません。
-
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月22日更新)
 
 =cut
