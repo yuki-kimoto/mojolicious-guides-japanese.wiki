@@ -40,8 +40,11 @@ Mojo::JSON - 最小限の JSON
   \1 -> true
   \0 -> false
 
-二つのユニコードの空白C<u2028>とC<u2029>はJSONPを簡単にするためにいつでもエスケープされます。
-XSS攻撃を防ぐためにC</>もエスケープされます。
+文字C</>はXSSアタックを防ぐためにいつでもエスケープされます。
+
+  "</script>" -> "<\/script>"
+
+より良いパフォーマンスのためには、オプションのモジュールL<Cpanel::JSON::XS> (4.04+)が可能であれば自動的に使用されます。これはまたC<MOJO_NO_JSON_XS>環境変数で無効にすることができます。
 
 =head1 関数
 
@@ -99,6 +102,6 @@ Perlの値を、C<UTF-8>でエンコードされていない、JSONテキスト�
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月22日)
 
 =cut
