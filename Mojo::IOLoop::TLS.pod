@@ -2,15 +2,15 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 NAME
+=head1 名前
 
-Mojo::IOLoop::TLS - Non-blocking TLS handshake
+Mojo::IOLoop::TLS - ノンブロッキングTLSハンドシェイク
 
-=head1 SYNOPSIS
+=head1 使い方
 
   use Mojo::IOLoop::TLS;
 
-  # Negotiate TLS
+  # TLSを交渉する
   my $tls = Mojo::IOLoop::TLS->new($old_handle);
   $tls->on(upgrade => sub {
     my ($tls, $new_handle) = @_;
@@ -22,17 +22,16 @@ Mojo::IOLoop::TLS - Non-blocking TLS handshake
   });
   $tls->negotiate(server => 1, tls_version => 'TLSv1_2');
 
-  # Start reactor if necessary
+  # 必要ならばリアクターを始動させる
   $tls->reactor->start unless $tls->reactor->is_running;
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojo::IOLoop::TLS> negotiates TLS for L<Mojo::IOLoop>.
+[[Mojo::IOLoop::TLS]]は[[Mojo::IOLoop]]のためにTLSを交渉します。
 
-=head1 EVENTS
+=head1 イベント
 
-L<Mojo::IOLoop::TLS> inherits all events from L<Mojo::EventEmitter> and can
-emit the following new ones.
+[[Mojo::IOLoop::TLS]]は[[Mojo::EventEmitter]]のすべてのイベントを継承しており、次の新しいイベントを発行します。
 
 =head2 upgrade
 
@@ -41,7 +40,7 @@ emit the following new ones.
     ...
   });
 
-Emitted once TLS has been negotiated.
+TLSがネゴシエートされたら発行されます。
 
 =head2 error
 
@@ -50,11 +49,12 @@ Emitted once TLS has been negotiated.
     ...
   });
 
-Emitted if an error occurs during negotiation, fatal if unhandled.
+
+交渉中にエラーが発生した場合に発生し、未処理の場合は致命的です。
 
 =head1 ATTRIBUTES
 
-L<Mojo::IOLoop::TLS> implements the following attributes.
+[[Mojo::IOLoop::TLS]]は以下の属性を実装しています。
 
 =head2 reactor
 
@@ -64,25 +64,27 @@ L<Mojo::IOLoop::TLS> implements the following attributes.
 Low-level event reactor, defaults to the C<reactor> attribute value of the
 global L<Mojo::IOLoop> singleton. Note that this attribute is weakened.
 
-=head1 METHODS
+低レベルのイベントリアクタ。デフォルトは、グローバルな[[Mojo::IOLoop]]シングルトンのreactor属性値です。
+この属性は弱参照です。
 
-L<Mojo::IOLoop::TLS> inherits all methods from L<Mojo::EventEmitter> and
-implements the following new ones.
+=head1 メソッド
+
+[[Mojo::IOLoop::TLS]]は[[Mojo::EventEmitter]]のすべてのメソッドを継承しており、次の新しいメソッドを継承しています。
 
 =head2 can_tls
 
   my $bool = Mojo::IOLoop::TLS->can_tls;
 
-True if L<IO::Socket::SSL> 2.009+ is installed and TLS support enabled.
+L<IO::Socket::SSL>の2.009以上がインストールされており、TLSサポートが有効であれば、真です。
 
 =head2 negotiate
 
   $tls->negotiate(server => 1, tls_version => 'TLSv1_2');
   $tls->negotiate({server => 1, tls_version => 'TLSv1_2'});
 
-Negotiate TLS.
+TLSを交渉します。
 
-These options are currently available:
+以下のオプションは現在利用可能です：
 
 =over 2
 
@@ -90,21 +92,20 @@ These options are currently available:
 
   server => 1
 
-Negotiate TLS from the server-side, defaults to the client-side.
+TLSをサーバー側からネゴシエートします。デフォルトはクライアント側です。
 
 =item tls_ca
 
   tls_ca => '/etc/tls/ca.crt'
 
-Path to TLS certificate authority file.
+TLS認証局ファイルへのパス。
 
 =item tls_cert
 
   tls_cert => '/etc/tls/server.crt'
   tls_cert => {'mojolicious.org' => '/etc/tls/mojo.crt'}
 
-Path to the TLS cert file, defaults to a built-in test certificate on the
-server-side.
+TLS証明書ファイルへのパス。デフォルトでは、サーバ側の組み込みのテスト証明書が使用されます。
 
 =item tls_ciphers
 
@@ -113,30 +114,33 @@ server-side.
 TLS cipher specification string. For more information about the format see
 L<https://www.openssl.org/docs/manmaster/apps/ciphers.html#CIPHER-STRINGS>.
 
+TLS暗号仕様文字列。フォーマットの詳細は、
+L<https://www.openssl.org/docs/manmaster/apps/ciphers.html#CIPHER-STRINGS>。
+
 =item tls_key
 
   tls_key => '/etc/tls/server.key'
   tls_key => {'mojolicious.org' => '/etc/tls/mojo.key'}
 
-Path to the TLS key file, defaults to a built-in test key on the server-side.
+TLSキーファイルへのパス。デフォルトはサーバー側の組み込みテストキーです。
 
 =item tls_protocols
 
   tls_protocols => ['foo', 'bar']
 
-ALPN protocols to negotiate.
+交渉するALPNプロトコル。
 
 =item tls_verify
 
   tls_verify => 0x00
 
-TLS verification mode.
+TLS検証モード
 
 =item tls_version
 
   tls_version => 'TLSv1_2'
 
-TLS protocol version.
+TLSプロトコルのバージョン。
 
 =back
 
@@ -144,10 +148,12 @@ TLS protocol version.
 
   my $tls = Mojo::IOLoop::TLS->new($handle);
 
-Construct a new L<Mojo::IOLoop::Stream> object.
+新しい[[Mojo::IOLoop::Stream]]オブジェクトを構築します。
 
 =head1 SEE ALSO
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<https://mojolicious.org>.
+
+(Mojolicious 8.12対応。2019年5月22日更新)
 
 =cut
