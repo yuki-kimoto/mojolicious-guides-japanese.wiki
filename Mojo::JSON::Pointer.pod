@@ -10,9 +10,9 @@ Mojo::JSON::Pointer - JSONポインタ
 
   use Mojo::JSON::Pointer;
 
-  my $p = Mojo::JSON::Pointer->new;
-  say $p->get({foo => [23, 'bar']}, '/foo/1');
-  say 'Contains "/foo".' if $p->contains({foo => [23, 'bar']}, '/foo');
+  my $pointer = Mojo::JSON::Pointer->new({foo => [23, 'bar']});
+  say $pointer->get('/foo/1');
+  say 'Contains "/foo".' if $pointer->contains('/foo');
 
 =head1 説明
 
@@ -38,12 +38,13 @@ L<Mojo::JSON::Pointer>は次の属性を実装しています。
 データ(C<data>)がJSONポインタで識別される値を含んでいるかをチェックします。
 
   # 真
-  Mojo::JSON::Pointer->new({'笙･' => 'mojolicious'})->contains('/笙･');
+  Mojo::JSON::Pointer->new('just a string')->contains('');
+  Mojo::JSON::Pointer->new({'♥' => 'mojolicious'})->contains('/♥');
   Mojo::JSON::Pointer->new({foo => 'bar', baz => [4, 5]})->contains('/foo');
   Mojo::JSON::Pointer->new({foo => 'bar', baz => [4, 5]})->contains('/baz/1');
 
   # 偽
-  Mojo::JSON::Pointer->new({'笙･' => 'mojolicious'})->contains('/笘・);
+  Mojo::JSON::Pointer->new({'♥' => 'mojolicious'})->contains('/☃');
   Mojo::JSON::Pointer->new({foo => 'bar', baz => [4, 5]})->contains('/bar');
   Mojo::JSON::Pointer->new({foo => 'bar', baz => [4, 5]})->contains('/baz/9');
 
@@ -54,7 +55,7 @@ L<Mojo::JSON::Pointer>は次の属性を実装しています。
 与えられたJSONポインタによって識別されるデータ(C<data>)から値を抽出します。
 
   # "mojolicious"
-  Mojo::JSON::Pointer->new({'笙･' => 'mojolicious'})->get('/笙･');
+  Mojo::JSON::Pointer->new({'♥' => 'mojolicious'})->get('/♥');
 
   # "bar"
   Mojo::JSON::Pointer->new({foo => 'bar', baz => [4, 5, 6]})->get('/foo');
@@ -76,6 +77,6 @@ L<Mojo::JSON::Pointer>は次の属性を実装しています。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月22日更新)
 
 =cut
