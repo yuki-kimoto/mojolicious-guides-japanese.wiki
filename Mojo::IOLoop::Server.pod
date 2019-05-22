@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::IOLoop::Server - ノンブロッキングなTCPサーバー
+Mojo::IOLoop::Server - ノンブロッキングなTPCとUNIドメインソケットサーバー
 
 =head1 使い方
 
@@ -47,13 +47,6 @@ Mojo::IOLoop::Server - ノンブロッキングなTCPサーバー
 
 [[Mojo::IOLoop::Server]]は次の属性を実装しています。
 
-=head2 multi_accept
-
-  my $multi = $server->multi_accept;
-  $server   = $server->multi_accept(100);
-
-一度に受け入れることが可能な接続の数。デフォルトはC<50>です。
-
 =head2 reactor
 
   my $reactor = $server->reactor;
@@ -78,7 +71,7 @@ Mojo::IOLoop::Server - ノンブロッキングなTCPサーバー
 
   my $handle = $server->handle;
 
-サーバーのためのハンドルを取得します。
+サーバーのためのハンドルを取得します。通常は、L<IO::Socket::IP>オブジェクトです。
 
 =head2 listen
 
@@ -86,7 +79,7 @@ Mojo::IOLoop::Server - ノンブロッキングなTCPサーバー
 
 新しいリッスン(listen)ソケットを生成します。
 TLSのサポートはL<IO::Socket::SSL>
-(1.94+)
+(2.009+)
 に依存していることに注意してください。
 
 下記のオプションが現在利用できます。
@@ -106,6 +99,18 @@ TLSのサポートはL<IO::Socket::SSL>
 
 最大のバックログサイズ。デフォルトはC<SOMAXCONN>。
 
+=item fd
+
+  fd => 3
+
+すでに準備されたリッスンソケットのファイルディスクリプタ
+
+=item path
+
+  path => '/tmp/myapp.sock'
+
+リッスンしているUNIXドメインソケットのパス
+
 =item C<port>
 
   port => 80
@@ -117,6 +122,12 @@ TLSのサポートはL<IO::Socket::SSL>
   reuse => 1
 
 C<SO_REUSEPORT>ソケットオプションで、複数サーバーが同じポートを利用することを許可する。
+
+=item single_accept
+
+  single_accept => 1
+
+一度にひとつの接続だけ受けれる
 
 =item C<tls>
 
@@ -148,11 +159,23 @@ TLS証明書ファイルのパス。デフォルトは組み込みのテスト�
 
 TLSキーファイルへのパス。デフォルトは組み込みのテストキーです。
 
+=item tls_protocols
+
+  tls_protocols => ['foo', 'bar']
+
+ネゴシエーションへのALPNプロコトル
+
 =item C<tls_verify>
 
   tls_verify => 0x00
 
 TLSバリフィケーションモード。デフォルトはC<0x03>.
+
+=item tls_version
+
+  tls_version => 'TLSv1_2'
+
+TLSプロコトルバージョン。
 
 =back
 
@@ -178,6 +201,6 @@ TLSバリフィケーションモード。デフォルトはC<0x03>.
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolciious 6.05を反映)
+(Mojolciious 8.12を反映。2019年5月22日更新)
 
 =cut
