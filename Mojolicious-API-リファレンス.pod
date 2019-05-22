@@ -88,7 +88,7 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojo::Path]] - パス
 
-=item * [[Mojo::Promiss]] - Promises/A+
+=item * [[Mojo::Promise]] - Promises/A+
 
 =item * [[Mojo::Reactor]] - 低レベルのイベント装置の基底クラス
 
