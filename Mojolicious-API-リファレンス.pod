@@ -70,6 +70,8 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojo::IOLoop::Stream]] - ノンブロッキングなI/Oストリーム
 
+=item * [[Mojo::IOLoop::TLS]] - ノンブロッキングTLSハンドシェイク
+
 =item * [[Mojo::JSON]] - 小さなJSON
 
 =item * [[Mojo::JSON::Pointer]] - JSONポインタ
