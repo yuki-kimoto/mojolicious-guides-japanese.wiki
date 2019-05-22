@@ -2,15 +2,15 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 NAME
+=head1 名前
 
 Mojo::IOLoop::Subprocess - Subprocesses
 
-=head1 SYNOPSIS
+=head1 使い方
 
   use Mojo::IOLoop::Subprocess;
 
-  # Operation that would block the event loop for 5 seconds
+  # 5秒間イベントループをブロックする操作
   my $subprocess = Mojo::IOLoop::Subprocess->new;
   $subprocess->run(
     sub {
@@ -25,18 +25,16 @@ Mojo::IOLoop::Subprocess - Subprocesses
     }
   );
 
-  # Start event loop if necessary
+  # 必要ならばイベントループを開始する
   $subprocess->ioloop->start unless $subprocess->ioloop->is_running;
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojo::IOLoop::Subprocess> allows L<Mojo::IOLoop> to perform computationally
-expensive operations in subprocesses, without blocking the event loop.
+[[Mojo::IOLoop::Subprocess]]は、イベントループをブロックすることなく、がサブプロセスで高負荷なオペレーションを実行できるようにします。
 
-=head1 EVENTS
+=head1 イベント
 
-L<Mojo::IOLoop::Subprocess> inherits all events from L<Mojo::EventEmitter> and
-can emit the following new ones.
+[[Mojo::IOLoop::Subprocess]]は[[Mojo::EventEmitter]]からすべてのイベントを継承しており、次の新しいイベントを発行します。
 
 =head2 progress
 
@@ -45,8 +43,7 @@ can emit the following new ones.
     ...
   });
 
-Emitted in the parent process when the subprocess calls the
-L<progress|/"progress1"> method.
+サブプロセスが、progressメソッドを呼び出すと、親プロセスで発行されます。
 
 =head2 spawn
 
@@ -55,7 +52,7 @@ L<progress|/"progress1"> method.
     ...
   });
 
-Emitted in the parent process when the subprocess has been spawned.
+サブプロセスが生成されたときに親プロセスで発行されます。
 
   $subprocess->on(spawn => sub {
     my $subprocess = shift;
@@ -63,17 +60,16 @@ Emitted in the parent process when the subprocess has been spawned.
     say "Performing work in process $pid";
   });
 
-=head1 ATTRIBUTES
+=head1 属性
 
-L<Mojo::IOLoop::Subprocess> implements the following attributes.
+[[Mojo::IOLoop::Subprocess]]は次の属性を実装しています。
 
 =head2 deserialize
 
   my $cb      = $subprocess->deserialize;
   $subprocess = $subprocess->deserialize(sub {...});
 
-A callback used to deserialize subprocess return values, defaults to using
-L<Storable>.
+サブプロセスの戻り値をデシリアライズするために使用されるコールバック。デフォルトは[[Storable]]を使用します。
 
   $subprocess->deserialize(sub {
     my $bytes = shift;
@@ -85,42 +81,39 @@ L<Storable>.
   my $loop    = $subprocess->ioloop;
   $subprocess = $subprocess->ioloop(Mojo::IOLoop->new);
 
-Event loop object to control, defaults to the global L<Mojo::IOLoop> singleton.
-Note that this attribute is weakened.
+制御のためのイベントループオブジェクト。デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンです。
+この属性は弱参照であることに注意してください。
 
 =head2 serialize
 
   my $cb      = $subprocess->serialize;
   $subprocess = $subprocess->serialize(sub {...});
 
-A callback used to serialize subprocess return values, defaults to using
-L<Storable>.
+サブプロセスの戻り値をシリアライズするために使用されるコールバック。デフォルトは[[Storable]]を使用します。
 
   $subprocess->serialize(sub {
     my $array = shift;
     return '';
   });
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojo::IOLoop::Subprocess> inherits all methods from L<Mojo::EventEmitter> and
-implements the following new ones.
+[[Mojo::IOLoop::Subprocess]]は[[Mojo::EventEmitter]]からすべてのメソッドを継承し、次の新しいメソッドを実装します。
 
 =head2 pid
 
   my $pid = $subprocess->pid;
 
-Process id of the spawned subprocess if available.
+利用可能ならば、生成されたサブプロセスのプロセスID。
 
 =head2 progress
 
   $subprocess->progress(@data);
 
-Send data serialized with L<Storable> to the parent process at any time during
-the subprocess's execution. Must be called by the subprocess and emits the
-L</"progress"> event in the parent process with the data.
+[[Storable]]でシリアライズされたデータを、サブプロセスの実行中いつでも、親プロセスに送ります
+サブプロセスによって呼び出されなければならず、データを持つ親プロセスにおいて、"progress"イベントを発行します。
 
-  # Send progress information to the parent process
+  # 進捗情報を親プロセスに送信する
   $subprocess->run(
     sub {
       my $subprocess = shift;
@@ -145,14 +138,16 @@ L</"progress"> event in the parent process with the data.
 
   $subprocess = $subprocess->run(sub {...}, sub {...});
 
-Execute the first callback in a child process and wait for it to return one or
-more values, without blocking L</"ioloop"> in the parent process. Then execute
-the second callback in the parent process with the results. The return values of
-the first callback and exceptions thrown by it, will be serialized with
-L<Storable>, so they can be shared between processes.
+子プロセスで最初のコールバックを実行し、それが、ひとつか複数の値を返すまで待ちます。
+親プロセスで"ioloopをブロックすることはありあせん。
+それから一つ目の実行結果を使って、親プロセス内の2番目のコールバックを実行します。
+最初のコールバックとそれによってスローされた例外は、[[Storable]]によってシリアライズされます。
+ですので、プロセス間で共有できます。
 
 =head1 SEE ALSO
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<https://mojolicious.org>.
 
 =cut
+
+(Mojolicious 8.12。2019年5月22日更新)
