@@ -16,6 +16,7 @@ Mojo::Message - HTTPメッセージの基底クラス
   sub cookies              {...}
   sub extract_start_line   {...}
   sub get_start_line_chunk {...}
+  sub start_line_size      {...}
 
 =head1 説明
 
@@ -30,7 +31,7 @@ HTTPメッセージの抽象基底クラスです。
 
 =head1 イベント
 
-[[Mojo::Message]]は次のイベントを発行することができます。
+[[Mojo::Message]]は[[Mojo::EventEmitter]]からすべてのイベントを継承しており、次のイベントを発行することができます。
 
 =head2 finish
 
@@ -107,9 +108,7 @@ C<application/x-www-form-urlencoded>、C<multipart/form-data> message body
   $msg     = $msg->max_message_size(1024);
 
 最大メッセージバイトサイズ。デフォルトはC<MOJO_MAX_MESSAGE_SIZE>環境変数の値かC<16777216> (16MB)です。
-この値を増加させることは、大幅にメモリ使用率を増やすということに注意してください。
-たとえばC<body_params>, C<dom>, C<json>メソッドでかなり大きなメッセージボディの
-解析を試すようにしてください。
+0に設定する無制限のサイズのメッセージを許可します。
 
 =head2 version
 
@@ -143,6 +142,7 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 メッセージボディの各部分はC<POST>パラメーターを解析するために
 メモリ上にロードされるので、
 大きすぎないようにする必要があります。
+デフォルトで、リクエストに対して16MiBの制限と、レスポンスに対して2GiBの制限があります。
 
   # POSTパラメーターの値を取得します
   say $msg->body_params->param('foo');
@@ -157,19 +157,19 @@ C<x-application-urlencoded>,c<application/x-www-form-urlencoded>,あるいはC<m
 
   my $bytes = $msg->build_body;
 
-ボディ全体を描画します。
+"get_body_chunk"で、ボディ全体を描画します。
 
 =head2 build_headers
 
   my $bytes = $msg->build_headers;
 
-すべてのヘッダーを描画します。
+"get_header_chunk"で、すべてのヘッダーを描画します。
 
 =head2 build_start_line
 
   my $bytes = $msg->build_start_line;
 
-スタートラインを描画します。
+"get_start_line_chunk"で、スタートラインを描画します。
 
 =head2 cookie
 
@@ -183,6 +183,9 @@ C<every_cookie>を使うことができます。
 このメソッドはすべてのデータをキャッシュするので、
 すべてのヘッダーが到着する前によびだしてはいけない
 ということに注意してください。
+
+  # クッキーの値を取得
+  say $msg->cookie('foo')->value;
 
 =head2 cookies
 
@@ -205,7 +208,7 @@ C<text>からメッセージボディを取り出し、コンテンツを[[Mojo:
 メッセージボデ全体が
 メモリ上にロードされるので、
 大きすぎないようにする必要があります。
-デフォルトで16MBの制限があります。
+デフォルトで、リクエストに対して16MiBの制限と、レスポンスに対して2GiBの制限があります。
 
   # "find"をすぐに実行
   say $msg->dom('h1, h2, h3')->map('text')->join("\n");
@@ -274,25 +277,26 @@ C<upload>と似ていますが、同じ名前で共有されている
   my $string = $msg->get_body_chunk($offset);
 
 特定の位置から開始して、ボディのデータの断片を取得します。
+コンテンツが動的に生成されている場合は、同じチャンクを二度取得することはできないことに注意してください。
 
 =head2 get_header_chunk
 
   my $string = $msg->get_header_chunk($offset);
 
-特定の位置から開始して、ヘッダーのデータの断片を取得します。
+特定の位置から開始して、ヘッダーのデータの断片を取得します。このメソッドはメッセージをファイナライズすることに注意してください。
 
 =head2 get_start_line_chunk
 
   my $string = $msg->get_start_line_chunk($offset);
 
-特定の位置から開始して、スタートラインのデータの断片を取得します。
+特定の位置から開始して、スタートラインのデータの断片を取得します。サブクラスでオーバーロードされることが予定されています。
 
 =head2 header_size
 
   # 長いバージョン
   my $headers = $msg->content->headers;
 
-ヘッダーのバイトサイズ。
+ヘッダーのバイトサイズ。このメソッドはメッセージをファイナライズすることに注意してください。
 
 =head2 headers
 
@@ -300,6 +304,9 @@ C<upload>と似ていますが、同じ名前で共有されている
   $msg    = $msg->headers(Mojo::Headers->new);
 
 メッセージのヘッダ。通常は[[Mojo::Headers]]オブジェクト。
+
+  # 長いバージョン
+  my $headers = $msg->content->headers;
 
 =head2 is_finished
 
@@ -311,8 +318,7 @@ C<upload>と似ていますが、同じ名前で共有されている
 
   my $bool = $msg->is_limit_exceeded;
 
-メッセージがC<max_line_size>あるいはC<max_message_size>を
-超えていないかをチェックします。
+メッセージがC<max_line_size>あるいはC<max_message_size>、[[Mojo::Content]]の"max_buffer_size"、[[Mojo::Headers]]の"max_line_size"を超えていないかをチェックします。
 
 =head2 json
 
@@ -327,10 +333,11 @@ C<undef>という戻り値は、生のC<null>あるいは、デコードが失�
 完全なメッセージボディが到着するまで、呼び出してはいけません。
 メッセージボデ全体がメモリ上にロードされるので、
 大きすぎないようにする必要があります。
-これにはデフォルトで16BMの制限があります。
+デフォルトで、リクエストに対して16MiBの制限と、レスポンスに対して2GiBの制限があります。
 
-  # POSTパラメータ名と値を取得
-  my $hash = $msg->body_params->to_hash;
+  # JSONの値を抽出
+  say $msg->json->{foo}{bar}[23];
+  say $msg->json('/foo/bar/23');
 
 =head2 parse
 
@@ -338,11 +345,17 @@ C<undef>という戻り値は、生のC<null>あるいは、デコードが失�
 
 メッセージの断片を解析します。
 
+=head2 save_to
+
+  $msg = $msg->save_to('/some/path/index.html');
+
+メッセージボディをファイルに保存します。
+
 =head2 start_line_size
 
   my $size = $msg->start_line_size;
 
-スタートラインのバイトサイズ。
+スタートラインのバイトサイズ。サブクラスでオーバーロードすることが予定されています。
 
 =head2 text
 
@@ -354,7 +367,7 @@ C<body>を取り出して、キャラクターセットが[[Mojo::Content]]のC<
 
   my $string = $msg->to_string;
 
-メッセージ全体を描画します。
+メッセージ全体を描画します。このメソッドは、メッセージをファイナライズすることと、コンテンツが動的に生成された場合は、同じメッセージを二回描画できないことに注意してください。
 
 =head2 upload
 
@@ -386,6 +399,6 @@ C<multipart/form-data>アップロードされたすべてのファイル。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月23日)
 
 =cut
