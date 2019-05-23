@@ -29,6 +29,16 @@ Mojo::Path - パス
 
 [[Mojo::Path]]は次の属性を実装しています。
 
+=head2 charset
+
+  my $charset = $path->charset;
+  $path       = $path->charset('UTF-8');
+
+エンコードとデコードに使う文字コード。デフォルトはC<UTF-8>です。
+
+  # エンコードとデコードを無効にする
+  $path->charset(undef);
+
 =head1　メソッド
 
 [[Mojo::Path]]は[[Mojo::Base]]からすべてのメソッドを継承しており、
@@ -53,7 +63,7 @@ Mojo::Path - パス
 
   my $clone = $path->clone;
 
-パスを複製します。
+パスを複製し、新しい[[Mojo::Path]]オブジェクトを返します。
 
 =head2 contains
 
@@ -75,7 +85,6 @@ Mojo::Path - パス
 
   my $bool = $path->leading_slash;
   $path    = $path->leading_slash($bool);
-
 
 パスは先頭にスラッシュを持ちます。
 このメソッドはパスをノーマライズし、
@@ -113,13 +122,23 @@ C</>として扱われることに注意してください。
   my $path = Mojo::Path->new;
   my $path = Mojo::Path->new('/foo/bar%3B/baz.html');
 
-新しい[[Mojo::Path]]オブジェクトを構築します。
+新しい[[Mojo::Path]]オブジェクトを構築します。必要であれパスを解析します。
 
 =head2 parse
 
   $path = $path->parse('/foo/bar%3B/baz.html');
 
 パスを解析します。
+
+=head2 to_abs_string
+
+  my $str = $path->to_abs_string;
+
+パスを絶対パスの文字列に変換します。
+
+  # "/i/%E2%99%A5/mojolicious"
+  Mojo::Path->new('/i/%E2%99%A5/mojolicious')->to_abs_string;
+  Mojo::Path->new('i/%E2%99%A5/mojolicious')->to_abs_string;
 
 =head2 parts
 
@@ -133,16 +152,6 @@ C</>として扱われることに注意してください。
 
   # スラッシュつきの部分
   push @{$path->parts}, 'foo/bar';
-
-=head2 to_abs_string
-
-  my $string = $path->to_abs_string;
-
-パスを絶対的な文字列に変換します。
-
-  # "/i/%E2%99%A5/mojolicious"
-  Mojo::Path->new('/i/%E2%99%A5/mojolicious')->to_abs_string;
-  Mojo::Path->new('i/%E2%99%A5/mojolicious')->to_abs_string;
 
 =head2 to_dir
 
@@ -225,6 +234,6 @@ C<to_string>のエイリアス。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月23日更新)
 
 =cut
