@@ -116,6 +116,17 @@ c<param>に似ていますが、
   # すべてのパラメーターの名前
   say for @{$params->names};
 
+=head2 new
+
+  my $params = Mojo::Parameters->new;
+  my $params = Mojo::Parameters->new('foo=b%3Bar&baz=23');
+  my $params = Mojo::Parameters->new(foo => 'b;ar');
+  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az']);
+  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az'], bar => 23);
+
+新しい[[Mojo::Parameters]]オブジェクトを生成するか、
+必要であれば、パラメーターを解析します。
+
 =head2 pairs
 
   my $array = $params->pairs;
@@ -136,17 +147,6 @@ c<param>に似ていますが、
 最後のひとつより多い値を取得したい場合は、
 C<every_param>を使用することができます。
 このメソッドはパラメーターを正規化することに注意してください。
-
-=head2 new
-
-  my $params = Mojo::Parameters->new;
-  my $params = Mojo::Parameters->new('foo=b%3Bar&baz=23');
-  my $params = Mojo::Parameters->new(foo => 'b;ar');
-  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az']);
-  my $params = Mojo::Parameters->new(foo => ['ba;r', 'b;az'], bar => 23);
-
-新しい[[Mojo::Parameters]]オブジェクトを生成するか、
-必要であれば、パラメーターを解析します。
 
 =head2 params
 
@@ -187,6 +187,9 @@ C<every_param>を使用することができます。
 
 パラメーターを文字列に変換します。
 
+  # "foo=bar&baz=23"
+  Mojo::Parameters->new->pairs([foo => 'bar', baz => 23])->to_string;
+
 =head1 演算子
 
 [[Mojo::Parameters]]は次の演算子をオーバーロードしています。
@@ -216,6 +219,6 @@ C<to_string>のエイリアス。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月23日更新)
 
 =cut
