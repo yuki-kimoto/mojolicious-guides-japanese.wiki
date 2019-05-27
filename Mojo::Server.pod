@@ -62,13 +62,6 @@ Mojo::Server - HTTP/WebSocketサーバーの基底クラス
 このサーバーが扱うアプリケーション。
 デフォルトは[[Mojo::HelloWorld]]オブジェクト。
 
-=head2 group
-
-  my $group = $server->group;
-  $server   = $server->group('users');
-
-サーバープロセスのグループ。
-
 =head2 reverse_proxy
 
   my $bool = $server->reverse_proxy;
@@ -76,13 +69,6 @@ Mojo::Server - HTTP/WebSocketサーバーの基底クラス
 
 このサーバーが、リバースプロキシの後ろで実行されるかどうか。
 デフォルトは、C<MOJO_REVERSE_PROXY>の値。
-
-=head2 user
-
-  my $user = $server->user;
-  $server  = $server->user('web');
-
-サーバープロセスのユーザー。
 
 =head1 メソッド
 
@@ -92,8 +78,10 @@ Mojo::Server - HTTP/WebSocketサーバーの基底クラス
 =head2 build_app
 
   my $app = $server->build_app('MyApp');
+  my $app = $server->build_app('MyApp', log => Mojo::Log->new);
+  my $app = $server->build_app('MyApp', {log => Mojo::Log->new});
 
-クラスからアプリケーションを構築します。
+クラスからアプリケーションを構築し、"app"に代入します。
 
 =head2 build_tx
 
@@ -117,6 +105,7 @@ Mojo::Server - HTTP/WebSocketサーバーの基底クラス
 
 =head2 new
 
+  my $server = Mojo::Server->new;
   my $server = Mojo::Server->new(reverse_proxy => 1);
   my $server = Mojo::Server->new({reverse_proxy => 1});
 
@@ -139,6 +128,6 @@ C<request>イベントを購読します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月27日)
 
 =cut
