@@ -6,7 +6,7 @@
 
 Mojo::Promise - Promises/A+
 
-=head1 SYNOPSIS
+=head1 使い方
 
   use Mojo::Promise;
   use Mojo::UserAgent;
@@ -62,11 +62,7 @@ Mojo::Promise - Promises/A+
 
 =head1 説明
 
-L <Mojo :: Promise>はのPerl風の実装です。
-L <Promises / A + | https：//promisesaplus.com>。
-
 [[Mojo::Promise]]はL<Promises/A+|https://promisesaplus.com>のPerl風の実装です。
-.
 
 =head1 状態
 
@@ -76,7 +72,11 @@ L <Promises / A + | https：//promisesaplus.com>。
 ノンブロッキング関数は、関数内のある時点で値を提供するという約束を返します。
 未来。
 
-約束は、次の3つの状態のいずれかになります。
+プロミスは、ノンブロッキング操作の最終的な完了か失敗を表現するオブジェクトです。
+ノンブロッキング関数が、ブロッキング関数のように、値を返すことができます。
+しかし、最終の値を直接返すのではなく、ノンブロッキング関数が、未来におけるあるポイントの値を供給するためにプロミスを返します。
+
+プロミスは、次の3つの状態のいずれかになります。
 
 =over 2
 
@@ -84,7 +84,7 @@ L <Promises / A + | https：//promisesaplus.com>。
 
 初期状態、達成も拒否もされていません。
 
-=item 成し遂げた
+=item 達成
 
 操作が正常に完了したことを意味します。
 
@@ -94,11 +94,10 @@ L <Promises / A + | https：//promisesaplus.com>。
 
 =back
 
-保留中の約束は、値で満たされるか、または値で拒否されます。
-理由。どちらかが起こると、関連するハンドラは約束の待ち行列に並びました。
-"then"メソッドが呼び出されます。
+保留中のプロミスは、値を持つ達成になるか、理由を持つ拒否のどちらかになります。
+どちらかが起こったときに、プロミスの"then"メソッドによって並べられた関連づけられたハンドラが呼び出されます。
 
-=head1 ATTRIBUTES
+=head1 属性
 
 [[Mojo::Promise]]は次の属性を実装しています。
 
@@ -106,9 +105,6 @@ L <Promises / A + | https：//promisesaplus.com>。
 
   my $loop = $promise->ioloop;
   $promise = $promise->ioloop(Mojo::IOLoop->new);
-
-Event loop object to control, defaults to the global L<Mojo::IOLoop> singleton.
-Note that this attribute is weakened.
 
 制御するイベントループオブジェクト。デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンです。
 この属性は弱参照です。
@@ -121,11 +117,10 @@ Note that this attribute is weakened.
 
   my $new = Mojo::Promise->all(@promises);
 
-すべての場合に満たされる新しい[[Mojo::Promise]]オブジェクトを返します。
-渡されたL <Mojo :: Promise>オブジェクトは、そのうちの1つが実行されるとすぐに実行されるか拒否されます。
-拒否します。返された約束が満たされる場合、それはからの値で満たされます。
-履行された約束は、渡された約束と同じ順序で。この方法は
-複数の約束の結果を集約するのに役立ちます。
+すべての渡された[[Mojo::Promise]]オブジェクトが達成するか、そのうちの一つが拒否されたときに、
+達成か拒否を示す[[Mojo::Promise]]オブジェクトを返します。
+もし返されたプロミスが達成すれば、渡されたプロミスと同じ順序で達成されたプロミスからの値で達成します。
+このメソッドは複数のプロミスの結果を集めるのに役立ちます。
 
 =head2 catch
 
@@ -136,9 +131,7 @@ L<Mojo::Promise> object resolving to the return value of the callback if it is
 called, or to its original fulfillment value if the promise is instead
 fulfilled.
 
-プロミスに拒否ハンドラコールバックを追加し、新しいものを返します。
-[[Mojo::Promise]]オブジェクトがコールバックの返り値であればそれを解決する
-約束されている場合は、元の履行価値に充実した
+プロミスに拒否ハンドラコールバックを追加し、もし呼び出されれば、コールバックの戻り値で解決した、新しい[[Mojo::Promise]]オブジェクトを返します。代わりにプロミスが達成されている場合は、もともとの達成の値になります。
 
   # 長いバージョン
   my $new = $promise->then(undef, sub {...});
