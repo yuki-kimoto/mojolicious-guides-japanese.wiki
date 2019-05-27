@@ -27,9 +27,6 @@ Mojo::Reactor - 低レベルのイベントリアクターの基底クラス
 
 =head1 説明
 
-L<Mojo::Reactor> is an abstract base class for low-level event reactors, like
-L<Mojo::Reactor::EV> and L<Mojo::Reactor::Poll>.
-
 [[Mojo::Reactor]]は、
 L<Mojo::Reactor::EV>やL<Mojo::Reactor::Poll>
 のような
@@ -177,9 +174,7 @@ I/O監視とタイマーイベントを停止します。
 
 新しいタイマーを生成します。
 与えられた秒数の後にコールバックが呼び出されます。
-
-  # できるだけ早く呼び出す
-  $reactor->timer(0 => sub { say 'Next tick.' });
+サブクラスでオーバーロードすることが予定されています。
 
 =head2 watch
 
@@ -203,6 +198,6 @@ I/Oイベントのためのハンドルを監視します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。更新日は2019年5月27日)
 
 =cut
