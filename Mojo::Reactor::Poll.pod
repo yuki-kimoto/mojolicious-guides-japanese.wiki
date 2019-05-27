@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojo::Reactor::EV - pollをサポートした低レベルのイベントリアクター
+Mojo::Reactor::Poll - pollをサポートした低レベルのイベントリアクター
 
 =head1 使い方
 
@@ -32,17 +32,17 @@ Mojo::Reactor::EV - pollをサポートした低レベルのイベントリア�
 
 =head1 説明
 
-[[Mojo::Reactor::EV]]はL<IO::Poll>をベースにした低レベルのイベント装置です。
+[[Mojo::Reactor::Poll]]はL<IO::Poll>をベースにした低レベルのイベント装置です。
 このリアクターは最大限のポータビリティを目指してデザインされているので、
 モノトニッククロックを使ってタイムジャンプを処理できません。
 
 =head1 イベント
 
-[[Mojo::Reactor::EV]]は[[Mojo::Reactor]]のすべてのイベントを継承しています。
+[[Mojo::Reactor::Poll]]は[[Mojo::Reactor]]のすべてのイベントを継承しています。
 
 =head1 メソッド
 
-[[Mojo::Reactor::EV]]は[[Mojo::Reactor]]からすべてのメソッドを継承しており、
+[[Mojo::Reactor::Poll]]は[[Mojo::Reactor]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 again
@@ -71,17 +71,18 @@ I/Oイベントのためのハンドルを監視します。
 
 リアクターが実行されているかどうかをチェックします。
 
-  # 0.5秒以上ブロックしない
-  my $id = $reactor->timer(0.5 => sub {});
-  $reactor->one_tick;
-  $reactor->remove($id);
-
 =head2 one_tick
 
   $reactor->one_tick;
 
 イベントが起こるか、どのイベントももはや監視されなくなるまでリアクターを実行します。
 このメソッドはリアクターに制御を戻すので、注意して利用する必要があります。
+
+
+  # 0.5秒以上ブロックしない
+  my $id = $reactor->timer(0.5 => sub {});
+  $reactor->one_tick;
+  $reactor->remove($id);
 
 =head2 recurring
 
@@ -147,6 +148,6 @@ I/Oとタイマーイベントの監視を停止します。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月27日更新)
 
 =cut
