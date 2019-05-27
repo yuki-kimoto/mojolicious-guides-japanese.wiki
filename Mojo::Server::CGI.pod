@@ -13,20 +13,19 @@ Mojo::Server::CGI - CGIサーバー
   use Mojo::Server::CGI;
 
   my $cgi = Mojo::Server::CGI->new;
-  $cgi->unsubscribe('request')
-  $cgi->on(request => sub {
+  $cgi->unsubscribe('request')->on(request => sub {
     my ($cgi, $tx) = @_;
 
-    # Request
+    # リクエスト
     my $method = $tx->req->method;
     my $path   = $tx->req->url->path;
 
-    # Response
+    # レスポンス
     $tx->res->code(200);
     $tx->res->headers->content_type('text/plain');
     $tx->res->body("$method request for $path!");
 
-    # Resume transaction
+    # トランサクションをレジューム
     $tx->resume;
   });
   $cgi->run;
@@ -69,6 +68,6 @@ CGIを処理します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月27日)
 
 =cut
