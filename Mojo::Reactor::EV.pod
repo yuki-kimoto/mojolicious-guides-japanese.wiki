@@ -17,6 +17,16 @@ Mojo::Reactor::EV - libevを使った低レベルのイベントリアクター
     say $writable ? 'Handle is writable' : 'Handle is readable';
   });
 
+  # ハンドルは書き込み可能であるときだけ、監視を変更します。
+  $reactor->watch($first, 0, 1);
+
+  # ファイルデスクリプタをハンドルに変換し、読み込み可能であれば、監視します。
+  my $second = IO::Handle->new_from_fd($fd, 'r');
+  $reactor->io($second => sub {
+    my ($reactor, $writable) = @_;
+    say $writable ? 'Second handle is writable' : 'Second handle is readable';
+  })->watch($second, 1, 0);
+
   # タイマーの追加
   $reactor->timer(15 => sub {
     my $reactor = shift;
@@ -53,14 +63,9 @@ Mojo::Reactor::EV - libevを使った低レベルのイベントリアクター
 
 リアクターが実行されているかどうかをチェックします。
 
-  # 0.5秒以上長くブロックしない
-  my $id = $reactor->timer(0.5 => sub {});
-  $reactor->one_tick;
-  $reactor->remove($id);
-
 =head2 new
 
-  my $watcher = Mojo::Reactor::EV->new;
+  my $reactor = Mojo::Reactor::EV->new;
 
 新しい[[Mojo::Reactor::EV]]オブジェクトを生成します。
 
@@ -71,6 +76,11 @@ Mojo::Reactor::EV - libevを使った低レベルのイベントリアクター
 イベントが起こるか、どのイベントももはや監視されなくなるまでリアクターを実行します。
 このメソッドはリアクターに制御を戻すので、注意して利用する必要があります。
 
+  # 0.5秒以上長くブロックしない
+  my $id = $reactor->timer(0.5 => sub {});
+  $reactor->one_tick;
+  $reactor->remove($id);
+
 =head2 recurring
 
   my $id = $reactor->recurring(0.25 => sub {...});
@@ -78,32 +88,20 @@ Mojo::Reactor::EV - libevを使った低レベルのイベントリアクター
 新しい再燃タイマーを生成します。
 与えられた秒数の後に、繰り返しコールバックが実行されます。
 
-  # すでに実行されていないときだけ、リアクターを開始する。
-  $reactor->start unless $reactor->is_running;
-
 =head2 start
 
-  $watcher->start;
+  $reactor->start;
 
 I/Oとタイマーのイベントの監視を開始します。
 
+  # すでに実行されていないときだけ、リアクターを開始する。
+  $reactor->start unless $reactor->is_running;
+
 =head2 stop
 
-  $watcher->stop;
+  $reactor->stop;
 
 I/Oとタイマーイベントの監視を停止します。
-
-  # 読み込み可能なイベントだけを監視する
-  $reactor->watch($handle, 1, 0);
-
-  # 書き込み可能なイベントだけを監視する
-  $reactor->watch($handle, 0, 1);
-
-  # 読み込み可能、書きこみ可能なイベントを監視する
-  $reactor->watch($handle, 1, 1);
-
-  # イベント監視することを停止する
-  $reactor->watch($handle, 0, 0);
 
 =head2 timer
 
@@ -119,10 +117,22 @@ I/Oとタイマーイベントの監視を停止します。
 真か偽の値でハンドルを監視するために、IOイベントを変更します。
 このメソッドはアクティブなI/Oウォッチャーを必要とすることに注意してください。
 
+  # 読み込み可能なイベントだけを監視する
+  $reactor->watch($handle, 1, 0);
+
+  # 書き込み可能なイベントだけを監視する
+  $reactor->watch($handle, 0, 1);
+
+  # 読み込み可能、書きこみ可能なイベントを監視する
+  $reactor->watch($handle, 1, 1);
+
+  # イベント監視することを停止する
+  $reactor->watch($handle, 0, 0);
+
 =head1 参考
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月27日)
 
 =cut
