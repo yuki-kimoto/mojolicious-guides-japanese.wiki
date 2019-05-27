@@ -11,7 +11,7 @@ Mojo::Promise - Promises/A+
   use Mojo::Promise;
   use Mojo::UserAgent;
 
-  # Wrap continuation-passing style APIs with promises
+  # プロミスを使って継続渡しスタイルのAPIをラッピングする
   my $ua = Mojo::UserAgent->new;
   sub get {
     my $promise = Mojo::Promise->new;
@@ -24,7 +24,7 @@ Mojo::Promise - Promises/A+
     return $promise;
   }
 
-  # Perform non-blocking operations sequentially
+  # ノンブロッキング操作を順番に実行する
   get('https://mojolicious.org')->then(sub {
     my $mojo = shift;
     say $mojo->res->code;
@@ -37,7 +37,7 @@ Mojo::Promise - Promises/A+
     warn "Something went wrong: $err";
   })->wait;
 
-  # Synchronize non-blocking operations (all)
+  # ノンブロッキング操作を同期する（すべて）
   my $mojo = get('https://mojolicious.org');
   my $cpan = get('https://metacpan.org');
   Mojo::Promise->all($mojo, $cpan)->then(sub {
@@ -49,7 +49,7 @@ Mojo::Promise - Promises/A+
     warn "Something went wrong: $err";
   })->wait;
 
-  # Synchronize non-blocking operations (race)
+  # ノンブロッキング操作を同期する (race)
   my $mojo = get('https://mojolicious.org');
   my $cpan = get('https://metacpan.org');
   Mojo::Promise->race($mojo, $cpan)->then(sub {
@@ -60,44 +60,47 @@ Mojo::Promise - Promises/A+
     warn "Something went wrong: $err";
   })->wait;
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojo::Promise> is a Perl-ish implementation of
-L<Promises/A+|https://promisesaplus.com>.
+L <Mojo :: Promise>はのPerl風の実装です。
+L <Promises / A + | https：//promisesaplus.com>。
 
-=head1 STATES
+[[Mojo::Promise]]はL<Promises/A+|https://promisesaplus.com>のPerl風の実装です。
+.
 
-A promise is an object representing the eventual completion or failure of a
-non-blocking operation. It allows non-blocking functions to return values, like
-blocking functions. But instead of immediately returning the final value, the
-non-blocking function returns a promise to supply the value at some point in the
-future.
+=head1 状態
 
-A promise can be in one of three states:
+約束は、最終的な完了または失敗を表すオブジェクトです。
+ノンブロッキング操作次のように、ノンブロッキング関数から値を返すことができます。
+ブロッキング機能しかし、すぐに最終的な値を返すのではなく、
+ノンブロッキング関数は、関数内のある時点で値を提供するという約束を返します。
+未来。
+
+約束は、次の3つの状態のいずれかになります。
 
 =over 2
 
-=item pending
+=item 保留
 
-Initial state, neither fulfilled nor rejected.
+初期状態、達成も拒否もされていません。
 
-=item fulfilled
+=item 成し遂げた
 
-Meaning that the operation completed successfully.
+操作が正常に完了したことを意味します。
 
-=item rejected
+=item 拒否
 
-Meaning that the operation failed.
+操作が失敗したことを意味します。
 
 =back
 
-A pending promise can either be fulfilled with a value or rejected with a
-reason. When either happens, the associated handlers queued up by a promise's
-L</"then"> method are called.
+保留中の約束は、値で満たされるか、または値で拒否されます。
+理由。どちらかが起こると、関連するハンドラは約束の待ち行列に並びました。
+"then"メソッドが呼び出されます。
 
 =head1 ATTRIBUTES
 
-L<Mojo::Promise> implements the following attributes.
+[[Mojo::Promise]]は次の属性を実装しています。
 
 =head2 ioloop
 
@@ -107,20 +110,22 @@ L<Mojo::Promise> implements the following attributes.
 Event loop object to control, defaults to the global L<Mojo::IOLoop> singleton.
 Note that this attribute is weakened.
 
-=head1 METHODS
+制御するイベントループオブジェクト。デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンです。
+この属性は弱参照です。
 
-L<Mojo::Promise> inherits all methods from L<Mojo::Base> and implements
-the following new ones.
+=head1 メソッド
+
+[[Mojo::Promise]]は、[[Mojo::Base]]からすべてのメソッド継承しており、次の新しいメソッドを実装しています。
 
 =head2 all
 
   my $new = Mojo::Promise->all(@promises);
 
-Returns a new L<Mojo::Promise> object that either fulfills when all of the
-passed L<Mojo::Promise> objects have fulfilled or rejects as soon as one of them
-rejects. If the returned promise fulfills, it is fulfilled with the values from
-the fulfilled promises in the same order as the passed promises. This method can
-be useful for aggregating results of multiple promises.
+すべての場合に満たされる新しい[[Mojo::Promise]]オブジェクトを返します。
+渡されたL <Mojo :: Promise>オブジェクトは、そのうちの1つが実行されるとすぐに実行されるか拒否されます。
+拒否します。返された約束が満たされる場合、それはからの値で満たされます。
+履行された約束は、渡された約束と同じ順序で。この方法は
+複数の約束の結果を集約するのに役立ちます。
 
 =head2 catch
 
@@ -131,17 +136,21 @@ L<Mojo::Promise> object resolving to the return value of the callback if it is
 called, or to its original fulfillment value if the promise is instead
 fulfilled.
 
-  # Longer version
+プロミスに拒否ハンドラコールバックを追加し、新しいものを返します。
+[[Mojo::Promise]]オブジェクトがコールバックの返り値であればそれを解決する
+約束されている場合は、元の履行価値に充実した
+
+  # 長いバージョン
   my $new = $promise->then(undef, sub {...});
 
-  # Pass along the rejection reason
+  # 拒否理由も渡す
   $promise->catch(sub {
     my @reason = @_;
     warn "Something went wrong: $reason[0]";
     return @reason;
   });
 
-  # Change the rejection reason
+  # 拒否理由を変える
   $promise->catch(sub {
     my @reason = @_;
     return "This is bad: $reason[0]";
@@ -151,18 +160,15 @@ fulfilled.
 
   my $new = $promise->clone;
 
-Return a new L<Mojo::Promise> object cloned from this promise that is still
-pending.
+まだ保留中になっている、このプロミスから複製された、新しい[[Mojo::Promise]]オブジェクトを返します。
 
 =head2 finally
 
   my $new = $promise->finally(sub {...});
 
-Appends a fulfillment and rejection handler to the promise, and returns a new
-L<Mojo::Promise> object resolving to the original fulfillment value or rejection
-reason.
+達成と拒否のハンドラをプロミスに追加し、もともとの達成の値か拒否理由で解決した新しい[[Mojo::Promise]]オブジェクトを返します。
 
-  # Do something on fulfillment and rejection
+  # 達成と拒否において何かする
   $promise->finally(sub {
     my @value_or_reason = @_;
     say "We are done!";
@@ -176,15 +182,16 @@ Returns a new L<Mojo::Promise> object that fulfills or rejects as soon as one of
 the passed L<Mojo::Promise> objects fulfills or rejects, with the value or
 reason from that promise.
 
+渡された[[Mojo::Promise]]オブジェクトの一つが達成か拒否になるとすぐに、その達成か拒否の新しい[[Mojo::Promise]]オブジェクトを返します。そのプロミスには値か理由が含まれます。
+
 =head2 reject
 
   my $new  = Mojo::Promise->reject(@reason);
   $promise = $promise->reject(@reason);
 
-Build rejected L<Mojo::Promise> object or reject the promise with one or more
-rejection reasons.
+拒否の[[Mojo::Promise]]オブジェクトを構築するか、ひとつかそれ以上の拒否理由で、プロミスを拒否します。
 
-  # Longer version
+  # 長いバージョン
   my $promise = Mojo::Promise->new->reject(@reason);
 
 =head2 resolve
@@ -192,10 +199,9 @@ rejection reasons.
   my $new  = Mojo::Promise->resolve(@value);
   $promise = $promise->resolve(@value);
 
-Build resolved L<Mojo::Promise> object or resolve the promise with one or more
-fulfillment values.
+解決の[[Mojo::Promise]]オブジェクトを構築するか、ひとつかそれ以上の達成の値でプロミスを解決します。
 
-  # Longer version
+  # 長いバージョン
   my $promise = Mojo::Promise->new->resolve(@value);
 
 =head2 then
@@ -204,10 +210,9 @@ fulfillment values.
   my $new = $promise->then(sub {...}, sub {...});
   my $new = $promise->then(undef, sub {...});
 
-Appends fulfillment and rejection handlers to the promise, and returns a new
-L<Mojo::Promise> object resolving to the return value of the called handler.
+達成か拒否のハンドラをプロミスに追加し、呼び出されたハンドラの値を返すように解決した新しい[[Mojo::Promise]]オブジェクトを返します。
 
-  # Pass along the fulfillment value or rejection reason
+  # 達成の値か拒否理由を渡す
   $promise->then(
     sub {
       my @value = @_;
@@ -221,7 +226,7 @@ L<Mojo::Promise> object resolving to the return value of the called handler.
     }
   );
 
-  # Change the fulfillment value or rejection reason
+  # 達成の値か拒否理由を変更します
   $promise->then(
     sub {
       my @value = @_;
@@ -239,20 +244,21 @@ L<Mojo::Promise> object resolving to the return value of the called handler.
   $promise = $promise->timeout(5 => 'Timeout!');
   $promise = $promise->timeout(5);
 
-Create a new L<Mojo::Promise> object with a timeout or attach a timeout to an
-existing promise. The promise will be rejected after the given amount of time in
-seconds with a reason, which defaults to C<Promise timeout>. Note that this
-method is EXPERIMENTAL and might change without warning!
+タイムアウトを指定して新しい[[Mojo::Promise]]オブジェクトを作成するか、すでに存在するプロミスにタイムアウトを設定します。
+プロミスは、理由と一緒に与えられた秒数のの後に、拒否されます。デフォルトは、プロミスのタイムアウトです。
+方法は実験的であり、警告なしに変更される可能性があります。
 
 =head2 wait
 
   $promise->wait;
 
-Start L</"ioloop"> and stop it again once the promise has been fulfilled or
-rejected, does nothing when L</"ioloop"> is already running.
+"ioloop"を起動し、プロミスが達成あるいは拒否されたら再び停止します。
+"ioloop"が既に実行されているときは何もしません。
 
 =head1 SEE ALSO
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<https://mojolicious.org>.
+
+(Mojolicious 8.12を反映。2019年5月27日)
 
 =cut
