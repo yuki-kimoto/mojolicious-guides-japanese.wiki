@@ -13,20 +13,17 @@ Mojo::Server::Morbo::Backend::Poll - Morbo default backend
     ...
   }
 
-=head1 DESCRIPTION
+=head1 説明
 
-L<Mojo::Server::Morbo::Backend:Poll> is the default backend for
-L<Mojo::Server::Morbo>.
+[[Mojo::Server::Morbo::Backend:Poll]]は[[Mojo::Server::Morbo]]のデフォルトのバックエンドです。
 
-=head1 ATTRIBUTES
+=head1 属性
 
-L<Mojo::Server::Morbo::Backend::Poll> inherits all attributes from
-L<Mojo::Server::Morbo::Backend>.
+[[Mojo::Server::Morbo::Backend::Poll]]は、[[Mojo::Server::Morbo::Backend]]からすべての属性を継承しています。
 
-=head1 METHODS
+=head1 メソッド
 
-L<Mojo::Server::Morbo::Backend::Poll> inherits all methods from
-L<Mojo::Server::Morbo::Backend> and implements the following new ones.
+[[Mojo::Server::Morbo::Backend::Poll]]は[[Mojo::Server::Morbo::Backend]]からすべてのメソッドを継承しており、次の新しいメソッドを実装しています。
 
 =head2 modified_files
 
@@ -35,11 +32,15 @@ L<Mojo::Server::Morbo::Backend> and implements the following new ones.
 Check file size and mtime to determine which files have changed, this is not
 particularly efficient, but very portable.
 
-  # All files that have been modified
+ファイルサイズとmtimeをチェックしてどのファイルが変更されたかを判断します。
+効率的ではありませんが、非常に移植性があります。
+
+  # 修正されたすべてのファイル
   say for @{$backend->modified_files};
 
 =head1 SEE ALSO
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<https://mojolicious.org>.
 
+(Mojolicious 8.12対応。2019年5月28日)
 =cut
