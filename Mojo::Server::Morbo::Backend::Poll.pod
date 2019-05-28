@@ -15,7 +15,7 @@ Mojo::Server::Morbo::Backend::Poll - Morbo default backend
 
 =head1 説明
 
-[[Mojo::Server::Morbo::Backend:Poll]]は[[Mojo::Server::Morbo]]のデフォルトのバックエンドです。
+[[Mojo::Server::Morbo::Backend::Poll]]は[[Mojo::Server::Morbo]]のデフォルトのバックエンドです。
 
 =head1 属性
 
