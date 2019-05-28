@@ -6,7 +6,7 @@
 
 =head1 名前
 
-Mojo::Server::Hypnotoad - ノンブロッキングIOのHTTPとWebSocketのプリフォークサーバー
+Mojo::Server::Hypnotoad - プロダクション環境のWebサーバー
 
 =head1 使い方
 
@@ -32,8 +32,29 @@ Mojo::Server::Hypnotoad - ノンブロッキングIOのHTTPとWebSocketのプリ
 [[Mojolicious]]と[[Mojolicious::Lite]]アプリケーションは、デフォルト
 でC<production>モードで実行されます。
 
-オプションのモジュールとしてL<EV>(4.0+), 
-L<IO::Socket::SSL>(0.16+), L<IO::Socket::INET6>(1.75+)が
+  $ hypnotoad ./myapp.pl
+
+自動的なホットデプロイメントをするには、同じコマンドをもう一度実行します。
+
+  $ hypnotoad ./myapp.pl
+  Starting hot deployment for Hypnotoad server 31841.
+
+This second invocation will load the application again, detect the process id
+file with it, and send a L</"USR2"> signal to the already running server.
+
+この2回目の呼び出しはアプリケーションを再度ロードし、プロセスIDを検出します。
+それをファイル化し、すでに動いているサーバに"USR2"シグナルを送ります。
+
+For better scalability (epoll, kqueue) and to provide non-blocking name
+resolution, SOCKS5 as well as TLS support, the optional modules L<EV> (4.0+),
+L<Net::DNS::Native> (0.15+), L<IO::Socket::Socks> (0.64+) and
+L<IO::Socket::SSL> (2.009+) will be used automatically if possible. Individual
+features can also be disabled with the C<MOJO_NO_NNR>, C<MOJO_NO_SOCKS> and
+C<MOJO_NO_TLS> environment variables.
+
+よりよりスケーラビリティ(epoll, kqueue)と、ノンブロッキング名前解決、SOCKS5とTLSサポートは、
+オプションのモジュールとしてL<EV>(4.0+), L<Net::DNS::Native> (0.15+) 
+L<IO::Socket::SSL>(2.009+), L<IO::Socket::Socks> (0.64+)が
 透過的にサポートされ、インストールされていれば利用されます。
 個々の機能はC<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
@@ -63,6 +84,10 @@ L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.9
 =head1 マネージャーシグナル
 
 シグナルを使って実行中にC<hypnotoad>を制御することができます。
+
+=head2 INT, TERM
+
+すぐにサーバーをシャットダウンします。
 
 =head2 QUIT
 
@@ -96,10 +121,6 @@ L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.9
 スタートアップに成功した後リクエストのサーブを引き継ぎます。
 
 =head1 ワーカーシグナル
-
-=head2 INT, TERM
-
-すぐにワーカーを停止します。
 
 =head2 QUIT
 
@@ -150,12 +171,6 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 緩やかなワーカーの停止が、強制的なものになるまでの秒数。
 デフォルトは[[Mojo::Server::Prefork]]のC<graceful_timeout>の値。
 
-=head2 group
-
-  group => 'staff'
-
-ワーカープロセスのグループ名。
-
 =head2 heartbeat_interval
 
   heartbeat_interval => 3
@@ -184,15 +199,6 @@ C<Hypnotoad>の設定ファイルはハッシュを返す通常のPerlスクリ�
 ポートとリッスンのためのファイルのリスト。デフォルトはC<http://*:8080>。
 [[Mojo::Server::Daemon]]のC<listen>に多くの例があります。
 
- =head2 multi_accept
- 
-   multi_accept => 100
-
-一度に受け入れることがでる接続の数。
-デフォルトは 
-[[Mojo::IOLoop]]のC<multi_accept>
-の値。
-
 =head2 pid_file
 
   pid_file => '/var/run/hypnotoad.pid'
@@ -218,19 +224,19 @@ C<X-Forwarded-For>とC<X-Forwarded-Proto>ヘッダを
 接続あたりのキープアライブを維持するリクエストの数。
 デフォルトは、[[Mojo::Server::Daemon]]のC<max_requests>の値。
 
+=head2 spare
+
+  spare => 4
+
+必要に応じて、一時的に、この数の追加のワーカーを生み出します。
+デフォルトは[[Mojo::Server::Prefork]]の"spare"の値です。古いワーカーがまだ緩やかにシャットダウン中で、新しいワーカーが開始されているときに、ワーカーの再起動のパフォーマンスコストを、大幅に減らします。
+
 =head2 upgrade_timeout
 
   upgrade_timeout => 45
 
 ゼロダウンタイムソフトウェアアップグレードが行われてから
 失敗するまでの秒数。デフォルトはC<60>秒です。
-
-=head2 user
-
-  user => 'sri'
-
-ワーカープロセスのユーザー名。
-デフォルトは[[Mojo::Server]]のC<user>の値。
 
 =head2 workers
 
@@ -241,6 +247,7 @@ C<X-Forwarded-For>とC<X-Forwarded-Proto>ヘッダを
 CPUコアあたり2ワーカープロセスを設定するのがよいでしょう。
 ブロックする処理ではより多くの値を設定し、
 並列のC<clients>の値を減らすこと(C<1>程度に小さく)で利益を受けられます。
+ゼロダウンタイムソフトウェアアップグレードの間は、短い時間だけ、2倍のワーカーが存在することに注意してください。
 
 =head1 属性
 
@@ -283,6 +290,6 @@ before getting canceled, defaults to C<60>.
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。5月28日更新)
 
 =cut
