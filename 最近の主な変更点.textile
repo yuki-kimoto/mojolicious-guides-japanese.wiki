@@ -1,3 +1,18 @@
+h2. Mojolicious8.12までの主な機能追加
+
+<b>機能追加</b>
+
+* サブプロセス
+* Unixドメインソケット
+* プロミス
+* Mojo::Baseでウィークリファレンスのサポート
+
+<b>互換性のない変更</b>
+
+* Mojo::URLのqueryメソッドの置換と追加の入れ替え(query([])とquery({})が入れ替わった)
+* Mojolicious::Plugin::PODRendererが削除されました。CPANからインストール可能。
+
+
 h2. Mojolicious6の変更については、以下のChangesの5.0から6.04の部分を見てください。
 
 "Mojolicious 6.05 Changes":https://github.com/kraih/mojo/blob/v6.05/Changes
