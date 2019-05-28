@@ -45,13 +45,6 @@ file with it, and send a L</"USR2"> signal to the already running server.
 この2回目の呼び出しはアプリケーションを再度ロードし、プロセスIDを検出します。
 それをファイル化し、すでに動いているサーバに"USR2"シグナルを送ります。
 
-For better scalability (epoll, kqueue) and to provide non-blocking name
-resolution, SOCKS5 as well as TLS support, the optional modules L<EV> (4.0+),
-L<Net::DNS::Native> (0.15+), L<IO::Socket::Socks> (0.64+) and
-L<IO::Socket::SSL> (2.009+) will be used automatically if possible. Individual
-features can also be disabled with the C<MOJO_NO_NNR>, C<MOJO_NO_SOCKS> and
-C<MOJO_NO_TLS> environment variables.
-
 よりよりスケーラビリティ(epoll, kqueue)と、ノンブロッキング名前解決、SOCKS5とTLSサポートは、
 オプションのモジュールとしてL<EV>(4.0+), L<Net::DNS::Native> (0.15+) 
 L<IO::Socket::SSL>(2.009+), L<IO::Socket::Socks> (0.64+)が
@@ -251,22 +244,25 @@ CPUコアあたり2ワーカープロセスを設定するのがよいでしょ�
 
 =head1 属性
 
-L<Mojo::Server::Hypnotoad> implements the following attributes.
+[[Mojo::Server::Hypnotoad]]は次の属性を実装しています。
 
 =head2 prefork
 
   my $prefork = $hypnotoad->prefork;
   $hypnotoad  = $hypnotoad->prefork(Mojo::Server::Prefork->new);
 
-L<Mojo::Server::Prefork> object this server manages.
+このサーバーが管理する[[Mojo::Server::Prefork]]オブジェクト。
 
 =head2 upgrade_timeout
 
   my $timeout = $hypnotoad->upgrade_timeout;
   $hypnotoad  = $hypnotoad->upgrade_timeout(15);
 
+
 Maximum amount of time in seconds a zero downtime software upgrade may take
 before getting canceled, defaults to C<60>.
+
+キャンセルされる前に、停止時間ゼロのソフトウェアアップグレードに要する最大時間（秒）。デフォルトは60秒です。
 
 =head1 メソッド
 
@@ -290,6 +286,6 @@ before getting canceled, defaults to C<60>.
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 8.12を反映。5月28日更新)
+(Mojolicious 8.12を反映。2019年5月28日更新)
 
 =cut
