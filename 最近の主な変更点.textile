@@ -1,4 +1,4 @@
-h2. Mojolicious8.12までの主な機能追加
+h2. Mojolicious8の主な機能追加(8.12)
 
 <b>機能追加</b>
 
