@@ -41,7 +41,7 @@ Mojo::Server::Daemon - ノンブロッキングI/OのHTTPとWebSocketのサー�
 よりよいスケーラビリティ(epoll, kqueue)、ノンブロッキングの名前解決、
 SOCK5、TLSサポートも以下のモジュールによってサポートされます。
 オプションのモジュールとしてL<EV>(4.0+), L<Net::DNS::Native> (0.15+)
-L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.94+)が
+L<IO::Socket::SSL>(2.009+),L<IO::Socket::Socks> (0.64+)が
 透過的にサポートされ、インストールされていれば利用されます。
 個々の機能はC<MOJO_NO_NDN>、C<MOJO_NO_IPV6>とC<MOJO_NO_TLS>環境変数で無効にすることもできます。
 
@@ -68,7 +68,7 @@ L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.9
 =head2 acceptors
 
   my $acceptors = $daemon->acceptors;
-  $daemon       = $daemon->acceptors([]);
+  $daemon       = $daemon->acceptors(['6be0c140ef00a389c5d039536b56d139']);
 
 アクティブなアクセプター。
 
@@ -78,13 +78,6 @@ L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.9
   $daemon     = $daemon->backlog(128);
 
 リッスンバックログサイズ。デフォルトはC<SOMAXCONN>。
-
-=head2 group
-
-  my $group = $daemon->group;
-  $daemon   = $daemon->group('users');
-
-サーバープロセスのグループ。
 
 =head2 inactivity_timeout
 
@@ -152,6 +145,20 @@ TLS認証局ファイルへのパス。
 
 TLS証明書ファイルへのパス。デフォルトは組み込みの証明書です。
 
+=item ciphers
+
+  ciphers=AES128-GCM-SHA256:RC4:HIGH:!MD5:!aNULL:!EDH
+
+TLSチッパー仕様の文字列。さらなるフォーマットについての情報は以下をみてください。
+
+L<https://www.openssl.org/docs/manmaster/apps/ciphers.html#CIPHER-STRINGS>.
+
+=item fd
+
+  fd=3
+
+すでに準備されているリッスンソケットのファイルディスクリプタ
+
 =item C<key>
 
   key=/etc/tls/server.key
@@ -164,11 +171,23 @@ TLSキーファイルへのパス。デフォルトは組み込みの試験用�
 
 C<SO_REUSEPORT>ソケットオプションで同じポートを使うために、複数のサーバーを許可する
 
+=item single_accept
+
+  single_accept=1
+
+一度に一つだけの接続を受け入れる
+
 =item C<verify>
 
   verify=0x00
 
 TLSバリフィケーションモード。デフォルトはC<0x03>。
+
+=item version
+
+  version=TLSv1_2
+
+TLSプロトコルのバージョン。
 
 =back
 
@@ -184,19 +203,11 @@ TLSバリフィケーションモード。デフォルトはC<0x03>。
 
 =head2 max_requests
 
-  my $max_requests = $daemon->max_requests;
-  $daemon          = $daemon->max_requests(100);
+  my $max = $daemon->max_requests;
+  $daemon = $daemon->max_requests(250);
 
 コネクションあたりのキープアライブリクエストの最大数。
 デフォルトはC<25>。
-
-+=head2 reverse_proxy
- 
-  my $bool = $daemon->reverse_proxy;
-  $daemon  = $daemon->reverse_proxy($bool);
- 
-このサーバーリバースプロキシの後ろで実行されているか。
-デフォルトの値は、C<MOJO_REVERSE_PROXY>環境変数。
 
 =head2 silent
 
@@ -205,29 +216,25 @@ TLSバリフィケーションモード。デフォルトはC<0x03>。
 
 コンソールのメッセージを無効にする。
 
-=head2 user
-
-  my $user = $daemon->user;
-  $daemon  = $daemon->user('web');
-
-サーバープロセスのユーザー。
-
 =head1 メソッド
 
 [[Mojo::Server::Daemon]]は[[Mojo::Server]]のすべてのメソッドを
 継承しとり、次の新しいメソッドを実装しています。
+
+=head2 ports
+
+  my $ports = $daemon->ports;
+
+このサーバーが現在リッスンしているすべてのポートを取得
+
+  # すべてのポート
+  say for @{$daemon->ports};
 
 =head2 run
 
   $daemon->run;
 
 サーバーを実行します。
-
-=head2 setuidgid
-
-  $daemon->setuidgid;
-
-プロセスのためにユーザーとグループを設定します。
 
 =head2 start
 
@@ -236,8 +243,13 @@ TLSバリフィケーションモード。デフォルトはC<0x03>。
 接続の受け入れを開始します。
 
   # ランダムポートでリッスン
-  my $id   = $daemon->listen(['http://127.0.0.1'])->start->acceptors->[0];
-  my $port = $daemon->ioloop->acceptor($id)->port;
+  my $port = $daemon->listen(['http://127.0.0.1'])->start->ports->[0];
+
+  # 並列に複数のWebサーバーを実行する
+  my $daemon1 = Mojo::Server::Daemon->new(listen => ['http://*:3000'])->start;
+  my $daemon2 = Mojo::Server::Daemon->new(listen => ['http://*:4000'])->start;
+  Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
+
 
 =head2 stop
 
@@ -255,6 +267,6 @@ C<MOJO_DAEMON_DEBUG>環境変数を設定すると、詳細な情報をC<STDERR>
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月28日更新)
 
 =cut
