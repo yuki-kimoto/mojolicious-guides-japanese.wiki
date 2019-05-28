@@ -108,6 +108,10 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojo::Server::Morbo]] - 開発用サーバー
 
+=item * [[Mojo::Server::Morbo::Backend]] - Morboのバックエンドクラス
+
+=imte * [[Mojo::Server::Morbo::Backend::Poll]] - Morboのデフォルトのバックエンド
+
 =item * [[Mojo::Server::PSGI]] - PSGIサーバー
 
 =item * [[Mojo::Server::Prefork]] - ノンブロッキングI/OのHTTPとWebSocketのプリフォークサーバー
