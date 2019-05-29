@@ -55,12 +55,18 @@ L<URL Living Standard|https://url.spec.whatwg.org>
 
 このURLのベース。
 
+  "http://example.com/a/b?c"
+  Mojo::URL->new("/a/b?c")->base(Mojo::URL->new("http://example.com"))->to_abs;
+
 =head2 fragment
 
   my $fragment = $url->fragment;
   $url         = $url->fragment('♥mojolicious♥');
 
 このURLのフラグメントの部分。
+
+  # "yada"
+  Mojo::URL->new('http://example.com/foo?bar=baz#yada')->fragment;
 
 =head2 host
 
@@ -69,12 +75,18 @@ L<URL Living Standard|https://url.spec.whatwg.org>
 
 このURLのホストの部分。
 
+  # "yada"
+  Mojo::URL->new('http://example.com/foo?bar=baz#yada')->fragment;
+
 =head2 port
 
   my $port = $url->port;
   $url     = $url->port(8080);
 
 このURLのポートの部分。
+
+  # "8080"
+  Mojo::URL->new('http://sri:t3st@example.com:8080/foo')->port;
 
 =head2 scheme
 
@@ -83,6 +95,9 @@ L<URL Living Standard|https://url.spec.whatwg.org>
 
 このURLのスキームの部分。
 
+  # "http"
+  Mojo::URL->new('http://example.com/foo')->scheme;
+
 =head2 userinfo
 
   my $info = $url->userinfo;
@@ -90,23 +105,13 @@ L<URL Living Standard|https://url.spec.whatwg.org>
 
 このURLのユーザー情報の部分。
 
+  # "sri:t3st"
+  Mojo::URL->new('https://sri:t3st@example.com/foo')->userinfo;
+
 =head1 メソッド
 
 [[Mojo::URL]]は[[Mojo::Base]]のすべてのメソッドを継承し、
 次の新しいメソッドを実装しています。
-
-=head2 authority
-
-  my $authority = $url->authority;
-  $url          = $url->authority('root:%E2%99%A5@localhost:8080');
-
-このURLのオーソリティの部分。
-
-  # "root:%E2%99%A5@xn--n3h.net:8080"
-  Mojo::URL->new('http://root:♥@☃.net:8080/test')->authority;
-
-  # "root@example.com"
-  Mojo::URL->new('http://root@example.com/test')->authority;
 
 =head2 clone
 
@@ -159,7 +164,7 @@ punycode形式のこのURLのホストの部分。
   my $url = Mojo::URL->new;
   my $url = Mojo::URL->new('http://127.0.0.1:3000/foo?f=b&baz=2#foo');
 
-新しい[[Mojo::URL]]オブジェクトを構築します。
+新しい[[Mojo::URL]]オブジェクトを構築し、必要であれば"parse"でURLを解析します。
 
 =head2 parse
 
@@ -175,6 +180,18 @@ URLの解析。
 
   # "sri@example.com"
   $url->parse('mailto:sri@example.com')->path;
+
+=head2 password
+
+  my $password = $url->password;
+
+"userinfo"のパスワードの部分。
+
+  # "s3cret"
+  Mojo::URL->new('http://isabel:s3cret@mojolicious.org')->password;
+
+  # "s:3:c:r:e:t"
+  Mojo::URL->new('http://isabel:s:3:c:r:e:t@mojolicious.org')->password;
 
 =head2 path
 
@@ -208,6 +225,7 @@ URLの解析。
 =head2 path_query
 
   my $path_query = $url->path_query;
+  $url           = $url->path_query('/foo/bar?a=1&b=2');
 
 C<path">とC<query>の正規化されたバージョンです。
 
@@ -229,8 +247,8 @@ C<path">とC<query>の正規化されたバージョンです。
 =head2 query
 
   my $query = $url->query;
-  $url      = $url->query([merge => 'with']);
-  $url      = $url->query({append => 'to'});
+  $url      = $url->query({merge => 'to'});
+  $url      = $url->query([append => 'with']);
   $url      = $url->query(replace => 'with');
   $url      = $url->query('a=1&b=2');
   $url      = $url->query(Mojo::Parameters->new);
@@ -241,6 +259,9 @@ C<path">とC<query>の正規化されたバージョンです。
   # "2"
   Mojo::URL->new('http://example.com?a=1&b=2')->query->param('b');
 
+  # "a=2&b=2&c=3"
+  Mojo::URL->new('http://example.com?a=1&b=2')->query->merge(a => 2, c => 3);
+
   # "http://example.com?a=2&c=3"
   Mojo::URL->new('http://example.com?a=1&b=2')->query(a => 2, c => 3);
 
@@ -248,13 +269,13 @@ C<path">とC<query>の正規化されたバージョンです。
   Mojo::URL->new('http://example.com?a=1&b=2')->query(a => [2, 3]);
 
   # "http://example.com?a=2&b=2&c=3"
-  Mojo::URL->new('http://example.com?a=1&b=2')->query([a => 2, c => 3]);
+  Mojo::URL->new('http://example.com?a=1&b=2')->query({a => 2, c => 3});
 
   # "http://example.com?b=2"
-  Mojo::URL->new('http://example.com?a=1&b=2')->query([a => undef]);
+  Mojo::URL->new('http://example.com?a=1&b=2')->query({a => undef});
 
   # "http://example.com?a=1&b=2&a=2&c=3"
-  Mojo::URL->new('http://example.com?a=1&b=2')->query({a => 2, c => 3});
+  Mojo::URL->new('http://example.com?a=1&b=2')->query([a => 2, c => 3]);
 
 =head2 to_abs
 
@@ -263,18 +284,11 @@ C<path">とC<query>の正規化されたバージョンです。
 
 相対URLを絶対URLに変換します。
 
-=head2 to_rel
-
-  my $rel = $url->to_rel;
-  my $rel = $url->to_rel(Mojo::URL->new('http://kraih.com/foo'));
-
-C<base>か提供されたベースURLを使って絶対URLを相対URLに変換します。
-
   # "http://example.com/foo/baz.xml?test=123"
   Mojo::URL->new('baz.xml?test=123')
     ->to_abs(Mojo::URL->new('http://example.com/foo/bar.html'));
 
-  # "http://examplze.com/baz.xml?test=123"
+  # "http://example.com/baz.xml?test=123"
   Mojo::URL->new('/baz.xml?test=123')
     ->to_abs(Mojo::URL->new('http://example.com/foo/bar.html'));
 
@@ -287,6 +301,30 @@ C<base>か提供されたベースURLを使って絶対URLを相対URLに変換�
   my $str = $url->to_string;
 
 URLを文字列に変換します。
+
+  # "http://mojolicious.org"
+  Mojo::URL->new->scheme('http')->host('mojolicious.org')->to_string;
+
+  # "http://mojolicious.org"
+  Mojo::URL->new('http://daniel:s3cret@mojolicious.org')->to_string;
+
+=head2 to_unsafe_string
+
+  my $str = $url->to_unsafe_string;
+
+"to_string"と同じですが、"userinfo"を含みます
+
+  # "http://daniel:s3cret@mojolicious.org"
+  Mojo::URL->new('http://daniel:s3cret@mojolicious.org')->to_unsafe_string;
+
+=head2 username
+
+  my $username = $url->username;
+
+"userinfo"のユーザー名の部分。
+
+  # "isabel"
+  Mojo::URL->new('http://isabel:s3cret@mojolicious.org')->username;
 
 =head1 演算子
 
@@ -308,6 +346,6 @@ C<to_string>のエイリアス。
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月29日更新)
 
 =cut
