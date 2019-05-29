@@ -70,7 +70,6 @@ Webソケット接続が閉じられたときに発生します。
 
 WebSocketのフレームが到達したときに発生します。
 
-  $ws->unsubscribe('frame');
   $ws->on(frame => sub {
     my ($ws, $frame) = @_;
     say "FIN: $frame->[0]";
@@ -141,6 +140,13 @@ WebSocketのメッセージが到達したときに発行されます。
 
 C<permessage-deflate>拡張でメッセージを圧縮します。
 
+=head2 established
+
+  my $bool = $ws->established;
+  $ws      = $ws->established($bool);
+
+WebSocket接続の確立。
+
 =head2 handshake
 
   my $handshake = $ws->handshake;
@@ -169,30 +175,6 @@ WebSocketメッセージの最大バイトサイズ。
 のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 build_frame
-
-  my $bytes = $ws->build_frame($fin, $rsv1, $rsv2, $rsv3, $op, $payload);
-
-WebSocketのフレームを構築します。
-
- # Binary frame with FIN bit and payload
-  say $ws->build_frame(1, 0, 0, 0, 2, 'Hello World!');
-
-  # Text frame with payload but without FIN bit
-  say $ws->build_frame(0, 0, 0, 0, 1, 'Hello ');
-
-  # Continuation frame with FIN bit and payload
-  say $ws->build_frame(1, 0, 0, 0, 0, 'World!');
-
-  # Close frame with FIN bit and without payload
-  say $ws->build_frame(1, 0, 0, 0, 8, '');
-
-  # Ping frame with FIN bit and payload
-  say $ws->build_frame(1, 0, 0, 0, 9, 'Test 123');
-
-  # Pong frame with FIN bit and payload
-  say $ws->build_frame(1, 0, 0, 0, 10, 'Test 123');
-
 =head2 build_message
 
   my $bytes = $ws->build_message({binary => $bytes});
@@ -201,20 +183,6 @@ WebSocketのフレームを構築します。
   my $bytes = $ws->build_message($chars);z
 
 WebSocketメッセージを構築します。
-
-=head2 client_challenge
-
-  my $bool = $ws->client_challenge;
-
-WebSocketハンドシェイクのチャレンジをチェックします。
-エージェントのみによって利用されます。
-
-=head2 client_handshake
-
-  $ws->client_handshake;
-
-クライアント側のWebSocketハンドシェイク。
-ユーザーエージェントの実装に利用されます。
 
 =head2 client_read
 
@@ -229,6 +197,12 @@ WebSocketハンドシェイクのチャレンジをチェックします。
 
 クライアント側のデータを書き込みます。
 ユーザーエージェントの実装に利用されます。
+
+=head2 closed
+
+  $tx = $tx->closed;
+
+[[Mojo::Transaction]]の"completed"と同じですが、すべてのトランザクションが送信されたことを示します。
 
 =head2 connection
 
@@ -268,30 +242,11 @@ WebSocketの接続を緩やかに終了する。
 
 ローカルインターフェースのポート。
 
-=head2 new
+=head2 parse_message
 
-  my $ws = Mojo::Transaction::WebSocket->new;
-  my $ws = Mojo::Transaction::WebSocket->new(compressed => 1);
-  my $ws = Mojo::Transaction::WebSocket->new({compressed => 1});
+  $ws->parse_message([$fin, $rsv1, $rsv2, $rsv3, $op, $payload]);
 
-新しい[[Mojo::Transaction::WebSocket]]オブジェクトを構築し、
-デフォルトのメッセージパーサーでC<frame>イベントを購読します。
-C<PING>とC<Close>フレームも自動的に処理されます。
-
-=head2 parse_frame
-
-  my $frame = $ws->parse_frame(\$bytes);
-
-WebSocketのフレームを解析します。
-
-  # ひとつのフレームを解析して、バッファーから取り除く
-  my $frame = $ws->parse_frame(\$buffer);
-  say "FIN: $frame->[0]";
-  say "RSV1: $frame->[1]";
-  say "RSV2: $frame->[2]";
-  say "RSV3: $frame->[3]";
-  say "Opcode: $frame->[4]";
-  say "Payload: $frame->[5]";
+WebSocketのメッセージを解析。
 
 =head2 remote_address
 
@@ -309,13 +264,13 @@ WebSocketのフレームを解析します。
 
   my $req = $ws->req;
 
-ハンドシェイクリクエスト。通常は[[Mojo::Message::Request]]。
+ハンドシェイクリクエスト。通常は[[Mojo::Message::Request]]オブジェクト。
 
 =head2 res
 
   my $req = $ws->res;
 
-ハンドシェイクのレスポンス。通所は[[[Mojo::Message::Response]]。
+ハンドシェイクのレスポンス。通所は[[[Mojo::Message::Response]]オブジェクト。
 
 =head2 resume
 
@@ -336,14 +291,9 @@ WebSocketを通してメッセージあるいはフレームを送信します�
 オプションの排出コールバックはすべてのデータが書き込まれたときに一度だけ実行されます。
 
   # "Ping"フレームの送信
-  $ws->send([1, 0, 0, 0, 9, 'Hello World!']);
-
-=head2 server_handshake
-
-  $ws = $ws->server_handshake;
-
-サーバー側でのWebSocketのハンドシェイクを実行します。
-Webサーバーの実装に利用されます。
+  # "Ping"フレームを送信
+  use Mojo::WebSocket 'WS_PING';
+  $ws->send([1, 0, 0, 0, WS_PING, 'Hello World!']);
 
 =head2 server_read
 
@@ -365,6 +315,12 @@ Webサーバーの実装に利用されます。
 
 Negotiate このWebSocket接続のためにC<permessage-deflate>拡張をネゴーシエイトします。
 
+=head2 with_protocols
+
+  my $proto = $ws->with_protocols('v2.proto', 'v1.proto');
+
+このWebSocketの接続のための交渉サブプロトコル
+
 =head1 デバッグ
 
 C<MOJO_WEBSOCKET_DEBUG>環境変数を設定すれば、さらなる詳細な情報をC<STDERR>
@@ -376,6 +332,6 @@ C<MOJO_WEBSOCKET_DEBUG>環境変数を設定すれば、さらなる詳細な情
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月29日更新)
 
 =cut
