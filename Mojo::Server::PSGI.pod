@@ -10,16 +10,36 @@ Mojo::Server::PSGI - PSGIサーバー
 
 =head1 使い方
 
-  Usage: APPLICATION psgi
+  use Mojo::Server::PSGI;
+
+  my $psgi = Mojo::Server::PSGI->new;
+  $psgi->unsubscribe('request')->on(request => sub {
+    my ($psgi, $tx) = @_;
+
+    # リクエスト
+    my $method = $tx->req->method;
+    my $path   = $tx->req->url->path;
+
+    # レスポンス
+    $tx->res->code(200);
+    $tx->res->headers->content_type('text/plain');
+    $tx->res->body("$method request for $path!");
+
+    # トランザクションをレジューム
+    $tx->resume;
+  });
+  my $app = $psgi->to_psgi_app;
 
 =head1 説明
 
 [[Mojo::Server::PSGI]]は[[Mojolicious]]アプリケーションが
 すべてのPSGI互換サーバーで実行できるようにします。
 
-いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
-
 デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
+
+=head1 イベント
+
+[[Mojo::Server::PSGI]]は[[Mojo::Server]]のすべてのイベントを実装しています。
 
 =head1 属性
 
@@ -35,7 +55,7 @@ Mojo::Server::PSGI - PSGIサーバー
 
   my $res = $psgi->run($env);
 
-PSGIを開始します。
+L<PSGI>を開始します。
 
 =head2 to_psgi_app
 
@@ -47,6 +67,6 @@ PSGIを開始します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolcious 6.05を反映)
+(Mojolcious 8.12を反映。2019年5月29日)
 
 =cut
