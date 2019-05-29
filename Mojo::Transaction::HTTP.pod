@@ -10,7 +10,25 @@ Mojo::Transaction::HTTP - HTTPトランザクション
 
   use Mojo::Transaction::HTTP;
 
+  # クライアント
   my $tx = Mojo::Transaction::HTTP->new;
+  $tx->req->method('GET');
+  $tx->req->url->parse('http://example.com');
+  $tx->req->headers->accept('application/json');
+  say $tx->res->code;
+  say $tx->res->headers->content_type;
+  say $tx->res->body;
+  say $tx->remote_address;
+
+  # サーバー
+  my $tx = Mojo::Transaction::HTTP->new;
+  say $tx->req->method;
+  say $tx->req->url->to_abs;
+  say $tx->req->headers->accept;
+  say $tx->remote_address;
+  $tx->res->code(200);
+  $tx->res->headers->content_type('text/plain');
+  $tx->res->body('Hello World!');
 
 =head1 説明
 
@@ -39,6 +57,15 @@ HTTPトランザクションのコンテナです。
     $tx->res->on(finish => sub { say 'Follow-up response is finished.' });
   });
 
+=head2 resume
+
+  $tx->on(resume => sub {
+    my $tx = shift;
+    ...
+  });
+
+トランザクションが再開されたときに発行されます。
+
 =head2 unexpected
 
   $tx->on(unexpected => sub {
@@ -51,20 +78,6 @@ HTTPトランザクションのコンテナです。
   $tx->on(unexpected => sub {
     my $tx = shift;
     $tx->res->on(finish => sub { say 'Followup response is finished.' });
-  });
-
-=head2 upgrade
-
-  $tx->on(upgrade => sub {
-    my ($tx, $ws) = @_;
-    ...
-  });
-
-トランザクションが[[Mojo::Transaction::WebSocket]]にアップグレードされたときに発行されます。
-
-  $tx->on(upgrade => sub {
-    my ($tx, $ws) = @_;
-    $ws->res->headers->header('X-Bender', 'Bite my shiny metal ass!');
   });
 
 =head1 属性
@@ -125,6 +138,12 @@ HTTPトランザクションのコンテナです。
   # すべての以前のリクエストのパス
   say $_->req->url->path for @{$tx->redirects};
 
+=head2 resume
+
+  $tx = $tx->resume;
+
+トランザクションを再開する。
+
 =head2 server_read
 
   $tx = $tx->server_read($chunk);
@@ -143,6 +162,6 @@ Webサーバーの実装に利用されます。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月29日更新)
 
 =cut
