@@ -4,27 +4,26 @@
 
 =head1 名前
 
-Mojo::Server::Prefork - ノンブロッキングIOのHTTPとWebSocketのプリフォークサーバー
+Mojo::Server::Prefork - プリフォークのノンブロッキングIOのHTTPとWebSocketのサーバー
 
 =head1 使用方法
 
   use Mojo::Server::Prefork;
 
   my $prefork = Mojo::Server::Prefork->new(listen => ['http://*:8080']);
-  $prefork->unsubscribe('request');
-  $prefork->on(request => sub {
+  $prefork->unsubscribe('request')->on(request => sub {
     my ($prefork, $tx) = @_;
 
-    # Request
+    # リクエスト
     my $method = $tx->req->method;
     my $path   = $tx->req->url->path;
 
-    # Response
+    # レスポンス
     $tx->res->code(200);
     $tx->res->headers->content_type('text/plain');
     $tx->res->body("$method request for $path!");
 
-    # Resume transaction
+    # トランザクションをレジュームする
     $tx->resume;
   });
   $prefork->run;
@@ -207,14 +206,6 @@ L<IO::Socket::SSL>(1.84+),L<IO::Socket::Socks> (0.64+)、L<IO::Socket::SSL> (1.9
 ハートビートのないワーカーが停止するまでの秒数。
 デフォルトはC<20>。
 
-=head2 multi_accept
-
-  my $multi = $prefork->multi_accept;
-  $prefork  = $prefork->multi_accept(100);
-
-一度に受け入れることができる接続の数。
-デフォルトは[[Mojo::IOLoop]]のC<multi_accept>の値。
-
 =head2 pid_file
 
   my $file = $prefork->pid_file;
@@ -224,6 +215,14 @@ PIDファイルのフルパス。デフォルトはアプリケーションと�
 ディレクトリのC<hypnotoad.pid>。
 この値はサーバーが停止したときにのみ変更されることに
 注意してください。
+
+=head2 spare
+
+  my $spare = $prefork->spare;
+  $prefork  = $prefork->spare(4);
+
+必要に応じて、一時的に、この数の追加のワーカーを生み出します。
+デフォルトは2です。古いワーカーがまだ緩やかにシャットダウン中で、新しいワーカーが開始されているときに、ワーカーの再起動のパフォーマンスコストを、大幅に減らします。
 
 =head2 workers
 
@@ -266,12 +265,12 @@ C<pid_file>が存在することを確実にします。
 
   $prefork->run;
 
-サーバーを開始します。
+サーバーを開始し、"MANAGER SIGNALS"を待ちます。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月29日更新)
 
 =cut
