@@ -45,15 +45,6 @@ Mojo::Transaction - トランザクションの基底クラス
 
 トランザクションが終了したときに発行されます。
 
-=head2 resume
-
-  $tx->on(resume => sub {
-    my $tx = shift;
-    ...
-  });
-
-トランザクションが再開されたときに発行されます。
-
 =head1 属性
 
 [[Mojo::Transaction]]は次の属性を実装しています。
@@ -102,21 +93,26 @@ Mojo::Transaction - トランザクションの基底クラス
 =head2 res
 
   my $res = $tx->res;
+  $tx     = $tx->res(Mojo::Message::Response->new);
 
 トランザクションのレスポンス。デフォルトは[[Mojo::Message::Response]]オブジェクト。
+
+  # レスポンスの情報にアクセスする
+  my $code    = $tx->res->code;
+  my $message = $tx->res->message;
+  my $server  = $tx->res->headers->server;
+  my $custom  = $tx->res->headers->header('Custom-Header');
+  my $bytes   = $tx->res->body;
+  my $str     = $tx->res->text;
+  my $value   = $tx->res->json;
+  my $foo     = $tx->res->json('/23/foo');
+  my $dom     = $tx->res->dom;
+  my $bar     = $tx->res->dom('div.bar')->first->text;
 
 =head1 メソッド
 
 [[Mojo::Transaction]]は[[Mojo::EventEmitter]]からすべてのメソッドを実装しており、
 次の新しいメソッドを実装しています。
-
-=head2 client_close
-
-  $tx->client_close(1);
-
-トランザクションが閉じられた。デフォルトでは実際のコネクションを閉じることは
-想定されていません。ユーザーエージェントを実装するために、
-利用されます。
 
 =head2 client_read
 
@@ -130,12 +126,24 @@ Mojo::Transaction - トランザクションの基底クラス
 
 クライアントのデータを書き込みます。
 
+=head2 closed
+
+  $tx = $tx->closed;
+
+"completed"と同じですが、すべてのトランザクションのデータが送信されたことを示します。
+
+=head2 completed
+
+  $tx = $tx->completed;
+
+トランザクションをファイナライズするための低レベルメソッド。
+
 =head2 connection
 
   my $id = $tx->connection;
   $tx    = $tx->connection($id);
 
-コネクションの識別子あるいはソケット。
+コネクションの識別子。
 
 =head2 error
 
@@ -148,7 +156,7 @@ Mojo::Transaction - トランザクションの基底クラス
   # 長いバージョン
   my $err = $tx->req->error || $tx->res->error;
 
-  # 異なる種類のエラーをチェックする
+  # 4xx/5xxレスポンスと接続エラーをチェックする
   if (my $err = $tx->error) {
     die "$err->{code} response: $err->{message}" if $err->{code};
     die "Connection error: $err->{message}";
@@ -166,12 +174,6 @@ Mojo::Transaction - トランザクションの基底クラス
 
 トランザクションがWebSocketかどうかをチェックします。
 
-=head2 is_writing
-
-  my $writing = $tx->is_writing;
-
-トランザクションが書き込み中かどうかをチェックします。
-
 =head2 remote_address
 
   my $remote_address = $tx->remote_address;
@@ -183,11 +185,18 @@ C<original_remote_address>と同じか、
 もし、リクエスト(C<req>)がリバースプロキシによって実行されていれば、
 C<X-Forwarded-For>の値です。
 
-=head2 server_close
+=head2 result
 
-  $tx = $tx->server_close;
+  my $res = $tx->result;
 
-トランザクションがクローズされている。
+"res"から[[Mojo::Message::Response]]オブジェクトを返すか、コネクションエラーが発生した場合は、例外を発生させます。
+
+  # よい粒度のレスポンスのハンドリング (接続エラーの場合は例外発生)
+  my $res = $tx->result;
+  if    ($res->is_success)  { say $res->body }
+  elsif ($res->is_error)    { say $res->message }
+  elsif ($res->code == 301) { say $res->headers->location }
+  else                      { say 'Whatever...' }
 
 =head2 server_read
 
@@ -204,30 +213,10 @@ C<X-Forwarded-For>の値です。
 Webサーバーを実装するのに利用されます。
 サブクラスでオーバーロードされます。
 
-=head2 success
-
-  my $res = $tx->success;
-
-トランザクションが成功していれば[[Mojo::Message::Response]]オブジェト(C<res>)
-を返却し、そうでなければ未定義値を返却します。
-接続や解析のエラーはC<error>の中にメッセージだけを持っています。
-また400か500のレスポンスコードも持ちます。
-
-  # 意味のある例外処理
-  if (my $res = $tx->success) { say $res->body }
-  else {
-    my $err = $tx->error;
-    die "$err->{code} response: $err->{message}" if $err->{code};
-    die "Connection error: $err->{message}";
-  }
-
-エラーメッセージはトランザクションオブジェクトのC<error>メソッドから
-アクセスすることができます。
-
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月29日更新)
 
 =cut
