@@ -45,9 +45,27 @@ C<multipart/form-data>コンテンツを生成します。
 
 [[Mojo::JSON]]を使ってJSONコンテンツを生成します。
 
+=head2 multipart
+
+  $t->tx(PUT => 'http://example.com' => multipart => ['Hello', 'World!']);
+
+マルチパートコンテントを生成します。詳しくは"tx"を見てください。
+
 =head1 属性
 
 [[Mojo::UserAgent::Transactor]]は次の属性を実装しています。
+
+=head2 compressed
+
+  my $bool = $t->compressed;
+  $t       = $t->compressed($bool);
+
+Try to negotiate compression for the response content and decompress it
+automatically, defaults to the value of the C<MOJO_GZIP> environment variable or
+true.
+
+応答コンテンツの圧縮を交渉し、自動的に解凍を試みます。
+デフォルトはC<MOJO_GZIP>環境変数の値、あるいは真です。
 
 =head2 generators
 
@@ -55,7 +73,14 @@ C<multipart/form-data>コンテンツを生成します。
   $t             = $t->generators({foo => sub {...}});
 
 コンテンツのジェネレーターを登録します。
-デフォルトでC<form>とC<json>がすでに定義されています。
+デフォルトでC<form>とC<json>とC<multipart>がすでに定義されています。
+
+=head2 name
+
+  my $name = $t->name;
+  $t       = $t->name('Mojolicious');
+
+生成されたトランザクションのC<User-Agent>リクエストヘッダの値。デフォルトはC<Mojolicious (Perl)>です。
 
 =head1 メソッド
 
@@ -74,18 +99,17 @@ C<multipart/form-data>コンテンツを生成します。
 
 トランザクションの実際のエンドポイント。
 
-=head2 new
-
-  my $t = Mojo::UserAgent::Transactor->new;
-
-新しいトランザクターを構築して、
-C<form>とC<json>コンテンツジェネレーターを登録します。
-
 =head2 peer
 
   my ($proto, $host, $port) = $t->peer(Mojo::Transaction::HTTP->new);
 
 トランザクションの実際のあて先。
+
+=head2 promisify
+
+  $t->promisify(Mojo::Promise->new, Mojo::Transaction::HTTP->new);
+
+[[Mojo::Promise]]オブジェクトを、[[Mojo::Transaction::HTTP]]オブジェクトで解決または拒否します。
 
 =head2 proxy_connect
 
@@ -96,7 +120,7 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
 
 =head2 redirect
 
-  my $tx = $t->redirect($old);
+  my $tx = $t->redirect(Mojo::Transaction::HTTP->new);
 
 可能であればC<301>, C<302>, C<303>
 ,C<307>リダイレクトレスポンスのための
@@ -107,14 +131,17 @@ C<form>とC<json>コンテンツジェネレーターを登録します。
   my $tx = $t->tx(GET  => 'example.com');
   my $tx = $t->tx(POST => 'http://example.com');
   my $tx = $t->tx(GET  => 'http://example.com' => {Accept => '*/*'});
-  my $tx = $t->tx(PUT  => 'http://example.com' => 'Hi!');
+  my $tx = $t->tx(PUT  => 'http://example.com' => 'Content!');
   my $tx = $t->tx(PUT  => 'http://example.com' => form => {a => 'b'});
   my $tx = $t->tx(PUT  => 'http://example.com' => json => {a => 'b'});
-  my $tx = $t->tx(POST => 'http://example.com' => {Accept => '*/*'} => 'Hi!');
+  my $tx = $t->tx(PUT  => 'https://example.com' => multipart => ['a', 'b']);
+  my $tx = $t->tx(POST => 'example.com' => {Accept => '*/*'} => 'Content!');
   my $tx = $t->tx(
-    PUT => 'http://example.com' => {Accept => '*/*'} => form => {a => 'b'});
+    PUT => 'example.com' => {Accept => '*/*'} => form => {a => 'b'});
   my $tx = $t->tx(
-    PUT => 'http://example.com' => {Accept => '*/*'} => json => {a => 'b'});
+    PUT => 'example.com' => {Accept => '*/*'} => json => {a => 'b'});
+  my $tx = $t->tx(
+    PUT => 'example.com' => {Accept => '*/*'} => multipart => ['a', 'b']);
 
 コンテンツジェネレーターをサポートした、
 リクエストのための、用途の広い一般的な目的の
@@ -160,7 +187,8 @@ C<application/x-www-form-urlencoded>コンテントタイプが使用されま�
 配列のリファレンスは同じ名前で共有される複数のフォームの値のために利用可能です。
 
   # 同じ名前を共有しているフォームの値を持ったPOSTリクエスト
-  my $tx = $t->tx(POST => 'http://example.com' => form => {a => [qw(b c d)]});
+  my $tx = $t->tx(
+    POST => 'http://example.com' => form => {a => ['b', 'c', 'd']});
 
 C<content>かC<file>の値が設定されたハッシュリファレンスは、
 コンテントタイプをC<multipart/form-data>に変更し、ファイルアップロードのために、
@@ -173,6 +201,8 @@ C<content>かC<file>の値が設定されたハッシュリファレンスは、
   # 同じ名前で共有される複数のファイルのPOSTリクエスト
   my $tx = $t->tx(POST => 'http://example.com' =>
     form => {mytext => [{content => 'first'}, {content => 'second'}]});
+
+C<file>の値は、アップロードしたいファイルのパスを含んでいるか、[[Mojo::Asset::File]]や[[Mojo::Asset::Memory]]のようなアセットオブジェクトであるべきです。
 
   # アップロードがファイルからストリームされるPOSTリクエスト
   my $tx = $t->tx(
@@ -205,6 +235,46 @@ C<Content-Type>ヘッダを強制的に設定するのに利用できます。
   my $headers = {'Content-Type' => 'multipart/form-data'};
   my $tx = $t->tx(POST => 'example.com' => $headers => form => {a => 'b'});
 
+The C<multipart> content generator can be used to build custom multipart
+requests and does not set a content type.
+
+C <multipart>コンテンツジェネレータは、カスタムマルチパートを構築し、コンテントタイプを設定しないで利用可能です。
+
+  # マルチパートコンテンツでリクエストをポスト("foo" and "bar")
+  my $tx = $t->tx(POST => 'http://example.com' => multipart => ['foo', 'bar']);
+
+Similar to the C<form>コンテンツジェネレーターと似ていて、 ヘッダーと同じように、C<content>かC<file>の値のハッシュリファレンスを渡すことができます。
+
+  # ファイルからストリームされたマルチパートコンテンツでリクエストをPOST
+  my $tx = $t->tx(
+    POST => 'http://example.com' => multipart => [{file => '/foo.txt'}]);
+
+  # アセットからストリームされたマルチパートコンテンツでリクエストをPOST
+  my $headers = {'Content-Type' => 'multipart/custom'};
+  my $asset   = Mojo::Asset::Memory->new->add_chunk('lalala');
+  my $tx      = $t->tx(
+    PUT => 'http://example.com' => $headers => multipart => [{file => $asset}]);
+
+  # マルチパートコンテンツとカスタムヘッダーでリクエストをPOST
+  my $tx = $t->tx(POST => 'http://example.com' => multipart => [
+    {
+      content            => 'Hello',
+      'Content-Type'     => 'text/plain',
+      'Content-Language' => 'en-US'
+    },
+    {
+      content            => 'World!',
+      'Content-Type'     => 'text/plain',
+      'Content-Language' => 'en-US'
+    }
+  ]);
+
+=head2 upgrade
+
+  my $tx = $t->upgrade(Mojo::Transaction::HTTP->new);
+
+可能であれば[[Mojo::Transaction::WebSocket]]をフォローアップするWebSocketハンドシェイクトランザクションを構築します。
+
 =head2 websocket
 
   my $tx = $t->websocket('ws://example.com');
@@ -217,6 +287,6 @@ WebSocketハンドシェイクリクエストのための
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月30日更新)
 
 =cut
