@@ -36,13 +36,22 @@ HTTPユーザーエージェントのための最小限で緩やかなのクッ�
 
 [[Mojo::UserAgent::CookieJar]]は次の属性を実装しています。
 
-=head2 collecting
+=head2 ignore
 
-  my $bool = $jar->collecting;
-  $jar     = $jar->collecting($bool);
+  my $ignore = $jar->ignore;
+  $jar       = $jar->ignore(sub {...});
 
-C<collect>に新しいクッキーをジャーに追加することを許可します。
-デフォルトは、真値です。
+クッキーが"collect"によって無視されるべきかを決定するのに利用されるコールバック。
+
+  # すべてのクッキーを無視
+  $jar->ignore(sub { 1 });
+
+  # "com", "net" と "org" のドメインを無視
+  $jar->ignore(sub {
+    my $cookie = shift;
+    return undef unless my $domain = $cookie->domain;
+    return $domain eq 'com' || $domain eq 'net' || $domain eq 'org';
+  });
 
 =head2 max_cookie_size
 
@@ -102,6 +111,6 @@ C<collect>に新しいクッキーをジャーに追加することを許可し�
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月30日更新)
 
 =cut
