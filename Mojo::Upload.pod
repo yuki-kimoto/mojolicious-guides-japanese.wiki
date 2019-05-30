@@ -18,7 +18,7 @@ Mojo::Upload - アップロード
 
 =head1 説明
 
-[[Mojo::Upload]]はアップロードのためのコンテナです。
+[[Mojo::Upload]]はアップロードされたファイルのためのコンテナです。
 
 =head1 属性
 
@@ -80,6 +80,6 @@ Mojo::Upload - アップロード
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月30日更新)
 
 =cut
