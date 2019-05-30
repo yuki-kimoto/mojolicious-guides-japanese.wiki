@@ -28,7 +28,7 @@ Mojo::UserAgent::Server - アプリケーションサーバー
   $server  = $server->ioloop(Mojo::IOLoop->new);
 
 I/O演算のために利用するループオブジェクト、
-デフォルトは[[Mojo::IOLoop]]シングルトンです。
+デフォルトはグローバルな[[Mojo::IOLoop]]シングルトンです。
 
 =head1 メソッド
 
@@ -78,4 +78,4 @@ I/O演算のために利用するループオブジェクト、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年5月30日更新)
