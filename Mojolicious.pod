@@ -19,16 +19,22 @@ Mojolicious - リアルタイムWebフレームワーク
   }
 
   # コントローラー
-  package MyApp::Foo;
+  package MyApp::Controller::Foo;
   use Mojo::Base 'Mojolicious::Controller';
 
   # アクション
   sub hello {
     my $self = shift;
-    $self->render_text('Hello World!');
+    $self->render(text => 'Hello World!');
   }
 
 =head1 説明
+
+強力なL <Mojo> Web上に構築された素晴らしいリアルタイムWebフレームワーク
+開発ツールキット。 RESTfulなルート、プラグイン、コマンドをサポート
+Perl風のテンプレート、コンテンツネゴシエーション、セッション管理、フォーム検証、
+テストフレームワーク、静的ファイルサーバ、C<CGI>/C<PSGI>検出、ファーストクラス
+のUnicodeサポート。より多くは、新名が発見してください。
 
 素晴らしいドキュメントである[[Mojolicious::Guides]]を見てください。
 
@@ -37,6 +43,26 @@ Mojolicious - リアルタイムWebフレームワーク
 [[Mojolicious]]は並べられた順で次のフックを発行します。
 
   $app->hook(after_dispatch => sub {...});
+
+=head2 before_server_start
+
+Emitted right before the application server is started, for web servers that
+support it, which includes all the built-in ones (except for
+L<Mojo::Server::CGI>).
+
+アプリケーションサーバーが起動する直前に発行されます。
+L<Mojo::Server::CGI>を除くすべてのビルトインサーバーを含むサポートがあります。
+
+  $app->hook(before_server_start => sub {
+    my ($server, $app) = @_;
+    ...
+  });
+
+Useful for reconfiguring application servers dynamically or collecting server
+diagnostics information. (Passed the server and application objects)
+
+アプリケーションサーバーを動的に再構成したり、サーバー診断情報を収集したりするのに便利です。
+（サーバーとアプリケーションオブジェクトを渡します）
 
 =head2 after_build_tx
 
@@ -54,6 +80,36 @@ Mojolicious - リアルタイムWebフレームワーク
 機能しないということに
 注意してください。
 (トランザクションとアプリケーションのインスタンスが渡されます。)
+
+=head2 around_dispatch
+
+Emitted right after a new request has been received and wraps around the whole
+dispatch process, so you have to manually forward to the next hook if you want
+to continue the chain. Default exception handling with
+L<Mojolicious::Plugin::DefaultHelpers/"reply-E<gt>exception"> is the first hook
+in the chain and a call to L</"reply-E<gt>exception"> the last, yours will be in between.
+
+新しいリクエストを受信した直後に発行され、ディスパッチプロセス全体をラップします。
+ですので、チェーンを継続するためには、次のフックに手動で転送する必要があります。
+。[[Mojolicious::Plugin::DefaultHelpers]]の"reply-E<gt>exception"は、チェーンにおける最初のフックで、
+"reply-E<gt>exception"の呼び出しが最後です。あなたのディスパッチは、この間に入ります。
+
+  $app->hook(around_dispatch => sub {
+    my ($next, $c) = @_;
+    ...
+    $next->();
+    ...
+  });
+
+This is a very powerful hook and should not be used lightly, it allows you to,
+for example, customize application-wide exception handling, consider it the
+sledgehammer in your toolbox. (Passed a callback leading to the next hook and
+the default controller object)
+
+これは非常に強力なフックであり、安易に使用してはいけません。
+たとえば、アプリケーション全体の例外処理をカスタマイズします。
+あなたのツールボックスの中のハンマーと考えてください。 （次のフックにつながるコールバックと
+デフォルトのコントローラオブジェクトを渡します）
 
 =head2 before_dispatch
 
@@ -183,38 +239,6 @@ C<before_dispatch>の直前に発生し、ディスパッチプロセス全体�
 [[Mojolicious]] は [[Mojo]] から全ての属性を継承しており、 以下の新しい
 属性を実装しています。
 
-=head2 home
-
-  my $home = $app->home;
-  $app     = $app->home(Mojo::Home->new);
-
-アプリケーションのホームディレクトリで、デフォルトでは[[Mojo::Home]]オブジェクトです。
-このオブジェクトは実際のパスに文字列化することができます。
-
-  # ホームディレクトリを基準にしたポータブルなパスを生成
-  my $path = $app->home->rel_file('data/important.txt');
-
-=head2 log
-
-  my $log = $app->log;
-  $app    = $app->log(Mojo::Log->new);
-    
-アプリケーションのロギング層です。デフォルトでは[[Mojo::Log]]オブジェクトです。
-
- # debugメッセージをログに出力
-  $app->log->debug('It works!');
-
-=head2 ua
-
-  my $ua = $app->ua;
-  $app   = $app->ua(Mojo::UserAgent->new);
-
-アプリケーションで利用するための完全な機能を持つHTTP1.1ユーザーエージェント。
-デフォルトは[[Mojo::UserAgent]]オブジェクトです。
-
-  # ブロッキングなリクエストを実行
-  say $app->ua->get('example.com')->res->body;
-
 =head2 commands
 
   my $commands = $app->commands;
@@ -234,6 +258,45 @@ C<before_dispatch>の直前に発生し、ディスパッチプロセス全体�
 デフォルトのコントローラーとして利用されるクラスで、
 デフォルトは [[Mojolicious::Controller]] です。
 
+=head2 home
+
+  my $home = $app->home;
+  $app     = $app->home(Mojo::Home->new);
+
+アプリケーションのホームディレクトリで、デフォルトでは[[Mojo::Home]]オブジェクトです。
+このオブジェクトは実際のパスに文字列化することができます。
+
+  # ホームディレクトリを基準にしたポータブルなパスを生成
+  my $path = $app->home->child('data', 'important.txt');
+
+=head2 log
+
+  my $log = $app->log;
+  $app    = $app->log(Mojo::Log->new);
+    
+アプリケーションのロギング層です。デフォルトでは[[Mojo::Log]]オブジェクトです。
+レベルはデフォルトでC<MOJO_LOG_LEVEL>環境変数か、モードがC<development>ならC<debug>、そうでない場合は、C<info>になります。
+すべてのメッセージは、C<STDERR>か、C<log>が存在していた場合は、C<log/$mode.log>に出力されます。
+
+ # debugメッセージをログに出力
+  $app->log->debug('It works!');
+
+=head2 max_request_size
+
+  my $max = $app->max_request_size;
+  $app    = $app->max_request_size(16777216);
+
+Maximum request size in bytes, defaults to the value of
+L<Mojo::Message/Mojo::Message>. Setting the value to C<0> will allow
+requests of indefinite size. Note that increasing this value can also
+drastically increase memory usage, should you for example attempt to parse an
+excessively large request body with the methods L<Mojo::Message/"dom"> or
+L<Mojo::Message/"json">.
+
+リクエストの最大バイトサイズ。デフォルトは[[Mojo::Message]]の値です。値をC<0>に設定すると、
+リクエストに無限のサイズを許可します。この値を大きくすると劇的に、メモリ使用が増えることに注意してください。
+たとえば、とても大きなリクエストボディをL<Mojo::Message>の"dom"かL<Mojo::Message>の"json"で解析を試みようとする場合などです。
+
 =head2 mode
 
   my $mode = $app->mode;
@@ -242,11 +305,6 @@ C<before_dispatch>の直前に発生し、ディスパッチプロセス全体�
 アプリケーションのオペレーションモード、
 デフォルトは、C<MOJO_MODE>とC<PLACK_ENV>からの値、
 あるいはC<development>です。
-
-C<startup>が呼ばれる直前に、Mojoliciousは現在のモード
-をピックアップし、その後にログファイルに名前をつけます、
-C<development>以外の値の場合は、ログのレベルはC<debug>からC<info>に
-上げらます。
 
 =head2 moniker
 
@@ -276,15 +334,20 @@ C<development>以外の値の場合は、ログのレベルはC<debug>からC<in
   my $renderer = $app->renderer;
   $app         = $app->renderer(Mojolicious::Renderer->new);
 
-
 アプリケーションで内容を表示するのに使用され、デフォルトは
 [[Mojolicious::Renderer]]オブジェクトです。
 コンテンツの生成に関するより多くの情報を得るには、
 [[Mojolicious::Guides::Rendering]]
 を見てください。
 
+  # 圧縮を有効にする
+  $app->renderer->compress(1);
+
   # 他の"templates"ディレクトリを追加
   push @{$app->renderer->paths}, '/home/sri/templates';
+
+  # 優先順位の高い他の"templates"ディレクトリを追加
+  unshift @{$app->renderer->paths}, '/home/sri/themes/blue/templates';
 
   # DATAセクションのテンプレートのための他のクラスを追加
   push @{$app->renderer->classes}, 'Mojolicious::Plugin::Fun';
@@ -322,6 +385,9 @@ startup メソッドの中で、アプリケーションに URL のエンドポ�
 無効にすることなしに、セキュリティを向上させることができます。
 新しいものは先頭に追加し、後ろから取り除いてください。
 
+  # パスフレーズをローテーションさせる。
+  $app->secrets(['new_passw0rd', 'old_passw0rd', 'very_old_passw0rd']);
+
 =head2 sessions
 
   my $sessions = $app->sessions;
@@ -335,13 +401,8 @@ L<Mojolicious::Sessions> オブジェクトです。
   # すべてのセッションのために利用されるクッキー名を変更する
   $app->sessions->cookie_name('mysession');
 
-=head2 validator
-
-  my $validator = $app->validator;
-  $app          = $app->validator(Mojolicious::Validator->new);
-
-パラメーターを検証します。
-デフォルトは[[Mojolicious::Validator]]オブジェクトです。
+  # 同じサイトの機能を無効にする
+  $app->sessions->samesite(undef);
 
 =head2 static
 
@@ -354,8 +415,24 @@ L<Mojolicious::Static> オブジェクトです。
   # 他の"public"ディレクトリを追加
   push @{$app->static->paths}, '/home/sri/public';
 
+  # 高い優先順位で、他の"public"ディレクトリを追加
+  unshift @{$app->static->paths}, '/home/sri/themes/blue/public';
+
   # DATAセクションにおける静的ファイルのためのクラスを追加
   push @{$app->static->classes}, 'Mojolicious::Plugin::Fun';
+
+  # ビルトインのファビコンを削除
+  delete $app->static->extra->{'favicon.ico'};
+
+=head2 types
+
+  my $types = $app->types;
+  $app      = $app->types(Mojolicious::Types->new);
+
+MIMEタイプをファイル拡張子に紐づけるための割り当て。デフォルトは[[Mojolicious::Types]]オブジェクト。
+
+  # カスタムのMIMEタイプを追加
+  $app->types->type(twt => 'text/tweet');
 
 =head2 types
 
@@ -366,6 +443,17 @@ L<Mojolicious::Static> オブジェクトです。
 
   $app->types->type(twt => 'text/tweet');
 
+=head2 ua
+
+  my $ua = $app->ua;
+  $app   = $app->ua(Mojo::UserAgent->new);
+
+アプリケーションで利用するための完全な機能を持つHTTP1.1ユーザーエージェント。
+デフォルトは[[Mojo::UserAgent]]オブジェクトです。
+
+  # ブロッキングなリクエストを実行
+  say $app->ua->get('example.com')->result->body;
+
 =head2 validator
 
   my $validator = $app->validator;
@@ -374,10 +462,16 @@ L<Mojolicious::Static> オブジェクトです。
 パラメーターを検証する。
 デフォルトは、[[Mojolicious::Validator]]オブジェクトです。
 
-  # バリデーションチェックを追加
+  # バリデーションのチェックを追加
   $app->validator->add_check(foo => sub {
-    my ($validation, $name, $value) = @_;
+    my ($v, $name, $value) = @_;
     return $value ne 'foo';
+  });
+
+  # バリデーションのフィルターを追加
+  $app->validator->add_filter(quotemeta => sub {
+    my ($v, $name, $value) = @_;
+    return quotemeta $value;
   });
 
 =head1 メソッド
@@ -385,11 +479,22 @@ L<Mojolicious::Static> オブジェクトです。
 [[Mojolicious]] は [[Mojo]] から全てのメソッドを継承しており、以下の新しい
 メソッドを実装しています。
 
+=head2 build_controller
+
+  my $c = $app->build_controller;
+  my $c = $app->build_controller(Mojo::Transaction::HTTP->new);
+  my $c = $app->build_controller(Mojolicious::Controller->new);
+
+デフォルトコントローラーオブジェクトを"controller_class"で構築する。
+
+  # アプリケーションからテンプレートを描画
+  my $foo = $app->build_controller->render_to_string(template => 'foo');
+
 =head2 build_tx
 
   my $tx = $app->build_tx;
 
-トランザクションビルダー。デフォルトでは[[Mojo::Transaction::HTTP]]オブジェクトを構築します。
+[[Mojo::Transaction::HTTP]]オブジェクトを構築し、"after_build_tx"フックを発生させます。
 
 =head2 config
 
@@ -405,42 +510,6 @@ L<Mojolicious::Static> オブジェクトです。
 
   # 複数の値を一度に代入する
   $app->config(foo => 'test', bar => 23);
-
-=head2 handler
-
-  $app->handler(Mojo::Transaction::HTTP->new);
-
-ハンドラーはアプリケーションやフレームワークへの主要なエントリーポイントで、
-それぞれの新しいトランザクション(通常は[[Mojo::Transaction::HTTP]]か
-[[Mojo::Transaction::WebSocket]])
-のために呼び出されます。
-サブクラスでオーバーロードされることを想定しています。
-
-  sub handler {
-    my ($self, $tx) = @_;
-    ...
-  }
-
-=head2 build_controller
- 
-  my $c = $app->build_controller;
-  my $c = $app->build_controller(Mojo::Transaction::HTTP->new);
-  my $c = $app->build_controller(Mojolicious::Controller->new);
-
-C<controller_class>でデフォルトのコントローラーオブジェクトを
-構築します。
-
-  # アプリケーションからテンプレートを描画
-  my $foo = $app->build_controller->render_to_string(template => 'foo');
-
-=head2 build_tx
-
-  my $tx = $app->build_tx;
-
-トランザクションビルダー。デフォルトは[[Mojo::Transaction::HTTP]]オブジェクト。
-
-[[Mojo::Transaction::HTTP]]オブジェクトを構築し、
-C<after_build_tx>フックを発行します。
 
 =head2 defaults
 
@@ -460,11 +529,18 @@ C<after_build_tx>フックを発行します。
 
 =head2 dispatch
 
-  $app->dispatch($c);
+  $app->dispatch(Mojolicious::Controller->new);
 
 [[Mojolicious]]アプリケーションの心臓部で、リクエストごとに静的ディスパッチャ、
 ルートディスパッチャを呼び出し、それらに [[Mojolicious::Controller]]
 オブジェクトを渡します。
+
+=head2 handler
+
+  $app->handler(Mojo::Transaction::HTTP->new);
+  $app->handler(Mojolicious::Controller->new);
+
+デフォルトのコントローラーをセットアップし、すべてのリクエストに対し"around_dispatch"フックを発生させます。
 
 =head2 handler
 
@@ -479,6 +555,8 @@ C<after_build_tx>フックを発行します。
 
 コントローラオブジェクトとアプリケーションオブジェクトのメソッドとして、
 また、 C<ep> テンプレートの関数として利用できる新しいヘルパーを追加します。
+
+デフォルトで利用可能な、すべてのヘルパーのリストは[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]を見てください。
 
   # ヘルパー
   $app->helper(cache => sub { state $cache = {} });
@@ -520,7 +598,7 @@ C<after_build_tx>フックを発行します。
 ホームディレクトリを自動的に検知し、現在の実行モードに基いてロギングを
 準備します。
 レンダラ、静的ディスパッチャ、プラグインのデフォルトセット、
-デフォルトの例外を処理するC<around_dispatch>フックを準備します。
+デフォルトの例外を処理するC<around_dispatch>フックを発生準備します。
 
 =head2 plugin
 
@@ -566,7 +644,7 @@ C<@ARGV>から解析されることに注意してください。
     my $self = shift;
   }
 
-=head1 オートロード
+=head1 ヘルパー
 
 上記の属性とメソッドに加えて、Mojoliciousのインスタンスにおいてヘルパーを呼び出すことができます。
 これは[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]からすべての
@@ -581,6 +659,6 @@ C<@ARGV>から解析されることに注意してください。
   # 長いバージョン
   say $app->build_controller->helpers->dumper({foo => 'bar'});
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月3日更新)
 
 =cut
