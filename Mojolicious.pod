@@ -46,10 +46,6 @@ Perl風のテンプレート、コンテンツネゴシエーション、セッ�
 
 =head2 before_server_start
 
-Emitted right before the application server is started, for web servers that
-support it, which includes all the built-in ones (except for
-L<Mojo::Server::CGI>).
-
 アプリケーションサーバーが起動する直前に発行されます。
 L<Mojo::Server::CGI>を除くすべてのビルトインサーバーを含むサポートがあります。
 
@@ -57,9 +53,6 @@ L<Mojo::Server::CGI>を除くすべてのビルトインサーバーを含むサ
     my ($server, $app) = @_;
     ...
   });
-
-Useful for reconfiguring application servers dynamically or collecting server
-diagnostics information. (Passed the server and application objects)
 
 アプリケーションサーバーを動的に再構成したり、サーバー診断情報を収集したりするのに便利です。
 （サーバーとアプリケーションオブジェクトを渡します）
@@ -83,12 +76,6 @@ diagnostics information. (Passed the server and application objects)
 
 =head2 around_dispatch
 
-Emitted right after a new request has been received and wraps around the whole
-dispatch process, so you have to manually forward to the next hook if you want
-to continue the chain. Default exception handling with
-L<Mojolicious::Plugin::DefaultHelpers/"reply-E<gt>exception"> is the first hook
-in the chain and a call to L</"reply-E<gt>exception"> the last, yours will be in between.
-
 新しいリクエストを受信した直後に発行され、ディスパッチプロセス全体をラップします。
 ですので、チェーンを継続するためには、次のフックに手動で転送する必要があります。
 。[[Mojolicious::Plugin::DefaultHelpers]]の"reply-E<gt>exception"は、チェーンにおける最初のフックで、
@@ -100,11 +87,6 @@ in the chain and a call to L</"reply-E<gt>exception"> the last, yours will be in
     $next->();
     ...
   });
-
-This is a very powerful hook and should not be used lightly, it allows you to,
-for example, customize application-wide exception handling, consider it the
-sledgehammer in your toolbox. (Passed a callback leading to the next hook and
-the default controller object)
 
 これは非常に強力なフックであり、安易に使用してはいけません。
 たとえば、アプリケーション全体の例外処理をカスタマイズします。
@@ -285,13 +267,6 @@ C<before_dispatch>の直前に発生し、ディスパッチプロセス全体�
 
   my $max = $app->max_request_size;
   $app    = $app->max_request_size(16777216);
-
-Maximum request size in bytes, defaults to the value of
-L<Mojo::Message/Mojo::Message>. Setting the value to C<0> will allow
-requests of indefinite size. Note that increasing this value can also
-drastically increase memory usage, should you for example attempt to parse an
-excessively large request body with the methods L<Mojo::Message/"dom"> or
-L<Mojo::Message/"json">.
 
 リクエストの最大バイトサイズ。デフォルトは[[Mojo::Message]]の値です。値をC<0>に設定すると、
 リクエストに無限のサイズを許可します。この値を大きくすると劇的に、メモリ使用が増えることに注意してください。
