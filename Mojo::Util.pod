@@ -2,7 +2,7 @@
 
 [[Mojolicious API リファレンス]]
 
-=head1 X<NAME> 名前
+=head1 名前
 
 Mojo::Util - ポータブルなユーティリティ関数
 
@@ -27,14 +27,14 @@ Mojo::Util - ポータブルなユーティリティ関数
 
   my $bytes = b64_decode $b64;
 
-Base64 デコードします。
+L<MIME::Base64>を使って、Base64 デコードします。
 
 =head2 b64_encode
 
   my $b64 = b64_encode $bytes;
   my $b64 = b64_encode $bytes, "\n";
 
-Base64 エンコードします。
+L<MIME::Base64>を使って、Base64 エンコードします。
 
 =head2 camelize
 
@@ -102,8 +102,7 @@ C<::>はC<->に変換されます。
 
   my $chars = decode 'UTF-8', $bytes;
 
-オクテットデータをデコードします。
-(訳注: バイトデータから Perl 内部文字列への変換)
+L<Encode>を使って、バイト列を文字列にデコードします。
 
 =head2 deprecated
 
@@ -123,14 +122,49 @@ Perlのデータ構造を[[Data::Dumper]]でダンプします。
 
   my $bytes = encode 'UTF-8', $chars;
 
-文字列をバイトにエンコードします。
+L<Encode>を使って、文字列をバイト列にエンコードします。
 
-=head2 get_line
+=head2 extract_usage
 
-  my $line = get_line \$str;
+  my $usage = extract_usage;
+  my $usage = extract_usage '/home/sri/foo.pod';
 
-文字列から完全な1行を抽出するか、または undef を返します。
-行は C<0x0d 0x0a> または C<0x0a> で終わると期待されます。
+Extract usage message from the SYNOPSIS section of a file containing POD
+documentation, defaults to using the file this function was called from.
+
+PODドキュメントを含むファイルのSYNOPSISセクションから使用法メッセージを抽出しあｍす。
+デフォルトでは、この関数が呼び出されたファイルを使用します。
+
+  # "Usage: APPLICATION test [OPTIONS]\n"
+  extract_usage;
+
+  =head1 SYNOPSIS
+
+    Usage: APPLICATION test [OPTIONS]
+
+  =cut
+
+=head2 getopt
+
+  getopt
+    'H|headers=s' => \my @headers,
+    't|timeout=i' => \my $timeout,
+    'v|verbose'   => \my $verbose;
+  getopt $array,
+    'H|headers=s' => \my @headers,
+    't|timeout=i' => \my $timeout,
+    'v|verbose'   => \my $verbose;
+  getopt $array, ['pass_through'],
+    'H|headers=s' => \my @headers,
+    't|timeout=i' => \my $timeout,
+    'v|verbose'   => \my $verbose;
+
+L<Getopt::Long>を使って、配列のリファレンスからオプションを抽出しますが、グローバルな設定は、変更しません。
+デフォルトでは、C<@ARGV>を使います。設定オプションは、デフォルトで、C<no_auto_abbrev>とC<no_ignore_case>が有効になっています。
+
+  # "charset"オプションを抽出
+  getopt ['--charset', 'UTF-8'], 'charset=s' => \my $charset;
+  say $charset;
 
 =head2 hmac_sha1_sum
 
@@ -140,6 +174,33 @@ Perlのデータ構造を[[Data::Dumper]]でダンプします。
 
   # "11cedfd5ec11adc0ec234466d8a0f2a83736aa68"
   hmac_sha1_sum 'foo', 'passw0rd';
+
+=head2 gunzip
+
+  my $uncompressed = gunzip $compressed;
+
+L<IO::Compress::Gunzip>を使って、バイト列を解凍します。
+
+=head2 gzip
+
+  my $compressed = gzip $uncompressed;
+
+L<IO::Compress::Gzip>を使って、バイト列を圧縮しています。
+
+=head2 html_attr_unescape
+
+  my $str = html_attr_unescape $escaped;
+
+Same as L</"html_unescape">, but handles special rules from the
+L<HTML Living Standard|https://html.spec.whatwg.org> for HTML attributes.
+
+"html_unescape"と同じですが、HTML属性のためにL<HTML Living Standard|https://html.spec.whatwg.org>からの特別なルールで処理します。
+
+  # "foo=bar&ltest=baz"
+  html_attr_unescape 'foo=bar&ltest=baz';
+
+  # "foo=bar<est=baz"
+  html_attr_unescape 'foo=bar&lt;est=baz';
 
 =head2 html_unescape
 
@@ -154,13 +215,13 @@ Perlのデータ構造を[[Data::Dumper]]でダンプします。
 
   my $checksum = md5_bytes $bytes;
 
-バイトのためにバイナリ MD5 チェックサムを生成します。
+L<Digest::MD5>を使って、バイトのためにバイナリ MD5 チェックサムを生成します。
 
 =head2 md5_sum
 
   my $checksum = md5_sum $bytes;
 
-バイトのためにMD5 チェックサムを生成します。
+L<Digest::MD5>を使って、バイトのためにMD5 チェックサムを生成します。
 
   # "acbd18db4cc2f85cedef654fccc4a4d8"
   md5_sum 'foo';
@@ -211,22 +272,43 @@ RFC 3492で解説されているPunycodeエンコードします。
 
   my $checksum = sha1_bytes $bytes;
 
-バイトのためにバイナリ SHA1 チェックサムを生成します。
+L<Digest::SHA>を使って、バイトのためにバイナリ SHA1 チェックサムを生成します。
 
 =head2 sha1_sum
 
   my $checksum = sha1_sum $bytes;
 
-バイトのためにSHA1 チェックサムを生成します。
+L<Digest::SHA>を使って、バイトのためにSHA1 チェックサムを生成します。
 
   # "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
   sha1_sum 'foo';
 
-=head2 slurp
+=head2 slugify
 
-  my $bytes = slurp '/etc/passwd';
+  my $slug = slugify $string;
+  my $slug = slugify $string, $bool;
 
-ファイルからすべてのデータを一度に読み込みます。
+Returns a URL slug generated from the input string. Non-word characters are
+removed, the string is trimmed and lowercased, and whitespace characters are
+replaced by a dash. By default, non-ASCII characters are normalized to ASCII
+word characters or removed, but if a true value is passed as the second
+parameter, all word characters will be allowed in the result according to
+unicode semantics.
+
+入力文字列から生成されたURLスラッグを返します。非単語文字は
+削除され、文字列はトリミングされ、小文字化されます。空白文字は
+ダッシュで置き換えます。デフォルトでは、非ASCII文字はASCIIに正規化されるか、取り除かれます。
+2番目のパラメーターに、真の値が渡された場合
+パラメータでは、結果にはすべての単語の文字はUnicodeのセマンティクスに応じて許可されます。
+
+  # "joel-is-a-slug"
+  slugify 'Joel is a slug';
+
+  # "this-is-my-resume"
+  slugify 'This is: my - résumé! ☃ ';
+
+  # "this-is-my-résumé"
+  slugify 'This is: my - résumé! ☃ ', 1;
 
 =head2 split_cookie_header
 
@@ -246,9 +328,6 @@ HTTPヘッダの値を、キーと値のペアに分割します。
 それぞれのコンマで分割された部分は、配列のリファレンスになります。
 値のないキーにはC<undef>が割り当てられます。
 
-Split HTTP header value into key/value pairs, each comma separated part gets
-its own array reference, and keys without a value get C<undef> assigned.
-
   # "one"
   split_header('one; two="three four", five=six')->[0][0];
 
@@ -263,21 +342,6 @@ its own array reference, and keys without a value get C<undef> assigned.
 
   # "six"
   split_header('one; two="three four", five=six')->[1][1];
-
-=head2 spurt
-
-  $bytes = spurt $bytes, '/etc/passwd';
-
-すべてのデータを一度にファイルに書き込みます。
-
-=head2 squish
-
-  my $squished = squish $str;
-
-文字列の両端から空白を削除して、すべての連続する空白をひとつの空白にします。
-
-  # "foo bar"
-  squish '  foo  bar  ';
 
 =head2 steady_time
 
@@ -341,6 +405,9 @@ RFC 3986で解説されている文字列において、安全でない文字を
 パーセントエンコードします。
 このパターンのデフォルトはC<^A-Za-z0-9\-._~>です。
 
+  # "foo%3Bbar"
+  url_escape 'foo;bar';
+
 =head2 url_unescape
 
   my $str = url_unescape $escaped;
@@ -361,16 +428,20 @@ RFC 3986で解説されている文字列のおいて
   # "&lt;div&gt;"
   xml_escape '<div>';
 
-=head2 xss_escape
+  # "<div>"
+  use Mojo::ByteStream 'b';
+  xml_escape b('<div>');
 
-  my $escaped = xss_escape $str;
+=head2 xor_encode
 
-C<xml_escape>と同じですが、[[Mojo::ByteStream]]オブジェクトはエスケープしません。
+  my $encoded = xor_encode $str, $key;
+
+可変長の長さのキーを使って、文字列をXORエンコードします。
 
 =head1 参考
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月3日)
 
 =cut
