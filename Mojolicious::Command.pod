@@ -21,15 +21,27 @@ Mojolicious::Command - コマンド基底クラス
   has usage => <<EOF;
   Usage: APPLICATION mycommand [OPTIONS]
 
-  Options:
-    -s, --something   Does something.
-  EOF
+  # SYNOPSISからの使用方法のメッセージ
+  has usage => sub { shift->extract_usage };
 
   sub run {
     my ($self, @args) = @_;
 
-    # 何かを書く
+    # Magic here! :)
   }
+
+  1;
+
+  =head1 SYNOPSIS
+
+    Usage: APPLICATION mycommand [OPTIONS]
+
+    Options:
+      -s, --something   Does something
+
+  =cut
+
+
 
 =head1 説明
 
@@ -66,24 +78,18 @@ Mojolicious::Command - コマンド基底クラス
 
 コマンドの出力の制限。
 
+=head2 template
+
+  my $template = $command->template;
+  $command     = $command->template({vars => 1});
+
+"render_data"でテンプレートを描画するために使用される[[Mojo::Template]]オブジェクトに渡される属性の値。
+デフォルトはC<vars>です。
+
 =head2 usage
 
   my $usage = $command->usage;
   $command  = $command->usage('Foo');
-
-コマンドの使用方法の情報。ヘルプ画面で利用されます。
-
-=head2 quiet
-
-  my $quiet = $command->quiet;
-  $command  = $command->quiet(1);
-
-制限されたコマンドの出力。
-
-=head2 usage
-
-  my $usage = $command->usage;
-  $command  = $command->usage('Foo!');
 
 コマンドの使用方法の情報。ヘルプ画面で利用されます。
 
@@ -131,12 +137,6 @@ Extract usage message from the ファイルの
 
 コマンドの使用方法の情報を出力します。
 
-=head2 rel_dir
-
-  my $path = $command->rel_dir('foo/bar');
-
-ポータブルにUNIXスタイルの作業ディレクトリからの相対パスから絶対パスを生成します(ディレクトリ名)。
-
 =head2 rel_file
 
   my $path = $command->rel_file('foo/bar.txt');
@@ -147,6 +147,7 @@ Extract usage message from the ファイルの
 
   my $data = $command->render_data('foo_bar');
   my $data = $command->render_data('foo_bar', @args);
+  my $data = $command->render_data('foo_bar', {foo => 'bar'});
 
 [[Mojo::Loader]]と[[Mojo::Template]]を使って
 コマンドクラスのC<DATA>セクションを元にテンプレートを描画します。
@@ -180,7 +181,7 @@ Extract usage message from the ファイルの
 
 =head2 write_file
 
-  $command = $command->write_file('/foo/bar.txt', 'Hello World!');
+  $command = $command->write_file('/home/sri/foo.txt', 'Hello World!');
 
 テキストをファイルに書き込み、必要であればディレクトも作成します。
 
@@ -195,6 +196,6 @@ Extract usage message from the ファイルの
 
 [[Mojolicious]], L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月3日更新)
 
 =cut
