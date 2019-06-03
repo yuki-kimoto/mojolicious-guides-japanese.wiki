@@ -11,8 +11,14 @@ Mojolicious::Command::cgi - CGIコマンド
 =head1 使い方
 
   Usage: APPLICATION cgi [OPTIONS]
+
+    ./myapp.pl cgi
+
   Options:
-  --nph   Enable non-parsed-header mode.
+    -h, --help          利用可能なオプションの概要を表示する
+        --home <path>   アプリケーションのホームディレクトリへのパス。デフォルトはMOJO_HOMEまたは自動検出の値
+    -m, --mode <name>   アプリケーションの動作モード。デフォルトはMOJO_MODE/PLACK_ENVまたは"development"の値
+        --nph           非解析ヘッダモードを有効にする
 
 =head1 説明
 
@@ -59,6 +65,6 @@ Mojolicious::Command::cgi - CGIコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月3日更新)
 
 =cut
