@@ -14,22 +14,30 @@ Mojolicious::Command::daemon - デーモンコマンド
     ./myapp.pl daemon -m production -l http://*:8080
     ./myapp.pl daemon -l http://127.0.0.1:8080 -l https://[::]:8081
     ./myapp.pl daemon -l 'https://*:443?cert=./server.crt&key=./server.key'
+    ./myapp.pl daemon -l http+unix://%2Ftmp%2Fmyapp.sock
 
   Options:
-    -b, --backlog <size>         Listen backlog size, defaults to SOMAXCONN
-    -c, --clients <number>       Maximum number of concurrent clients,
-                                 defaults to 1000
-    -g, --group <name>           Group name for process
-    -i, --inactivity <seconds>   Inactivity timeout, defaults to the value of
-                                 MOJO_INACTIVITY_TIMEOUT or 15
-    -l, --listen <location>      One or more locations you want to listen on,
-                                 defaults to the value of MOJO_LISTEN or
-                                 "http://*:3000"
-    -p, --proxy                  Activate reverse proxy support, defaults to
-                                 the value of MOJO_REVERSE_PROXY
-    -r, --requests <number>      Maximum number of requests per keep-alive
-                                 connection, defaults to 25
-    -u, --user <name>            Username for process
+    -b, --backlog <size>                 Listen backlog size, defaults to
+                                         SOMAXCONN
+    -c, --clients <number>               Maximum number of concurrent
+                                         connections, defaults to 1000
+    -h, --help                           Show this summary of available options
+        --home <path>                    Path to home directory of your
+                                         application, defaults to the value of
+                                         MOJO_HOME or auto-detection
+    -i, --inactivity-timeout <seconds>   Inactivity timeout, defaults to the
+                                         value of MOJO_INACTIVITY_TIMEOUT or 15
+    -l, --listen <location>              One or more locations you want to
+                                         listen on, defaults to the value of
+                                         MOJO_LISTEN or "http://*:3000"
+    -m, --mode <name>                    Operating mode for your application,
+                                         defaults to the value of
+                                         MOJO_MODE/PLACK_ENV or "development"
+    -p, --proxy                          Activate reverse proxy support,
+                                         defaults to the value of
+                                         MOJO_REVERSE_PROXY
+    -r, --requests <number>              Maximum number of requests per
+                                         keep-alive connection, defaults to 100
 
 =head1 説明
 
@@ -75,6 +83,6 @@ Mojolicious::Command::daemon - デーモンコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月5日更新)
 
 =cut
