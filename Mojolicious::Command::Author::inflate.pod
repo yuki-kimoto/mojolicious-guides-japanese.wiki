@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojolicious::Command::inflate - Inflateコマンド
+Mojolicious::Command::Author::inflate - Inflateコマンド
 
 =head1 使い方
 
@@ -12,7 +12,7 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 =head1 説明
 
-[[Mojolicious::Command::inflate]]はアプリケーションのC<DATA>セクションに埋め込まれた
+[[Mojolicious::Command::Author::inflate]]はアプリケーションのC<DATA>セクションに埋め込まれた
 テンプレートと静的ファイルを本当のファイルに出力します。
 
 これはコアのコマンドです。いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
@@ -21,7 +21,7 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 =head1 属性
 
-[[Mojolicious::Command::inflate]]は
+[[Mojolicious::Command::Author::inflate]]は
 [[Mojo::Command]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
@@ -41,7 +41,7 @@ Mojolicious::Command::inflate - Inflateコマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::inflate]]はL<Mojo::Command>からすべてのメソッドを継承しており、
+[[Mojolicious::Command::Author::inflate]]はL<Mojo::Command>からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
 =head2 run
