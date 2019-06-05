@@ -154,7 +154,7 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojolicious::Command::eval]] - Evalコマンド
 
-=item * [[Mojolicious::Command::generate]] - 生成コマンド
+=item * [[Mojolicious::Command::Author::generate]] - 生成コマンド
 
 =item * [[Mojolicious::Command::generate::lite_app]] - Lite App生成コマンド
 
