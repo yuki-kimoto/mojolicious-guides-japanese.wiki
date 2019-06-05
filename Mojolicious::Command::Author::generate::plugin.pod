@@ -4,22 +4,28 @@
 
 =head1 名前
 
-Mojolicious::Command::generate::plugin - プラグイン生成コマンド
+Mojolicious::Command::Author::generate::plugin - プラグイン生成コマンド
 
 =head1 使い方
 
-  Usage: APPLICATION generate plugin [NAME]
+  Usage: APPLICATION generate plugin [OPTIONS] [NAME]
+
+    mojo generate plugin
+    mojo generate plugin TestPlugin
+
+  Options:
+    -h, --help   Show this summary of available options
 
 =head1 説明
 
-[[Mojolicious::Command::generate::plugin]]は完全に機能する[[Mojolicious]]
+[[Mojolicious::Command::Author::generate::plugin]]は完全に機能する[[Mojolicious]]
 プラグインのディレクトリ構造を生成します。
 
 デフォルトで利用可能なコマンドの一覧については[[Mojolicious::Commands]]のC<コマンド>の項目をみてください。
 
 =head1 属性
 
-[[Mojolicious::Command::generate::plugin]]はすべての属性を
+[[Mojolicious::Command::Author::generate::plugin]]はすべての属性を
 [[Mojo::Command]]から継承しており次の新しい属性を実装しています。
 
 =head2 description
@@ -38,7 +44,7 @@ Mojolicious::Command::generate::plugin - プラグイン生成コマンド
 
 =head1 メソッド
 
-[[Mojolicious::Command::generate::plugin]]はすべてのメソッドを
+[[Mojolicious::Command::Author::generate::plugin]]はすべてのメソッドを
 [[Mojo::Command]]から継承しており、次の新しいメソッドを継承しています。
 
 =head2 run
@@ -51,6 +57,6 @@ Mojolicious::Command::generate::plugin - プラグイン生成コマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月5日更新)
 
 =cut
