@@ -4,15 +4,18 @@
 
 =head1 名前
 
-Mojolicious::Command::generate - 生成コマンド
+Mojolicious::Command::Author::generate - 生成コマンド
 
 =head1 使い方
 
   Usage: APPLICATION generate GENERATOR [OPTIONS]
 
+    mojo generate app
+    mojo generate lite_app
+
 =head1 説明
 
-[[Mojolicious::Command::generate]]は利用可能なジェネレータを一覧表示します。
+[[Mojolicious::Command::Author::generate]]は利用可能なジェネレータを一覧表示します。
 
 いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
 
@@ -20,7 +23,7 @@ Mojolicious::Command::generate - 生成コマンド
 
 =head1 属性
 
-[[Mojolicious::Command::generate]]は
+[[Mojolicious::Command::Author::generate]]は
 [[Mojolicious::Commands]]からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
@@ -51,12 +54,12 @@ Mojolicious::Command::generate - 生成コマンド
   $generator     = $generator->namespaces(['Mojo::Command::Generate']);
 
 利用可能なジェネレーターコマンドを検索するための
-名前空間。デフォルトは[[Mojolicious::Command::generate]]と
+名前空間。デフォルトは[[Mojolicious::Command::Author::generate]]と
 Mojo::Command::Generateです。
 
 =head1 メソッド
 
-[[Mojolicious::Command::generate]]
+[[Mojolicious::Command::Author::generate]]
 [[Mojolicious::Commands]]からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
@@ -70,6 +73,6 @@ Mojo::Command::Generateです。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月5日更新)
 
 =cut
