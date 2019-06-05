@@ -150,6 +150,8 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojolicious::Command::Author::generate::app]] - アプリケーション生成コマンド
 
+=item * [[Mojolicious::Command::Author::inflate]] - Inflateコマンド
+
 =item * [[Mojolicious::Command::Author::generate::lite_app]] - Lite App生成コマンド
 
 =item * [[Mojolicious::Command::Author::generate::makefile]] - Makefile生成コマンド
@@ -163,8 +165,6 @@ MojoliciousのAPIリファレンスです。
 =item * [[Mojolicious::Command::eval]] - Evalコマンド
 
 =item * [[Mojolicious::Command::get]] - Getコマンド
-
-=item * [[Mojolicious::Command::inflate]] - Inflateコマンド
 
 =item * [[Mojolicious::Command::prefork]] - プリフォークコマンド
 
