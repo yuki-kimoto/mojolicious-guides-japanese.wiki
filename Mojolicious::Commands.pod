@@ -8,7 +8,13 @@ Mojolicious::Commands - コマンドラインインターフェース
 
 =head1 使い方
 
-  使用方法: APPLICATION COMMAND [OPTIONS]
+  Usage: APPLICATION COMMAND [OPTIONS]
+
+    mojo version
+    mojo generate lite_app
+    ./myapp.pl daemon -m production -l http://*:8080
+    ./myapp.pl get /foo
+    ./myapp.pl routes -v
 
   Tip: CGI and PSGI environments can be automatically detected very often and
        work without commands.
@@ -43,7 +49,7 @@ CGIをバックエンドにしてアプリケーションを開始するため�
 
   $ mojo cpanify -u sri -p secr3t Mojolicious-Plugin-Fun-0.1.tar.gz
 
-ファイルのCPANへのアップロードするために[[Mojolicious::Command::cpanify]]を使用する。
+ファイルのCPANへのアップロードするために[[Mojolicious::Command::Author::cpanify]]を使用する。
 
 =head2 daemon
 
@@ -64,7 +70,7 @@ CGIをバックエンドにしてアプリケーションを開始するため�
   $ mojo generate help
   $ ./myapp.pl generate help
 
-短い説明と共に利用できる生成コマンドをを一覧表示します。
+[[Mojolicious::Command::Author::generate::app]]を使って、短い説明と共に利用できる生成コマンドをを一覧表示します。
 
   $ mojo generate help <generator>
   $ ./myapp.pl generate help <generator>
@@ -76,13 +82,13 @@ CGIをバックエンドにしてアプリケーションを開始するため�
   $ mojo generate app <AppName>
 
 完全な機能を備えた[[Mojolicious]]アプリケーションのために
-アプリケーションのディレクトリ構造を生成するために[[Mojolicious::Command::generate::app]]を使用します。
+アプリケーションのディレクトリ構造を生成するために[[Mojolicious::Command::Author::generate::app]]を使用します。
 
 =head2 generate lite_app
 
   $ mojo generate lite_app
 
-完全な機能を持つ[[Mojolicious::Lite]]アプリケーションを生成するために[[Mojolicious::Command::generate::lite_app]]
+完全な機能を持つ[[Mojolicious::Lite]]アプリケーションを生成するために[[Mojolicious::Command::Author::generate::lite_app]]
 を使用します。
 
 =head2 generate makefile
@@ -90,14 +96,14 @@ CGIをバックエンドにしてアプリケーションを開始するため�
   $ mojo generate makefile
 
 アプリケーションのためにC<Makefile.PL>ファイルを生成するために、
-[[Mojolicious::Command::generate::makefile]]を使用します。
+[[Mojolicious::Command::Author::generate::makefile]]を使用します。
 
 =head2 generate plugin
 
   $ mojo generate plugin <PluginName>
 
 完全な機能を持つ[[Mojolicious]]プラグインのディレクトリ構造を生成するために、
-[[Mojolicious::Command::generate::plugin]]を使用します。
+[[Mojolicious::Command::Author::generate::plugin]]を使用します。
 
 =head2 get
 
@@ -125,7 +131,7 @@ CGIをバックエンドにしてアプリケーションを開始するため�
   $ myapp.pl inflate
 
 C<DATA>セクションの埋め込みファイルを
-本当のファイルに変換するために[[Mojolicious::Command::inflate]]を使用します。
+本当のファイルに変換するために[[Mojolicious::Command::Author::inflate]]を使用します。
 
 =head2 prefork
 
@@ -147,14 +153,6 @@ C<PSGI>をバックエンドにしてアプリケーションを開始するた�
   $ script/myapp routes
 
 アプリケーションのルートを一覧表示するために[[Mojolicious::Command::routes]]を使用します。
-
-=head2 test
-
-  $ mojo test
-  $ script/myapp test
-  $ script/myapp test t/foo.t
-
-C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::test]]を使用します。
 
 =head2 version
 
@@ -205,14 +203,12 @@ C<t>ディレクトリで試験を実行するために[[Mojolicious::Command::t
 
 環境を検出します。検出できなかった場合はC<undef>を返します。
 
-
 =head2 run
 
   $commands->run;
   $commands->run(@ARGV);
 
 コマンドをロードし、実行します。デプロイ環境の自動検知は環境変数 MOJO_NO_DETECT により無効にされます。
-
 
 =head2 start_app
 
@@ -231,6 +227,6 @@ C<-h>/C<--help>, C<--home>,C<-m>/C<--mode>オプションは、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月5日更新)
 
 =cut
