@@ -8,7 +8,12 @@ Mojolicious::Command::version - バージョンコマンド
 
 =head1 使い方
 
-  Usage: APPLICATION version
+  Usage: APPLICATION version [OPTIONS]
+
+    mojo version
+
+  Options:
+    -h, --help   Show this summary of available options
 
 =head1 説明
 
@@ -55,6 +60,6 @@ Mojolicious::Command::version - バージョンコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 8.12を反映。2019年6月5日)
 
 =cut
