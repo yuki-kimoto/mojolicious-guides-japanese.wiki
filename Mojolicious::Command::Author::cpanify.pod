@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojolicious::Command::cpanify - Cpanifyコマンド
+Mojolicious::Command::Author::cpanify - Cpanifyコマンド
 
 =head1 SYNOPSIS
 
@@ -13,12 +13,13 @@ Mojolicious::Command::cpanify - Cpanifyコマンド
   mojo cpanify -u sri -p secr3t Mojolicious-Plugin-MyPlugin-0.01.tar.gz
 
   Options:
+    -h, --help                  Show this summary of available options
     -p, --password <password>   PAUSE password
     -u, --user <name>           PAUSE username
 
 =head1 DESCRIPTION
 
-L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
+L<Mojolicious::Command::Author::cpanify> ファイルのCPANへのアップロード。
 
 いつでも有効になっていて、
 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
@@ -28,7 +29,7 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 
 =head1 属性
 
-[[Mojolicious::Command::cpanify]]は[[Mojo::Command]]から
+[[Mojolicious::Command::Author::cpanify]]は[[Mojo::Command]]から
 すべての属性を継承しており、
 次の新しい属性を実装しています。
 
@@ -48,7 +49,7 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 
 =head1 メソッド
 
-[[Mojolicious::Command::cpanify]]は[[Mojo::Command]]からすべてのメソッドを継承しており、 
+[[Mojolicious::Command::Author::cpanify]]は[[Mojo::Command]]からすべてのメソッドを継承しており、 
 次の新しいメソッドを実装しています。
 
 =head2 run
@@ -61,6 +62,6 @@ L<Mojolicious::Command::cpanify> ファイルのCPANへのアップロード。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。更新日2019年6月5日)
 
 =cut
