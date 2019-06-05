@@ -172,8 +172,6 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojolicious::Command::routes]] - ルーティングコマンド
 
-=item * [[Mojolicious::Command::test]] - 試験コマンド
-
 =item * [[Mojolicious::Command::version]] - バージョンコマンド
 
 =item * [[Mojolicious::Commands]] - コマンド
