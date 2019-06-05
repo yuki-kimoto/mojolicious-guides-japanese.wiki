@@ -10,9 +10,17 @@ Mojolicious::Command::routes - ルートコマンド
 
   Usage: APPLICATION routes [OPTIONS]
 
+    ./myapp.pl routes
+    ./myapp.pl routes -v
+
   Options:
-    -v, --verbose   ルートに関する追加の詳細を取得します。フラグはは以下です。
-                    B=Bridge, C=Conditions, D=Detour and W=WebSocket.
+    -h, --help          Show this summary of available options
+        --home <path>   Path to home directory of your application, defaults to
+                        the value of MOJO_HOME or auto-detection
+    -m, --mode <name>   Operating mode for your application, defaults to the
+                        value of MOJO_MODE/PLACK_ENV or "development"
+    -v, --verbose       Print additional details about routes, flags indicate
+                        C=Conditions, D=Detour, U=Under and W=WebSocket
 
 =head1 説明
 
@@ -56,6 +64,6 @@ Mojolicious::Command::routes - ルートコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月5日更新)
 
 =cut
