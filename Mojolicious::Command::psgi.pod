@@ -8,10 +8,16 @@ Mojolicious::Command::psgi - PSGIコマンド
 
 =head1 使い方
 
-  use Mojolicious::Command::psgi;
+  Usage: APPLICATION psgi [OPTIONS]
 
-  my $psgi = Mojolicious::Command::psgi->new;
-  my $app = $psgi->run;
+    ./myapp.pl psgi
+
+  Options:
+    -h, --help          Show this summary of available options
+        --home <path>   Path to home directory of your application, defaults to
+                        the value of MOJO_HOME or auto-detection
+    -m, --mode <name>   Operating mode for your application, defaults to the
+                        value of MOJO_MODE/PLACK_ENV or "development"
 
 =head1 説明
 
@@ -57,6 +63,6 @@ Mojolicious::Command::psgi - PSGIコマンド
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月5日更新)
 
 =cut
