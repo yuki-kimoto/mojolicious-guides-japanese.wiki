@@ -144,9 +144,9 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojolicious::Command]] - コマンドの基底クラス 
 
-=item * [[Mojolicious::Command::cgi]] - CGIコマンド
+=item * [[Mojolicious::Command::Author::cpanify]] - Cpanifyコマンド
 
-=item * [[Mojolicious::Command::cpanify]] - Cpanifyコマンド
+=item * [[Mojolicious::Command::cgi]] - CGIコマンド
 
 =item * [[Mojolicious::Command::daemon]] - デーモンコマンド
 
