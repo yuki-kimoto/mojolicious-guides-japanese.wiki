@@ -4,15 +4,21 @@
 
 =head1 名前
 
-Mojolicious::Command::generate::lite_app - Liteアプリケーションの生成コマンド
+Mojolicious::Command::Author::generate::lite_app - Liteアプリケーションの生成コマンド
 
 =head1 使い方
 
-  Usage: APPLICATION generate lite_app [NAME]
+  Usage: APPLICATION generate lite_app [OPTIONS] [NAME]
+
+    mojo generate lite_app
+    mojo generate lite_app foo.pl
+
+  Options:
+    -h, --help   Show this summary of available options
 
 =head1 説明
 
-[[Mojolicious::Command::generate::lite_app]]はアプリケーションのジェネレーターです。
+[[Mojolicious::Command::Author::generate::lite_app]]はアプリケーションのジェネレーターです。
 
 いつでも有効になっていて、 これをフォークして新しいコマンドの構築を学ぶための、よいサンプルになっています。
 
@@ -20,7 +26,7 @@ Mojolicious::Command::generate::lite_app - Liteアプリケーションの生成
 
 =head1 属性
 
-L<Mojolicious::Command::generate::lite_app>は
+L<Mojolicious::Command::Author::generate::lite_app>は
 L<Mojo::Command>からすべての属性を継承しており、
 次の新しい属性を実装しています。
 
@@ -40,7 +46,7 @@ L<Mojo::Command>からすべての属性を継承しており、
 
 =head1 メソッド
 
-L<Mojolicious::Command::generate::lite_app>は
+L<Mojolicious::Command::Author::generate::lite_app>は
 L<Mojo::Command>からすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
@@ -54,6 +60,6 @@ L<Mojo::Command>からすべてのメソッドを継承しており、
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月5日更新)
 
 =cut
