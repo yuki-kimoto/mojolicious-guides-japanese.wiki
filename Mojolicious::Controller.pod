@@ -36,24 +36,25 @@ Mojolicious::Controller - コントローラーの基底クラス
   my $app = $c->app;
   $c      = $c->app(Mojolicious->new);
 
-このコントローラディスパッチさせた[[Mojolicious]]アプリケーションへの参照
+このコントローラディスパッチさせたアプリケーションへの参照。通常は[[Mojolicious]]オブジェクトです。ウィークリファレンスであることに注意してください。
 
   # アプリケーションのロガーを使う
   $c->app->log->debug('Hello Mojo');
 
   # パスの生成
-  my $path = $c->app->home->rel_file('templates/foo/bar.html.ep');
+  my $path = $c->app->home->child('templates', 'foo', 'bar.html.ep');
 
 =head2 match
 
   my $m = $c->match;
   $c    = $c->match(Mojolicious::Routes::Match->new);
 
-現在のリクエストのルートの結果を含んでいる[[Mojolicious::Routes::Match]]オブジェクト。
+現在のリクエストのルートの結果。デフォルトは[[Mojolicious::Routes::Match]]オブジェクトです。
 
-  # 内部を見る
-  my $controller = $c->match->endpoint->pattern->defaults->{controller};
-  my $action     = $c->match->stack->[-1]{action};
+  # 使い方の例
+  my $name   = $c->match->endpoint->name;
+  my $foo    = $c->match->endpoint->pattern->defaults->{foo};
+  my $action = $c->match->stack->[-1]{action};
 
 =head2 tx
 
@@ -85,13 +86,6 @@ Mojolicious::Controller - コントローラーの基底クラス
 [[Mojolicious::Controller]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
-=head2 continue
-
-  $c->continue;
-
-[[Mojolicious::Routes]]のC<continue>でディスパッチチェーンを継続します。
-
-
 =head2 cookie
 
   my $value = $c->cookie('foo');
@@ -103,8 +97,11 @@ Mojolicious::Controller - コントローラーの基底クラス
 最後のひとつ以外を取得したい場合は、
 C<every_cookie>を使用することができます。
 
-  # ドメイン名をつけてレスポンスクッキーを生成
-  $c->cookie(name => 'sebastian', {domain => 'mojolicio.us'});
+  # ドメインと有効期限つきのレスポンスクッキーを作成
+  $c->cookie(user => 'sri', {domain => 'example.com', expires => time + 60});
+
+  # セキュアなレスポンスクッキーを作成
+  $c->cookie(secret => 'I <3 Mojolicious', {secure => 1, httponly => 1});
 
 =head2 every_cookie
 
@@ -123,7 +120,7 @@ C<cookie>と似ていますが、同じ名前で共有されるすべてのリ�
 C<param>と似ていますが、同じ名前で共有されるすべての値を、
 配列のリファレンスとして取得します。
 
-  # Get first value
+  # 最初の値を取得
   my $first = $c->every_param('foo')->[0];
 
 =head2 every_signed_cookie
@@ -144,19 +141,9 @@ C<signed_cookie>と同じですが、同じ名前で共有される
   $c = $c->finish(1003 => 'Cannot accept data!');
   $c = $c->finish('Bye!');
 
-WebSocketコネクションを緩やかに終了させます。
-
-=head2 flash
-
-  my $foo = $c->flash('foo');
-  $c      = $c->flash({foo => 'bar'});
-  $c      = $c->flash(foo => 'bar');
-
-次のリクエストまで存続するデータストレージ。これはセッションに保存されます。
-
-  # リダイレクトの後にメッセージを表示
-  $c->flash(message => 'User created successfully!');
-  $c->redirect_to('show_user', id => 23);
+WebSocketコネクションかロングポーリングストリームを緩やかに終了させます。
+このメソッドは、C<101>レスポンスコードでのWebSocketハンドシェイクリクエストに自動的に対応し、
+WebSocket接続を確立します。
 
 =head2 helpers
 
@@ -222,22 +209,23 @@ Get/POSTパラメーター、ファイルのアップロード(これらは、
 クエリ文字列、C<application/x-www-form-urlencoded>あるいはC<multipart/form-data>
 のメッセージボディから、この順番で抽出される)
 にアクセスします。
-
 同じ名前で共有されている複数の値があり、
 最後のひとつ以外にアクセスしたい場合は、
 C<every_param>を使用することができます。
-
 POSTパラメーターを解析するために、リクエストボディの部分はメモリ上に読み込まれる必要があるので、
 大きすぎないようにするようにしてください。
 この制限はデフォルトで16MBです。
 
-さらにコントロールするために、リクエストの情報直接アクセスできます。
+  # 最初の値を取得
+  my $first = $c->every_param('foo')->[0];
 
-  # POSTパラメーターだけ
-  my $foo = $c->req->body_params->param('foo');
+さらにコントロールするために、リクエストの情報直接アクセスできます。
 
   # GETパラメーターだけ
   my $foo = $c->req->query_params->param('foo');
+
+  # POSTパラメーターだけ
+  my $foo = $c->req->body_params->param('foo');
 
   # GETとPOSTパラメーターだけ
   my $foo = $c->req->param('foo');
@@ -245,27 +233,10 @@ POSTパラメーターを解析するために、リクエストボディの部�
   # アップロードされたファイルだけ
   my $foo = $c->req->upload('foo');
 
-=head2 redirect_to
-
-  $c = $c->redirect_to('named', foo => 'bar');
-  $c = $c->redirect_to('named', {foo => 'bar'});
-  $c = $c->redirect_to('/index.html');
-  $c = $c->redirect_to('http://example.com/index.html');
-
-
-C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ引数を受け取ります。
-
-  # 条件付のリダイレクト
-  return $c->redirect_to('login') unless $c->session('user');
-
-  # 永続的な移動
-  $c->res->code(301);
-  $c->redirect_to('some_route');
-
 =head2 render
 
   my $bool = $c->render;
-  my $bool = $c->render(controller => 'foo', action => 'bar');
+  my $bool = $c->render(foo => 'bar', baz => 23);
   my $bool = $c->render(template => 'foo/index');
   my $bool = $c->render(template => 'index', format => 'html');
   my $bool = $c->render(data => $bytes);
@@ -274,23 +245,17 @@ C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ�
   my $bool = $c->render(handler => 'something');
   my $bool = $c->render('foo/index');
 
-これはほとんどすべての[[Mojolicious::Renderer]]のC<render>によって提供される機能を提供するためのラッパーです。
-コントローラー名とアクション名に基づいて(あるいはルート名にフォールバックする)利用されるデフォルトのテンプレートが
-設定されるでしょう。
-オプションのオプショナルなテンプレート名によってハッシュと一緒に呼ぶことができます。
-オプショナルなテンプレート名を前におくことも可能です。
-
 [[Mojolicious]]のC<render>を使って
 コンテンツを描画し、[[Mojolicious]]のC<before_render>フックとC<after_render>フックを発行します。
 レスポンスが生成されない場合は、
 [[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>not_found>が呼び出されます。
-テンプレートが指定されていない場合は、コントローラーとアクション名、あるいはルート名
-に基づいたデフォルトのテンプレートが[[Mojolicious::Renderer]]のC<template_for>
-によって生成されます。
-すべての追加の値はC<stash>の中にマージされます。
+後ろに続くすべてのキーと値のペアは、C<stash>の中にマージされます。
 
   # 文字を描画
   $c->render(text => 'I ♥ Mojolicious!');
+
+  # 文字を描画(もう一つのやり方)
+  $c->stash(text => 'I ♥ Mojolicious!')->render;
 
   # バイナリデータを描画
   use Mojo::JSON 'encode_json';
@@ -303,7 +268,7 @@ C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ�
   $c->render(inline => '<%= 1 + 1 %>');
 
   # テンプレート「foo/bar.html.ep」を描画
-  $c->render(template => 'foo/bar', format => 'html', handler => 'ep
+  $c->render(template => 'foo/bar', format => 'html', handler => 'ep');
 
   # 任意の値"foo"と"bar"をつけた、テンプレート"test.*.*"を描画
   $c->render(template => 'test', foo => 'test', bar => 23);
@@ -311,17 +276,12 @@ C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ�
   # テンプレート「test.xml.*」を描画
   $c->render(template => 'test', format => 'xml');
 
-=head2 render_exception
-
-  $c->render_exception('Oops!');
-  $c->render_exception(Mojo::Exception->new('Oops!'));
-
 =head2 render_later
 
   $c->render_later;
 
-レスポンスの生成を遅らせるために、自動的なレンダリングを不可にします。
-自動的なレンダリングがレスポンスを返さないときだけ必要になるでしょう。
+レスポンスの生成を遅らせるために、自動的な描画を無効にします。
+レスポンスの中で自動的な描画が結果を返さないときだけ必要になるでしょう。
 
   # 遅らせた描画
   $c->render_later;
@@ -336,7 +296,8 @@ C<302>リダイレクトレスポンスを準備します。C<url_for>と同じ�
   my $bool = $c->render_maybe('foo/index', format => 'html');
 
 コンテンツを描画しようとしますが、レスポンスが生成されなければ[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>not_found>を呼びません。
-C<render>と同じ引数をとります。
+すべての引数は、自動的にローカライズされ、この描画の処理の間だけ利用可能です。
+「render」と同じ引数をとります。
 
   # "index_local"テンプレートを存在するときだけ描画
   $self->render_maybe('index_local') or $self->render('index');
@@ -349,11 +310,6 @@ C<render>と同じ引数をとります。
 できなければ、C<undef>を返します。
 すべての引数は自動的にローカライズされ、この描画処理の間でだけ
 利用可能です。C<render>と同じ引数をとります。
-
-Try to render content and return it wrapped in a L<Mojo::ByteStream> object or
-return C<undef>, all arguments get localized automatically and are only
-available during this render operation, takes the same arguments as
-L</"render">.
 
   # インラインテンプレートを描画
   my $two = $c->render_to_string(inline => '<%= 1 + 1 %>');
@@ -371,9 +327,6 @@ L</"render">.
   $c->res->body('Hello World!');
   $c->rendered(200);
 
-  # イベントを購読することなしにWebSocketハンドシェイクを受け入れる
-  $c->rendered(101);
-
 =head2 req
 
   my $req = $c->req;
@@ -384,17 +337,21 @@ C<tx>から[[Mojo::Message::Request]]オブジェクトを取得します。
   my $req = $c->tx->req;
 
   # リクエストの情報を抽出
-  my $url   = $c->req->url->to_abs;
-  my $info  = $c->req->url->to_abs->userinfo;
-  my $host  = $c->req->url->to_abs->host;
-  my $agent = $c->req->headers->user_agent;
-  my $bytes = $c->req->body;
-  my $str   = $c->req->text;
-  my $hash  = $c->req->params->to_hash;
-  my $value = $c->req->json;
-  my $foo   = $c->req->json('/23/foo');
-  my $dom   = $c->req->dom;
-  my $bar   = $c->req->dom('div.bar')->first->text;
+  my $id     = $c->req->request_id;
+  my $method = $c->req->method;
+  my $url    = $c->req->url->to_abs;
+  my $info   = $c->req->url->to_abs->userinfo;
+  my $host   = $c->req->url->to_abs->host;
+  my $agent  = $c->req->headers->user_agent;
+  my $custom = $c->req->headers->header('Custom-Header');
+  my $bytes  = $c->req->body;
+  my $str    = $c->req->text;
+  my $hash   = $c->req->params->to_hash;
+  my $all    = $c->req->uploads;
+  my $value  = $c->req->json;
+  my $foo    = $c->req->json('/23/foo');
+  my $dom    = $c->req->dom;
+  my $bar    = $c->req->dom('div.bar')->first->text;
   
 =head2 res
 
@@ -408,32 +365,12 @@ C<tx>から[[Mojo::Message::Response]]オブジェクトを取得します。
   # カスタムレスポンスヘッダを設定することによってファイルのダウンロードを強制する
   $c->res->headers->content_disposition('attachment; filename=foo.png;');
 
+  # カスタムのレスポンスヘッダを使う
+  $c->res->headers->header('Custom-Header' => 'whatever');
+
   # レスポンスが必ずキャッシュされるようにする
   $c->res->headers->cache_control('public, max-age=300');
   $c->res->headers->append(Vary => 'Accept-Encoding');
-
-=head2 respond_to
-
-  $c->respond_to(
-    json => {json => {message => 'Welcome!'}},
-    html => {template => 'welcome'},
-    any  => sub {...}
-  );
-
-C<Accept>リクエストヘッダ、C<format>のスタッシュの値、C<format>のGET/POSTパラメーターから、自動的に可能である最適なリソースの表現を選択します。デフォルトで空のC<204>レスポンスを描画します。
-ブラウザは実際にほしいものを知らないことがときどきあるので、
-C<X-Requested-With>ヘッダが値に設定されていない場合は、
-ひとつ以上のMIMEタイプが含まれたC<Accept>リクエストヘッダは無視されます。
-
-  # "json"と"xml"以外のすべては204レスポンスを得る
-  $c->respond_to(
-    json => sub { $c->render_json({just => 'works'}) },
-    xml  => {text => '<just>works</just>'},
-    any  => {data => '', status => 204}
-  );
-
-より発展的なネゴシエーションのためには、
-[[Mojolicious::Plugin::DefaultHelpers]]のC<accepts>を使用することができます。
 
 =head2 send
 
@@ -447,6 +384,8 @@ C<X-Requested-With>ヘッダが値に設定されていない場合は、
 WebSocketを通してノンブロッキングで、メッセージあるいはフレームを送信します。
 オプションの排出コールバックは、データがすべて書き込まれた場合に
 一度だけ実行されます。
+このメソッドは、C<101>レスポンスステータスで、WebSocketハンドシェイクリクエストに自動的に応答し、
+WebSocket接続を確立します。
 
   # テキストメッセージを送信
   $c->send('I ♥ Mojolicious!');
@@ -459,6 +398,7 @@ WebSocketを通してノンブロッキングで、メッセージあるいは�
   $c->send({binary => encode_json({test => 'I ♥ Mojolicious!'})});
 
   # PINフレームを送信
+  use Mojo::WebSocket 'WS_PING';
   $c->send([1, 0, 0, 0, 9, 'Hello World!']);
 
   # 継続する前に以前のメッセージが書き込まれたことを確実にする
@@ -467,7 +407,7 @@ WebSocketを通してノンブロッキングで、メッセージあるいは�
     $c->send('Second message!');
   });
 
-  ほどんどの時間がアイドル状態のWebソケットにおいては、
+ ほどんどの時間がアイドル状態のWebソケットにおいては、
 [[Mojolicious::Plugin::DefaultHelpers]]のC<inactivity_timeout>を使って、
 インアクティビティタイムアウトを増やしたいと思うかもしれません。
 通常はデフォルトで15秒です。
@@ -548,45 +488,45 @@ C<template>, C<text>, C<variant>です。
   my $url = $c->url_for('//example.com/index.html');
   my $url = $c->url_for('http://example.com/index.html');
   my $url = $c->url_for('mailto:sri@example.com');
+  my $url = $c->url_for('#whatever');
 
 ルートやパスやURLのためにベース(URL)を持ったポータブルな[[Mojo::URL]]オブジェクトを生成します。
 
-  # "http://127.0.0.1:3000/index.html" (アプリケーションがMorboで開始された場合)
+  # 現在のルーティングでURLを再構築する
+  $c->url_for;
+
+  # 現在のルーティングでURLを再構築するが「name」プレースホルダーの値で置換する
+  $c->url_for(name => 'sebastian');
+
+  # 現在のルーティングの絶対URL
+  $c->url_for->to_abs;
+
+  # 二つのプレースホルダーの値でルーティング「test」のURLを構築する
+  $c->url_for('test', name => 'sebastian', foo => 'bar');
+
+  # "http://127.0.0.1:3000/index.html"(アプリケーションがMorboで開始されていた場合)
   $c->url_for('/index.html')->to_abs;
 
-  # "/index.html?foo=bar" (アプリケーションが"/"の下にデプロイされた場合)
+  # "https://127.0.0.1:443/index.html"(アプリケーションがMorboで開始されていた場合)
+  $c->url_for('/index.html')->to_abs->scheme('https')->port(443);
+
+  # "/index.html?foo=bar" (アプリケーションが「/」の下でデプロイされていた場合)
   $c->url_for('/index.html')->query(foo => 'bar');
 
-  # "/myapp/index.html?foo=bar" (アプリケーションが"/myapp"の下にデプロイされた場合)
+  # "/myapp/index.html?foo=bar" (アプリケーションが「/myapp」の下でデプロイされていた場合)
   $c->url_for('/index.html')->query(foo => 'bar');
 
 現在のリクエストからクエリパラメーターを受け継ぐために、
 [[Mojolicious::Plugin::DefaultHelpers]]のC<url_with>を使うこともできます。
 
   # "/list?q=mojo&page=2" (現在のリクエストが"/list?q=mojo&page=1"の場合)
-  $c->url_with->query([page => 2]);
-
-=head2 validation
-
-  my $validation = $c->validation;
-
-C<GET>とC<POST>パラメーターを検証するための現在のリクエストのための
-[[Mojolicious::Validator::Validation]]オブジェクトです。
-リクエストボディの部分は、C<POST>パラメーターを解析するために、
-メモリ上にロードされる必要があります。
-そのために大きくなりすぎないように注意してください、
-デフォルトは16MBの制限があります。
-
-  my $validation = $c->validation;
-  $validation->required('title')->size(3, 50);
-  my $title = $validation->param('title');
+  $c->url_with->query({page => 2});
 
 =head2 write
 
   $c = $c->write;
   $c = $c->write('');
   $c = $c->write($bytes);
-  $c = $c->write(sub {...});
   $c = $c->write($bytes => sub {...});
 
 対応するC<Content-Length>のチャンクサイズにマッチする動的なコンテンツをノンブロッキングで書き込みます。
@@ -608,11 +548,7 @@ C<GET>とC<POST>パラメーターを検証するための現在のリクエス�
     });
   });
 
-コメット(ロングポーリング)をするためには、コネクションタイムアウトの値
-(デフォルトで15秒)を増やす必要があるかもしれません。
-
-タイムアウトは、C<15>秒がデフォルトです。
-C<finish>を呼ぶか、ストリーム最後に空のデータチャンクをいつでも、書き込むことができます。
+「finish」メソッドを呼ぶか、空のチャンクデータを書き込むことで、いつでもストリームを終了できます。
 
   HTTP/1.1 200 OK
   Connection: keep-alive
@@ -640,15 +576,15 @@ Comet (ロングポーリングにおいては)、
 
 =head2 write_chunk
 
-  $c->write_chunk;
+  $c = $c->write_chunk;
   $c = $c->write_chunk('');
-  $c->write_chunk('Hello!');
-  $c->write_chunk(sub {...});
-  $c->write_chunk('Hello!', sub {...});
+  $c = $c->write_chunk($bytes);
+  $c = $c->write_chunk($bytes => sub {...});
 
 C<chunked>トランスファーエンコードで、動的なコンテンツをノンブロッキングで書き込みます。
 オプションの排出コールバックは、すべてのデータが書き込まれた後に一度だけ実行されます。
 
+  # 継続するまえに前のチャンクが書き込まれることを確実にする
   $c->write_chunk('H' => sub {
     my $c = shift;
     $c->write_chunk('ell' => sub {
@@ -657,11 +593,9 @@ C<chunked>トランスファーエンコードで、動的なコンテンツを�
     });
   });
 
-ストリームの終わりには、いつでもC<finish>を呼ぶことができます。
-または、空のデータチャンクを書き込むことができます。
+C<finish>を呼ぶか、空のデータチャンクを書き込むことで、いつでもストリームの終わらせることができます。
 
   HTTP/1.1 200 OK
-  Connection: keep-alive
   Date: Sat, 13 Sep 2014 16:48:29 GMT
   Transfer-Encoding: chunked
   Server: Mojolicious (Perl)
@@ -674,7 +608,7 @@ C<chunked>トランスファーエンコードで、動的なコンテンツを�
   o!
   0
 
-=head2 オートロード
+=head2 ヘルパー
 
 上記の属性とメソッドに加えて、[[Mojolicious::Controller]]のインスタンスで、ヘルパーを呼ぶことができます。
 これは[[Mojolicious::Plugin::DefaultHelpers]]と[[Mojolicious::Plugin::TagHelpers]]の
@@ -691,6 +625,6 @@ C<chunked>トランスファーエンコードで、動的なコンテンツを�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月11日更新)
 
 =cut
