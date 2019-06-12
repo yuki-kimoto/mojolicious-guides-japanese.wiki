@@ -37,12 +37,6 @@ Mojolicious::Plugins - プラグインマネージャー
 
 以下のプラグインが[[Mojolicious]]のディストリビューションにはサンプルとして含まれています。
 
-=head2 Mojolicious::Plugin::Charset
-
-[[Mojolicious::Plugin::Charset]]
-
-アプリケーションの文字コードを変更します。
-
 =head2 Mojolicious::Plugin::Config
 
 [[Mojolicious::Plugin::Config]]
@@ -85,12 +79,6 @@ JSON設定ファイル。
 
 [[Mojolicious]]アプリケーション全体をマウントします。
 
-=head2 Mojolicious::Plugin::PODRenderer
-
-[[Mojolicious::Plugin::PODRenderer]]
-
-PODをHTMLに変換するためと、[[Mojolicious::Guides]]のドキュメンテーションブラウザのためのレンダラーです。
-
 =head2 Mojolicious::Plugin::TagHelpers
 
 [[Mojolicious::Plugin::TagHelpers]]
@@ -100,6 +88,20 @@ PODをHTMLに変換するためと、[[Mojolicious::Guides]]のドキュメン�
 =head2 イベント
 
 [[Mojolicious::Plugins]]は[[Mojo::EventEmitter]]からすべてのイベントを継承しています。
+
+=head1 ATTRIBUTES
+
+L<Mojolicious::Plugins> implements the following attributes.
+
+=head2 namespaces
+
+  my $namespaces = $plugins->namespaces;
+  $plugins       = $plugins->namespaces(['Mojolicious::Plugin']);
+
+プラグインをロードする名前空間。デフォルトは[[Mojolicious::Plugin]]。
+
+  # プラグインをロードする他の名前空間を追加
+  push @{$plugins->namespaces}, 'MyApp::Plugin';
 
 =head1 メソッド
 
@@ -155,6 +157,6 @@ PODをHTMLに変換するためと、[[Mojolicious::Guides]]のドキュメン�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を更新)
+(Mojolicious 8.12を更新。2019年6月12日更新)
 
 =cut
