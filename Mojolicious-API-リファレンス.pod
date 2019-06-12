@@ -182,8 +182,6 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojolicious::Plugin]] - プラグイン基底クラス
 
-=item * [[Mojolicious::Plugin::Charset]] - 文字セットプラグイン
-
 =item * [[Mojolicious::Plugin::Config]] - コンフィグプラグイン
 
 =item * [[Mojolicious::Plugin::DefaultHelpers]] - デフォルトヘルパープラグイン
