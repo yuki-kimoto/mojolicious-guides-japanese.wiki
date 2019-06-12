@@ -9,10 +9,14 @@ Mojolicious::Plugin::EPLRenderer - EPLレンダラプラグイン
 =head1 使い方
 
   # Mojolicious
-  $self->plugin('EPLRenderer');
+  $app->plugin('EPRenderer');
+  $app->plugin(EPRenderer => {name => 'foo'});
+  $app->plugin(EPRenderer => {name => 'bar', template => {line_start => '.'}});
 
   # Mojolicious::Lite
-  plugin 'EPLRenderer';
+  plugin 'EPRenderer';
+  plugin EPRenderer => {name => 'foo'};
+  plugin EPRenderer => {name => 'bar', template => {line_start => '.'}};
 
 =head1 説明
 
@@ -23,6 +27,26 @@ C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
 ことを学ぶための良いサンプルです。
 
 デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
+
+=head1 オプション
+
+[[Mojolicious::Plugin::EPRenderer]]は次のオプションをサポートしています。
+
+=head2 name
+
+  # Mojolicious::Lite
+  plugin EPRenderer => {name => 'foo'};
+
+ハンドラの名前、デフォルトはC<ep>。
+
+=head2 template
+
+  # Mojolicious::Lite
+  plugin EPRenderer => {template => {line_start => '.'}};
+
+Attribute values passed to L<Mojo::Template> objects used to render templates.
+
+テンプレートを描画するために利用される[[Mojo::Template]]オブジェクトに渡された属性の値。
 
 =head1 メソッド
 
@@ -40,6 +64,6 @@ C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月12日更新)
 
 =cut
