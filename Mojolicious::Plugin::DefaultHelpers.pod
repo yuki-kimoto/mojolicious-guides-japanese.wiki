@@ -369,11 +369,6 @@ Create named timestamp for L<"timing-E<gt>elapsed">.
 
   my $rps = $c->timing->rps('0.001');
 
-
-Return fractional number of requests that could be performed in one second if
-every singe one took the given amount of time in seconds or C<undef> if the
-number is too low.
-
 すべての単独のリクエストが1秒の間に費やした時間があれば、1秒間に実行できるリクエストの小数部を返します。
 数が少なすぎる場合は、C<undef>を返します。
 
