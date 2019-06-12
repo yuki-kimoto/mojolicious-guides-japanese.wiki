@@ -196,8 +196,6 @@ MojoliciousのAPIリファレンスです。
 
 =item * [[Mojolicious::Plugin::Mount]] - アプリケーションマウントプラグイン
 
-=item * [[Mojolicious::Plugin::PODRenderer]] - PODレンダラープラグイン
-
 =item * [[Mojolicious::Plugin::TagHelpers]] - タグヘルパープラグイン
 
 =item * [[Mojolicious::Plugins]] - プラグインマネージャー
