@@ -55,6 +55,6 @@ Mojolicious::Plugin::HeaderCondition - ヘッダー条件プラグイン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 5.03を反映)
+(Mojolicious 8.12を反映。2019年6月12日)
 
 =cut
