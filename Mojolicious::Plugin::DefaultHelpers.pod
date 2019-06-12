@@ -350,7 +350,7 @@ C<X-Requested-With>ヘッダが値に設定されていない場合は、
 
   $c->timing->begin('foo');
 
-Create named timestamp for L<"timing-E<gt>elapsed">.
+L<"timing-E<gt>elapsed">のために、名前付きのタイムスタンプを生成します。
 
 =head2 timing->elapsed
 
