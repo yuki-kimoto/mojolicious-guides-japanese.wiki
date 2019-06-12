@@ -28,26 +28,6 @@ C<epl>テンプレートはほとんど生の[[Mojo::Template]]です。
 
 デフォルトで利用可能なプラグインの一覧は[[Mojolicious::Plugins]]のC<プラグイン>の項目を見てください。
 
-=head1 オプション
-
-[[Mojolicious::Plugin::EPRenderer]]は次のオプションをサポートしています。
-
-=head2 name
-
-  # Mojolicious::Lite
-  plugin EPRenderer => {name => 'foo'};
-
-ハンドラの名前、デフォルトはC<ep>。
-
-=head2 template
-
-  # Mojolicious::Lite
-  plugin EPRenderer => {template => {line_start => '.'}};
-
-Attribute values passed to L<Mojo::Template> objects used to render templates.
-
-テンプレートを描画するために利用される[[Mojo::Template]]オブジェクトに渡された属性の値。
-
 =head1 メソッド
 
 [[Mojolicious::Plugin::EPLRenderer]]は
