@@ -4,7 +4,7 @@
 
 =head1 名前
 
-Mojolicious::Routes::Route - ルートコンテナ
+Mojolicious::Routes::Route - ルーティング
 
 =head1 使い方
 
@@ -90,24 +90,79 @@ Mojolicious::Routes::Route - ルートコンテナ
   my $route = $r->any([qw(GET POST)] => '/:foo' => sub {...});
   my $route = $r->any([qw(GET POST)] => '/:foo' => [foo => qr/\w+/]);
 
+Generate L<Mojolicious::Routes::Route> object matching any of the listed HTTP
+request methods or all.
+
+リストされたHTTPメソッドのどれかか、指定されない場合はすべてのHTTPメソッドマッチするL<Mojolicious::Routes::Route>オブジェクトを生成します。
+
+  # パターンと行先でルーティング
+  $r->any('/user')->to('user#whatever');
+
+All arguments are optional, but some have to appear in a certain order, like the
+two supported array reference values, which contain the HTTP methods to match
+and restrictive placeholders.
+
+すべての引数はオプションですが、
+二つのサポートされている配列リファレンスの値のように、
+特定の順序で使わなければならないものもあります。
+マッチのためのHTTPメソッドと制約プレースホルダーを含むものです。
+
+  # HTTPメソッドとパターン、制約的なプレースホルダーと行き先でルーティング
+  $r->any(['DELETE', 'PUT'] => '/:foo' => [foo => qr/\w+/])->to('foo#bar');
+
+二つのサポートされている文字列についても、同じです。
+ルーティングパターンとルーティング名を含むものです。
+デフォルトは、ぽたーんC</>とパターンに基づく名前です。
+
+  # パターンと名前と行き先でルーティング
+  $r->any('/:foo' => 'foo_route')->to('foo#bar');
+
+An arbitrary number of key/value pairs in between the route pattern and name can
+be used to specify route conditions.
+
+ルートパターンと名前の間にある任意の数のキーと値のペアは
+ルーティング条件を指定するために使用されます。
+
+  # パターンと条件と行き先でルーティング
+  $r->any('/' => (agent => qr/Firefox/))->to('foo#bar');
+
+A hash reference is used to specify optional placeholders and default values for
+the stash.
+
+ハッシュリファレンスは、オプションナルプレースホルダとスタッシュのデフォルト値の指定に使用されます。
+
+  # パターンとオプショナルプレースホルダーと行き先でルーティング
+  $r->any('/:foo' => {foo => 'bar'})->to('foo#bar');
+
+
+コードリファレンスは、C<cb>の値を指定し、デフォルト値をスタッシュにマージするために利用されます。
+
+  # パターンと行き先をクロージャーで指定してルーティングする。
+  $r->any('/:foo' => sub {
+    my $c = shift;
+    $c->render(text => 'Hello World!');
+  });
+
 あらゆる与えられたHTTPリクエスト、あるいはすべてのHTTPリクエストの
 メソッドにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
 のチュートリアルも見てください。
 
-  $r->any('/user')->to('user#whatever');
-
 =head2 delete
 
+  my $route = $r->delete;
   my $route = $r->delete('/:foo');
   my $route = $r->delete('/:foo' => sub {...});
+  my $route = $r->delete('/:foo' => sub {...} => 'name');
   my $route = $r->delete('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->delete('/:foo' => [foo => qr/\w+/] => sub {...});
+  my $route = $r->delete('/:foo' => (agent => qr/Firefox/) => sub {...});
 
 C<DELETE>リクエストにだけマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
 のチュートリアルも見てください。
 
+  # 行き先でルーティング
   $r->delete('/user')->to('user#remove');
 
 =head2 detour
@@ -129,19 +184,24 @@ C<to>と同じ引数をとります。
 名前で子ルートを探します。
 カスタム名は自動的に生成されたルート名より優先します。
 
+  # 名前付きルートのデフォルトパラメータを変更する
   $r->find('show_user')->to(foo => 'bar');
 
 =head2 get
 
+  my $route = $r->get;
   my $route = $r->get('/:foo');
   my $route = $r->get('/:foo' => sub {...});
+  my $route = $r->get('/:foo' => sub {...} => 'name');
   my $route = $r->get('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->get('/:foo' => [foo => qr/\w+/] => sub {...});
+  my $route = $r->get('/:foo' => (agent => qr/Firefox/) => sub {...});
 
 リクエストだけにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
 も見てください。
 
+  # 行き先でルーティング
   $r->get('/user')->to('user#show');
 
 =head2 has_custom_name
@@ -182,10 +242,13 @@ C<current>という名前は現在のルートを参照するために予約さ�
 
 =head2 options
 
+  my $route = $r->options;
   my $route = $r->options('/:foo');
   my $route = $r->options('/:foo' => sub {...});
+  my $route = $r->options('/:foo' => sub {...} => 'name');
   my $route = $r->options('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->options('/:foo' => [foo => qr/\w+/] => sub {...});
+  my $route = $r->options('/:foo' => (agent => qr/Firefox/) => sub {...});
 
 C<OPTIONS>リクエストにだけマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
@@ -214,23 +277,30 @@ C<OPTIONS>リクエストにだけマッチするルートを生成します。
 
 =head2 patch
 
+  my $route = $r->patch;
   my $route = $r->patch('/:foo');
   my $route = $r->patch('/:foo' => sub {...});
+  my $route = $r->patch('/:foo' => sub {...} => 'name');
   my $route = $r->patch('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->patch('/:foo' => [foo => qr/\w+/] => sub {...});
+  my $route = $r->patch('/:foo' => (agent => qr/Firefox/) => sub {...});
 
 C<PATCH>リクエストのみにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
 も見てください。
 
+  # 行き先をルーティング
   $r->patch('/user')->to('user#update');
 
 =head2 post
 
+  my $route = $r->post;
   my $route = $r->post('/:foo');
   my $route = $r->post('/:foo' => sub {...});
+  my $route = $r->post('/:foo' => sub {...} => 'name');
   my $route = $r->post('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->post('/:foo' => [foo => qr/\w+/] => sub {...});
+  my $route = $r->post('/:foo' => (agent => qr/Firefox/) => sub {...});
 
 C<POST>リクエストのみにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
@@ -240,10 +310,13 @@ C<POST>リクエストのみにマッチするルートを生成します。
 
 =head2 put
 
+  my $route = $r->put;
   my $route = $r->put('/:foo');
   my $route = $r->put('/:foo' => sub {...});
+  my $route = $r->put('/:foo' => sub {...} => 'name');
   my $route = $r->put('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->put('/:foo' => [foo => qr/\w+/] => sub {...});
+  my $route = $r->put('/:foo' => (agent => qr/Firefox/) => sub {...});
 
 C<PUT>リクエストのみにマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
@@ -327,6 +400,10 @@ C<GET>とC<POST>が好まれます。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
 も見てください。
 
+  # 長いバージョン
+  $r->any('/:foo' => sub {...})->inline(1);
+
+  # 2つのルート間で共有される中間の宛先とプレフィックス
   my $auth = $r->under('/user')->to('user#auth');
   $auth->get('/show')->to('#show');
   $auth->post('/create')->to('#create');
@@ -341,20 +418,23 @@ C<GET>とC<POST>が好まれます。
 このルートが処理するのを許可する制限されたHTTPメソッド。
 デフォルトでは何の制限もありません。
 
-  $r->route('/foo')->via(qw(GET POST))->to('foo#bar');
+  $r->route('/foo')->via('GET', 'POST')->to('foo#bar');
 
 =head2 websocket
 
+  my $route = $r->websocket;
   my $route = $r->websocket('/:foo');
   my $route = $r->websocket('/:foo' => sub {...});
+  my $route = $r->websocket('/:foo' => sub {...} => 'name');
   my $route = $r->websocket('/:foo' => {foo => 'bar'} => sub {...});
   my $route = $r->websocket('/:foo' => [foo => qr/\w+/] => sub {...});
+  my $route = $r->websocket('/:foo' => (agent => qr/Firefox/) => sub {...});
 
 C<WebSocket>ハンドシェイクにだけマッチするルートを生成します。
 引数のバリエーションについては[[Mojolicious::Guides::Tutorial]]
 も見てください。
 
-=head1 オートロード
+=head1 ショートカット
 
 上記の属性やメソッドに加えて、[[Mojolicious::Routes]]のインスタンスからショートカットを呼ぶこともできます。
 
@@ -372,6 +452,6 @@ C<WebSocket>ハンドシェイクにだけマッチするルートを生成し�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月13日更新)
 
 =cut
