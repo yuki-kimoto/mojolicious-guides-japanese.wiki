@@ -40,13 +40,6 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 デフォルトのパラメーター。
 
-=head2 format_regex
-
-  my $regex = $pattern->format;
-  $pattern  = $pattern->format($regex);
-
-フォーマットマッチングのためのコンパイルされた正規表現。
-
 =head2 placeholder_start
 
   my $start = $pattern->placeholder_start;
@@ -63,19 +56,19 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 =head2 quote_end
 
-  my $quote = $pattern->quote_end;
-  $pattern  = $pattern->quote_end(']');
+  my $end  = $pattern->quote_end;
+  $pattern = $pattern->quote_end('}');
 
 クォートされたプレースホルダの終了を示す文字。
-デフォルトはC<)>。
+デフォルトはC<E<gt>>。
 
 =head2 quote_start
 
-  my $quote = $pattern->quote_start;
-  $pattern  = $pattern->quote_start('[');
+  my $start = $pattern->quote_start;
+  $pattern  = $pattern->quote_start('{');
 
 クォートされたプレースホルダの開始を示す文字。
-デフォルトはC<(>。
+デフォルトはC<E<lt>>。
 
 =head2 regex
 
@@ -92,13 +85,6 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 リラックスプレースホルダーを示す文字。
 デフォルトはC<#>。
 
-=head2 reqs
-
-  my $reqs = $pattern->reqs;
-  $pattern = $pattern->reqs({foo => qr/\w+/});
-
-正規表現の制約。
-
 =head2 tree
 
   my $tree = $pattern->tree;
@@ -106,12 +92,26 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 解析された形式におけるパターン。
 
+=head2 type_start
+
+  my $start = $pattern->type_start;
+  $pattern  = $pattern->type_start('|');
+
+プレースホルダータイプの開始を示す文字。デフォルトは、C<:>。
+
+=head2 types
+
+  my $types = $pattern->types;
+  $pattern  = $pattern->types({int => qr/[0-9]+/});
+
+プレースホルダーのタイプ。
+
 =head2 unparsed
 
   my $unparsed = $pattern->unparsed;
-  $pattern     = $pattern->unparsed('/(foo)/(bar)');
+  $pattern     = $pattern->unparsed('/:foo/:bar');
 
-生の解析されていないバターン。
+解析されていない生のパターン。
 
 =head2 wildcard_start
 
@@ -143,6 +143,7 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 =head2 new
 
   my $pattern = Mojolicious::Routes::Pattern->new;
+  my $pattern = Mojolicious::Routes::Pattern->new('/:action');
   my $pattern
     = Mojolicious::Routes::Pattern->new('/:action', action => qr/\w+/);
   my $pattern = Mojolicious::Routes::Pattern->new(format => 0);
@@ -168,6 +169,6 @@ Mojolicious::Routes::Pattern - ルーティングのパターン
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojoliciosu 6.05を反映)
+(Mojoliciosu 8.12を反映。2019年6月13日更新)
 
 =cut
