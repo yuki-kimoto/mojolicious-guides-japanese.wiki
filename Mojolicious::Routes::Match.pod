@@ -21,12 +21,12 @@ Mojolicious::Routes::Match - ルーティングを見つける
   my $c = Mojolicious::Controller->new;
   my $match = Mojolicious::Routes::Match->new(root => $r);
   $match->match($c => {method => 'PUT', path => '/foo/bar'});
-  say $match->path_for->{path};
-  say $match->path_for(action => 'baz')->{path};
+  say $match->stack->[0]{controller};
+  say $match->stack->[0]{action};
 
   # 描画
-  say $match->path_for;
-  say $match->path_for(action => 'baz');
+  say $match->path_for->{path};
+  say $match->path_for(action => 'baz')->{path};
 
 =head1 説明
 
@@ -75,7 +75,7 @@ Mojolicious::Routes::Match - ルーティングを見つける
 
 =head2 find
 
-  $m->find(Mojolicious::Routes->new, Mojolicious::Controller->new);
+  $match->find(Mojolicious::Controller->new, {method => 'GET', path => '/'});
 
 ルーティングの木にマッチします。
 
@@ -94,6 +94,6 @@ Mojolicious::Routes::Match - ルーティングを見つける
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月13日更新)
 
 =cut
