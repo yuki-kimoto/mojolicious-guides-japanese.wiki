@@ -77,6 +77,13 @@ Mojolicious::Routes - いつでもルーティングで行き先を発見する
 
 このルーティングのためにすべての追加的なルーティングのショートカットを格納します。
 
+=head2 types
+
+  my $types = $r->types;
+  $r        = $r->types({lower => qr/[a-z]+/});
+
+プレースホルダーのタイプを登録します。デフォルトは、「num」だけでデフォルトで定義されています。
+
 =head1 メソッド
 
 [[Mojolicious::Routes]]は[[Mojo::Base]]のすべてのメソッドを
@@ -93,6 +100,15 @@ Mojolicious::Routes - いつでもルーティングで行き先を発見する
   $r = $r->add_shortcut(foo => sub { ... });
 
 新しいショートカットをこのルーティングのために追加します。
+
+=head2 add_type
+
+  $r = $r->add_type(foo => qr/\w+/);
+  $r = $r->add_type(foo => ['bar', 'baz']);
+
+プレースホルダーのタイプを登録します。
+
+  $r->add_type(lower => qr/[a-z]+/);
 
 =head2 continue
 
@@ -135,6 +151,6 @@ C<match>でルーティングをマッチし、C<continue>ディスパッチし�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月13日更新)
 
 =cut
