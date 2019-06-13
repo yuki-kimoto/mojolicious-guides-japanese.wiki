@@ -82,6 +82,18 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
     return {};
   });
 
+=head2 samesite
+
+  my $samesite = $sessions->samesite;
+  $sessions    = $sessions->samesite('Strict');
+
+すべてのセッションクッキーににSameSite値を設定します。デフォルトはC<Lax>です。ご了承ください
+一般的なほとんどのブラウザがこの機能をサポートしていますが、この属性は実験的なものです。
+L<this draft|https://tools.ietf.org/html/draft-west-first-party-cookies-07>以外ではまだ仕様化されていません。
+
+  # SameSite機能を無効にする
+  $sessions->samesite(undef);
+
 =head2 secure
 
   my $bool  = $sessions->secure;
@@ -124,6 +136,6 @@ Mojolicious::Sessions - 署名されたクッキーに基づくセッション�
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月13日更新)
 
 =cut
