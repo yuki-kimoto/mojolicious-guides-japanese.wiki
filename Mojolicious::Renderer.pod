@@ -42,6 +42,14 @@ C<DATA> セクションに記述されたテンプレートを探すためのク
   # DATAセクションのテンプレートのために他のクラスを追加
   push @{$renderer->classes}, 'Mojolicious::Plugin::Fun';
 
+=head2 compress
+
+  my $bool  = $renderer->compress;
+  $renderer = $renderer->compress($bool);
+
+動的に生成されたレスポンスコンテンツの圧縮を交渉し、自動的にC<gzip>圧縮しようとします。
+デフォルトは、無効です。実験的であり、警告なしに変更される可能性があります。
+
 =head2 default_format
 
   my $default = $renderer->default_format;
@@ -94,6 +102,9 @@ C<format>がスタッシュに設定されていない場合の描画のため�
   # 別の templates ディレクトリを追加
   push @{$renderer->paths}, '/foo/bar/templates';
 
+  # 優先順位の高い他の「templates」ディレクトリを追加
+  unshift @{$renderer->paths}, '/home/sri/themes/blue/templates';
+
 =head1 メソッド
 
 [[Mojolicious::Renderer]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
@@ -118,11 +129,22 @@ C<GET>/C<POST>パラメータのC<format>の値から
     
 レンダラに新しいハンドラを追加します。
 
+  $renderer->add_handler(foo => sub {
+    my ($renderer, $c, $output, $options) = @_;
+    ...
+    $$output = 'Hello World!';
+  });
+
 =head2 add_helper
 
   $renderer = $renderer->add_helper(url_for => sub { ... });
 
 新しいヘルパーをレンダラに登録します。
+
+  $renderer->add_helper(foo => sub {
+    my ($c, @args) = @_;
+    ...
+  });
 
 =head2 get_data_template
 
@@ -132,7 +154,7 @@ C<GET>/C<POST>パラメータのC<format>の値から
     handler        => 'epl'
   });
 
-名前を指定してC<DATA>テンプレートを取得します。
+オプションのC<template>, C<format>, C<variant> and C<handler>の値を指定したハッシュレファレンスで、"classes"からC<DATA>テンプレートを取得します。テンプレートが見つからなかった場合は、C<undef>を返します。
 通常はハンドラで利用されます。
 
 =head2 new
@@ -163,6 +185,15 @@ Mojoのレンダラのひとつを通して出力を描画します。
 よりユーザーフレンドリーなインターフェースについては
 [[Mojolicious::Controller]]のC<render>を見てください。
 
+=head2 respond
+
+  my $bool = $renderer->respond(Mojolicious::Controller->new, $output, $format);
+  my $bool = $renderer->respond(
+    Mojolicious::Controller->new, $output, $format, $status);
+
+動的に生成されたレスポンスコンテンツをファイナライズし、可能であれば、圧縮します。
+このメソッドは実験的なものであり、変更することなく変更できることに注意してください。
+
 =head2 template_for
 
   my $name = $renderer->template_for(Mojolicious::Controller->new);
@@ -178,6 +209,7 @@ Mojoのレンダラのひとつを通して出力を描画します。
   });
 
 C<template>とC<format>を持ったオプションのハッシュリファレンスに基づいてハンドラを検知します。
+ハンドラが見つからなければ、undefを返します。
 
 =head2 template_name
 
@@ -189,6 +221,7 @@ C<template>とC<format>を持ったオプションのハッシュリファレン
 
 C<template>, C<format>, C<handler>を持つオプションのハッシュに基づいて
 テンプレート名を構築します。
+テンプレートが見つからなければ、undefを返します。通常はハンドラによって利用されます。
 
 =head2 template_path
 
@@ -200,11 +233,12 @@ C<template>, C<format>, C<handler>を持つオプションのハッシュに基�
 
 C<template>, C<format>, C<handler>を持つオプションのハッシュに基づいて、
 テンプレートのフルパスを構築します。
+ファイルがパスの中に見つからなければ、undefを返します。通常はハンドラによって利用されます。
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月13日更新)
 
 =cut
