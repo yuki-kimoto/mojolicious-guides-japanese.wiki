@@ -32,7 +32,7 @@ Mojolicious::Types - MIMEタイプ
   jpeg     -> image/jpeg
   jpg      -> image/jpeg
   js       -> application/javascript
-  json     -> application/json
+  json     -> application/json;charset=UTF-8
   mp3      -> audio/mpeg
   mp4      -> video/mp4
   ogg      -> audio/ogg
@@ -43,7 +43,8 @@ Mojolicious::Types - MIMEタイプ
   svg      -> image/svg+xml
   txt      -> text/plain;charset=UTF-8
   webm     -> video/webm
-  woff     -> application/font-woff
+  woff     -> font/woff
+  woff2    -> font/woff2
   xml      -> application/xml,text/xml
   zip      -> application/zip
 
@@ -53,8 +54,8 @@ Mojolicious::Types - MIMEタイプ
 
 =head2 mapping
 
-  my $map = $types->mapping;
-  $types  = $types->mapping({png => 'image/png'});
+  my $mapping = $types->mapping;
+  $types      = $types->mapping({png => ['image/png']});
 
 MIMEタイプのマッピング。
 
@@ -63,26 +64,47 @@ MIMEタイプのマッピング。
 [[Mojolicious::Types]]は[[Mojo::Base]]のすべてのメソッドを継承しており、
 次の新しいメソッドを実装しています。
 
+=head2 content_type
+
+  $types->content_type(Mojolicious::Controller->new, {ext => 'json'});
+
+レスポンスヘッダでC<Content-Type>が指定されていない場合に、
+L<Mojolicious::Controller>のためにMIMEタイプを検出します。
+デフォルトは、もし代替のよりよいものが見つからない場合は、C<txt>拡張子のMIMEタイプです。
+このメソッドは、実験的であり、警告なしに変更される可能性があります。
+
+以下のオプションが現在利用可能です。
+
+=over 2
+
+=item ext
+
+  ext => 'json'
+
+MIMEタイプを取得するためのファイル拡張子。
+
+=item file
+
+  file => 'foo/bar.png'
+
+MIMEタイプを取得するためのファイルパス
+
+=back
+
 =head2 detect
 
   my $extensions = $types->detect('application/json;q=9');
 
 C<Accept>ヘッダーからファイルの拡張子を検知します。
 
-ひとつ以上のMIMEタイプが含まれている
-未仕様の値は現在は無視されます。
-ブラウザが実際に何がほしいかを理解していないことが
-たびたびあるからです。
-
   # 優先順位のついた検地された拡張をリスト
   say for @{$types->detect('application/json, text/xml;q=0.1', 1)};
-
 
 =head2 type
 
   my $type = $types->type('png');
   $types   = $types->type(png => 'image/png');
-  $types   = $types->type(json => [qw(application/json text/x-json)]);
+  $types   = $types->type(json => ['application/json', 'text/x-json']);
 
 ファイル拡張子のためのMIMEタイプの設定と取得。
 
@@ -90,6 +112,6 @@ C<Accept>ヘッダーからファイルの拡張子を検知します。
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月14日更新)
 
 =cut
