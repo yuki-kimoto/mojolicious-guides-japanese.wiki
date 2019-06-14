@@ -40,17 +40,17 @@ Test::Mojo - Mojoの試験
 [[Test::Mojo]]は[[Mojo::UserAgent]]に基づいたテストのためのユーザーエージェントです。
 通常は、[[Mojolicious]]アプリケーションをテストするために、L<Test::More>と
 一緒に利用されます。
-[[Mojolicious::Command::test]]コマンドかL<prove>を使って、
+L<prove>を使って、
 テストを実行することができます。
 
-  $ ./script/my_app test
-  $ ./script/my_app test -v t/foo.t
+  $ prove -l -v
   $ prove -l -v t/foo.t
 
 まだ定義されていなかった場合は、
 C<MOJO_LOG_LEVEL>環境変数は
 C<HARNESS_IS_VERBOSE>環境変数の値に応じて、
 C<debug>かC<fatal>に設定されます。
+HTTPS/WSSとWebサービスの試験を簡単にするために[[Mojo::UserAgent]]の"insecure"が"ua"のためにデフォルトで有効になります。
 
 =head1 属性
 
@@ -106,10 +106,8 @@ C<debug>かC<fatal>に設定されます。
 
   # よりスペシフィックな試験
   is $t->tx->res->json->{foo}, 'bar', 'right value';
-  ok $t->tx->res->is_multipart, 'multipart content';
-
-  # カスタムトランザクションを試験
-  $t->tx($t->tx->previous)->status_is(302)->header_like(Location => qr/foo/);
+  ok $t->tx->res->content->is_multipart, 'multipart content';
+  is $t->tx->previous->res->code, 302, 'right status';
 
 =head2 ua
 
@@ -121,6 +119,11 @@ C<debug>かC<fatal>に設定されます。
 
   # リダイレクトを許可
   $t->ua->max_redirects(10);
+  $t->get_ok('/redirect')->status_is(200)->content_like(qr/redirected/);
+
+  # HTTPからHTTPSへプロトコルをスイッチ
+  $t->ua->server->url('https');
+  $t->get_ok('/secure')->status_is(200)->content_like(qr/secure/);
 
   # ベーシック認証のリクエストに絶対URLを使う
   my $url = $t->ua->server->url->userinfo('sri:secr3t')->path('/secrets.json');
@@ -133,6 +136,7 @@ C<debug>かC<fatal>に設定されます。
     my ($ua, $tx) = @_;
     $tx->req->headers->accept_language('en-US');
   });
+  $t->get_ok('/hello')->status_is(200)->content_like(qr/Howdy/);
 
 =head1 メソッド
 
@@ -163,10 +167,13 @@ C<debug>かC<fatal>に設定されます。
     $c->render(text => 'This request did not reach the router.')
       if $c->req->url->path->contains('/user');
   });
+  $t->get_ok('/user')->status_is(200)->content_like(qr/not reach the router/);
 
   # 追加の情報を抽出
   my $stash;
   $t->app->hook(after_dispatch => sub { $stash = shift->stash });
+  $t->get_ok('/hello')->status_is(200);
+  is $stash->{foo}, 'bar', 'right value';
 
 =head2 content_is
 
@@ -191,13 +198,6 @@ C<content_is>の否定です。
 [[Mojo::Message]]のC<text>からコンテンツを取得した後に、
 レスポンスが類似マッチするかどうかをチェックします。
 
-=head2 content_unlike
-
-  $t = $t->content_unlike(qr/working!/);
-  $t = $t->content_unlike(qr/working!/, 'different content');
-
-C<content_like>の否定です。
-
 =head2 content_type_is
 
   $t = $t->content_type_is('text/html');
@@ -207,6 +207,7 @@ C<content_like>の否定です。
 =head2 content_type_isnt
 
   $t = $t->content_type_isnt('text/html');
+  $t = $t->content_type_isnt('text/html', 'different content type');
 
 C<content_type_is>の否定です。
 
@@ -224,15 +225,30 @@ C<content_type_is>の否定です。
 
 C<content_type_like>の否定です。
 
+=head2 content_unlike
+
+  $t = $t->content_unlike(qr/working!/);
+  $t = $t->content_unlike(qr/working!/, 'different content');
+
+C<content_like>の否定です。
+
 =head2 delete_ok
 
+  $t = $t->delete_ok('http://example.com/foo');
   $t = $t->delete_ok('/foo');
-  $t = $t->delete_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->delete_ok('/foo' => {Accept => '*/*'} => 'Content!');
   $t = $t->delete_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
   $t = $t->delete_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
 C<DELETE> リクエストを実行し、成功するかどうかをチェックします。
 [[Mojo::UserAgent]]のC<delete>と同じ引数を受け取ります。
+
+=head2 element_count_is
+
+  $t = $t->element_count_is('div.foo[x=y]', 5);
+  $t = $t->element_count_is('html body div', 30, 'thirty elements');
+
+[[Mojo::DOM]]の"find"を使ってCSSセレクタにマッチするHTML/XML要素の数を確認します。
 
 =head2 element_exists
 
@@ -265,10 +281,17 @@ C<element_exists>の否定です。
 
 WebSocket接続が終了しているか。
 
+=head2 finished_ok
+
+  $t = $t->finished_ok(1000);
+
+Webソケット接続が緩やかに閉じるまで待ち、ステータスをチェックします。
+
 =head2 get_ok
 
+  $t = $t->get_ok('http://example.com/foo');
   $t = $t->get_ok('/foo');
-  $t = $t->get_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->get_ok('/foo' => {Accept => '*/*'} => 'Content!');
   $t = $t->get_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
   $t = $t->get_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
@@ -289,8 +312,9 @@ C<GET> リクエストを実行し、成功するかどうかをチェックし�
 
 =head2 head_ok
 
+  $t = $t->head_ok('http://example.com/foo');
   $t = $t->head_ok('/foo');
-  $t = $t->head_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->head_ok('/foo' => {Accept => '*/*'} => 'Content!');
   $t = $t->head_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
   $t = $t->head_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
@@ -324,13 +348,6 @@ C<header_is>の否定です。
   $t = $t->header_unlike(ETag => qr/abc/, 'different header');
 
 C<header_like>の否定です。
-
-=head2 json_content_is
-
-  $t = $t->json_content_is([1, 2, 3]);
-  $t = $t->json_content_is([1, 2, 3], 'right content!');
-
-JSONデータであるレスポンスのコンテンツをチェックします。
 
 =head2 json_has
 
@@ -396,13 +413,6 @@ JSON WebSocketメッセージから抽出された値の類似チェックしま
 
 C<json_message_like>の反対。
 
-=head2 json_unlike
-
-  $t = $t->json_unlike('/foo/1' => qr/^\d+$/);
-  $t = $t->json_unlike('/foo/1' => qr/^\d+$/, 'different value');
-
-C<json_like>の反対。
-
 =head2 json_message_is
 
   $t = $t->json_message_is({foo => [1, 2, 3]});
@@ -412,6 +422,27 @@ C<json_like>の反対。
 [[Mojo::JSON::Pointer]]によって与えられたJSONポインタをを使って、
 JSON WebSocketメッセージから抽出された値をチェックします。
 JSONポインタが省略された場合は、ルート(C</>)になります。
+
+=head2 json_message_like
+
+  $t = $t->json_message_like('/foo/1' => qr/^\d+$/);
+  $t = $t->json_message_like('/foo/1' => qr/^\d+$/, 'right value');
+
+[[Mojo::JSON::Pointer]]によるJSONポインタを使って、JSON WebSocketメッセージから抽出された値の類似性を確認します。
+
+=head2 json_message_unlike
+
+  $t = $t->json_message_unlike('/foo/1' => qr/^\d+$/);
+  $t = $t->json_message_unlike('/foo/1' => qr/^\d+$/, 'different value');
+
+"json_message_like"の反対。
+
+=head2 json_unlike
+
+  $t = $t->json_unlike('/foo/1' => qr/^\d+$/);
+  $t = $t->json_unlike('/foo/1' => qr/^\d+$/, 'different value');
+
+"json_like"の反対。
 
 =head2 message_is
 
@@ -467,14 +498,23 @@ C<message_like>の否定。
 
   my $t = Test::Mojo->new;
   my $t = Test::Mojo->new('MyApp');
+  my $t = Test::Mojo->new('MyApp', {foo => 'bar'});
+  my $t = Test::Mojo->new(Mojo::File->new('/path/to/myapp.pl'));
+  my $t = Test::Mojo->new(Mojo::File->new('/path/to/myapp.pl'), {foo => 'bar'});
   my $t = Test::Mojo->new(MyApp->new);
+  my $t = Test::Mojo->new(MyApp->new, {foo => 'bar'});
 
-新しい[Test::Mojo]]オブジェクトを生成します。
+新しい[Test::Mojo]]オブジェクトを生成します。加えて、クラス名か、アプリケーションスクリプトを示した[[Mojo::File]]オブジェクトと、アプリケーションの設定を上書きした設定の値をハッシュリファレンスで渡すことができます。特別な設定値であるC<config_override>は、[[Mojolicious]]の"config"を同様に設定し、[[Mojolicious::Plugin::Config]]と[[Mojolicious::Plugin::JSONConfig]]による設定を、試験のために無効にします。
+
+  # "t"ディレクトリへのアプリケーションスクリプトの相対パスから読み込み
+  use Mojo::File 'path';
+  my $t = Test::Mojo->new(path(__FILE__)->dirname->sibling('myapp.pl'));
 
 =head2 options_ok
 
+  $t = $t->options_ok('http://example.com/foo');
   $t = $t->options_ok('/foo');
-  $t = $t->options_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->options_ok('/foo' => {Accept => '*/*'} => 'Content!');
   $t = $t->options_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
   $t = $t->options_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
@@ -493,8 +533,9 @@ C<success>の値が偽であれば、コールバックを実行します。
 
 =head2 patch_ok
 
+  $t = $t->patch_ok('http://example.com/foo');
   $t = $t->patch_ok('/foo');
-  $t = $t->patch_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->patch_ok('/foo' => {Accept => '*/*'} => 'Content!');
   $t = $t->patch_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
   $t = $t->patch_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
@@ -503,8 +544,9 @@ C<PATCH> リクエストを実行し、成功するかどうかをチェック�
 
 =head2 post_ok
 
+  $t = $t->post_ok('http://example.com/foo');
   $t = $t->post_ok('/foo');
-  $t = $t->post_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->post_ok('/foo' => {Accept => '*/*'} => 'Content!');
   $t = $t->post_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
   $t = $t->post_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
@@ -530,8 +572,9 @@ C<POST> フォームを送信し、成功するかどうかをチェックしま
 
 =head2 put_ok
 
+  $t = $t->put_ok('http://example.com/foo');
   $t = $t->put_ok('/foo');
-  $t = $t->put_ok('/foo' => {Accept => '*/*'} => 'Hi!');
+  $t = $t->put_ok('/foo' => {Accept => '*/*'} => 'Content!');
   $t = $t->put_ok('/foo' => {Accept => '*/*'} => form => {a => 'b'});
   $t = $t->put_ok('/foo' => {Accept => '*/*'} => json => {a => 'b'});
 
@@ -541,7 +584,6 @@ C<PUT> リクエストを実行し、成功するかどうかをチェックし�
 =head2 request_ok
 
   $t = $t->request_ok(Mojo::Transaction::HTTP->new);
-  $t = $t->request_ok(Mojo::Transaction::HTTP->new, 'request successful');
 
 リクエストを実行し、透過的なエラーのためのチェックを行います。
 
@@ -629,6 +671,7 @@ C<text_like>の否定です。
 
 =head2 websocket_ok
 
+  $t = $t->websocket_ok('http://example.com/echo');
   $t = $t->websocket_ok('/echo');
   $t = $t->websocket_ok('/echo' => {DNT => 1} => ['v1.proto']);
 
@@ -646,6 +689,6 @@ C<text_like>の否定です。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 6.05を更新)
+(Mojolicious 8.12を反映。2019年6月15日更新)
 
 =cut
