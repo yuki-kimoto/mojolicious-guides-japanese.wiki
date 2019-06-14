@@ -6,15 +6,15 @@
 
 Mojolicious::Validator - パラメーターの検証
 
-=head1 SYNOPSIS
+=head1 使い方
 
   use Mojolicious::Validator;
 
-  my $validator  = Mojolicious::Validator->new;
-  my $validation = $validator->validation;
-  $validation->input({foo => 'bar'});
-  $validation->required('foo')->like(qr/ar$/);
-  say $validation->param('foo');
+  my $validator = Mojolicious::Validator->new;
+  my $v = $validator->validation;
+  $v->input({foo => 'bar'});
+  $v->required('foo')->like(qr/ar$/);
+  say $v->param('foo');
 
 =head1 説明
 
@@ -32,7 +32,7 @@ Mojolicious::Validator - パラメーターの検証
 
 =head2 in
 
-  $validation->in(qw(foo bar baz));
+  $v = $v->in('foo', 'bar', 'baz');
 
 値が、リストにある複数の値のひとつにマッチすることを必要とする。
 
@@ -42,11 +42,33 @@ Mojolicious::Validator - パラメーターの検証
 
 値が、正規表現にマッチすることを必要とする。
 
+=head2 num
+
+  $v = $v->num;
+  $v = $v->num(2, 5);
+  $v = $v->num(2, undef);
+  $v = $v->num(undef, 5);
+
+String value needs to be a non-fractional number and if provided in the given
+range.
+
+文字列値が小数でない数であることを必要とし、与えられた範囲があれば、それに収まる必要がある。
+
 =head2 size
 
   $validation->size(2, 5);
 
-文字列の値の長さが、これらの二つの値の間にあることを必要とする。
+文字列の値の長さか、L<Mojo::Upload>のサイズが、これらの二つの値の間にあることを必要とする。
+
+=head1 フィルター
+
+以下のフィルターをデフォルトで使用できます。
+
+=head2 trim
+
+  $v = $v->optional('foo', 'trim');
+
+[[Mojo::Util]]の「trim」を使って、空白文字を文字列の両端から取り除きます。
 
 =head1 属性
 
@@ -71,21 +93,45 @@ C<like>とC<size>が利用できます。
 
 新しい検証チェックを登録します。
 
+  $validator->add_check(foo => sub {
+    my ($v, $name, $value, @args) = @_;
+    ...
+    return undef;
+  });
+
+=head2 add_filter
+
+  $validator = $validator->add_filter(trim => sub {...});
+
+新しいフィルターを登録する。
+
+  $validator->add_filter(foo => sub {
+    my ($v, $name, $value) = @_;
+    ...
+    return $value;
+  });
+
+=head2 new
+
+  my $validator = Mojolicious::Validator->new;
+
+新しいL<Mojolicious::Validator>オブジェクトを構築する。
+
 =head2 validation
 
   my $validation = $validator->validation;
 
 検証を実行するための[[Mojolicious::Validator::Validation]]オブジェクトを生成します。
 
-  my $validation = $validator->validation;
-  $validation->input({foo => 'bar'});
-  $validation->required('foo')->size(1, 5);
-  say $validation->param('foo');
+  my $v = $validator->validation;
+  $v->input({foo => 'bar'});
+  $v->required('foo')->size(1, 5);
+  say $v->param('foo');
 
 =head1 参考
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月14日更新)
 
 =cut
