@@ -28,6 +28,10 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 
   $ perl -Mojo -E 'get "/" => {inline => "%= time"}; app->start' get /
 
+Perl 5.20+であればL<subroutine signatures|perlsub/"Signatures">が自動的に有効になります。
+
+  $ perl -Mojo -E 'a(sub ($c) { $c->render(text => 'Hello!') })->start' get /
+
 まだ定義されていなければ、C<MOJO_LOG_LEVEL>環境変数はC<fatal>に設定されます。
 
 =head1 関数
@@ -70,6 +74,14 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 [[Mojo::UserAgent]]のC<delete>を使って、C<DELETE> 要求を実行し、結果として
 [[Mojo::Message::Response]]を返却します。
 
+=head2 f
+
+  my $path = f('/home/sri/foo.txt');
+
+文字列を[[Mojo::File]]オブジェクトに変換します。
+
+  $ perl -Mojo -E 'say r j f("hello.json")->slurp'
+
 =head2 g
 
   my $res = g('mojolicio.us');
@@ -95,6 +107,7 @@ C<MOJO_PROXY>環境変数で無効にすることもできます。
 =head2 j
 
   my $bytes = j([1, 2, 3]);
+  my $bytes = j({foo => 'bar'});
   my $value = j($bytes);
 
 Perlデータ構造を[[Mojo::JSON]]のC<j>を使ってJSONにエンコードあるいはデコードします。
@@ -171,6 +184,6 @@ HTML5/XML の入力を [[Mojo::DOM]] オブジェクトに変換します。
 
 [[Mojolicious]], [[Mojolicious::Guides]], L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月15日更新)
 
 =cut
