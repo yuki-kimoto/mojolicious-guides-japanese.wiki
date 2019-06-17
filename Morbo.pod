@@ -17,6 +17,7 @@ morbo - Morbo HTTP 1.1 and WebSocket 開発サーバー
     morbo -w /usr/local/lib -w public ./myapp.pl
 
   オプション:
+    -b, --backend <name>           再読み込みするために使用されるバックエンド。デフォルトは"Poll"
     -h, --help                     このメッセージを表示
     -l, --listen <location>        リッスンしたいひとつ、またはひとつ以上の
                                    位置。デフォルトはMOJO_LISTENの値か
@@ -39,6 +40,6 @@ morbo - Morbo HTTP 1.1 and WebSocket 開発サーバー
 
 L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映。2019年6月17日更新)
 
 =cut
