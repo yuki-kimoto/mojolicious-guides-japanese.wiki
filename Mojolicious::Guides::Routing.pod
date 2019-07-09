@@ -313,7 +313,7 @@ C<->はキャメルケース化の際にC<::>へ置き換えられます。こ�
   # / -> MyApp::Controller::Foo::Bar->hi
   $r->get('/')->to('Foo::Bar#hi');
 
-セキュリティ上の理由から、ディスパッチャは常にC<controller>が本当に[[Mojolicous::Controller]]のサブクラスまたは[[Mojo]]であるかどうかをディスパッチ前に調べます。
+セキュリティ上の理由から、ディスパッチャは常にC<controller>が本当に[[Mojolicious::Controller]]のサブクラスまたは[[Mojo]]であるかどうかをディスパッチ前に調べます。
 
 =head2 名前空間
 
@@ -331,7 +331,7 @@ C<controller>は、常にC<snake_case>からC<CamelCase>に[[Mojo::Util]]のC<ca
   # /hey -> MyApp::MyController::Foo::Bar->hey
   $r->get('/hey')->to('Foo::Bar#hey', namespace => 'MyApp::MyController');
 
-ルーター属性[[Mojolicous::Routes]]のC<namespaces>を使用して、アプリケーション内のすべてのルーティングは、デフォルトの名前空間を変更することもできます。通常、デフォルトはアプリケーションクラス（C<MyApp::Controller>）および素のアプリケーションクラス（C<MyApp>）に基づく名前空間になります。
+ルーター属性[[Mojolicious::Routes]]のC<namespaces>を使用して、アプリケーション内のすべてのルーティングは、デフォルトの名前空間を変更することもできます。通常、デフォルトはアプリケーションクラス（C<MyApp::Controller>）および素のアプリケーションクラス（C<MyApp>）に基づく名前空間になります。
 
   $r->namespaces(['MyApp::MyController']);
 
@@ -367,7 +367,7 @@ C<controller>は、常にC<snake_case>からC<CamelCase>に[[Mojo::Util]]のC<ca
   # URL "http://127.0.0.1:3000/foo/jan" for route "baz" を生成
   my $url = $c->url_for('baz', user => 'jan')->to_abs;
 
-[[Mojolicous::Routes::Route]]のC<name>で名前をつけることができます。または、ルーターが自動的に名前を生成するようにします。これはノンワード文字を含まないルート自体と同じになりますが、カスタム名の方が優先されます。
+[[Mojolicious::Routes::Route]]のC<name>で名前をつけることができます。または、ルーターが自動的に名前を生成するようにします。これはノンワード文字を含まないルート自体と同じになりますが、カスタム名の方が優先されます。
 
   # /foo/bar ("foobar")
   $r->get('/foo/bar')->to('test#stuff');
