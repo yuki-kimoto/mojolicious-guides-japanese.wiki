@@ -91,8 +91,7 @@ Mojoliciousのルータの基本的コンセプトとして、抽出されたプ
   /sebastian23hello  -> /<:name>hello -> {name => 'sebastian23'}
   /sebastian 23hello -> /<:name>hello -> {name => 'sebastian 23'}
 
-The colon prefix is optional for standard placeholders that are surrounded by
-C<E<lt>> and C<E<gt>>.
+コロンのプレフィックスは、C<E<lt>>とC<E<gt>>で囲まれた標準プレースホルダには付けても付けなくても構いません。
 
   /i♥mojolicious -> /<one>♥<two> -> {one => 'i', two => 'mojolicious'}
 
