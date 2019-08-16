@@ -1,48 +1,39 @@
 =encoding utf8
 
-[[Mojoliciosuガイド|Home]]
-
-=head1 Mojolicious::Guides::Rendering
-
 =head1 名前
 
-Mojolicious::Guides::Rendering - レンダリング
+Mojolicious::Guides::Rendering - コンテンツのレンダリング
 
-=head1 概観
+=head1 概要
 
-Mojoliciousのレンダラを使ってコンテンツを生成
+本書は、[[Mojolicious]]レンダラを使ったコンテンツ生成について説明します。
 
-=head1 コンセプト
+=head1 概念
 
-すべてのMojolicious開発者が知っておくべきエッセンス
+すべての[[Mojolicious]]開発者が知るべき本質
 
 =head2 レンダラ
 
-レンダラはスタッシュのデータを、複数のテンプレートシステムとデータエンコードモジュールを活用して、実際のレスポンスに変換する小さなブラックボックスです。
+レンダラは、複数のテンプレートシステムとデータエンコードモジュールを利用して、スタッシュデータを実際のレスポンスに変換する小さなブラックボックスです。
 
   {text => 'Hello.'}                 -> 200 OK, text/html, 'Hello.'
   {json => {x => 3}}                 -> 200 OK, application/json, '{"x":3}'
   {text => 'Oops.', status => '410'} -> 410 Gone, text/html, 'Oops.'
 
-開発者かルート(routes)によって与えられる情報が十分なものであれば、テンプレートは自動的に検知されます。テンプレート名は「名前.フォーマット.ハンドラ(name.format.handler)」の組み合わせに従うものと期待します。デフォルトの名前(name)は「コントローラ/アクション名(controller/action)」かルート名、フォーマットは「html」、ハンドラは「ep」です。
+開発者またはルーティングから十分な情報が提供されれば、テンプレートは自動的に検出されます。テンプレート名はC<template.format.handler>命名規則に従うことが期待されています。C<template>はデフォルトではC<controller/action>またはルート名です。デフォルトのC<format>はC<html>、C<handler>はC<ep> です。
 
   {controller => 'users', action => 'list'} -> 'users/list.html.ep'
   {template => 'foo', format => 'txt'}      -> 'foo.txt.ep'
   {template => 'foo', handler => 'epl'}     -> 'foo.html.epl'
 
-C<controller>の値は、
-[[Mojo::Util]]のC<decamelize>を使って
-キャメルケースから、スネークケースへ変換されます。
-C<->はC</>へ置換されます。
+C<controller>値は、[[Mojo::Util]]のC<decamelize>によってC<CamelCase>からC<snake_case>に変換されます。C<->文字はC</> に置き換えられます。
 
   {controller => 'My::Users', action => 'add'} -> 'my/users/add.html.ep'
   {controller => 'my-users', action => 'show'} -> 'my/users/show.html.ep'
 
-すべてのテンプレートは、アプリケーションのC<templates>ディレクトリ
-(これは[[Mojolicious::Renderer]]のC<paths>でカスタマイズすることができます)か
-[[Mojolicious::Renderer]]のC<classes>で定義されているクラスのC<DATA>セクションの中にあるべきです。
+テンプレートはすべてアプリケーションのC<template>ディレクトリに置いてください。このパスは[[Mojolicious::Renderer]]のC<paths>で変更できます。または、[[Mojolicious::Renderer]]のC<classes>のうちいずれかのC<DATA>セクションに記述してください。
 
-  __DATA__
+  __DATA__;
 
   @@ time.html.ep
   % use Time::Piece;
@@ -56,25 +47,24 @@ C<->はC</>へ置換されます。
   @@ hello.txt.ep
   ...
 
-追加のテンプレートシステムをプラグインでサポートするために、簡単にレンダラを拡張することができます。詳細は後ほど。
+レンダラは、プラグインを使用して追加のテンプレートシステムをサポートするように簡単に拡張できますが、それについては後で詳しく説明します。
 
-=head2 埋め込みのPerl(Embedded Perl)
+=head2 埋め込みPerl
 
-[[Mojolicious]]は、埋め込みのPerl(略してC<ep>)と呼ばれる最小限のとても強力なテンプレートシステムを備えています。特別なタグや行開始文字の小さなセットを使って、Perlのコードを実際のコンテンツに埋め込むことができます。
-5.10の機能が自動的に有効になります。
+[[Mojolicious]]には埋め込みPerlまたはC<ep>と呼ばれる、すぐに使える最小限でありながら非常に強力なテンプレートシステムが含まれています。それはL<Mojo::Template>に基づいています。そして、少数の特別なタグと改行文字を使ってPerlコードを実際のコンテンツに埋め込むことができます。すべてのテンプレートに対してC<strict>、C<warnings>、C<utf8>とPerl 5.10 C<features|feature>が自動的に有効になります。
 
-  <% Perl code %>
-  <%= Perl expression, replaced with XML escaped result %>
-  <%== Perl expression, replaced with result %>
-  <%# Comment, useful for debugging %>
-  <%% Replaced with "<%", useful for generating templates %>
-  % Perl code line, treated as "<% line =%>"
-  %= Perl expression line, treated as "<%= line %>"
-  %== Perl expression line, treated as "<%== line %>"
-  %# Comment line, treated as "<%# line =%>"
-  %% Replaced with "%", useful for generating templates
+  <% Perlコード %>
+  <%= Perl式、XML文字がエスケープされた結果が返されます %>
+  <%== Perl式、評価結果が返されます %>
+  <%# デバッグに役立つコメント %>
+  <%%  "<%"に置換されます。テンプレートの生成に使えます %>
+  % Perlコード行、"<% line =%>"（説明は後ほど）として扱われます
+  %= Perl式行、"<%= line %>"として扱われます
+  %= Perl式行、"<%= line %>"として扱われます
+  %# コメント行、デバッグに役立ちます
+  %% "％"に置き換えられ、テンプレートを生成するのに便利です
 
-もっとも簡単な形式はPerlコードを挿入するのに利用されます。タグ(Inline Perl)と行(Perl line)はかなり多くの面で同じように機能しますが、状況次第で一方のほうが普通は見やすいでしょう。
+タグと行はほとんど同じように機能しますが、コンテキストによって使い分けると見た目が少し良くなるでしょう。セミコロンは、すべての式に自動で追加されます。
 
   <% my $i = 10; %>
   <ul>
@@ -94,8 +84,7 @@ C<->はC</>へ置換されます。
     % }
   </ul>
 
-空白の扱いが異なることを別にして、両方のサンプルは似たPerlのコードを生成します。
-ネイティブな変換は次のようになるでしょう。
+空白文字の扱いが異なることを別にすれば、両方のサンプルは似たPerlのコードを生成します。そのまま変換すると次のようになるでしょう。
 
   my $output = '';
   my $i = 10;
@@ -108,42 +97,44 @@ C<->はC</>へ置換されます。
   $output .= '</ul>';
   return $output;
 
-式(Perl expression)を使って、実際のコードの結果を挿入することができます。アプリケーションに対するXSS攻撃を防ぐために、デフォルトでは「>」「<」「&」「'」「"」はエスケープされます。セミコロンはすべての式に自動的に追加されます。
+イコールサインを追加すると、Perl式の結果に含まれる文字列C<E<lt> >、C<E<gt>>、C<＆>、C<'>、C<">のエスケープを無効にできます。エスケープは、アプリケーションに対するXSS攻撃を防ぐためにデフォルトでおこなわれます。
 
   <%= 'I ♥ Mojolicious!' %>
   <%== '<p>I ♥ Mojolicious!</p>' %>
 
-[[Mojo::ByteStream]]オブジェクトだけが自動的なエスケープの対象外です。
+[[Mojo::ByteStream]]オブジェクトだけは自動エスケープの対象外です。
 
   <%= b('<p>I ♥ Mojolicious!</p>') %>
 
-タグに囲まれた空白文字は、追加のイコール記号をタグの最後につけることによって、
-除去することができます。
+タグの前後にある文字列は、追加のイコール記号をタグの最後につけることによって、除去できます。
 
   <% for (1 .. 3) { %>
-    <%= 'trim all whitespace characters around this expression' =%>
+    <%= 'この式の前後にある空白文字はトリムされます' =%>
   <% } %>
 
-改行はバックスラッシュでエスケープすることができます。
+改行はバックスラッシュでエスケープできます。
 
-  This is <%= 1 + 1 %> a\
-  single line
+  これは <%= 1 + 1 %>  \
+  1行になります
 
 改行の直前のバックスラッシュはもう一つのバックスラッシュ
 によってエスケープできます。
 
-  This will <%= 1 + 1 %> result\\
-  in multiple\\
-  lines
+  これは <%= 1 + 1 %> \\
+  複数行に \\
+  なります
 
-すべての周囲の空白を自動的に取り除くために、追加の等号記号「=」をタグの最後に追加することができます。このため結果を壊すことなしに、自由なインデントを行うことができます。
+最後の文字がバックスラッシュでない限り、改行文字はすべてのテンプレートに自動的に追加されます。また、テンプレートの末尾の空行は無視されます。
+
+  末尾に改行文字が付きません <%= 1 + 1 %> \
+
+テンプレートの最初で、名前に無効な文字を含まないスタッシュ値は通常の変数として自動的に初期化され、コントローラオブジェクトはC<$self>とC<$c>の両方が自動的に初期化されます。
 
   $c->stash(name => 'tester');
 
   Hello <%= $name %> from <%= $self->tx->remote_address %>.
 
-C<myapp.*>のようなプレフィックスは、通常はテンプレートの中で、
-見せたくないスタッシュの値に利用されます。
+C<myapp.*>のようなプレフィックスは、通常はテンプレートの中で見せたくないスタッシュ値に使います。
 
   $c->stash('myapp.name' => 'tester');
 
@@ -153,106 +144,91 @@ C<myapp.*>のようなプレフィックスは、通常はテンプレートの�
 
 =head1 基礎
 
-すべての[[Mojolicious]]開発者が知っておくべきもっとも良く利用される機能
+すべてのMojolicious開発者が知っておくべきもっとも一般的に利用される機能
 
 =head2 自動的な描画
 
-レンダラは[[Mojolicious::Controller]]のC<render>メソッドを呼ぶことで手動で開始されますが、ルートディスパッチャがその仕事を終えた後に、何も描画されなければ自動的に呼ばれるので、通常は必ず必要というわけではありません。
-これは実際の処理を指定しないで、ルートがテンプレートのみを指し示すことができるということを意味します。
+[[Mojolicious::Controller]]のC<render>メソッドを呼び出すことで、レンダラを手動で起動できます。しかし、通常は必要ありません。なぜならルータの処理が終わったとき、何もレンダリングされていない場合はレンダラが自動的に呼び出されるからです。これは、何もアクションを実行しない、テンプレートだけを指し示すルーティングを作成できるということです。
 
   $c->render;
 
-けれども大きなひとつの違いがあります。C<render>を手動で呼ぶことによって、テンプレートが現在のコントローラインスタンスを使用しており、アプリケーションクラスの[[Mojolicious]]のC<controller_class>属性の中で、指定されたデフォルトのコントローラを使用していないということを保証できます。
+ただし、大きな違いがひとつあります。C<render>を手動で呼ぶことによって、テンプレートが現在のコントローラオブジェクトを使用し、アプリケーションクラスの[[Mojolicious]]のC<controller_class>属性で指定されたデフォルトコントローラを使用しないことを保証できます。
 
   $c->render_later;
 
-[[Mojolicious::Controller]]のC<render_later>を使えば自動的な描画を無効にすることもできます。
-ノンブロッキングな処理が最初に行われなければならない場合に、遅れた描画を行うのに便利でしょう。
+[[Mojolicious::Controller]]のC<render_later>メソッドを使って自動レンダリングを無効にすることもできます。 これは、ノンブロッキング操作を先に実行したい場合にレンダリングを遅らせるのに非常に便利です。
 
 =head2 テンプレートの描画
 
-レンダラはいつも正しいテンプレートを検知しようとしますが、スタッシュのtemplateの値を使って指定したテンプレートを描画することもできます。
-最後のスラッシュはテンプレートの探すためにサブディレクトリとして解釈されます。
+レンダラはいつも正しいテンプレートを検知しようとしますが、スタッシュのC<template>の値を使って描画するテンプレートを指定することもできます。最後のスラッシュより前の部分は、テンプレートを探すサブディレクトリとして解釈されます。
 
   # foo/bar/baz.*.*
   $c->render(template => 'foo/bar/baz');
 
-指定したC<format>やC<handler>を選択することも同様に簡単です。
+特定のC<format>やC<handler>を選択することも同様に簡単です。
 
   # foo/bar/baz.txt.epl
   $c->render(template => 'foo/bar/baz', format => 'txt', handler => 'epl');
 
-指定したテンプレートを描画することは、もっともよくある作業なのでショートカットもあります。
+特定のテンプレートの描画は、とてもよくあるタスクなのでショートカットが用意されています。
 
-  $c->render('foo/bar/baz');
+  $c->render('foo/bar/baz')
 
-C<render>の呼び出しに渡されたすべての値は、一時的にスタッシュに保存され、いったん描画が終了した後にリセットされます。
-
-テンプレートが実際に存在するかどうかわからない場合には、
-いくつかの代わりのテンプレートを試すために
+テンプレートが実際に存在するかどうかわからない場合には、複数ある代わりのテンプレートを試すために
 [[Mojolicious::Controller]]のC<render_maybe>メソッドを使うこともできます。
 
   $c->render_maybe('localized/bar') or $self->render('foo/bar');
 
 =head2 文字列への描画
 
-ときどきレスポンスを生成する変わりに、
-直接描画の結果を使いたい場合もあるかもしれません。
-たとえば、Eメールを送りたい場合などです。
-これは[[Mojolicious::Controller]]のC<render_to_string>
-を使って行うことができます。
+描画の結果をレスポンスとして生成するのではなく、直接使いたい場合もあることでしょう。たとえば、Eメールを送る場合などです。[[Mojolicious::Controller]]のC<render_to_string>
+を使って行えます。
 
   my $html = $c->render_to_string('mail');
 
-エンコーディングは実行されません。
-これは、他のテンプレートで結果を再利用することと、
-バイナリデータの生成を簡単にするためです。
+エンコーディングは実行されません。結果を他のテンプレートで再利用したり、バイナリデータを生成することが簡単になります。
 
   my $pdf = $c->render_to_string('invoice', format => 'pdf');
   $self->render(data => $pdf, format => 'pdf');
 
 すべての渡された引数は、自動的にローカライズされ、
-この描画処理の間だけ、利用することができます。
+描画処理の間だけ利用できます。
 
 =head2 テンプレートバリアント
 
-多くの異なったデバイスで、アプリケーションの見た目をよりよくするために、
-テンプレートの異なったバリアントの間で選択するために
-スタッシュのC<variant>の値を利用することができます。
+異なったデバイス間でアプリケーションの見た目をよくするためには、複数あるテンプレートからいずれかを選択するために、C<variant>スタッシュ値が利用できます。
 
   # foo/bar/baz.html+phone.ep
   # foo/bar/baz.html.ep
   $c->render('foo/bar/baz', variant => 'phone');
 
-正しい名前のテンプレートが実際に存在したときだけ適用され、
-そうでなければ、一般的なテンプレートにフォールバックするので、
-自由に行われます。
+このスタッシュ値はとても自由に使えます。なぜなら、その名前のテンプレートが実際に存在したときだけ適用され、存在しなければ一般的なテンプレートにフォールバックするからです。
 
 =head2 インラインテンプレートの描画
 
-epのようないくつかのレンダラではテンプレートをインラインで渡すことが可能です。
+C<ep>のようないくつかのレンダラは、テンプレートをインラインで渡すことができます。
 
   $c->render(inline => 'The result is <%= 1 + 1%>!');
 
-自動的な検知はパスに依存するので、C<handler>を与える必要があるかもしれません。
+自動検知はパスに依存するため、C<handler>を与える必要があるかもしれません。
 
   $c->render(inline => "<%= shift->param('foo') %>", handler => 'epl');
 
 =head2 テキストの描画
 
-プレーンテキストはスタッシュのC<text>の値で描画することができます。文字は自動的にバイトにエンコードされます。
+文字列はC<text>スタッシュ値を使ってバイトに変換できます。与えた値は[[Mojolicious::Renderer]]のC<encoding>で自動的にエンコードされます。
 
   $c->render(text => 'I ♥ Mojolicious!');
 
 =head2 データの描画
 
-生のバイトはスタッシュのC<data>の値によって描画することができます。エンコーディングは実行されません。
+生のバイトはスタッシュのC<data>の値によって描画できます。エンコーディングは実行されません。
 
   $c->render(data => $bytes);
 
 =head2 JSONの描画
 
-スタッシュのC<json>の値によって、Perlのデータ構造を、[[Mojo::JSON]]で直接JSONにエンコードしてレンダラに渡すことができます。
+スタッシュのC<json> の値を使用すると、Perlデータ構造がレンダラに渡され、[[Mojo::JSON]]を使用してJSONに直接エンコードされます。
 
   $c->render(json => {foo => [1, 'test', 3]});
 
@@ -262,9 +238,9 @@ epのようないくつかのレンダラではテンプレートをインライ
 
   $c->render(text => 'Oops.', status => 500);
 
-=head2 コンテントタイプ
+=head2 コンテンツタイプ
 
-レスポンスのC<Content-Type>ヘッダは、実際にはスタッシュのC<format>の値に対応するMIMEタイプが元になっています。
+レスポンスのC<Content-Type>ヘッダは、実際のスタッシュのC<format>の値に対応するMIMEタイプが元になっています。
 
   # Content-Type: text/plain
   $c->render(text => 'Hello.', format => 'txt');
@@ -272,34 +248,24 @@ epのようないくつかのレンダラではテンプレートをインライ
   # Content-Type: image/png
   $c->render(data => $bytes, format => 'png');
 
-この対応は、[[Mojolicious]]のC<types>を使って、簡単に拡張したり、変更したりすることができます。
+これらの対応は、[[Mojolicious]]のC<types>を使って、簡単に拡張したり変更したりできます。
 
-  # アプリケーション
-  package MyApp;
-  use base 'Mojolicious';
-
-  sub startup {
-      my $self = shift;
-
-      # 新しいMIMEタイプの追加
-      $self->types->type(txt => 'text/plain; charset=utf-8');
-  }
-
-  1;
+  # 新しいMIMEタイプの追加
+  $app->types->type(md => 'text/markdown');
 
 =head2 スタッシュデータ
 
-データは、どのようなPerlのネイティブなデータ型のものであれ、C<stash>を通してテンプレートに渡すことができます。
+データは、どのようなPerlのネイティブなデータ型のものであれ、C<stash>を通してテンプレートにレファレンスとして渡せます。
 
   $c->stash(description => 'web framework');
-  $c->stash(frameworks  => [qw(Catalyst Mojolicious)]);
+  $c->stash(frameworks  => ['Catalyst', 'Mojolicious']);
   $c->stash(spinoffs    => {minion => 'job queue'});
 
-  %= $description
+  =head1 説明
   %= $frameworks->[1]
   %= $spinoffs->{minion}
 
-以下のすべてはPerlの制御構造なので、うまく動きます。
+以下はすべてPerlの通常の制御構造なので、どれもうまく動きます。
 
   % for my $framework (@$frameworks) {
     <%= $framework %> is a <%= $description %>.
@@ -309,53 +275,39 @@ epのようないくつかのレンダラではテンプレートをインライ
     Minion is a <%= $description %>.
   % }
 
-異なる方法で、描画されており、実際にスタッシュの値が設定されて
-いないかもしれないテンプレートでは、
-[[Mojolicious::Plugin::DefaultHelpers]]のC<stash>ヘルパー
-を使うことができます。
+さまざまな方法でレンダリングされる可能性があり、スタッシュ値が実際に設定されるかどうかわからない場合は、単に[[Mojolicious::Plugin::DefaultHelpers]]のC<stash> を使用します。
 
   % if (my $spinoffs = stash 'spinoffs') {
     Minion is a <%= $spinoffs->{minion} %>.
   % }
 
-たくさんのオプショなるなスタッシュの値はテンプレートをキャッシュ
-しにくくすることを意識してください。これはパフォーマンスを減少させます。
-それで、スタッシュをオプショナルにすることよりも、スタッシュにC<undef>の値を渡すことが、
-いつでも、好ましいです。
-
 =head2 ヘルパー
 
-ヘルパーはレンダラの中に蓄えられた小さな関数です。
+ヘルパーは、アプリケーション、コントローラー、テンプレートのどこででも使える小さな関数の集まりです。
 
-  <%= dumper [1, 2, 3] %>
+  =head2 テンプレート
+  %= dumper [1, 2, 3]
 
+  # アプリケーション
   my $serialized = $app->dumper([1, 2, 3]);
 
-デフォルトのヘルパーとの間の違いを言うと、
-[[Mojolicious::Plugin::DefaultHelpers]]のC<dumper>
-のように、一般的な目的に利用されるのと、
-[[Mojolicious::Plugin::TagHelpers]]のC<link_to>
-のようにテンプレートに限定的で、ほとんどが一般的なHTMLタグを
-生成するのに利用されるものがあります。
+  # コントローラー
+  my $serialized = $c->dumper([1, 2, 3]);
 
-  %= link_to Mojolicious => 'http://mojolicio.us'
+デフォルトヘルパーとタグヘルパーは区別されます。デフォルトヘルパーは、[[Mojolicious::Plugin::DefaultHelpers]]のC<dumper>のようにより汎用的なものです。一方、タグヘルパーは[[Mojolicious::Plugin::TagHelpers]]のC<link_to>のようにテンプレート専用であり、主にHTMLタグの生成に使用されます。
 
-コントローラーにおいては、
-完全修飾されたヘルパーを呼び出すために
-[[Mojolicious::Controller]]のC<helpers>
-メソッドを使用することができます。
-すでに、存在するメソッドとの衝突を防ぐことができます。
+  %= link_to Mojolicious => 'https://mojolicious.org'
+
+コントローラーでは、[[Mojolicious::Controller]]のC<helpers>メソッドを使ってヘルパーだけが呼び出されるように制限し、既存のメソッドとの衝突を防げます。
 
   my $serialized = $c->helpers->dumper([1, 2, 3]);
 
-すべての組み込みのヘルパーのリストは、
-L<Mojolicious::Plugin::DefaultHelpers>
-とL<Mojolicious::Plugin::TagHelpers>
-で見ることができます。
+すべての組み込みのヘルパーのリストは、[[Mojolicious::Plugin::DefaultHelpers]]
+と[[Mojolicious::Plugin::TagHelpers]]にあります。
 
-=head2 コンテントネゴシエーション
+=head2 コンテンツネゴシエーション
 
-異なる表現のリソースの表現や本当のC<RESTful>なコンテントネゴーシエーションの必要のために、 C<render>の代わりにC<respond_to>を使用することもできます。
+リソースの表現方法が複数あったり、RESTに忠実なコンテンツネゴーシエーションを行う必要があるときは、[[Mojolicious::Controller]]のC<render>の代わりに[[Mojolicious::Plugin::DefaultHelpers]]のC<respond_to>も使用できます。
 
   # /hello (Accept: application/json) -> "json"
   # /hello (Accept: text/xml)         -> "xml"
@@ -363,18 +315,14 @@ L<Mojolicious::Plugin::DefaultHelpers>
   # /hello.xml                        -> "xml"
   # /hello?format=json                -> "json"
   # /hello?format=xml                 -> "xml"
-  $self->respond_to(
+  $c->respond_to(
     json => {json => {hello => 'world'}},
     xml  => {text => '<hello>world</hello>'}
   );
 
-C<Accept>リクエストヘッダ、スタッシュのC<format>値、GET/POSTパラメーターのC<format>の値から、
-利用可能な最もよい表現が自動的に選択され、スタッシュのC<format>の中に保存されます。
-C<Accept>リクエストヘッダやC<Content-Type>レスポンスヘッダのために
-MIMEタイプのマッピングを変更するのに、
-[[Mojolicious]]のC<types>を使用することができます。
+もっとも適切な表現がC<format>、C<GET>/C<POST>パラメーター、スタッシュのC<format>の値またはC<Accept>リクエストヘッダから自動的に選択され、スタッシュのC<format>の値に格納されます。C<Accept>リクエストヘッダまたはC<Content-Type>レスポンスヘッダのMIMEタイプマッピングを変更するには、[[Mojolicious]]のC<types>を使用します。
 
-  $self->respond_to(
+  $c->respond_to(
     json => {json => {hello => 'world'}},
     html => sub {
       $self->content_for(head => '<meta name="author" content="sri">');
@@ -382,7 +330,7 @@ MIMEタイプのマッピングを変更するのに、
     }
   );
 
-複雑すぎてひとつのC<render>の呼び出しに含めることが難しい表現のためにコールバックが利用可能です。
+ひとつのC<render>コールに含めるには表現が複雑すぎる場合は、コールバックを使用できます。
 
   # /hello (Accept: application/json) -> "json"
   # /hello (Accept: text/html)        -> "html"
@@ -393,13 +341,13 @@ MIMEタイプのマッピングを変更するのに、
   # /hello?format=json                -> "json"
   # /hello?format=html                -> "html"
   # /hello?format=png                 -> "any"
-  $self->respond_to(
+  $c->respond_to(
     json => {json => {hello => 'world'}},
     html => {template => 'hello', message => 'world'},
     any  => {text => '', status => 204}
   );
 
-実行可能な表現が見つからなかった場合は、C<any>によるフォールバックが行われるか、
+実行可能な表現が見つからない場合は、C<any>によるフォールバックが行われるか、
 空のC<204>レスポンスが自動的に描画されます。
 
   # /hello                      -> "html"
@@ -416,25 +364,20 @@ MIMEタイプのマッピングを変更するのに、
     ...
   }
 
-より高度なネゴシエーションのロジックのために、
-[[Mojolicious::Plugin::DefaultHelpers]]のC<accepts>
-ヘルパーを使うこともできます。
+より高度なネゴシエーションのロジックには、[[Mojolicious::Plugin::DefaultHelpers]]のC<accepts>ヘルパーを使うこともできます。
 
-=head2 例外と存在しないページの描画
+=head2 例外とC<not_found>ページの描画
 
-今まで、すでに組み込まれた404(Not Found)と500(Server Error)のページに遭遇したことがあるでしょう。
-あなたが間違いをしたときに自動的に描画されます。
-自身の例外の処理が失敗した場合に自動的にこれらにフォールバックします
-が、どくにデバッグをしている最中はとても役立と思います。
-[[Mojolicious::Controller]]のC<reply->exception>メソッドとC<reply->not_found>メソッドを使って
-手動で描画することもできます。
+これまでにすでに組み込みのC<404>（Not Found）やC<500>（Server Error）ページを見たことがあるでしょう。間違いがあるとき自動的に描画されます。これはあなた自身が書いた例外ハンドリングが失敗したときのためのフォールバックです。開発中にとくに役に立つことでしょう。例外ページは、 [[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>exception>や[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>not_found>ヘルパーを使って手動で描画することもできます。
 
   use Mojolicious::Lite;
   use Scalar::Util 'looks_like_number';
 
   get '/divide/:dividend/by/:divisor' => sub {
-    my $self = shift;
-    my ($dividend, $divisor) = $self->param(['dividend', 'divisor']);
+    my $c = shift;
+
+    my $dividend = $c->param('dividend');
+    my $divisor  = $c->param('divisor');
 
     # 404
     return $self->reply->not_found
@@ -448,12 +391,15 @@ MIMEタイプのマッピングを変更するのに、
   };
 
   app->start;
-  
-製品においてあなたのアプリケーションにより関連したものをユーザーに表示したいと思うことが
-ほとんどだと思いますが、
-それらのページのテンプレートを変更することもできます。
-レンダラーは、組み込みのデフォルトのテンプレートを描画する前に、
-C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画しようとします。
+
+例外ページのテンプレートは自由に変更できます。本番環境では、にアプリケーションにより関連した内容をユーザー表示したいことが多いですからね。レンダラは、組み込みのデフォルトテンプレートにフォールバックする前にC<exception.$mode.$format.*>またはC<not_found.$mode.$format.*>を毎回探します。
+
+  use Mojolicious::Lite;
+
+  get '/dies' => sub { die 'Intentional error' };
+
+  app->start;
+  __DATA__;
 
   @@ exception.production.html.ep
   <!DOCTYPE html>
@@ -462,27 +408,25 @@ C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画し�
     <body>
       <h1>Exception</h1>
       <p><%= $exception->message %></p>
-      <h1>Stash</h1>
+      =head2 スタッシュ
       <pre><%= dumper $snapshot %></pre>
     </body>
   </html>
 
 [[Mojolicious]]のC<before_render>フックを使えば、
-処理に割って入って、レンダラーに渡された引数を修正することを許可することによって
-より高度なカスタマイズが可能です。
+レンダラに渡された引数を処理に割り入って変更できるようになり、より高度なカスタマイズが可能になります。
 
   use Mojolicious::Lite;
 
   hook before_render => sub {
-    my ($self, $args) = @_;
+    my ($c, $args) = @_;
 
-    # Make sure we are rendering the exception template
+    # 例外テンプレートが確実に描画されるようにする
     return unless my $template = $args->{template};
     return unless $template eq 'exception';
 
-    # Switch to JSON rendering if content negotiation allows it
-    $args->{json} = {exception => $self->stash('exception')}
-      if $self->accepts('json');
+    # コンテンツネゴシエーションで許可されている場合にJSONレンダリングに切り替える
+    $args->{json} = {exception => $self->stash('exception')}if $self->accepts('json');
   };
 
   get '/' => sub { die "This sho...ALL GLORY TO THE HYPNOTOAD!\n" };
@@ -491,135 +435,103 @@ C<exception.$mode.$format.*>か<not_found.$mode.$format.*>をいつも描画し�
 
 =head2 レイアウト
 
-ほとんどいつもC<ep>テンプレートを使うとき、生成されたコンテンツをHTMLの雛形の中に包みたいと思うでしょう。レイアウトのおかげでものすごくささいなことです。
+C<ep>テンプレートを使うほとんどの場合で、生成したコンテンツをHTMLの雛形の中にラップしたいのではないでしょうか。レイアウト機能のおかげでこれはとても簡単にできます。
 
   use Mojolicious::Lite;
 
   get '/' => {template => 'foo/bar'};
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ foo/bar.html.ep
   % layout 'mylayout';
   Hello World!
 
   @@ layouts/mylayout.html.ep
-  <!doctype html><html>
-    <head><title>MyApp!</title></head>
+  <!DOCTYPE html>
+  <html>
+    <head><title>MyApp</title></head>
     <body><%= content %></body>
   </html>
 
-[[Mojolicious::Plugin::DefaultHelpers]]のC<layout>ヘルパーで適切なレイアウトを選択して、現
-在のテンプレートの結果を[[Mojolicious::Plugin::DefaultHelpers]]のC<content>
-ヘルパーで置換するだけです。普通のスタッシュの値をC<layout>ヘルパーに渡すこともできます。
+[[Mojolicious::Plugin::DefaultHelpers]]のC<layout>ヘルパーを使って適切なレイアウトテンプレートを選択し、現在のテンプレートの結果を[[Mojolicious::Plugin::DefaultHelpers]]のC<content>ヘルパーで配置できます。ふつうのスタッシュ値をC<layout>ヘルパーに渡すこともできます。
 
   use Mojolicious::Lite;
 
   get '/' => {template => 'foo/bar'};
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ foo/bar.html.ep
   % layout 'mylayout', title => 'Hi there!';
   Hello World!
 
   @@ layouts/mylayout.html.ep
-  <!doctype html><html>
+  <!DOCTYPE html>
+  <html>
     <head><title><%= $title %></title></head>
     <body><%= content %></body>
   </html>
 
-C<layout>ヘルパーを使う代わりに、スタッシュのC<layout>の値か
-C<layout>引数を使ってrenderを呼び出すこともできます。
+C<layout>ヘルパーを使う代わりに、スタッシュのC<layout>の値、または、C<layout>引数を渡してrenderメソッドを呼び出すこともできます。
 
   $c->render(template => 'mytemplate', layout => 'mylayout');
 
-アプリケーション全体で利用されるレイアウトのスタッシュの値には
-[[Mojolicious]]のC<defaults>を使うこともできます。
+C<layout>のスタッシュ値をアプリケーション全体で利用できるようにするには、[[Mojolicious]]のC<defaults>が使えます。
 
-  # アプリケーション
-  package MyApp;
-  use Mojo::Base 'Mojolicious';
-
-  sub startup {
-    my $self = shift;
-
-    # Default layout
-    $self->defaults(layout => 'mylayout');
-  }
-
-  1;
+  $app->defaults(layout => 'mylayout');
 
 レイアウトは[[Mojolicious::Controller]]のC<render_to_string>でも利用可能ですが、
-C<layout>の値はレンダラーの引数(スタッシュの値ではなく)として渡される必要があります。
+C<layout>の値はレンダラの引数(スタッシュの値ではなく)として渡される必要があります。
 
   my $html = $c->render_to_string('reminder', layout => 'mail');
 
-=head2 テンプレートの取り込み
+=head2 部分テンプレート
 
-ほとんどのヘルパーと同様に、[[Mojolicious::Plugin::DefaultHelpers]]のC<include>ヘルパーは
-あなたの生活を少し簡単にするためのショートカットです。
+大きなテンプレートは、より小さくて管理しやすいかたまりに分割できます。こうしてできた部分テンプレートは、その他のテンプレートと共有できます。[[Mojolicious::Plugin::DefaultHelpers]]のC<include>ヘルパーを使えば、あるテンプレートを別のテンプレートにインクルードできます。
 
   use Mojolicious::Lite;
 
-  get '/' => 'foo';
+  get '/' => {template => 'foo/bar'};
 
   app->start;
-  __DATA__
-
-  @@ foo.html.ep
-  <!doctype html><html>
-    %= include 'header', title => 'Howdy'
-    <body>Bar!</body>
-  </html>
-
-  @@ header.html.ep
-  <head><title><%= $title %></title></head>
-
-C<include>の代わりに[[Mojolicious]]のC<render_to_string>を単に呼ぶこともできます。
+  __DATA__;
 
   @@ foo/bar.html.ep
-  use Mojolicious::Lite;
-
-  get '/' => 'foo';
-
-  app->start;
-  __DATA__
-
-  @@ foo.html.ep
   <!DOCTYPE html>
   <html>
-    %= $c->render_to_string('header', title => 'Howdy')
+    %= include '_header', title => 'Howdy'
     <body>Bar</body>
   </html>
 
-  @@ header.html.ep
+  @@ _header.html.ep
   <head><title><%= $title %></title></head>
+
+部分テンプレートにはなんでも好きな名前が付けられます。でも、名前の先頭にアンダースコアを付けるのが通例になっています。
 
 =head2 再利用可能なテンプレートブロック
 
-繰り返すのがどうしても楽しくないなら、epテンプレートの中で、通常のPerlの関数によく似た働きをする再利用可能なテンプレートブロックを構築することができます。
+同じことを繰り返すのは楽しくありません。だから、通常のPerlサブルーチンのように動く再利用可能なテンプレートブロックがC<ep>に書けるようになっています。C<begin>とC<end>キーワードを使います。両方のキーワードは囲いタグであって、本物のPerlコードではないことに気を付けてください。そのため、C<begin>とC<end>の後に置けるのは空白文字だけです。
 
   use Mojolicious::Lite;
 
   get '/' => 'welcome';
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ welcome.html.ep
   <% my $block = begin %>
     % my $name = shift;
     Hello <%= $name %>.
   <% end %>
-  <%= $block->('Sebastian') %>
-  <%= $block->('Sara') %>
+  <%= $block->('Wolfgang') %>
+  <%= $block->('Baerbel') %>
 
-Perlコードへの自然な変換は次のようになるでしょう。
+単純にPerlコードに変換すると次のようになるでしょう。
 
-  @@ welcome.html.pl
   my $output = '';
   my $block  = sub {
     my $name   = shift;
@@ -628,21 +540,16 @@ Perlコードへの自然な変換は次のようになるでしょう。
     $output .= xml_escape scalar + $name;
     $output .= '.';
     return Mojo::ByteStream->new($output);
-  }
-  for (1 .. 10) {
-    $output .= scalar $block->('Sebastian');
   };
-  $output .= xml_escape scalar + $block->('Sebastian');
-  $output .= xml_escape scalar + $block->('Sara');
+  $output .= xml_escape scalar + $block->('Wolfgang');
+  $output .= xml_escape scalar + $block->('Baerbel');
+  return $output;
 
-テンプレートブロックはテンプレートの間では共有されませんが、
-ヘルパーのためにテンプレートの部分を渡すことで、
-共通に利用可能です。
+テンプレートブロックはテンプレート間で共有できませんが、多くの場合、テンプレートの部品をヘルパーに渡すために使われます。
 
 =head2 ヘルパーの追加
 
-ヘルパーの追加と再定義はとても簡単です。
-ほとんとすべての場所で利用することができます。
+アクションは小さく、なるべく多くのコードが再利用できるようにしましょう。ヘルパーはこれをとても簡単にします。ヘルパーは現在のコントローラーオブジェクトを第一引数として渡すので、これを使ってアクションでできるたくさんのことが行えます。
 
   use Mojolicious::Lite;
 
@@ -653,17 +560,16 @@ Perlコードへの自然な変換は次のようになるでしょう。
 
   get '/' => sub {
     my $c = shift;
-    $c->debug('Hello from an action!');
+    $c->debug('アクションからのHello!');
   } => 'index';
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ index.html.ep
-  % debug 'Hello from a template!';
+  % debug 'テンプレートからのHello!';
 
-ヘルパーは最後の引数としてテンプレートブロックを受け取ることが可能です。
-たとえば、タグヘルパーとフィルターではとてもうれしいものとなります。
+ヘルパーは最後の引数にテンプレートブロックを受け取ることもできます。たとえば、タグヘルパーやフィルターを使うのに最適です。ヘルパーの結果を[[Mojo::ByteStream]]オブジェクトにラップすることで、間違えて二重エスケープをすることを防げます。
 
   use Mojolicious::Lite;
   use Mojo::ByteStream;
@@ -678,7 +584,7 @@ Perlコードへの自然な変換は次のようになるでしょう。
   get '/' => 'index';
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ index.html.ep
   %= trim_newline begin
@@ -687,16 +593,9 @@ Perlコードへの自然な変換は次のようになるでしょう。
     More text.
   % end
 
-ヘルパーの結果は、予想していないダブルエスケープを防ぐために、[[Mojo::ByteStream]]オブジェクトにラッピングされます。
-
-スタッシュの値と似ていますが、
-関数として、テンプレートの中で、展開されなないようにし、
-それらを、アプリケーションの成長に伴って名前空間に組織化するために、
-C<myapp.*>のようなプレフィックスを利用することができます。
-すべてのプレフィックスは、自動的に、
+スタッシュ値と同様に、C<myapp.*>のようなプレフィックスを使用することで、テンプレートのなかにむき出しの関数としてヘルパーを書かなくて済みます。また、アプリケーションが大きくなるにつれて、ネームスペース中に整理できるようになります。すべてのプレフィックスは自動的に、
 現在のコントローラーオブジェクトを含んだプロキシオブジェクトを返却する
-ヘルパーになり、
-そこから、ネストされたヘルパーを呼び出すことができます。
+ヘルパーになります。また、そこからはネストされたヘルパーを呼び出せます。
 
   use Mojolicious::Lite;
 
@@ -724,21 +623,18 @@ C<myapp.*>のようなプレフィックスを利用することができます�
 
   app->start;
 
-ヘルパーは再定義可能ですが、
-これは衝突を避けるために、
-できるだけ注意深く行ってください。
+ヘルパーは再定義可能ですが、衝突を避けるために、よく注意してください。
 
-=head2 コンテントブロック
+=head2 コンテンツブロック
 
-ブロックと[[Mojolicious::Plugin::DefaultHelpers]]のC<content_for>ヘルパーは
-レイアウトテンプレートセクション全体を渡すことにも利用されます。
+[[Mojolicious::Plugin::DefaultHelpers]]のC<content_for>ヘルパーを使うと、コンテンツのブロック全体をあるテンプレートから別のテンプレートへと渡せます。レイアウトがサイドバー等の独立したセクションをテンプレートに挿入する場合にとても便利です。
 
   use Mojolicious::Lite;
 
   get '/' => 'foo';
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ foo.html.ep
   % layout 'mylayout';
@@ -757,62 +653,10 @@ C<myapp.*>のようなプレフィックスを利用することができます�
     <body><%= content %></body>
   </html>
 
-=head2 テンプレートの継承
-
-さらに一歩上に進んでレイアウトの概念を継承して、
-[[Mojolicious::Plugin::DefaultHelpers]]のC<content>ヘルパーと
-[[Mojolicious::Plugin::DefaultHelpers]]のC<extends>ヘルパーを
-使って、
-子テンプレートがオーバーライド可能な名前のついたコンテンツブロック
-でスケルトンテンプレートを構築することができます。
-
-  use Mojolicious::Lite;
-
-  get '/' => 'third';
-
-  app->start;
-  __DATA__
-
-  @@ first.html.ep
-  <!DOCTYPE html>
-  <html>
-    <head><title>Hello</title></head>
-    <body>
-      %= content header => begin
-        Default header
-      % end
-      <div>Hello World!</div>
-      %= content footer => begin
-        Default footer
-      % end
-    </body>
-  </html>
-
-  @@ second.html.ep
-  % extends 'first';
-  % content header => begin
-    New header
-  % end
-
-  @@ third.html.ep
-  % extends 'second';
-  % content footer => begin
-    New footer
-  % end
-
-この連鎖を進めれば、とてもハイレベルなテンプレートの再利用が可能になります。
-
 =head2 フォーム
 
-HTMLフォームをより効率的に構築するために、
-[[Mojolicious::Plugin::TagHelpers]]のC<form_for>
-のようなタグヘルパーを使うことができます。
-これは、ルート名が与えられていれば、
-自動的にリクエストメソッドを選択します。
-ほとんどのブラウザは、C<PUT>やC<DELETE>はなく、
-C<GET>とC<POST>だけをサブミットされるフォームとして
-許可しているので、C<_method>クエリパラメーターも
-サポートしています。
+HTMLフォームをより効率的に構築するために、[[Mojolicious::Plugin::TagHelpers]]のC<form_for>
+のようなタグヘルパーを使うことができます。ルート名が与えられていれば、リクエストメソッドが自動的に選択されます。ほとんどのブラウザは、フォームをサブミットするメソッドとしてC<GET>とC<POST>だけを許可していて、C<PUT>やC<DELETE>には対応していないので、C<_method>クエリパラメーターで偽装できます。
 
   use Mojolicious::Lite;
 
@@ -823,14 +667,14 @@ C<GET>とC<POST>だけをサブミットされるフォームとして
   put '/nothing' => sub {
     my $c = shift;
 
-    # リダイレクトによる二重フォームサブミッションを防ぐ
+    # リダイレクトで二重フォーム送信を防ぐ
     my $value = $c->param('whatever');
     $c->flash(confirmation => "We did nothing with your value ($value).");
     $c->redirect_to('form');
   };
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ form.html.ep
   <!DOCTYPE html>
@@ -846,44 +690,35 @@ C<GET>とC<POST>だけをサブミットされるフォームとして
     </body>
   </html>
 
-[[Mojolicious::Controller]]のC<flash>メソッドと
-C<redirect_to>メソッドは、通常は、
-二重のフォームのサブミッションを防ぐために、
-一緒に利用されます。
-リダイレクトされたページをリロードするかを
-決定すれば、ユーザーが、消えてしまう確認のメッセージを受け取ることができます。
+二重フォーム送信を防ぐために[[Mojolicious::Plugin::DefaultHelpers]]のC<flash>と[[Mojolicious::Plugin::DefaultHelpers]]のC<redirect_to>は一緒に使用されることが多く、リダイレクトされたページをリロードすると消える確認メッセージをユーザーが受信できるようになります。
 
-=head2 フォームの検証
+=head2 フォーム検証
 
-アプリケーションへサブミットされたC<GET>/C<POST>パラメーターを検証するために、
-[[Mojolicious::Controller]]のC<validation>を使うことができます。
-これらの値のチェックを実行する前に、その値か必要か、または任意かを決定する
-必要があります。
-すべてのチェックはすぐに行われるので、
-[[Mojolicious::Validator::Validation]]のC<is_valid>を使って
-さらに高度な検証ロジックを構築するために
-すぐに結果を利用することができます。
+アプリケーションに送信するC<GET>とC<POST>パラメーターは[[Mojolicious::Plugin::DefaultHelpers]]のC<validation>メソッドを使って検証できます。すべての未知のフィールドはデフォルトで無視されるので、どれを[[required|Mojolicious::Validator::Validation]]のC<required>にして、どれを[[optional|Mojolicious::Validator::Validation]]のC<optional>にするのかを、値のチェックを実行する前に決める必要があります。すべてのチェックはすぐに実行されます。[[Mojolicious::Validator::Validation]]のC<is_valid>のようなメソッドからすぐに結果を得て、より高度な検証ロジックを構築できます。
 
   use Mojolicious::Lite;
 
   get '/' => sub {
     my $c = shift;
 
-    # パラメーターがサブミットされたかをチェック
-    my $validation = $c->validation;
-    return $c->render unless $validation->has_data;
+    # パラメーターが送信されたかをチェック
+    my $v = $c->validation;
+    return $c->render('index') unless $v->has_data;
 
     # パラメーターを検証する(「pass」は「pass_again」に依存)
-    $validation->required('user')->size(1, 20)->like(qr/^[e-t]+$/);
-    $validation->required('pass_again')->equal_to('pass')
-      if $validation->optional('pass')->size(7, 500)->is_valid;
+    $v->required('user')->size(1, 20)->like(qr/^[a-z0-9]+$/);
+    $v->required('pass_again')->equal_to('pass')
+      if $v->optional('pass')->size(7, 500)->is_valid;
 
-    # 検証が成功すれば、確認を描画する
-    $c->render('thanks') unless $validation->has_error;
-  } => 'index';
+    # 検証が失敗したかをチェック
+    return $c->render('index') if $v->has_error;
+
+    # 結果を描画する
+    $c->render('thanks');
+  };
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ index.html.ep
   <!DOCTYPE html>
@@ -896,18 +731,18 @@ C<redirect_to>メソッドは、通常は、
     </head>
     <body>
       %= form_for index => begin
-        %= label_for user => 'Username (required, 1-20 characters, only e-t)'
+        %= label_for user => 'Username (required, 1-20 characters, a-z/0-9)'
         <br>
-        %= text_field 'user'
+        %= text_field 'user', id => 'user'
         %= submit_button
         <br>
         %= label_for pass => 'Password (optional, 7-500 characters)'
         <br>
-        %= password_field 'pass'
+        %= password_field 'pass', id => 'pass'
         <br>
         %= label_for pass_again => 'Password again (equal to the value above)'
         <br>
-        %= password_field 'pass_again'
+        %= password_field 'pass_again', id => 'pass_again'
       % end
     </body>
   </html>
@@ -917,29 +752,26 @@ C<redirect_to>メソッドは、通常は、
   <html><body>Thank you <%= validation->param('user') %>.</body></html>
 
 [[Mojolicious::Plugin::TagHelpers]]のタグヘルパーによって生成されたフォーム要素は
-自動的に以前の値を復元し、検証が失敗したフィールドにはclass属性にC<field-with-error>を
-追加します。これはCSSのスタイリングが簡単になります。
+自動的に以前の値を復元し、検証が失敗したフィールドのclass属性にC<field-with-error>を
+追加します。CSSによるスタイリングが簡単になります。
 
   <label class="field-with-error" for="user">
     Username (required, only characters e-t)
   </label>
   <input class="field-with-error" type="text" name="user" value="sri">
 
-利用可能なチェックの完全なリストについては、
-[[Mojolicious::Validator]]のC<チェック>をご覧ください。
+利用可能なチェックの完全なリストは、
+[[Mojolicious::Validator]]のC<CHECKS>を参照してください。
 
 =head2 フォーム検証チェックの追加
 
-検証チェックは[[Mojolicious::Validator]]のC<add_check>で登録することができ、
-成功すれば、偽値を返します。真値は、
-[[Mojolicious::Validator::Validation]]のC<error>で取得する
-追加の情報を渡すために利用されます。
+検証チェックは[[Mojolicious::Validator]]のC<add_check>を使って登録できます。成功した場合はfalse値を返します。true値を使用して追加情報を渡すことができます。追加情報は[[Mojolicious::Validator::Validation]]のC<error>で取得できます。
 
   use Mojolicious::Lite;
 
-  # 「range」チェックを追加します
+  # 「range（範囲）」チェックを追加する
   app->validator->add_check(range => sub {
-    my ($validation, $name, $value, $min, $max) = @_;
+    my ($v, $name, $value, $min, $max) = @_;
     return $value < $min || $value > $max;
   });
 
@@ -948,33 +780,33 @@ C<redirect_to>メソッドは、通常は、
   post '/test' => sub {
     my $c = shift;
 
-    # カスタムチェックでパラメーターを検証します。
-    my $validation = $c->validation;
-    $validation->required('number')->range(3, 23);
+    # カスタムチェックでパラメーターを検証する
+    my $v = $c->validation;
+    $v->required('number')->range(3, 23);
 
-    # 検証が失敗すれば、フォームを再び描画します。
-    return $c->render('form') if $validation->has_error;
+    # 検証が失敗したときフォームを再描画する
+    return $c->render('form') if $v->has_error;
 
-    # リダイレクトで二重フォームサブミットを防ぐ
-    $c->flash(number => $validation->param('number'));
+    # リダイレクトで二重フォーム送信を防ぐ
+    $c->flash(number => $v->param('number'));
     $c->redirect_to('form');
   };
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ form.html.ep
   <!DOCTYPE html>
   <html>
     <body>
       % if (my $number = flash 'number') {
-        <p>Thanks, the number <%= $number %> was valid.</p>
+        <p>ありがとう。数値 <%= $number %> は有効です。</p>
       % }
       %= form_for test => begin
         % if (my $err = validation->error('number')) {
           <p>
-            %= 'Value is required.' if $err->[0] eq 'required'
-            %= 'Value needs to be between 3 and 23.' if $err->[0] eq 'range'
+            %= '値が必要です。' if $err->[0] eq 'required'
+            %= '値は3から23の範囲で入力してください。' if $err->[0] eq 'range'
           </p>
         % }
         %= text_field 'number'
@@ -985,13 +817,8 @@ C<redirect_to>メソッドは、通常は、
 
 =head2 クロスサイトリクエストフォージェリー(CSRF)
 
-CSRFはWebアプリケーションに対するとても一般的な攻撃です。
-この攻撃はログインユーザーが送ることを意図していないフォームをサブミットを偽装します。
-この攻撃からユーザー守るためにすべてきことは、
-[[Mojolicious::Plugin::TagHelpers]]のC<csrf_field>を使って
-追加の隠しフィールドをフォームに追加し、
-[[Mojolicious::Validator::Validation]]のC<csrf_protect>で
-検証するだけです。
+CSRFはWebアプリケーションに対する非常に一般的な攻撃であり、普通のリンクなどを介して、ログインしているユーザーが送信するつもりのないフォームを送信するように仕掛けます。この攻撃からユーザー守るためにすべきことは、[[Mojolicious::Plugin::TagHelpers]]のC<csrf_field>を使って隠しフィールドをフォームに追加し、[[Mojolicious::Validator::Validation]]のC<csrf_protect>で
+検証することだけです。
 
   use Mojolicious::Lite;
 
@@ -1001,17 +828,17 @@ CSRFはWebアプリケーションに対するとても一般的な攻撃です�
     my $c = shift;
 
     # CSRFトークンのチェック
-    my $validation = $c->validation;
-    return $c->render(text => 'Bad CSRF token!', status => 403)
-      if $validation->csrf_protect->has_error('csrf_token');
+    my $v = $c->validation;
+    return $c->render(text => '不正なCSRFトークンです！', status => 403)
+      if $v->csrf_protect->has_error('csrf_token');
 
-    my $city = $validation->required('city')->param('city');
-    $c->render(text => "Low orbit ion cannon pointed at $city!")
-      unless $validation->has_error;
+    my $city = $v->required('city')->param('city');
+    $c->render(text => "低軌道イオン砲が$cityに向けられている！")
+      unless $v->has_error;
   } => 'target';
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ target.html.ep
   <!DOCTYPE html>
@@ -1019,28 +846,71 @@ CSRFはWebアプリケーションに対するとても一般的な攻撃です�
     <body>
       %= form_for target => begin
         %= csrf_field
-        %= label_for city => 'Which city to point low orbit ion cannon at?'
-        %= text_field 'city'
+        %= label_for city => 'どの街に低軌道イオン砲を向ける？'
+        %= text_field 'city', id => 'city'
         %= submit_button
       %= end
     </body>
   </html>
 
-このトークンは、C<X-CSRF-Token>リクエストヘッダーで、サブミットされることもできます。
+Ajaxリクエストなどの場合、[[Mojolicious::Plugin::DefaultHelpers]]のC<csrf_token>ヘルパーを使用してトークンを直接生成することもできます。それから、トークンをC<X-CSRF-Token>リクエストヘッダーと一緒に渡します。
 
-=head1 発展的な話題
+=head1 発展
 
-利用頻度は低いが、より強力な機能。
+一般的ではないが、より強力な機能。
+
+=head2 テンプレートの継承
+
+継承はレイアウトの概念を一歩進めます。[[Mojolicious::Plugin::DefaultHelpers]]のC<content>ヘルパーと
+[[Mojolicious::Plugin::DefaultHelpers]]のC<extends>ヘルパーを使って、名前付きブロックを含むテンプレートスケルトンを構築できます。スケルトンテンプレートは、子テンプレートによってオーバーライドできます。
+
+  use Mojolicious::Lite;
+
+  # first > mylayout
+  get '/first' => {template => 'first', layout => 'mylayout'};
+
+  # third > second > first > mylayout
+  get '/third' => {template => 'third', layout => 'mylayout'};
+
+  app->start;
+  __DATA__;
+
+  @@ layouts/mylayout.html.ep
+  <!DOCTYPE html>
+  <html>
+    <head><title>Hello</title></head>
+    <body><%= content %></body>
+  </html>
+
+  @@ first.html.ep
+  %= content header => begin
+    デフォルトヘッダ―
+  % end
+  <div>Hello World!</div>
+  %= content footer => begin
+    デフォルトフッター
+  % end
+
+  @@ second.html.ep
+  % extends 'first';
+  % content header => begin
+    新しいヘッダー
+  % end
+
+  @@ third.html.ep
+  % extends 'second';
+  % content footer => begin
+    新しいフッター
+  % end
+
+この連鎖を進めれば、とてもハイレベルなテンプレートの再利用が可能になります。
 
 =head2 静的ファイルのサーブ
 
-静的ファイルはC<DATA>セクションか、C<public>ディレクトリから、
-自動的にサーブされますが、
-手動で、サーブしたい場合は、
-[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>static>
-を使うことができます。
+静的ファイルは、アプリケーションのC<public>ディレクトリから自動的にサーブされます。サーブ対象のディレクトリは[[Mojolicious::Static]]のC<paths>または[[Mojolicious::Static]]のC<classes>におけるC<DATA>セクションによってカスタマイズできます。これで十分でない場合、[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>static> や [[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>file>を使って手動でサーブすることもできます。
 
   use Mojolicious::Lite;
+
   get '/' => sub {
     my $c = shift;
     $c->reply->static('index.html');
@@ -1052,32 +922,34 @@ CSRFはWebアプリケーションに対するとても一般的な攻撃です�
     $c->reply->static('foo/bar.png');
   };
 
+  get '/leak' => sub {
+    my $c = shift;
+    $c->reply->file('/etc/passwd');
+  };
+
+  app->start;
+
 =head2 カスタムレスポンス
 
-ほとんどのレスポンスのコンテント
-は、
-動的なものと同様、静的なものも、
-[[Mojo::Asset::File]]と[[Mojo::Asset::Memory]]オブジェクト
-を通して、サーブされます。
-キャッシュされたJSONデータや一時ファイルなどの、静的コンテンツ
-のために、
-[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>asset>
-を使用することができます。
-C<Range>,C<If-Modified-Since>、C<If-None-Match>
-ヘッダで実行されたコンテンツネゴシエーションを行うことが可能です。
+多くのレスポンス内容は、静的であれ動的であれ、[[Mojo::Asset::File]] と [[Mojo::Asset::Memory]] オブジェクトによってサーブされます。キャッシュされたJSONデータや一時ファイルなどの静的コンテンツ
+のために、[[Mojolicious::Plugin::DefaultHelpers]]のC<reply-E<gt>asset>
+を使って、コンテンツネゴシエーションをC<Range>、C<If-Modified-Since>、C<If-None-Match>ヘッダーで行いつつコンテンツをサーブできます。
 
   use Mojolicious::Lite;
+  use Mojo::Asset::File;
+
   get '/leak' => sub {
     my $c = shift;
     $c->res->headers->content_type('text/plain');
     $c->reply->asset(Mojo::Asset::File->new(path => '/etc/passwd'));
   };
 
-より多くのコントロールのために、ヘルパーをスキップし、
-レスポンスが生成されたことをレンダラーに教えるために、
-[[Mojolicious::Controller]]のC<rendered>を使うことも可能です。
+  app->start;
+
+さらに強力なコントロールを得るために、ヘルパーを無視して [[Mojolicious::Controller]]のC<rendered>メソッドを使い、レスポンスの生成が完了した時点をレンダラに知らせることもできます。
 
   use Mojolicious::Lite;
+  use Mojo::Asset::File;
 
   get '/leak' => sub {
     my $c = shift;
@@ -1086,10 +958,11 @@ C<Range>,C<If-Modified-Since>、C<If-None-Match>
     $c->rendered(200);
   };
 
+  app->start;
+
 =head2 ヘルパープラグイン
 
-いくつかのヘルパーは、複数のアプリケーションの間で共有できると便利です。
-プラグインを作るのはとても簡単です。
+便利なヘルパーは、複数のアプリケーション間で共有したいこともあることでしょう。プラグインを使えば簡単です。
 
   package Mojolicious::Plugin::DebugHelper;
   use Mojo::Base 'Mojolicious::Plugin';
@@ -1104,7 +977,7 @@ C<Range>,C<If-Modified-Since>、C<If-None-Match>
 
   1;
 
-C<register>メソッドは、プラグインがロードされるときに呼び出されます。
+C<register> メソッドがプラグインを読み込んだ時点でコールされます。そして、アプリケーションにヘルパーを追加するためには、 [[Mojolicious]]のC<helper>を使います。
 
   use Mojolicious::Lite;
 
@@ -1118,13 +991,11 @@ C<register>メソッドは、プラグインがロードされるときに呼び
 
   app->start;
 
-完全なCPAN互換のプラグインディストリビューションのためのCPANスケルトンを自動的に
-生成することができます。
+CPAN完全互換の配布用プラグインのためのスケルトンを自動的に生成できます。
 
   $ mojo generate plugin DebugHelper
 
-もしPAUSEアカウントを持っていれば(http://pause.perl.org),
-少しのコマンドでCPANにリリースすることができます。
+もしC<PAUSE>アカウントを持っていれば(L<http://pause.perl.org>でリクエストできます)、わずか数コマンドでCPANにリリースできます。
 
   $ perl Makefile.PL
   $ make test
@@ -1132,11 +1003,9 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   $ make dist
   $ mojo cpanify -u USER -p PASS Mojolicious-Plugin-DebugHelper-0.01.tar.gz
 
-=head2 プラグインによるコンテンツのバンドル
+=head2 プラグインへのコンテンツのバンドル
 
-テンプレートや静的ファイルなどのコンテンツは
-たとえCPANにリリースするつもりであっても、
-プラグインにバンドルすることができます。
+テンプレートや静的ファイルなどのアセットは、プラグインにバンドルできます。CPANにリリースする場合でも大丈夫です。
 
   $ mojo generate plugin AlertAssets
   $ mkdir Mojolicious-Plugin-AlertAssets/lib/Mojolicious/Plugin/AlertAssets
@@ -1146,31 +1015,26 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   $ mkdir templates
   $ echo '%= javascript "/alertassets.js"' > templates/alertassets.html.ep
 
-
 プラグインの名前に基づいた
-合理的なユニークな名前をそれらに与えてください。
-そして、それぞれのディレクトリをC<register>が呼ばれる検索パスの一覧に追加するだけです。
+合理的なユニークな名前を付けましょう。そして、C<register>が呼ばれるとき、対応するディレクトリを検索パスの一覧に追加します。
 
   package Mojolicious::Plugin::AlertAssets;
   use Mojo::Base 'Mojolicious::Plugin';
 
-  use File::Basename 'dirname';
-  use File::Spec::Functions 'catdir';
+  use Mojo::File 'path';
 
   sub register {
     my ($self, $app) = @_;
 
-    # Append "templates" and "public" directories
-    my $base = catdir dirname(__FILE__), 'AlertAssets';
-    push @{$app->renderer->paths}, catdir($base, 'templates');
-    push @{$app->static->paths},   catdir($base, 'public');
+    # "templates"と"public"ディレクトリを追加する
+    my $base = path(__FILE__)->sibling('AlertAssets');
+    push @{$app->renderer->paths}, $base->child('templates')->to_string;
+    push @{$app->static->paths},   $base->child('public')->to_string;
   }
 
   1;
 
-いったんインストールし、プラグインを読み込めば、
-少し低い優先順位で、
-両方とも通常のC<templates>とC<public>ディレクトリのように機能します。
+プラグインをいったんインストールし、読み込めば、両方とも通常のC<templates>とC<public>ディレクトリのように機能します。優先順位は少し低くなります。
 
   use Mojolicious::Lite;
 
@@ -1179,7 +1043,7 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   get '/alert_me';
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ alert_me.html.ep
   <!DOCTYPE html>
@@ -1191,7 +1055,7 @@ C<register>メソッドは、プラグインがロードされるときに呼び
     <body>You've been alerted.</body>
   </html>
 
-プラグインのC<DATA>セクションにコンテンツをバンドルすることもできます。
+すると、バンドルしたプラグインのC<DATA>セクションにあるアセットと同じように使用できます。
 
   package Mojolicious::Plugin::AlertAssets;
   use Mojo::Base 'Mojolicious::Plugin';
@@ -1199,13 +1063,13 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   sub register {
     my ($self, $app) = @_;
 
-    # Append class
+    # クラスを追加する
     push @{$app->renderer->classes}, __PACKAGE__;
     push @{$app->static->classes},   __PACKAGE__;
   }
 
   1;
-  __DATA__
+  __DATA__;
 
   @@ alertassets.js
   alert("Hello World!");
@@ -1213,15 +1077,9 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   @@ alertassets.html.ep
   %= javascript "/alertassets.js"
 
-=head1 応用的な機能
+=head2 動的コンテンツの後処理
 
-利用頻度は小さいが、より強力な機能。
-
-=head2 動的なコンテンツの後処理
-
-一般的に[[Mojolicious]]のC<after_dispatch>フックによる後処理はとても簡単ですが、
-レンダラーによって生成されたコンテンツのために、
-[[Mojolicious]]のC<after_render>を使うのがより効率的です。
+一般的に[[Mojolicious]]のC<after_dispatch>フックによる後処理はとても簡単ですが、レンダラによって生成されたコンテンツのためには、[[Mojolicious]]のC<after_render>を使うのがより効率的です。
 
   use Mojolicious::Lite;
   use IO::Compress::Gzip 'gzip';
@@ -1229,14 +1087,14 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   hook after_render => sub {
     my ($c, $output, $format) = @_;
 
-    # Check if "gzip => 1" has been set in the stash
+    # "gzip => 1" がスタッシュにセットされているかを確認する
     return unless $c->stash->{gzip};
 
-    # Check if user agent accepts gzip compression
+    # ユーザーエージェントがgzip圧縮を許可するかどうかを確認する
     return unless ($c->req->headers->accept_encoding // '') =~ /gzip/i;
     $c->res->headers->append(Vary => 'Accept-Encoding');
 
-    # Compress content with gzip
+    # gzipでコンテンツを圧縮する
     $c->res->headers->content_encoding('gzip');
     gzip $output, \my $compressed;
     $$output = $compressed;
@@ -1245,7 +1103,7 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   get '/' => {template => 'hello', title => 'Hello', gzip => 1};
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ hello.html.ep
   <!DOCTYPE html>
@@ -1254,14 +1112,80 @@ C<register>メソッドは、プラグインがロードされるときに呼び
     <body>Compressed content.</body>
   </html>
 
-=head2 チャンク化されたトランスファーエンコーディング
+動的に生成されたコンテンツのすべてを圧縮したい場合は、[[Mojolicious::Renderer]]のC<compress>を有効にすることもできます。
 
-とても動的なコンテンツのために、レスポンスのC<Content-Length>が前もって、わからないかもしれません。
-そのような場合は、C<chunked Transfer-Encoding>と[[Mojolicious::Controller]]のC<write_chunk>が便利でしょう。
-一般的な用途として、HTMLドキュメントのC<head>セクションを、ブラウザに前もって送信し、
-イメージやスタイルシートの参照の事前ロードをスピードアップさせることができます。
+=head2 ストリーミング
+
+すべてのコンテンツを一度に描画する必要はありません。[[Mojolicious::Controller]]のC<write>を使って小さなチャンクを連続で流すこともできます。
 
   use Mojolicious::Lite;
+
+  get '/' => sub {
+    my $c = shift;
+
+    # ボディを準備する
+    my $body = 'Hello World!';
+    $c->res->headers->content_length(length $body);
+
+    # 排出コールバックに直接書き込みを開始する
+    my $drain;
+    $drain = sub {
+      my $c = shift;
+      my $chunk = substr $body, 0, 1, '';
+      $drain = undef unless length $body;
+      $c->write($chunk, $drain);
+    };
+    $c->$drain;
+  };
+
+  app->start;
+
+前のデータチャンク全部が実際に書き込まれるたびに、排出コールバックが実行されます。
+
+  HTTP/1.1 200 OK
+  Date: Sat, 13 Sep 2014 16:48:29 GMT
+  Content-Length: 12
+  Server: Mojolicious (Perl)
+
+  Hello World!
+
+C<Content-Length>ヘッダーを提供する代わりに、[[Mojolicious]]のC<finish>を使用して、完了したときに接続を手動で閉じることもできます。
+
+  use Mojolicious::Lite;
+
+  get '/' => sub {
+    my $c = shift;
+
+    # ボディを準備する
+    my $body = 'Hello World!';
+
+    # 排出コールバックに直接書き込みを開始する
+    my $drain;
+    $drain = sub {
+      my $c = shift;
+      my $chunk = substr $body, 0, 1, '';
+      length $chunk ?$c->write($chunk, $drain) : $c->finish;
+    };
+    $c->$drain;
+  };
+
+  app->start;
+
+Keep-aliveを妨げるため、この方法はかなり非効率的ですが、EventSourceおよび同様のアプリケーションのために必要な場合があります。
+
+  HTTP/1.1 200 OK
+  Date: Sat, 13 Sep 2014 16:48:29 GMT
+  Connection: close
+  Server: Mojolicious (Perl)
+
+  Hello World!
+
+=head2 チャンク化されたトランスファーエンコーディング
+
+コンテンツがとても動的な場合は、レスポンスコンテンツのC<Content-Length>が前もってわからないかもしれません。そのような場合は、チャンク化されたトランスファーエンコーディングや [[Mojolicious::Controller]]のC<write_chunk>が便利です。一般的な用途として、HTMLドキュメントのC<head>セクションを事前にブラウザに送信し、参照する画像やスタイルシートの事前ロードを高速化できます。
+
+  use Mojolicious::Lite;
+
   get '/' => sub {
     my $c = shift;
     $c->write_chunk('<html><head><title>Example</title></head>' => sub {
@@ -1272,22 +1196,12 @@ C<register>メソッドは、プラグインがロードされるときに呼び
 
   app->start;
 
-オプショナルな排出コールバック
-すべての以前のチャンクが継続を処理する前に
-書き込まれることを保障します。
-ストリームの最後で、
-[[Mojolicious::Controller]]のC<finish>
-を呼び出すか、
-データの空のチャンクを書き込むことができます。
+オプションの排出コールバックは、処理を継続する前に、すべての以前のチャンクが書き込まれることを保障します。ストリームを終了するためには、[[Mojolicious::Controller]]のC<finish> を呼び出すか、空データのチャンクを書き込みます。
 
   HTTP/1.1 200 OK
-  Connection: keep-alive
   Date: Sat, 13 Sep 2014 16:48:29 GMT
   Transfer-Encoding: chunked
   Server: Mojolicious (Perl)
-
-オプションの排出コールバックは、プロセスが継続する前に、すべての前のチャンクが書きこまれることを保証します。
-空のチャンクか[[Mojolicious::Controller]]のC<finish>の呼び出しが、ストリームの終端を示します。
 
   29
   <html><head><title>Example</title></head>
@@ -1295,26 +1209,14 @@ C<register>メソッドは、プラグインがロードされるときに呼び
   <body>Example</body></html>
   0
 
-長いインアクティブなタイムアウトとの組み合わせは特にComet(ロングポーリング)で便利でしょう。
-いくつかのWebサーバーの制限のために、すべての環境では、完璧には動作しないかもしれません。
+とくに、長時間応答がないときのタイムアウトと組み合わせるとき、Comet（ロングポーリング）をするのに便利でしょう。Webサーバーによっては制限のために、完璧には動作しないデプロイ環境があるかもしれません。
 
 =head2 エンコーディング
 
 ファイルに保存されたテンプレートは、デフォルトではC<UTF-8>であると期待されますが、
-[[Mojolicious::Renderer]]のC<encoding>を使って簡単に変更することができます。
+[[Mojolicious::Renderer]]のC<encoding>を使って簡単に変更できます。
 
-  # アプリケーション
-  package MyApp;
-  use base 'Mojolicious';
-
-  sub startup {
-      my $self = shift;
-
-      # 異なるエンコーディング
-      $self->renderer->encoding('koi8-r');
-  }
-
-  1;
+  $app->renderer->encoding('koi8-r');
 
 C<DATA>セクションからのすべてのテンプレートは、必ずPerlスクリプトのエンコーディングになります。
 
@@ -1323,28 +1225,34 @@ C<DATA>セクションからのすべてのテンプレートは、必ずPerlス
   get '/heart';
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ heart.html.ep
   I ♥ Mojolicious!
 
-=head2 Base64エンコードデータファイル
+=head2 Base64エンコードDATAファイル
 
-画像のようにBase64でエンコードされた静的ファイルは、テンプレートと同じように、簡単にアプリケーションのC<DATA>セクションに保存することができます。
+画像などのBase64でエンコードされた静的ファイルは、テンプレートと同じように、簡単にアプリケーションのC<DATA>セクションに保存できます。
+
+  use Mojolicious::Lite;
+
+  get '/' => {text => 'I ♥ Mojolicious!'};
+
+  app->start;
+  __DATA__;
 
   @@ favicon.ico (base64)
   ...base64 encoded image...
 
-=head2 DATAテンプレートのインフレート
+=head2 DATA テンプレートのインフレ―ト
 
-C<DATA>セクションよりもファイルに保存されたテンプレートが推奨されます。これによりユーザが後でカスタマイズできるように、アプリケーションの中にテンプレートのデフォルトセットを含めることができます。[[Mojolicious::Command::inflate]]コマンドは、C<DATA>セクションからすべてのテンプレートをC<templates>ディレクトリの中に、実際のファイルとして書き出します。
+ファイルとして保存されているテンプレートは、C<DATA>セクションのファイルよりも優先されます。ファイルテンプレートはアプリケーションのデフォルトセットとして含めることができ、ユーザーは後にこれをカスタマイズできます。[[Mojolicious::Command::Author::inflate]]コマンドでC<DATA>セクションにあるすべてのテンプレートと静的ファイルを、実際のファイルとしてC<templates>およびC<public> ディレクトリに書き込みます。
 
-  % ./myapp.pl inflate
-  ...
+  $ ./myapp.pl inflate...
 
-=head2 テンプレートの文法のカスタマイズ
+=head2 テンプレート文法のカスタマイズ
 
-EPRendererプラグインをカスタム設定でロードすることにより、テンプレートの文法全部を簡単に変更することがえきます。
+EPRendererプラグインをカスタム設定と一緒にロードすることによって、簡単にテンプレートの文法全体を変更できます。
 
   use Mojolicious::Lite;
 
@@ -1359,17 +1267,16 @@ EPRendererプラグインをカスタム設定でロードすることにより�
   get '/' => 'index';
 
   app->start;
-  __DATA__
+  __DATA__;
 
   @@ index.html.mustache
   Hello {{= $name }}.
 
 [[Mojo::Template]]は利用できるすべてのオプションを含んでいます。
 
-=head2 お気に入りのテンプレートシステムの追加
+=head2 お気に入りテンプレートシステムの追加
 
-ep以外の異なったテンプレートシステムがもしお好みなら、行う必要があることは
-[[Mojolicious::Renderer]]のC<add_handler>を使って新しいハンドラを追加することだけです。
+[[Mojolicious::Plugin::EPRenderer]]が提供するC<ep>ではないテンプレートシステムがお好みのこともあるでしょう。また、CPANに登録されているプラグインのなかにお気に入りが見つからないかもしれません。そんなときは、新しいC<handler> を C<register>が呼び出されるとき、[[Mojolicious::Renderer]]のC<add_handler>で追加すれば大丈夫です。
 
   package Mojolicious::Plugin::MyRenderer;
   use Mojo::Base 'Mojolicious::Plugin';
@@ -1381,80 +1288,91 @@ ep以外の異なったテンプレートシステムがもしお好みなら、
     $app->renderer->add_handler(mine => sub {
       my ($renderer, $c, $output, $options) = @_;
 
-      # インラインテンプレートの一度の使用のチェック
-      my $inline = $options->{inline};
+      # ワンタイム使用インラインテンプレートのチェック
+      my $inline_template = $options->{inline};
 
-      # 完全なテンプレートパスをチェック
-      my $path = $renderer->template_path($options);
+      # "templates"ディレクトリに適切なテンプレートがあるかをチェック
+      my $template_path = $renderer->template_path($options);
 
-      # DATAセクションから適切なテンプレートをチェック
-      my $data = $renderer->get_data_template($options);
+      # DATAセクションに適切なテンプレートがあるかをチェック
+      my $data_template = $renderer->get_data_template($options);
 
-      # This part is up to you and your template system :)
+      # この部分はあなたのテンプレートシステムに応じて変わります :)
       ...
 
-      # エラーが起こった場合はdie
-      die 'Something went wrong with the template';
-
-      # そうでなければ描画された結果を出力わたす
+      # 描画された結果をレンダラに渡す
       $$output = 'Hello World!';
 
-      # 何かが描画されれば真を返し、そうではなければ偽を返す
-      return 1;
+      # またはエラーが起きたら終了する
+      die 'Something went wrong with the template';
     });
   }
 
   1;
-ほとんどのテンプレートシステムはDATAセクションの中のテンプレートをサポートしていないので、レンダラはそれを支援するためのメソッドを提供しています。
+
+C<inline>テンプレートは、ユーザーによって提供されると、オプションとともに渡されます。アプリケーションのC<templates>ディレクトリを検索するには[[Mojolicious::Renderer]]のC<template_path>が、C<DATA>セクションを検索するには[[Mojolicious::Renderer]]のC<get_data_template>が使えます。
 
   use Mojolicious::Lite;
 
   plugin 'MyRenderer';
 
-  get '/' => 'index';
+  # インラインテンプレートの描画
+  get '/inline' => {inline => '...', handler => 'mine'};
+
+  # DATAセクションのテンプレートを描画
+  get '/data' => {template => 'test'};
 
   app->start;
-  __DATA__
+  __DATA__;
 
-  @@ index.html.mine
+  @@ test.html.mine
   ...
 
-=head2 バイナリデータを生成するためにハンドらを追加
+=head2 バイナリデータを生成するためのハンドラを追加する
 
-デフォルトで、すべてのハンドラーは、自動的にエンコードが必要とされる文字列が生成されることを想定します。
-しかし、代わりにバイトを生成すれば、これを簡単に無効にすることができます。
+デフォルトでは、レンダラはすべてのC<handler>が自動的にエンコードされる必要がある文字を生成しますが、代わりにバイトを生成することで簡単に無効にできます。
 
   use Mojolicious::Lite;
   use Storable 'nfreeze';
 
   # "storable"ハンドラを追加
   app->renderer->add_handler(storable => sub {
-
     my ($renderer, $c, $output, $options) = @_;
 
     # 自動的なエンコーディングを削除
     delete $options->{encoding};
 
-    # スタッシュの値からデータをエンコード
+    # スタッシュのデータをエンコード
     $$output = nfreeze delete $c->stash->{storable};
-
-    return 1;
   });
 
-  get '/' => {storable => {i => '♥ mojolicious'}, handler => 'storable'};
+  # "storable" 値がすでにセットされている場合に"ハンドラ" 値を自動的にセットする
+  app->hook(before_render => sub {
+    my ($c, $args) = @_;
+    $args->{handler} = 'storable'
+      if exists $args->{storable} || exists $c->stash->{storable};
+  });
+
+  get '/' => {storable => {i => '♥ mojolicious'}};
 
   app->start;
 
-=head2 より学ぶには
+[[Mojolicious]]のC<before_render>フックは、C<storable>のようなスタッシュ値のためにC<handler>値を明示的にセットしなくて済むようにするなど、個別に対応するために使用できます。
 
-[[Mojolicious::Guides]]を学び続けてください。またL<Mojolicious wiki|http://github.com/kraih/mojo/wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
+  # 明示的な"handler" 値
+  $c->render(storable => {i => '♥ mojolicious'}, handler => 'storable');
+
+  # 暗黙的な "handler" 値（"before_render" フックを使用）
+  $c->render(storable => {i => '♥ mojolicious'});
+
+=head1 もっと学ぶには
+
+さあ、[[Mojolicious::Guides]] を続けるか、[[Mojolicious wiki|http://github.com/mojolicious/mojo/wiki]]を見てみましょう。多くの著者がドキュメントやサンプルをたくさん書いています。
 
 =head1 サポート
 
-ドキュメントに答えが見つからなくって質問があるときは、
-L<メーリングリスト|http://groups.google.com/group/mojolicious>か
-公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
-
-(Mojolicious 6.05を反映)
+このドキュメントでわからない部分があれば、
+[[mailing list|http://groups.google.com/group/mojolicious]] かC<irc.freenode.net> (L<chat
+now!|https://kiwiirc.com/nextclient/#irc://irc.freenode.net/mojo?nick=guest-?>)の公式IRCチャンネル C<#mojo> まで気軽に質問してください。 (2019/08/16 Mojolicious 8.12を反映)
 
 =cut
