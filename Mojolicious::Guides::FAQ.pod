@@ -56,6 +56,9 @@ L<EV>, L<IO::Socket::IP>, L<IO::Socket::SSL>,L<Net::DNS::Native>、
 これは[[Mojolicious]]の健全な未来を保証するために、必要な自由を与えます。
 それで、実験的でない機能、試験されていない機能、ドキュメントされていない機能を使っていない限りは、
 後方互換性をいつも期待することができ、そうでないものはバグと考えられます。
+ただし、偶発的な破損のリスクを完全に回避するには、
+バージョン固定の現在のベストプラクティスに従うことをお勧めします
+生産セットアップ用のL<Carton>。
 
 =head2 なぜMojoliciousは多くの小さなディストリビューションに分割されないのですか
 
@@ -65,16 +68,41 @@ L<EV>, L<IO::Socket::IP>, L<IO::Socket::SSL>,L<Net::DNS::Native>、
 モジュールの所有を新しいメンテナに渡せるときだけ意味があるかもしれませんが、
 わたしたちはすでに過去にそれを行っています。
 
+=head2 Mojoliciousのパッチについてどこで議論できますか？
+
+We'd love to discuss your contributions to L<Mojolicious> on our official IRC
+channel C<#mojo> on C<irc.freenode.net> (L<chat
+now!|https://kiwiirc.com/nextclient/#irc://irc.freenode.net/mojo?nick=guest-?>).
+
+公式IRCでL <Mojolicious>への貢献を議論したいと思います
+C <irc.freenode.net>のチャネルC <#mojo>（L<chat
+now!|https://kiwiirc.com/nextclient/#irc://irc.freenode.net/mojo?nick=guest-?>）。
+
 =head2 どのバージョンのPerlをMojoliciousはサポートしていますか。
 
 最初に、L<perlpolicy>に関することに気がつく必要があります。
 コミュニティは最近のふたつの安定したリリースだけを
-サポートします。これは現在は、5.20.xと5.18.xです。
+サポートします。これは現在は、5.28.x and 5.26.xです。
 [[Mojolicious]]はこのモデルにしがたい、これらのふたつのリリースを
 完全にサポートします。
 加えて、サポートする価値があると考えるある古いバージョンまで、
 Mojoliciousのディストリビューションをインストールできるようにしています。
 最適化はされません。これは現在は5.10.1です。
+
+Perlバージョン5.10.xおよび5.12.xは、
+L <Mojolicious>、安定性を避けるためにそれらを使用しないことを強くお勧めします
+およびセキュリティの問題。コミュニティ内の非常にボーカルな少数派ではない場合
+これらのバージョンはまったくサポートしません。
+
+=head2 WindowsはMojoliciousでどの程度サポートされていますか？
+
+ディストリビューションをインストール可能な状態にするよう努力しますが、
+Windowsは、L<Mojolicious>によって公式にサポートされていません。
+。深刻なセキュリティがあるか、または信頼性の問題があります。
+次のようなより高度な機能の一部L<subprocesses|Mojo::IOLoop/"subprocess"> and the
+L<Hypnotoad|Mojo::Server::Hypnotoad>。
+Webサーバーでは、次の使用も必要です。
+L<Windows Subsystem for Linux|https://msdn.microsoft.com/commandline/wsl/>
 
 =head2 Mojoliciousをテストする前に、環境をクリーンにする必要がありますか
 
@@ -86,64 +114,6 @@ Mojoliciousは、内部的にも外部的にも、多くの環境変数を使用
 それゆえ、Mojoliciousをインストールまたはアップグレードすし、
 テストを実行するときは、これらの変数を設定しない環境で、
 行うことを推奨します。
-
-=head2 ブロッキング処理とノンブロッキング処理の違いはなんですか
-
-I<blocking>処理は、サブルーチンが終了するまで、
-サブルーチンの呼び出しの実行をブロックするサブルーチンです。
-
-  sub foo {
-    my $result = blocking_subroutine();
-    ...
-  }
-
-一方、I<non-blocking>処理は、サブルーチンがたとえ終了していなくても、
-サブルーチン呼び出しを続けて、実行することができます。
-待つ代わりに、呼び出しているサブルーチンは、
-サブルーチンが終了すると実行されるコールバックを
-伴います。
-これは継続パススタイルと呼ばれます。
-
-  sub foo {
-    non_blocking_subroutine(sub {
-      my $result = shift;
-      ...
-    });
-  }
-
-=head2 Mojoliciousを使えば、コードは魔法のように、ノンブロッキングになりますか
-
-なりません。Perlコードを、魔法のように、ノンブロッキングにすることはできません。
-[[Mojolicious]]はノンブロッキングI/Oとイベントループの上に設計されています。
-[[Mojo::IOLoop]]と[[Mojo::UserAgent]]のような、あるいはサードパーティ制
-のモジュールを通して、コードが特殊化されるのが、この要件の利点です。
-ドキュメントにおいては、リアルタイムWebとしてしばしば言及しています。
-より多くの情報については、[[Mojolicious::Guides::Cookbook]]のC<REAL-TIME WEB>
-を見てください。
-
-=head2 イベントループとは何ですか
-
-イベントループは外部イベントを継続的にテストするための、
-ループで、これらを処理するために適切なコールバックを実行します。
-これは、プログラムのメインループとなることが多いです。
-ファイルディスクリプタの「読み込み可能/書き込み可能」を調べるノンブロッキングのテスト
-と、タイマーはよりスケーラブルなネットワークサーバーのためのイベントを
-共通に利用します。
-これはシングルプロセスが、何千ものクライアントの接続を並列で
-処理するためです。
-
-  while (1) {
-    my @readable = test_fds_for_readability();
-    handle_readable_fds(@readable);
-
-    my @writable = test_fds_for_writability();
-    handle_writable_fds(@writable);
-
-    my @expired = test_timers();
-    handle_timers(@expired);
-  }
-
-[[Mojolicious]]において、このイベントループは[[Mojo::IOLoop]]です。
 
 =head2 ファイル拡張子は、どこに行ってしまったのですか。
 
@@ -160,10 +130,54 @@ URLベースのコンテントネゴシエーションで便利です。
 を使うことを考慮してください。
 これは、C<.>文字のマッチを許可します。
 
+=head2 コマンドラインからHypnotoadを設定できますか？
+
+いいえ、できません、L <Hypnotoad|Mojo::Server::Hypnotoad>は、この点で少し特別です。
+ダウンタイムのないソフトウェアアップグレード（ホット
+デプロイメント）を始めるときに、既に実行中のサーバーに対して、C<USR2>シグナルのみを送信していますので、
+他の情報を渡すことはできません。代わりに設定のために
+L <Mojolicious::Plugin::Config>またはL <Mojolicious::Plugin::JSONConfig>を使用してください
+
+  # myapp.conf
+  {
+    hypnotoad => {
+      listen  => ['http://*:8080'],
+      workers => 10
+    }
+  };
+
+Or if you don't actually need zero downtime software upgrades, just use
+L<Mojolicious::Command::prefork> instead, which is otherwise almost identical to
+Hypnotoad.
+
+または、ダウンタイムのないソフトウェアアップグレードが実際に必要ない場合は、
+L <Mojolicious::Command::prefork>を代わりに使ってください。それ以外はHypnotoadと同じです。
+
+  $ ./myapp.pl prefork -m production -l http://*:8080 -w 10
+
 =head2 "Maximum start-line size exceeded."のエラーは何を意味していますか
 
 これは、リクエスト行、ステータス行、ヘッダーなどの、HTTPメッセージのC<\r\n>で終わる部分の最大の長さの制限です。
 この制限はデフォルトでC<10KB>ですが、C<MOJO_MAX_LINE_SIZE>環境変数を使って、この値を変更することができます。
+
+=head2 エラー「... certificate verify failed」はどういう意味ですか？
+
+There are many variations of this error, but most of them mean that TLS
+certificate verification in L<Mojo::UserAgent> failed. This usually happens for
+two reasons. The most common one is that the peer certificate is simply invalid.
+If that's the case and you are certain that no MITM attack is being attempted,
+you can use the attribute L<Mojo::UserAgent/"insecure"> or C<MOJO_INSECURE>
+environment variable to disable certificate verification. And if that's not the
+case you might be missing the L<Mozilla::CA> module, which is often required by
+L<IO::Socket::SSL> to be able to verify certificates.
+
+このエラーには多くのバリエーションがありますが、それらのほとんどはTLS
+L<Mojo::UserAgent>での証明書の検証に失敗したということです。これは通常
+2つの理由で起こります。最も一般的なのは、ピア証明書が単に無効であることです。
+その場合、MITM攻撃が試行されていないことが確実な場合、
+属性L<Mojo::UserAgent/"insecure">または証明書の検証を無効にする環境変数C<MOJO_INSECURE>を使用できます。
+。それ以外に、L<Mozilla::CA>モジュールが欠落している場合があります。これは多くの場合、
+L<IO::Socket::SSL>によって、証明書を検証することが必要とされます。
 
 =head2 "Maximum header size exceeded"のエラーは何を意味していますか?
 
@@ -190,15 +204,6 @@ HTTPパーサーは、チャンク化、圧縮、マルチパートメッセー�
 この制限はデフォルトではC<256KB>ですが、C<MOJO_MAX_BUFFER_SIZE>環境変数
 を使って変更することができます。
 
-=head2 "EV does not work with ithreads"のエラーは何を意味していますか
-
-[[Mojolicious]]ユーザーエージエンととWebサーバーは複数のリアクターのバックエンドを基盤としています。
-そのバックエンドのひとつとしてL<EV>があり、これは高速で、インストールされている場合は自動的に利用されます。
-しかしながらWindowsにおいてはithreadsベースのフォークエミュレーションがそのインターフェースとなっています。
-C<MOJO_REACTOR>環境変数の値をよりポータブルなものにするためにする必要があるかもしれません。
-
-  MOJO_REACTOR=Mojo::Reactor::Poll
-  
 =head2 "Your secret passphrase needs to be changed!!!"は何を意味していますか
 
 [[Mojolicious]]は暗号化クッキーのようなセキュリティの機能のための秘密のパスフレーズを使用します。
@@ -245,6 +250,31 @@ Hypnotoadワーカープロセスは、マネージャプロセスに、まだ�
 [[Mojo::Server::Prefork]]のC<heartbeat_timeout>のデフォルトは20秒で
 アプリケーションが必要とすれば、増加させることができます。
 
+=head2 What does "Transaction already destroyed" mean?
+
+This error message usually appears after waiting for the results of a
+non-blocking operation for longer periods of time, because the underlying
+connection has been closed in the meantime and the value of the attribute
+L<Mojolicious::Controller/"tx"> is no longer available. While there might not be
+a way to prevent the connection from getting closed, you can try to avoid this
+error message by keeping a reference to the transaction object that is not
+weakened.
+
+基礎となる接続が、接続時間経過で、閉じられ、L<Mojolicious::Controller/"tx">がもはや利用可能でないため、
+このエラーメッセージは通常、ノンブロッキング操作の結果を長く待った後に表示されます。
+接続が閉じられないよう回避する方法はないですが、このエラーメッセージをトランザクションのリファレンスを
+弱参照しないで、維持することによって避けるようにすることができます。
+
+  # トランザクションオブジェクトへの強い参照を保持する
+  my $tx = $c->render_later->tx;
+  $c->ua->get_p('https://mojolicious.org')->then(sub {
+    $c->render(text => 'Visited mojolicious.org');
+  })->catch(sub {
+    my $err = shift;
+    $tx;
+    $c->reply->exception($err);
+  });
+
 =head2 より学ぶには
 
 [[Mojolicious::Guides]]を学び続けてください。またL<Mojolicious wiki|http://github.com/kraih/mojo/wiki>を見ることもできます。wikiには多くのユーザーによる多くのドキュメントやサンプルがあります。
@@ -255,6 +285,6 @@ Hypnotoadワーカープロセスは、マネージャプロセスに、まだ�
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
