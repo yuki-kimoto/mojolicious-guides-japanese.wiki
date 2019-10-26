@@ -13,7 +13,7 @@ Mojolicious::Guides::Contributing - Mojoliciousへの貢献
 
 =head2 バグのレポート
 
-私たちはL<GitHub issue tracker|https://github.com/kraih/mojo/issues>を使っています。
+私たちはL<GitHub issue tracker|https://github.com/mojolicious/mojo/issues>を使っています。
 問題を提出したり、コメントしたり、リクエストをプルするために、
 無料のGitHubのアカウントを作成してください。
 
@@ -30,7 +30,9 @@ Mojolicious::Guides::Contributing - Mojoliciousへの貢献
 テストケースをよりよいものにすれば、修正も早くなるでしょう。
 
 新しいイシューを作成するときはタイトルとテキストを追加することも
-忘れないようにしてください。
+忘れないようにしてください。問題に十分な情報が含まれていないか、理解できない場合は、
+すぐに閉じられる可能性があります。しかし、新しいものがあったとしても、落胆しないでください
+アクティビティはすぐに再開されます。
 
 =head2 セキュリティの問題の報告
 
@@ -63,11 +65,17 @@ GitHubのアカウントをもっていれば、
 L<Mojolicious wiki|http://github.com/kraih/mojo/wiki>
 に追加することができます。
 
+L<Mojolicious>ディストリビューションを含むドキュメントへの追加または変更を伴うプルリクエスト
+は、コードコントリビューションと同じルールに従います。お願いします
+コンマまたはセミコロンの追加など、過度に単純な変更をプルリクエストで送信しないでください。
+。
+
 =head1 コードへの貢献
 
 コードへの貢献は
 L<GitHub pull requests|https://help.github.com/articles/using-pull-requests>.
-によって行ってください。
+によって行ってください。ただし、次のような非常に単純な変更を伴うプルリクエストは避けるようにしてください。
+ドキュメントまたはコメントのどこかで、1つのタイプミス修正。
 
 意味のあるタイトルと詳細な説明はレビューのプロセスにおいては貴重です。
 コミュニティのメンバーが意見を言ったり、コアチームが変更に
@@ -82,6 +90,11 @@ L<GitHub pull requests|https://help.github.com/articles/using-pull-requests>.
 L<メーリングリスト|http://groups.google.com/group/mojolicious>
 かC<irc.perl.org>のC<#mojo>で先立って議論によって同意を得ていれば、
 劇的に機会を増やすことができます。
+
+コアチームのメンバーは誰でも、GitHubのコメントを記載した投票を求めることができます。
+チームC <@mojolicious/core>。その後、14日間のレビュー期間があります（または
+十分な票が投​​じられた場合はそれより少ない）、その後、すべての票がカウントされ、
+プルリクエストは受け入れられるか拒否されます。
 
 以下のミッションステートメントとルールは、
 [[Mojo]]と[[Mojolicious]]の基盤になっています。
@@ -212,15 +225,156 @@ master ソースコードのレポジトリは常に安定状態で保たれる�
 
 C<Mojolicious.pm>以外には名前を書かないでください
 
-=item *
+=back
 
-エリート主義はいけません。
+=head1 寄付金
 
-=item *
+L<Mojolicious>はオープンソースであり、無料で使用できます。しかし、
+プロジェクトを維持し、新しい機能を開発するためのたくさんの努力は
+適切な財政的支援なしで持続可能ではありません。継続的にサポートできます
+PayPalC<donations@mojolicious.org>を通して、L<Mojolicious>の継続的な開発をサポートできます。
 
-平和に!
+事業を営み、収益を生み出す製品でL<Mojolicious>を使用する場合、
+L<Mojolicious>の開発をサポートするのはビジネス上、理にかなっています。
+そのことは、製品が依存するプロジェクトが健全であり、積極的にメンテナンスされていることを保証します。
+また、コミュニティ内での露出に役立ち、
+L<Mojolicious>開発者を引きつけるのがより簡単になります
+
+ご質問がある場合は、メール（C<donations@mojolicious.org>）でお問い合わせください。
+スポンサーになる。
+
+=head1 行動規範
+
+Like the technical community as a whole, the L<Mojolicious> team and community
+is made up of a mixture of professionals and volunteers from all over the world,
+working on every aspect of the mission - including mentorship, teaching, and
+connecting people.
+
+技術コミュニティ全体と同様に、L <Mojolicious>チームとコミュニティは
+世界中の専門家とボランティアの両方で構成されており、
+メンターシップ、教育、人をつなぐことを含む、ミッションのあらゆる側面に取り組みます。
+
+
+Diversity is one of our huge strengths, but it can also lead to communication
+issues and unhappiness. To that end, we have a few ground rules that we ask
+people to adhere to. This code applies equally to founders, mentors and those
+seeking help and guidance.
+
+多様性は私たちの大きな強みの1つですが、コミュニケーションの問題と不幸にもつながります
+。そのために、従うべきいくつかの基本的なルールがあります。
+このコードは、創設者、メンター、ヘルプとガイダンスを求める人に、等しく適用されます
+
+This isn't an exhaustive list of things that you can't do. Rather, take it in
+the spirit in which it’s intended - a guide to make it easier to enrich all of
+us and the technical communities in which we participate.
+
+これは、できないことを網羅したリストではありません。むしろ、それを取り入れる
+意図された精神です。私たちと私たちが参加している技術コミュニティすべてをより豊かにするためのガイド
+。
+
+This code of conduct applies to all spaces managed by the L<Mojolicious>
+project. This includes IRC, the mailing lists, the issue tracker, and any other
+forums created by the project team which the community uses for communication.
+In addition, violations of this code outside these spaces may affect a person's
+ability to participate within them.
+
+この行動規範は、L<Mojolicious>プロジェクトが管理するすべてのスペースに適用されます。
+これには、IRC、メーリングリスト、問題トラッカー、コミュニティがコミュニケーションに使用するプロジェクトチームによって作成されたフォーラム、を含みます。
+加えて、これらのスペース外でこの規範に違反するは、それらの人々を忍耐する個人の能力に影響を及ぼします。
+
+誰かが行動規範に違反していると思われる場合は、報告するようお願いします
+Joel Berger（C<jberger@mojolicious.org>）または他のメンバーにメールで送信する
+L<the team|Mojolicious/"CORE DEVELOPERS">。
+
+=over 2
+
+=item * B<フレンドリーで忍耐強くあります。>
+
+=item * B <歓迎すること> 私たちは、すべての背景とアイデンティティの人々を歓迎し、支援するコミュニティになるよう努めています
+。これには以下が含まれますが、これらに限定されません。
+あらゆる人種、民族、文化、出身国、色、移民のメンバー
+ステータス、社会的および経済的クラス、教育レベル、性別、性的指向、
+性同一性と表現、年齢、規模、家族の地位、政治的信念、
+宗教、精神的および身体的能力。
+
+=item * B <思いやること> あなたの仕事は他の人によって使われ、あなたは
+一方で他の人の仕事に依存します。あなたがするあらゆる決定は、ユーザーと仲間に影響を及ぼします。
+そしてあなたは決定するときは、作るときに、それらの結果を考慮に入れる必要があります。
+私たちは世界的なコミュニティであることに注意してください。
+それゆえ、他人の第一言語でコミュニケーションしないようにできます。
+
+= item * B <敬意を払うこと>全員が常に同意するわけではないが、
+意見の相違は、悪い振る舞いと悪いマナーの言い訳にはなりません。私たちはすべて
+時々不満を感じますが、その不満が個人攻撃に変わるのを許すことはできません
+人々が不快感や脅迫を感じる場所は、生産的でないコミュニティであることを覚えておくことが重要です
+。L <Mojolicious>コミュニティ外の人々に対するのと同じように、他のメンバーを扱う場合に
+L <Mojolicious>コミュニティのメンバーは、敬意を持ち合うべきです、
+
+= item * B <選択した言葉に注意してください。>私たちは専門家のコミュニティです。
+ですので、私たちは専門的に行動します。他人に優しくしてください。
+他の参加者を侮辱したり、落としめたりしないでください。ハラスメントおよびその他の排他的
+振る舞いは受け入れられません。これには次のものが含まれますが、これらに限定されません。
+
+=over 2
+
+=item * 他の人に対する暴力的な脅迫または言葉。
+
+=item * 差別的なジョークと言葉。
+
+=item * 性的に露骨または暴力的な素材を投稿する。
+
+=item * 他人の個人を特定する投稿（または投稿の脅迫）情報（「ドキシング」）。
+
+=item * 個人への侮辱、特に人種差別的または性差別的な言葉を使用するもの。
+
+=item * 望ましくない性的注意
+
+=item * 上記の行動のいずれかを提唱、または奨励する。
+
+=item * 他人への嫌がらせを繰り返した。一般に、誰かが停止するように頼んだら、その後、停止してください。
 
 =back
+
+=item * B<意見が合わない場合は、理由を理解してください>意見の相違、社会的
+技術的にも常に発生し、L <Mojolicious>も例外ではありません。それは
+不一致や意見の相違を建設的に解決することが重要です。
+私たちは違うことを忘れないでください。 L <Mojolicious>の強みは、
+多様なコミュニティ、幅広いバックグラウンドを持つ人々。さまざまな人々が持っています
+問題に関するさまざまな視点。誰かが持っている理由を理解できない
+視点は彼らが間違っているという意味ではありません。誤ることは人間であることを忘れないでください
+そして、お互いを責めても、私たちはどこにも行きません。代わりに、
+問題を解決し、間違いから学ぶ。
+
+=back
+
+=head1 フォークポリシー
+
+The L<Mojolicious> core team believes that there is a lot of value in the entire
+toolkit being a unified project. Forks drain resources from a project, not just
+mindshare but also very valuable bug reports and patches, which can have very
+serious security implications. Therefore we ask that you please not publically
+fork pieces of the L<Mojolicious> distribution without our consent. As doing so
+is against our express wishes, individuals who engage in unauthorized forking
+may be denied from participating in community sponsored spaces.
+
+L <Mojolicious>コアチームは、全体に多くの価値があると考えています
+ツールキットは統合プロジェクトです。フォークは、マインドシェアだけでなく、
+深刻なセキュリティへの影響を含む非常に貴重なバグレポートとパッチなどプロジェクトからリソースを消費します。
+したがって、私たちの同意なく <Mojolicious>ディストリビューションの断片を、同意なしにフォークするのをやめてください。
+そうするように許可されていないフォークに従事している私たちの明確な願いに反している
+コミュニティ主催のスペースへの参加が拒否される場合があります。
+
+For developers considering the use of a forked module, we strongly recommend
+that you make yourself familiar with its history and track record. While many
+parts of L<Mojolicious> have been forked in the past, very few forks have been
+able to keep up with L<Mojolicious> development, and most are missing critical
+bug fixes.
+
+分岐モジュールの使用を検討している開発者には、強くお勧めします
+その歴史と実績に精通していること。多くの
+L <Mojolicious>の一部は過去にフォークされていますが、
+L <Mojolicious>開発に遅れずについていくことができているフォークはほとんどありません
+ほとんどは、深刻なバグ修正を失っています。
 
 =head2 より学ぶには
 
@@ -232,6 +386,6 @@ C<Mojolicious.pm>以外には名前を書かないでください
 L<メーリングリスト|http://groups.google.com/group/mojolicious>か
 公式のIRCチャンネルであるirc.perl.orgの#mojoでためらわずに質問してください。
 
-(Mojolicious 6.05を反映)
+(Mojolicious 8.12を反映)
 
 =cut
