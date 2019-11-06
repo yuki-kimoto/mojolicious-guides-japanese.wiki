@@ -151,7 +151,7 @@ Mojoliciousでの料理、あらゆる風味のためのレシピ。
 
 =head2 Mojoliciousの情報など
 
-[[Mojolicious入門 - サンプルコードによるPerl入門|http://d.hatena.ne.jp/perlcodesample/20110402/1305602329]]
+[[Mojolicious入門 - サンプルコードによるPerl入門|https://tutorial.perlzemi.com/blog/20140319139520.html]]
 
 [[Mojoliciousスタートアップ - Perlによる新規Web開発|https://web.perlzemi.com/]]
 
