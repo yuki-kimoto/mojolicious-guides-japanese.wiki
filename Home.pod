@@ -151,9 +151,9 @@ Mojoliciousでの料理、あらゆる風味のためのレシピ。
 
 =head2 Mojoliciousの情報など
 
-[[Mojolicious入門 - サンプルコードによるPerl入門|http://d.hatena.ne.jp/perlcodesample/20140319/1395203665]]
+[[Mojolicious入門 - サンプルコードによるPerl入門|http://d.hatena.ne.jp/perlcodesample/20110402/1305602329]]
 
-[[Mojoliciousリファレンス - サンプルコードによるPerl入門|http://d.hatena.ne.jp/perlcodesample/20110402/1305602329]]
+[[Mojoliciousスタートアップ - Perlによる新規Web開発|https://web.perlzemi.com/]]
 
 [[mojo-legacy|https://github.com/jamadam/mojo-legacy]] - MojoliciousをPerl5.8で動かすためののバックポート
 
