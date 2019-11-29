@@ -129,7 +129,7 @@ systemdを使用してWebサーバーを管理するには、次のようなユ�
 
 =head2 プリフォーク
 
-UNIXプラットフォームでは、[[Mojolicious::Command::prefork]]によって組み込みWebサーバにプリフォークが追加でき、複数プロセスアークテクチャに切り替えることができます。複数CPUコアとコピーオンライトメモリ管理を利用できるになる利点があります。
+UNIXプラットフォームでは、[[Mojolicious::Command::prefork]]によって組み込みWebサーバにプリフォークが追加でき、複数プロセスアークテクチャに切り替えることができます。複数CPUコアとコピーオンライトメモリ管理を利用できるという利点があります。
 
   $ ./script/my_app prefork
   Server available at http://127.0.0.1:3000.
