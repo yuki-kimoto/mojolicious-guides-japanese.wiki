@@ -2,10 +2,7 @@
 
 =head1 Mojoliciousドキュメント 日本語訳
 
-Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。どなたでも翻訳に参加することができますので、ぜひご協力お願いします。何かわからないことなどあれば、[[Mojolicious日本ユーザーグループ|https://groups.google.com/group/mojolicious_ja]]のメーリングリスト質問を受け付けています。
-最終のドキュメントの更新は2019年12月6日でMojolicious 8.12の変更を反映しています。
-もし誤字脱字や、翻訳の間違いを見つけた場合は、教えてください。
-またGitHubのアカウントを持っていれば、自由に修正することができます。
+Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。最終のドキュメントの更新は2019年12月6日でMojolicious 8.12の変更を反映しています。
 
 =head1 Mojoliciousとは
 
