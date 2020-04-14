@@ -1,10 +1,20 @@
 =encoding utf8
 
-=head1 Mojoliciousドキュメント 日本語訳
+=head1 サイト引っ越しのお知らせ
 
-Perl製の素晴らしいWebフレームワーク[[Mojolicious|http://mojolicious.org]]のドキュメントの日本語です。最終のドキュメントの更新は2019年12月6日でMojolicious 8.12の変更を反映しています。
+Mojoliciousドキュメント 日本語訳は以下に引っ越しました。
 
-=head1 Mojoliciousとは
+[[Mojoliciousドキュメント 日本語訳|https://mojodoc.perlzemi.com/]]
+
+独自ドメインのページで、[[Giblog|https://jp.giblog.net/]]を使って、サイトを再構成しました。
+
+ドキュメントの各ページのタイトルが正しく検索エンジンで表示されなかったことが課題で、それを解決することが目的です。
+
+サイトの更新は、新しいページ行われます。
+
+新しいサイトを検索エンジンで発見できるようになったタイミングで、このページのコンテンツは、削除されます。
+
+=head1 説明
 
 ウェブの初期にはCGIと呼ばれるPerlの素晴らしいライブラリがありました。そのためだけにPerlを学んだ人も多くいます。言語について多くのことを知らずに始めるには十分簡単でしたし、あなたを前進させるには十分強力で、やりながら学習するにはとても面白いものでした。使われていた技術は今では時代遅れのものとなっていますが、その背後にある考え方はそうではありません。Mojoliciousは最先端技術を使って、この考え方を実装する新しい試みです。([[README]]より)
 
@@ -95,7 +105,7 @@ Mojolicious でウェブアプリケーションの開発を始める本当に�
 で利用することができ、ガイドを読む前に学習するためのものになっています。
 絶対に見るべきです。
 
-=head1 Mojoliciousガイド
+=head1 ガイド
 
 =over 2
 
@@ -128,25 +138,25 @@ Mojoliciousでの料理、あらゆる風味のためのレシピ。
 
 ([[Mojolicious::Guides]]より)
 
-=head2 Mojolicious API リファレンス
+=head2 API リファレンス
 
 [[Mojolicious API リファレンス]] - Mojoliciousのメソッドの一覧
 
-=head2 Mojolicious Wiki
+=head2 Wiki
 
 [[Mojolicious Wiki|https://github.com/kraih/mojo/wiki]] - ユーザーによるさらに多くの情報
 
-=head2 Mojoliciousの開発場所
+=head2 開発場所
 
 [[Github|http://github.com/kraih/mojo]] - Mojoliciousの開発リポジトリ
 
-=head2 Mojoliciousの最近の主な変更点
+=head2 最近の主な変更点
 
 [[最近の主な変更点]] - 機能追加や変更点などの情報
 
 =cut
 
-=head2 Mojoliciousの情報など
+=head2 情報など
 
 [[Mojolicious入門 - サンプルコードによるPerl入門|https://tutorial.perlzemi.com/blog/20140319139520.html]]
 
