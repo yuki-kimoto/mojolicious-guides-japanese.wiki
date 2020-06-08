@@ -6,39 +6,3 @@ Mojoliciousドキュメント 日本語訳は以下に引っ越しました。
 
 [[Mojo::HelloWorld - Mojoliciousドキュメント 日本語訳|https://mojodoc.perlzemi.com/Mojo::HelloWorld.html]]
 
-独自ドメインのページで、[[Giblog|https://jp.giblog.net/]]を使って、サイトを再構成しました。
-
-ドキュメントの各ページのタイトルが正しく検索エンジンで表示されなかったことが課題で、それを解決することが目的です。
-
-サイトの更新は、新しいページ行われます。
-
-新しいサイトを検索エンジンで発見できるようになったタイミングで、このページのコンテンツは、削除されます。
-
-
-[[Mojolicious API リファレンス]]
-
-=head1 Mojo::HelloWorld
-
-=head1 名前
-
-Mojo::HelloWorld - Hello World!
-
-=head1 使い方
-
-  use Mojo::HelloWorld;
-
-  my $hello = Mojo::HelloWorld->new;
-  $hello->start;
-
-=head1 説明
-
-[[Mojo::HelloWorld]]はデフォルトの[[Mojo]]アプリケーションで、
-ほとんどの場合試験のために利用されます。
-
-=head1 参考
-
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
-
-(Mojolicious 8.12を反映。2019年5月16日更新)
-
-=cut
