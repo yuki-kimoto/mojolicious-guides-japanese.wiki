@@ -4,4 +4,4 @@
 
 Mojoliciousドキュメント 日本語訳は以下に引っ越しました。
 
-[[Mojolicious::Routes::Match - Mojoliciousドキュメント 日本語訳|https://mojodoc.perlzemi.com/Mojolicious::Routes.html]]
+[[Mojolicious::Routes::Match - Mojoliciousドキュメント 日本語訳|https://mojodoc.perlzemi.com/Mojolicious::Routes::Match.html]]
