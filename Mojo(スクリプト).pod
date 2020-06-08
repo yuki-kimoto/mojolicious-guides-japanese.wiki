@@ -6,34 +6,3 @@ Mojoliciousドキュメント 日本語訳は以下に引っ越しました。
 
 [[Mojo(スクリプト) - Mojoliciousドキュメント 日本語訳|https://mojodoc.perlzemi.com/mojo-script.html]]
 
-独自ドメインのページで、[[Giblog|https://jp.giblog.net/]]を使って、サイトを再構成しました。
-
-ドキュメントの各ページのタイトルが正しく検索エンジンで表示されなかったことが課題で、それを解決することが目的です。
-
-サイトの更新は、新しいページ行われます。
-
-新しいサイトを検索エンジンで発見できるようになったタイミングで、このページのコンテンツは、削除されます。
-
-
-[[Mojolicious API リファレンス]]
-
-=head1 名前
-
-mojo - Mojoliciousコマンドシステム
-
-=head1 使い方
-
-  $ mojo --help
-
-=head1 説明
-
-[[Mojolicious::Commands]]で解説されている
-[[Mojolicious]]コマンドを一覧あるいは実行します。
-
-=head1 参考
-
-L<Mojolicious>, L<Mojolicious::Guides>, L<http://mojolicio.us>.
-
-(Mojolicious 8.12を反映。2019年6月17日更新)
-
-=cut
